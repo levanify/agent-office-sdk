@@ -18,8 +18,7 @@ function buildersIn(repository: string, files: ReadonlySet<string>): ReadonlySet
         if (builders.has(path) || !files.has(path) || !/\.cases\.tsx?$/.test(path) || dirname(file) !== dirname(path))
           continue
         const source = readFileSync(join(repository, path), 'utf8')
-        if (fingerprint(source) !== fixture.digest || /vitest|bun:test|node:test|\b(?:test|it|describe)\b/.test(source))
-          continue
+        if (fingerprint(source) !== fixture.digest || /vitest|node:test|\b(?:test|it|describe)\b/.test(source)) continue
         const suite = readFileSync(join(repository, file), 'utf8')
         if (fingerprint(suite) !== digest || !suite.includes(title)) continue
         if (importsIn(file, suite).named.includes('./' + basename(path))) builders.add(path)

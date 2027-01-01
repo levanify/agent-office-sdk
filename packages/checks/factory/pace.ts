@@ -23,9 +23,7 @@ const measured = async (folder: string): Promise<Measured> => {
   for (const product of products)
     Object.assign(
       all,
-      Schema.decodeUnknownSync(Measured)(
-        JSON.parse(await must(process.execPath, ['--no-env-file', '--no-install', worker, product], { in: folder })),
-      ),
+      Schema.decodeUnknownSync(Measured)(JSON.parse(await must(process.execPath, [worker, product], { in: folder }))),
     )
   return all
 }

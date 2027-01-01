@@ -1,6 +1,9 @@
 import type { Readable } from 'node:stream'
 import { Schema } from 'effect'
 
+class Unread extends Schema.TaggedError<Unread, { readonly brand: unique symbol }>()('Unread', {
+  message: Schema.String,
+}) {}
 class TooLarge extends Schema.TaggedError<TooLarge, { readonly brand: unique symbol }>()('TooLarge', {
   message: Schema.String,
 }) {}
@@ -9,10 +12,11 @@ interface Limits {
   readonly most?: number
   readonly tooMuch?: () => void
   readonly left: () => void
+  readonly whenAnswered?: (drop: () => void) => void
 }
 export function streamOf(
   from: Readable,
-  { most = Infinity, tooMuch, left }: Limits,
+  { most = Infinity, tooMuch, left, whenAnswered }: Limits,
 ): ReadableStream<Uint8Array<ArrayBuffer>> {
   let taken = 0,
     stop = (): void => undefined
@@ -43,6 +47,12 @@ export function streamOf(
         to.error(error)
       })
       from.pause()
+      whenAnswered?.(() => {
+        if (from.readableEnded) return
+        stop()
+        to.error(new Unread({ message: 'The answer was sent before this was read' }))
+        left()
+      })
     },
     pull() {
       from.resume()

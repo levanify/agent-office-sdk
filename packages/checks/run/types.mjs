@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-// The compiler of TypeScript that also knows the rules of Effect in effect.json. CI and every computer have to use the same Bun to start it.
-const needed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).engines.bun,
-  found = process.versions.bun ?? 'none'
-if (found === 'none' || found.localeCompare(needed, 'en', { numeric: true }) < 0) {
-  console.error(`The type check needs Bun ${needed} or newer, and this is ${found}. Install it: bun upgrade`)
+// The compiler of TypeScript that also knows the rules of Effect in effect.json. An older Node cannot start the tools beside it.
+const needed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).engines.node.replace('>=', ''),
+  found = process.versions.node
+if (found.localeCompare(needed, 'en', { numeric: true }) < 0) {
+  console.error(
+    `The type check needs Node ${needed} or newer, and this is ${found}. Install the version in .node-version`,
+  )
   process.exit(1)
 }
 const run = (project) =>
@@ -16,8 +18,6 @@ const run = (project) =>
     const child = spawn(
       process.execPath,
       [
-        '--no-env-file',
-        '--no-install',
         'node_modules/@effect/tsgo/dist/effect-tsgo.cjs',
         'tsc',
         '--pretty',

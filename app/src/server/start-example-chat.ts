@@ -7,7 +7,7 @@ import { command, report, tell } from './run.ts'
 const start = Effect.fn('start')(function* (secret: string | undefined, office: string = 'http://localhost:4100') {
   if (secret === undefined) {
     tell(
-      'Set HOST_APP_SECRET to the secret that Office was started with, then run: bun --no-env-file --no-install app/src/server/start-example-chat.ts http://localhost:4100',
+      'Set HOST_APP_SECRET to the secret that Office was started with, then run: node app/src/server/start-example-chat.ts http://localhost:4100',
     )
     process.exitCode = 1
     return

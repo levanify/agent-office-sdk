@@ -16,7 +16,7 @@ it('V01 gives runnable Bun examples before requiring any installation inputs [ca
       status: code,
       stdout,
       stderr,
-    } = spawnSync(process.execPath, ['--no-env-file', '--no-install', path], {
+    } = spawnSync(process.execPath, [path], {
       cwd: root,
       env: { PATH: dirname(process.execPath) },
       encoding: 'utf8',
@@ -34,10 +34,10 @@ it('V01 gives runnable Bun examples before requiring any installation inputs [ca
     }
   }
   expect(commands).toEqual([
-    'bun --no-env-file --no-install app/src/server/start-example-chat.ts',
-    'bun --no-env-file --no-install packaging/licence.mjs pair',
-    'bun --no-env-file --no-install packaging/licence.mjs sign',
-    'bun --no-env-file --no-install packaging/try.mjs',
-    'bun --no-env-file --no-install packaging/try-restore.mjs',
+    'node app/src/server/start-example-chat.ts',
+    'node packaging/licence.mjs pair',
+    'node packaging/licence.mjs sign',
+    'node packaging/try.mjs',
+    'node packaging/try-restore.mjs',
   ])
 })

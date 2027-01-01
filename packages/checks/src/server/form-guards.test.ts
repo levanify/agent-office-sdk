@@ -15,7 +15,7 @@ it('L09 bounds PDF form input, preserves the client manifest and rejects malform
   const first = { fieldId: 'f_5g0R', value: 'André (A)', revision: 0 }
   expect(draft.fill({ ...first, value: 'a\nb' })).toHaveProperty('refused', 'unsupported')
   expect(draft.fill({ ...first, value: '字' })).toHaveProperty('refused', 'unsupported')
-  expect(draft.save()).toEqual(bytes)
+  expect(draft.save()).toEqual(new Uint8Array(bytes))
   expect(draft.fill(first)).toBe(1)
   const one = good(draft.save())
   expect(good(openPdf(one)).fields()[0]?.value).toBe(first.value)

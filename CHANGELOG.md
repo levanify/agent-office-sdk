@@ -2,10 +2,23 @@
 
 ## Unreleased
 
+Office runs on [Node](https://nodejs.org) 26 now, in place of Bun. Files, databases, settings, addresses and answers stay as they were.
+
+### Breaking
+
+- The packages and the tools need Node 26 or newer, and no longer run on Bun. Install them with npm: take `bun` out of the `engines` of your `package.json`, run `npm install --ignore-scripts`, and start your program with `node`. The `overrides` stay as they are.
+- `office-server` and `office-tools` have Node inside, and no Bun. The server starts with `node server/serve.js`. There is no program `/app/office-server` any more. An installation that uses our `compose.yaml` takes the new one, as with every update.
+
 ### Changed
 
+- A file worker gets three quarters of `OFFICE_WORKER_MEMORY` for its objects. The limit on the whole worker stays as it was.
 - The server uses `pg` for the database and Node's own web server with `ws`, in place of the ones of Bun. Addresses, limits and answers stay as they were.
 - The news about access needs one connection to the database where it needed two. With `OFFICE_DATABASE_CONNECTIONS`, the app gets the one that is free now.
+
+### Fixed
+
+- In Chrome, "Whole words" found a word right behind a letter like 𝒙, though the two are one word. It no longer does.
+- A page that answered without reading a large form left the rest of the form in the connection, and the next request on that connection got no answer. The server reads the rest away now.
 
 ## 0.5.0
 

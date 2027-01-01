@@ -1,13 +1,13 @@
 import type { ForkOptions } from 'node:child_process'
+import { getCompileCacheDir } from 'node:module'
 
-const usualTarget = 1_000_000_000
-export const workerRuntime = (megabytes: number): ForkOptions => ({
-  execArgv: ['--no-env-file', '--no-install'],
-  serialization: 'advanced',
-  env: {
-    BUN_BE_BUN: '1',
-    BUN_JSC_useFTLJIT: 'false',
-    BUN_JSC_forceRAMSize: String(Math.min(usualTarget, megabytes * 500_000)),
-  },
-  stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
-})
+const shareOfHeap = 0.75
+export function workerRuntime(megabytes: number): ForkOptions {
+  const folder = getCompileCacheDir()
+  return {
+    execArgv: ['--expose-gc', `--max-old-space-size=${Math.floor(megabytes * shareOfHeap)}`],
+    serialization: 'advanced',
+    env: folder === undefined ? {} : { NODE_COMPILE_CACHE: folder },
+    stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+  }
+}

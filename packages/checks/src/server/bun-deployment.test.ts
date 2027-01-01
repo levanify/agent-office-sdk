@@ -34,5 +34,5 @@ it('V01 resolves an offline Bun initializer and retains the server and tool rest
     expect(item.security_opt).toContain('no-new-privileges:true')
     expect(item.volumes.find((volume) => volume.target === '/secrets')?.read_only).toBe(true)
   }
-  expect(services.secrets.command).toEqual(['bun', '--no-env-file', '--no-install', 'server/make-secrets.js'])
+  expect(services.secrets.command).toEqual(['node', 'server/make-secrets.js'])
 })

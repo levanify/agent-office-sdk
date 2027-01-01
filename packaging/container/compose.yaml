@@ -4,7 +4,7 @@ x-offline: &offline
   network_mode: none
 x-slot: &slot
   <<: *offline
-  command: ["bun", "--no-env-file", "--no-install", "node_modules/@office/server/dist/deploy/worker-slot.js"]
+  command: ["node", "node_modules/@office/server/dist/deploy/worker-slot.js"]
   environment:
     OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
   restart: unless-stopped
@@ -40,7 +40,7 @@ x-office: &office
 services:
   secrets:
     <<: *offline
-    command: ["bun", "--no-env-file", "--no-install", "server/make-secrets.js"]
+    command: ["node", "server/make-secrets.js"]
     healthcheck: { disable: true }
     volumes: ["secrets:/secrets"]
   database:

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "bun"], "allowJs": true, "checkJs": true, "lib": ["es2025", "dom", "dom.iterable"], "jsx": "react-jsx" },
+  "compilerOptions": { "types": ["node"], "allowJs": true, "checkJs": true, "lib": ["es2025", "esnext.array", "dom", "dom.iterable"], "jsx": "react-jsx" },
   "include": ["packaging/compile-server.mjs", "packaging/image-archives.ts", "packaging/workbook-consumer.mjs", "packages/*/src", "app/src", "plugin/src"]
 }

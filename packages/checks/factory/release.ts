@@ -38,7 +38,7 @@ if (positionals[0] === 'beta')
   )
 if (release === undefined) {
   process.stderr.write(
-    `bun run ready <beta | ${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
+    `pnpm ready <beta | ${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
   )
   process.exit(2)
 }
@@ -113,7 +113,7 @@ if (positionals[0] === 'customers') {
       String(speed?.filter((t) => t.state === 'passed').length ?? 0) +
       ' of ' +
       String(speed?.length ?? 0) +
-      (measured ? '' : ' (hold, run bun run speed on this clean revision)'),
+      (measured ? '' : ' (hold, run pnpm speed on this clean revision)'),
   )
   say('V1 originals proven ' + standings.filter((s) => s.state === 'proven').length + ' of ' + standings.length)
   say('V1 roadmap ' + active.length + ', distinct dependencies ' + dependencies.length + ', on hold ' + blocked.length)

@@ -41,7 +41,7 @@ it('T20 gives the measured limit of PDF editing wherever its limits are listed [
 
 it('T20 marks the two preview packages in their npm description, and calls no package a beta [cap:WORK-H4]', () => {
   const script = "import { about } from './packaging/about.ts'; console.log(JSON.stringify({ about }))"
-  const { status, stdout } = spawnSync(process.execPath, ['--no-env-file', '--no-install', '-e', script], {
+  const { status, stdout } = spawnSync(process.execPath, ['-e', script], {
     cwd: root,
     encoding: 'utf8',
   })

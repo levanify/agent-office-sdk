@@ -20,7 +20,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
       .update(guide.replaceAll(new RegExp(`(office-[a-z]+-)${RegExp.escape(version)}`, 'g'), '$10.1.0'))
       .digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
-  ).toBe('e9402ebf0439e20bb129d6740f0e491fe65c7d755ca351c0886f2d1b744a6d0c')
+  ).toBe('c63ffed3b6d59e3b5c36c028e5c659c75c53374c0a678d08c2861ebbcce626cc')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))
   try {
     const files = filesInGuide(guide)
@@ -35,7 +35,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
       join(folder, 'node_modules/@agent-access/client'),
       'dir',
     )
-    const { stdout } = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', 'first-file.ts'], {
+    const { stdout } = await promisify(execFile)(process.execPath, ['first-file.ts'], {
       cwd: folder,
       env: { HOME: folder, PATH: dirname(process.execPath), HOST_APP_SECRET: secret },
       timeout: 30000,

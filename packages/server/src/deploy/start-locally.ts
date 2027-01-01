@@ -22,7 +22,7 @@ To keep what is in it, start the state of the code that made it. Git shows when 
 If nothing in it matters, begin again with an empty one. This deletes every local file:
   docker compose down --volumes
   rm -r ${localFolder()}files
-  bun run start`
+  pnpm start`
 export const startLocally = Effect.fn('startLocally')(function* ({
   port = 4100,
   ...options

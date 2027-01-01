@@ -15,12 +15,12 @@ it('M08 shares one copy of the libraries between places, and makes a new one whe
   vi.stubEnv('FACTORY_PLACES', join(folder, 'places'))
   try {
     for (const name of ['one', 'two']) {
-      await mkdir(join(repository, 'node_modules/.bun', name), { recursive: true })
-      await writeFile(join(repository, 'node_modules/.bun', name, 'index.js'), name)
+      await mkdir(join(repository, 'node_modules/.pnpm', name), { recursive: true })
+      await writeFile(join(repository, 'node_modules/.pnpm', name, 'index.js'), name)
     }
     await mkdir(join(repository, 'packages'))
     await writeFile(join(repository, 'packages/kept.txt'), 'kept')
-    await writeFile(join(repository, 'bun.lock'), '{}')
+    await writeFile(join(repository, 'pnpm-lock.yaml'), '{}')
     await writeFile(join(repository, '.gitignore'), 'node_modules\n')
     await git('init', '--quiet')
     await git('add', '-A')

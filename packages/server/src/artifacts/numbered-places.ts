@@ -81,7 +81,7 @@ const mostInFormula = 8_192
 function* cellsIn(formula: string, sheet: string): Iterable<string> {
   if (formula.length > mostInFormula) return
   const reference =
-    /(?<![\p{L}\p{N}_.\]$])(?:(?:'(?:[^']|'')+'|[\p{L}_][\p{L}\p{N}_.]*)!)?(?:\$?[a-z]{1,3}\$?\d{1,7}(?::\$?[a-z]{1,3}\$?\d{1,7})?|\$?[a-z]{1,3}:\$?[a-z]{1,3}|\$?\d{1,7}:\$?\d{1,7})(?![\p{L}\p{N}_(!.])/giu
+    /(?<![\p{L}\p{N}_.\]$])(?:(?:(?<!')'(?:[^']|'')+'|[\p{L}_][\p{L}\p{N}_.]*)!)?(?:\$?[a-z]{1,3}\$?\d{1,7}(?::\$?[a-z]{1,3}\$?\d{1,7})?|\$?[a-z]{1,3}:\$?[a-z]{1,3}|\$?\d{1,7}:\$?\d{1,7})(?![\p{L}\p{N}_(!.])/giu
   for (const [found] of formula.replaceAll(/"(?:[^"]|"")*"/g, '""').matchAll(reference))
     yield found.includes('!') ? found : sheet + found
 }

@@ -7,7 +7,7 @@ Somebody else repaired something. You have the report, the code with the repair 
 ## Run code only like this
 
 ```bash
-CLOSED bun packages/checks/factory/runtime/tests.ts packages/sheet/src/model
+CLOSED node packages/checks/factory/runtime/tests.ts packages/sheet/src/model
 ```
 
 ## What to look for

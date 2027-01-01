@@ -2796,7 +2796,7 @@
     "backup.sh": [
       "packages/checks/src/server/programs.test.ts: V10 writes a backup under the name that somebody gives, or under the time"
     ],
-    "bun run start": [
+    "pnpm start": [
       "packages/checks/src/server/bun-start.test.ts: V01 explains how to build an absent app before opening a database or reading trial data [cap:WORK-H4]",
       "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
     ],

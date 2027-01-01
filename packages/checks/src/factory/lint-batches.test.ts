@@ -8,18 +8,28 @@ import { ourRepository } from './small-repository.ts'
 it('M06 bounds the source batch and still reports cross-file mutability and early syntax violations', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-lint-batches-'))
   try {
-    for (const part of ['packages/checks/lint', 'packages/checks/run/lint.mjs', '.oxlintrc.json', 'package.json', 'tsconfig.base.json', 'tsconfig.json']) {
+    for (const part of [
+      'packages/checks/lint',
+      'packages/checks/run/lint.mjs',
+      '.oxlintrc.json',
+      'package.json',
+      'tsconfig.base.json',
+      'tsconfig.json',
+    ]) {
       await cp(join(ourRepository, part), join(folder, part), { recursive: true })
     }
     await symlink(join(ourRepository, 'node_modules'), join(folder, 'node_modules'))
-    for (const part of ['app', 'plugin', 'packages/sheet/src/model']) await mkdir(join(folder, part), { recursive: true })
+    for (const part of ['app', 'plugin', 'packages/sheet/src/model'])
+      await mkdir(join(folder, part), { recursive: true })
     await writeFile(join(folder, 'exceptions.json'), '[]')
     const model = join(folder, 'packages/sheet/src/model')
     await writeFile(join(model, 'first.ts'), '// forbidden\nexport const make = () => new Map<string, number>()\n')
-    for (let n = 0; n < 127; n++) await writeFile(join(model, 'middle-' + String(n) + '.ts'), 'export const value = 1\n')
+    for (let n = 0; n < 127; n++)
+      await writeFile(join(model, 'middle-' + String(n) + '.ts'), 'export const value = 1\n')
     await writeFile(join(model, 'tail.ts'), "import { make } from './first.ts'\nexport const cache = make()\n")
-    const result = await run(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/run/lint.mjs'], {
-      in: folder, env: { ...process.env, OFFICE_CHECK_PROFILE: '1' },
+    const result = await run(process.execPath, ['packages/checks/run/lint.mjs'], {
+      in: folder,
+      env: { ...process.env, OFFICE_CHECK_PROFILE: '1' },
     })
     expect(result.code).toBe(1)
     expect(result.out).toContain('first.ts:1 [no-comments]')

@@ -83,13 +83,12 @@ it('V01 packs every public module with declarations and dependency notices witho
     await workspace(folder)
     const bin = join(folder, 'bin')
     await mkdir(bin)
-    await symlink(process.execPath, join(bin, 'bun'))
+    await symlink(process.execPath, join(bin, 'node'))
     const env = { PATH: bin, TMPDIR: folder, HOME: folder }
-    const { stdout: out, stderr: errors } = await run(
-      process.execPath,
-      ['--no-env-file', '--no-install', 'packaging/packages.mjs'],
-      { cwd: folder, env },
-    )
+    const { stdout: out, stderr: errors } = await run(process.execPath, ['packaging/packages.mjs'], {
+      cwd: folder,
+      env,
+    })
     expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
     expect(out.trim()).toBe(`Packed ${names.length} packages into packaging/dist/archives`)
     for (const name of names) {
@@ -103,7 +102,7 @@ it('V01 packs every public module with declarations and dependency notices witho
           private: Schema.Boolean,
         }),
       )(JSON.parse(await entry('package.json')))
-      expect(card).toEqual({ name: '@office/' + name, engines: { bun: '1.5.0' }, private: true })
+      expect(card).toEqual({ name: '@office/' + name, engines: { node: '>=26' }, private: true })
       expect(await entry('dist/public.d.ts')).toContain('value: number')
       expect(await entry('dist/public.js')).toContain('42')
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Fixture library notice')

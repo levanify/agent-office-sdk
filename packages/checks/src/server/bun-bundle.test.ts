@@ -39,7 +39,7 @@ it('V01 exports and restores only the selected local server and tool images [cap
       { mode: 0o700 },
     )
     const bundle = (tag: string) =>
-      run(process.execPath, ['--no-env-file', '--no-install', 'packaging/bundle.mjs', '--tag', tag], {
+      run(process.execPath, ['packaging/bundle.mjs', '--tag', tag], {
         cwd,
         env: { PATH: cwd + ':/usr/bin:/bin', HOME: cwd },
         timeout: 10_000,
@@ -63,16 +63,12 @@ it('V01 exports and restores only the selected local server and tool images [cap
     expect(await readFile(join(cwd, name, 'images.tar'), 'utf8')).toBe(
       'office-server:trial-01 office-tools:trial-01 postgres:16\n',
     )
-    const invalid = spawnSync(
-      process.execPath,
-      ['--no-env-file', '--no-install', 'packaging/bundle.mjs', '--tag', '../elsewhere'],
-      {
-        cwd,
-        encoding: 'utf8',
-        env: { PATH: cwd + ':/usr/bin:/bin', HOME: cwd },
-        timeout: 10_000,
-      },
-    )
+    const invalid = spawnSync(process.execPath, ['packaging/bundle.mjs', '--tag', '../elsewhere'], {
+      cwd,
+      encoding: 'utf8',
+      env: { PATH: cwd + ':/usr/bin:/bin', HOME: cwd },
+      timeout: 10_000,
+    })
     expect(invalid.status).toBe(1)
     expect(invalid.stderr).toContain('Choose a valid local image tag')
     expect(await readFile(join(cwd, 'calls'), 'utf8')).toBe(calls)

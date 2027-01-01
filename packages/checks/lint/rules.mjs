@@ -770,23 +770,8 @@ export const rules = [
     visit: (n, { file }) => {
       const at = find(file)
       if (!at || at.loose || isTest(file)) return
-      if (ts.isElementAccessExpression(n) && isText(n.argumentExpression) && n.argumentExpression.text === 'Bun')
-        return 'Use the direct Bun capability at its host boundary'
-      if (ts.isIdentifier(n) && n.text === 'Bun') {
-        const parent = n.parent
-        const capability =
-          ts.isPropertyAccessExpression(parent) && parent.expression === n
-            ? parent.name.text
-            : ts.isQualifiedName(parent) && parent.left === n
-              ? parent.right.text
-              : undefined
-        if (!capability) return 'Use a named Bun capability at its host boundary. Do not alias the runtime'
-        if (
-          !file.startsWith('packages/server/src/deploy/') ||
-          !['file', 'build', 'gc', 'resolveSync'].includes(capability)
-        )
-          return 'Bun file, worker and server effects belong in server/deploy'
-      }
+      if ((ts.isIdentifier(n) || isText(n)) && n.text === 'Bun')
+        return 'This project runs on Node. Take what the host gives from a node: module, in server/deploy'
       const what = importedFrom(n),
         doors = [
           [

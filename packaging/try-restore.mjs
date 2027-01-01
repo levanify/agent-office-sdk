@@ -10,7 +10,7 @@ import { tried } from './tried.mjs'
 const [archive] = process.argv.slice(2)
 if (archive === undefined) {
   process.stderr.write(
-    `Give the archive that bundle.mjs made:\n  bun --no-env-file --no-install packaging/try-restore.mjs packaging/dist/office-${version}-arm64.tar.gz\n`,
+    `Give the archive that bundle.mjs made:\n  node packaging/try-restore.mjs packaging/dist/office-${version}-arm64.tar.gz\n`,
   )
   process.exit(2)
 }

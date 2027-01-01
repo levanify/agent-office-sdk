@@ -69,11 +69,9 @@ try {
     saved = await changes(its.overHttp, its, id, kinds.document.edits)
   check('a document is made and changed', saved.status === 'done', saved)
   await isWell(its, id, 'at first')
-  const whole = await run(
-    process.execPath,
-    ['--no-env-file', '--no-install', fileURLToPath(new URL('./try.mjs', import.meta.url)), address],
-    { HOST_APP_SECRET: secret },
-  )
+  const whole = await run(process.execPath, [fileURLToPath(new URL('./try.mjs', import.meta.url)), address], {
+    HOST_APP_SECRET: secret,
+  })
   check(`every kind of file works: ${/\d+ good, \d+ bad/.exec(whole.text)?.[0]}`, whole.isGood, whole.text)
   const server = await must('docker', 'compose', 'ps', '--quiet', 'server')
   await must('docker', 'compose', 'stop', '--timeout', '30', 'server')

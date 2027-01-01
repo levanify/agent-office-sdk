@@ -1,12 +1,12 @@
-import { execFile, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { promisify } from 'node:util'
 import { actionClient, isRefusal, type ActionName, type OfficeActionClient } from '@office/core'
 import { Schema } from 'effect'
+import { installCore } from './npm.ts'
 import type { Caller } from './test-office.ts'
 
 const consumer = `import { actionClient, type ActionName, type OfficeActionClient } from '@office/core'
@@ -33,55 +33,12 @@ export async function withInstalledClient<T>(
   check: (connect: (who: Caller) => OfficeActionClient) => Promise<T>,
 ): Promise<T> {
   const cwd = await mkdtemp(join(tmpdir(), 'office-client-'))
-  const env = { HOME: cwd, PATH: dirname(process.execPath), BUN_INSTALL_CACHE_DIR: join(cwd, 'cache') }
-  const run = async (folder: string, ...args: readonly string[]) =>
-    promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, env })
+  const env = { HOME: cwd, PATH: dirname(process.execPath) }
   try {
-    const core = join(import.meta.dirname, '../../../core')
-    const dependency = await realpath(join(core, 'node_modules/effect'))
-    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String }) }))(
-      JSON.parse(await readFile(join(core, 'package.json'), 'utf8')),
-    )
-    Schema.decodeUnknownSync(
-      Schema.Struct({ name: Schema.Literal('effect'), version: Schema.Literal(pin.dependencies.effect) }),
-    )(JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8')))
-    for (const [folder, archive] of [
-      [core, 'core.tgz'],
-      [dependency, 'effect.tgz'],
-    ] as const) {
-      await run(folder, 'pm', 'pack', '--ignore-scripts', '--filename', join(cwd, archive))
-    }
-    const effect = 'file:./effect.tgz'
-    await writeFile(
-      join(cwd, 'package.json'),
-      JSON.stringify({
-        private: true,
-        type: 'module',
-        dependencies: { '@office/core': 'file:./core.tgz', effect },
-        overrides: { effect },
-      }),
-    )
-    await run(cwd, 'install', '--offline', '--ignore-scripts')
-    await writeFile(join(cwd, 'consumer.ts'), consumer)
+    await installCore(cwd, consumer)
     await writeFile(join(cwd, 'run.mjs'), bridge)
-    await writeFile(
-      join(cwd, 'tsconfig.json'),
-      JSON.stringify({
-        compilerOptions: {
-          strict: true,
-          noEmit: true,
-          module: 'esnext',
-          target: 'esnext',
-          moduleResolution: 'bundler',
-          allowImportingTsExtensions: true,
-          skipLibCheck: true,
-        },
-        files: ['consumer.ts'],
-      }),
-    )
-    await run(cwd, '--no-install', 'check', '--no-script', '--all', '--threads=1')
     async function execute(who: Caller, name: ActionName, input: Readonly<Record<string, unknown>>) {
-      const child = spawn(process.execPath, ['--no-env-file', '--no-install', 'run.mjs'], { cwd, env, timeout: 30_000 })
+      const child = spawn(process.execPath, ['run.mjs'], { cwd, env, timeout: 30_000 })
       const stopped = once(child, 'close')
       const output = createInterface({ input: child.stdout })
       try {

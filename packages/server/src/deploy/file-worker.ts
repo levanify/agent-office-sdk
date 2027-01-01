@@ -36,7 +36,7 @@ workFor((report) =>
       ),
       painter = yield* picturePainter(fontFolder)
     const defaults = new Workbench(registryOf(office), painter, report, () => {
-      Bun.gc(true)
+      globalThis.gc?.()
     })
     const pdfBench = Effect.gen(function* () {
       const fonts = yield* onDisk(() => loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']))

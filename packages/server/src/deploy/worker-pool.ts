@@ -4,11 +4,9 @@ import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
-import { asItCame } from '../store/db/trouble.ts'
 import { secondsFor, usualMegabytes } from './worker-memory.ts'
 import { socketsFor } from './worker-sockets.ts'
 import { workerRuntime } from './worker-runtime.ts'
-import { workerEntry, type WorkerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
 
 export interface PoolOptions {
@@ -106,6 +104,7 @@ class Hand {
   }
   stop(by: 'closing'): Effect.Effect<void> {
     return Effect.suspend(() => {
+      this.#worker.ref()
       this.#kill(by)
       return Deferred.await(this.#exited)
     })
@@ -175,7 +174,6 @@ export class WorkerPool implements Workshop {
   readonly #line: FairLine
   #isClosed = false
   #nextSocket = 0
-  #entry: Effect.Effect<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { megabytes = usualMegabytes, seconds = secondsFor(megabytes), secondsToStart = 30, report } = options
     const sockets = socketsFor(options.workers ?? limits.atOnce.workers, options.sockets)
@@ -212,9 +210,8 @@ export class WorkerPool implements Workshop {
   ): Effect.Effect<Tasks[K]['gives'] | Refusal> {
     return Effect.gen({ self: this }, function* () {
       const { seconds, secondsToStart, megabytes, report } = this.#limits
-      const { file } = yield* this.#entryHere()
       if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-      const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
+      const hand = which === 'first' ? this.#pick(paper) : this.#newHand()
       if (hand === undefined) return yield* Effect.die(new Error('No isolated worker available for this turn'))
       const { didWork } = hand
       this.#busy.add(hand)
@@ -255,11 +252,6 @@ export class WorkerPool implements Workshop {
       }
     })
   }
-  #entryHere(): Effect.Effect<WorkerEntry> {
-    const { entry, sockets } = this.#options
-    if (sockets !== undefined) return Effect.succeed({ file: entry })
-    return Effect.flatMap(Effect.cached(asItCame(workerEntry(entry))), (once) => (this.#entry ??= once))
-  }
   readonly close = (): Effect.Effect<void> =>
     Effect.gen({ self: this }, function* () {
       this.#isClosed = true
@@ -268,9 +260,8 @@ export class WorkerPool implements Workshop {
         concurrency: 'unbounded',
         discard: true,
       })
-      if (this.#entry !== undefined) yield* (yield* this.#entry).remove ?? Effect.void
     })
-  #pick(paper: string, entry: URL): Hand | undefined {
+  #pick(paper: string): Hand | undefined {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone),
       at = Math.max(
         0,
@@ -278,16 +269,16 @@ export class WorkerPool implements Workshop {
       ),
       [hand] = ready.splice(at, 1)
     this.#idle.push(...ready)
-    return hand ?? this.#newHand(entry)
+    return hand ?? this.#newHand()
   }
-  #newHand(entry: URL): Hand | undefined {
+  #newHand(): Hand | undefined {
     const sockets = this.#options.sockets,
       used = new Set([...this.#busy, ...this.#idle].filter((h) => !h.isGone).map((h) => h.socket))
-    if (sockets === undefined) return new Hand({ ...this.#options, entry }, this.#limits, undefined)
+    if (sockets === undefined) return new Hand(this.#options, this.#limits, undefined)
     for (let attempt = 0; attempt < sockets.length; attempt++) {
       const socket = sockets[this.#nextSocket]
       this.#nextSocket = (this.#nextSocket + 1) % sockets.length
-      if (socket !== undefined && !used.has(socket)) return new Hand({ ...this.#options, entry }, this.#limits, socket)
+      if (socket !== undefined && !used.has(socket)) return new Hand(this.#options, this.#limits, socket)
     }
     return undefined
   }

@@ -7,7 +7,7 @@ import { compareSheets } from './compare-sheets.mjs'
 import { busy, framesJudged, gapsInSteps, load } from './frames-judged.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
-// bun --no-env-file --no-install packages/checks/run/sheet-editor-speed.mjs scroll|rest|letters|opening|slower
+// node packages/checks/run/sheet-editor-speed.mjs scroll|rest|letters|opening|slower
 // It ends with 2 when the computer was too busy to decide, which is not a pass.
 const asked = process.argv[2],
   pause = (ms) => new Promise((go) => setTimeout(go, ms)),

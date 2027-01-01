@@ -46,7 +46,7 @@ export const protectedPlaces: readonly Protected[] = [
     judges: true,
     paths: [
       /(^|\/)package\.json$/,
-      /(^|\/)(bun\.lockb?|bunfig\.toml|pnpm-(lock|workspace)\.yaml)$/,
+      /(^|\/)(bun\.lockb?|bunfig\.toml|pnpm-(lock|workspace)\.yaml|\.node-version)$/,
       /(^|\/)(node_modules|\.npmrc|\.pnpmfile\.cjs)(\/|$)/,
     ],
   },

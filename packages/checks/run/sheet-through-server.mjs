@@ -11,7 +11,7 @@ import { chromium } from 'playwright-core'
 import { builtPage } from '../src/beside-chat/built-pages.ts'
 import { makeExampleModel } from './example-files.mjs'
 
-// bun --no-env-file --no-install packages/checks/run/sheet-through-server.mjs [folder for pictures]
+// node packages/checks/run/sheet-through-server.mjs [folder for pictures]
 // With ONLY='E12 N12' in the environment, only the scenarios whose names begin so.
 // The way of docs/guide/run-it.md, "Without our container": our app built, a Postgres of its own, app/src/server/serve.ts as a program, and two people whom an application signs in, in two Chrome windows.
 const [pictures] = process.argv.slice(2),

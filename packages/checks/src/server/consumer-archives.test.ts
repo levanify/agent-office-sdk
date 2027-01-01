@@ -1,10 +1,9 @@
-import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { promisify } from 'node:util'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { Schema } from 'effect'
+import { npm } from './npm.ts'
 import { version } from './release-version.ts'
 
 it('C09 resolves indirect SDK archives from the guide in a standalone Bun project [cap:WORK-H4]', async () => {
@@ -15,11 +14,9 @@ it('C09 resolves indirect SDK archives from the guide in a standalone Bun projec
   try {
     await writeFile(join(folder, 'package.json'), manifest)
     const projectValue = async (name: string) => {
-      const { stdout } = await promisify(execFile)(process.execPath, ['pm', 'pkg', 'get', name], {
-        cwd: folder,
-        env: { HOME: folder, PATH: dirname(process.execPath) },
-      })
-      return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.String))(JSON.parse(stdout))
+      return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.String))(
+        JSON.parse(await npm(folder, folder, 'pkg', 'get', name)),
+      )
     }
     const dependencies = await projectValue('dependencies'),
       overrides = await projectValue('overrides')
@@ -27,7 +24,7 @@ it('C09 resolves indirect SDK archives from the guide in a standalone Bun projec
       expect(dependencies['@office/' + name]).toBe('file:archives/office-' + name + `-${version}.tgz`)
     for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'])
       expect(overrides['@office/' + name]).toBe('file:archives/office-' + name + `-${version}.tgz`)
-    expect(await projectValue('engines')).toEqual({ bun: '1.5.0' })
+    expect(await projectValue('engines')).toEqual({ node: '>=26' })
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

@@ -2,29 +2,36 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { element, elementsOf, readXml, writeXml, type Element } from '@office/ooxml'
 import { run, type Ran } from '../closed/programs.ts'
 import { InvalidRun, nativeResults } from './junit.ts'
 import { problemsIn, type Problem } from './problems.ts'
 
+export const testTools = ['tests.config.ts', 'reporter.ts'] as const
+const ownTools = fileURLToPath(new URL('../closed/run', import.meta.url))
+interface Options {
+  readonly sharesModules?: boolean
+  readonly tools?: string
+}
 export function argumentsFor(
   files: readonly string[],
   workers: number,
   output: string,
-  sharesModules = false,
+  { sharesModules = false, tools = ownTools }: Options = {},
 ): readonly string[] {
   if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6)
     throw new InvalidRun('Choose test files and one to six workers')
   return [
-    'test',
-    '--no-env-file',
-    '--no-install',
+    'node_modules/vitest/vitest.mjs',
+    'run',
+    '--config=' + join(tools, 'tests.config.ts'),
     sharesModules ? '--no-isolate' : '--isolate',
-    '--parallel=' + String(Math.min(files.length, workers)),
-    '--timeout=30000',
-    '--reporter=junit',
-    '--reporter-outfile=' + output,
-    ...files.map((file) => './' + file),
+    '--maxWorkers=' + String(Math.min(files.length, workers)),
+    '--reporter=default',
+    '--reporter=' + join(tools, 'reporter.ts'),
+    '--outputFile=' + output,
+    ...files,
   ]
 }
 
@@ -35,7 +42,6 @@ const alone = new Set([
   'packages/checks/src/beside-chat/forty-files.test.ts',
   'packages/checks/src/server/large-files.test.ts',
   'packages/checks/src/server/five-browsers.test.ts',
-  'packages/checks/src/server/bun-executable.test.ts',
   'packages/draw/src/charts/kept-in-newer-kinds.test.ts',
   'packages/sheet/src/changing/large-model-repairs.test.ts',
 ])
@@ -156,10 +162,15 @@ export async function execute(
         const output = join(folder, String(total.groups++) + '.xml')
         const seconds = Math.floor((deadline - performance.now()) / 1000)
         if (seconds <= 0) throw new InvalidRun('Test process timed out')
-        const result = await run(process.execPath, argumentsFor(group, 1, output, kind === 'engine'), {
-          in: root,
-          minutes: seconds / 60,
-        })
+        const result = await run(
+          process.execPath,
+          argumentsFor(group, 1, output, { sharesModules: kind === 'engine' }),
+          {
+            in: root,
+            env: { ...process.env, NODE_COMPILE_CACHE: join(folder, 'compiled') },
+            minutes: seconds / 60,
+          },
+        )
         if (shows) process.stdout.write(result.out)
         const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
         let report

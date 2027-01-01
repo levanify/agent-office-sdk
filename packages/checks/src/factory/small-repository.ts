@@ -16,7 +16,7 @@ console.log(found.join('\\n'))
 process.exitCode = found.length > 0 ? 1 : 0
 `
 const types = `import { spawnSync } from 'node:child_process'
-process.exitCode = spawnSync(process.execPath, ['--no-env-file','--no-install','check','--no-script','--all','--no-pretty','--threads=1','-p','tsconfig.json'], { stdio: 'inherit' }).status ?? 1
+process.exitCode = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc','--pretty','false','-p','tsconfig.json'], { stdio: 'inherit' }).status ?? 1
 `
 export const smallFiles: Readonly<Record<string, string>> = {
   'package.json': '{ "name": "small", "type": "module" }\n',
@@ -66,7 +66,7 @@ export class SmallRepository {
   }
   static async make(): Promise<SmallRepository> {
     const made = new SmallRepository(await realpath(await mkdtemp(join(tmpdir(), 'small-repository-'))))
-    await cp(join(ourRepository, 'bun.lock'), join(made.folder, 'bun.lock'))
+    await cp(join(ourRepository, 'pnpm-lock.yaml'), join(made.folder, 'pnpm-lock.yaml'))
     await symlink(join(ourRepository, 'node_modules'), join(made.folder, 'node_modules'))
     await writeFile(join(made.folder, '.git-exclude'), 'node_modules\n.git-exclude\n')
     await put(made.folder, smallFiles)

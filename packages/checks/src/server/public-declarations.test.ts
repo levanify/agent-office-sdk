@@ -32,7 +32,7 @@ it('V01 emits declarations for all ten public SDK entries under strict types [ca
     )
     const { stdout, stderr } = await promisify(execFile)(
       process.execPath,
-      ['--no-env-file', '--no-install', 'node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'],
+      ['node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'],
       { cwd: root, env: { GOMAXPROCS: '2' } },
     )
     expect(stderr).toBe('')

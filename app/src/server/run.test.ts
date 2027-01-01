@@ -8,7 +8,7 @@ const endOf = async (close: string) => {
     untilStopped(${close})
     setInterval(() => undefined, 1000)
     process.stdout.write('ready')`
-  const its = spawn(process.execPath, ['--no-env-file', '--no-install', '-e', program], { cwd: import.meta.dirname })
+  const its = spawn(process.execPath, ['-e', program], { cwd: import.meta.dirname })
   const ended: Promise<readonly unknown[]> = once(its, 'exit')
   let told = ''
   its.stderr.on('data', (piece: Buffer) => {

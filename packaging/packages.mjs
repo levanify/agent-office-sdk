@@ -102,7 +102,7 @@ function card(name, { exports, dependencies }) {
     private: true,
     license: 'MIT',
     type: 'module',
-    engines: { bun: '1.5.0' },
+    engines: { node: '>=26' },
     exports: {
       ...Object.fromEntries(Object.entries(exports).map(([entry, path]) => [entry, entryOf(path)])),
       './package.json': './package.json',
@@ -181,7 +181,7 @@ process.once('exit', () => {
 })
 await stopAtStrangers(root, config)
 if (!(await exists(join(root, 'app/dist/in-chat.html'))))
-  throw new Error('The app is not built yet. Run bun --bun run --filter @office/app build first')
+  throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
 await mkdir(join(out, 'archives'), { recursive: true })
 await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))

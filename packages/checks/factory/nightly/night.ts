@@ -137,7 +137,7 @@ export function reportsOf(
       .map(({ step, why }) =>
         fromRun(
           day,
-          `Nightly step ${step.name}: bun ${commandOn(day, step).join(' ')}`,
+          `Nightly step ${step.name}: node ${commandOn(day, step).join(' ')}`,
           step.does,
           why === '' ? 'It failed and said nothing' : why,
         ),
@@ -195,7 +195,7 @@ export function inShort(
     ...slower.map((w) => `- ${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`),
     '',
     reports.length === 0 ? 'Nothing to repair.' : 'Reports to repair:',
-    ...reports.map((path) => `- bun run repair ${path}`),
+    ...reports.map((path) => `- pnpm repair ${path}`),
     '',
   ].join('\n')
 }

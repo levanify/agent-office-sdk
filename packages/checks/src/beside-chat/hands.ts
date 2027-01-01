@@ -5,7 +5,7 @@ import { listIn, type Caller } from '../server/test-office.ts'
 
 const Any = Schema.Record(Schema.String, Schema.Unknown)
 export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 20): Promise<void> {
-  await expect.poll(read, { timeout: seconds * 1_000, interval: 60 }).toEqual(expected)
+  await expect.poll(() => read(), { timeout: seconds * 1_000, interval: 60 }).toEqual(expected)
 }
 export const cellsOf = async (who: Caller, id: string, place: string): Promise<readonly unknown[]> =>
   listIn(await who.read(id, { place }), 'cells', Schema.Array(Any)).map((row) =>

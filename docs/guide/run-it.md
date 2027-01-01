@@ -6,17 +6,17 @@ There are two ways. To work on the code, start it from this repository. For ever
 
 ## From this repository
 
-You need Bun 1.5.0 and Docker. Docker runs the database. `bun --version` shows which Bun you have. With an older one the server may not start and says nothing about it: this happened with 1.3.14.
+You need Node 26 or newer, pnpm 10.11.1 and Docker. Docker runs the database. `node --version` shows which Node you have.
 
 ```sh
-bun install --frozen-lockfile
-bun --bun run --filter @office/app build
-bun run start
+pnpm install --frozen-lockfile
+pnpm --filter @office/app build
+pnpm start
 ```
 
 The last command prints an owner key. Open http://localhost:4100 and sign in with it. The key is made once and kept in `.local/files/owner-key`, and every start prints it. You are then the only person on this server. For more people, see [who your people are](#who-your-people-are).
 
-The server listens on http://localhost:4100. To use another port, start it with `PORT=4200 bun run start`.
+The server listens on http://localhost:4100. To use another port, start it with `PORT=4200 pnpm start`.
 
 ### If it says that your database is of another state
 
@@ -28,7 +28,7 @@ The database on your computer remembers which steps it was made with. If such a 
   ```sh
   docker compose down --volumes
   rm -r .local/files
-  bun run start
+  pnpm start
   ```
 
 ## With the container
@@ -36,10 +36,10 @@ The database on your computer remembers which steps it was made with. If such a 
 ### Make the image
 
 ```sh
-bun --bun run --filter @office/app build
-bun --no-env-file --no-install packaging/packages.mjs
-bun --no-env-file --no-install packaging/image.mjs
-bun --no-env-file --no-install packaging/bundle.mjs
+pnpm --filter @office/app build
+node packaging/packages.mjs
+node packaging/image.mjs
+node packaging/bundle.mjs
 ```
 
 You need [Rust](https://rustup.rs) for this, and nothing else beside what is named above. `packages.mjs` builds the calculation engine and the packages, and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.5.0` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.5.0`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
@@ -47,9 +47,9 @@ You need [Rust](https://rustup.rs) for this, and nothing else beside what is nam
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
 ```
-docker pull --platform linux/amd64 oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
+docker pull --platform linux/amd64 node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 docker pull --platform linux/amd64 postgres:16
-bun --no-env-file --no-install packaging/image.mjs --platform linux/amd64
+node packaging/image.mjs --platform linux/amd64
 ```
 
 We have not tried the amd64 image yet.
@@ -162,7 +162,7 @@ It is off unless you turn it on:
 | --- | --- |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
 
-With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `bun run start` and with the server [as a program](#without-our-container).
+With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `pnpm start` and with the server [as a program](#without-our-container).
 
 ### The calculation engine
 
@@ -170,11 +170,11 @@ Workbooks with 1,000 formulas or more are calculated on the server by an engine 
 
 If a workbook gives you trouble, write `OFFICE_RUST_ENGINE=off` in `.env` and start the server again. Then the usual engine calculates everything. Your files stay as they are. Please [tell us](https://github.com/levanify/agent-office-sdk/issues) what happened. When the server starts, it says which engine it uses.
 
-If you start the server from this repository, build the engine once with `bun --no-env-file --no-install packaging/engine.mjs`. It needs [Rust](https://rustup.rs). Without it, the server uses the usual engine.
+If you start the server from this repository, build the engine once with `node packaging/engine.mjs`. It needs [Rust](https://rustup.rs). Without it, the server uses the usual engine.
 
 ### Without our container
 
-You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `bun --no-env-file --no-install app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
+You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `node app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
 
 The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. It makes only what is missing, so a second start, or two at once, do no harm.
 
@@ -223,10 +223,10 @@ If you start the server from your own program, give `startServer` a bucket as `f
 This makes two organisations and some files, and tries everything from outside. Use it on a server that is still empty, because the files stay. It needs a server with `HOST_APP_SECRET`, and signs invented people in with it:
 
 ```sh
-HOST_APP_SECRET=the-secret-of-the-server bun --no-env-file --no-install tools/try.mjs http://localhost:4100
+HOST_APP_SECRET=the-secret-of-the-server node tools/try.mjs http://localhost:4100
 ```
 
-With another kind of server, set `TRY_KEY` to the key of an agent instead. Then it does everything except the tries of a second organisation, and says so. The last line says how many checks were good. The tool needs Bun 1.5.0 on the computer where you run it.
+With another kind of server, set `TRY_KEY` to the key of an agent instead. Then it does everything except the tries of a second organisation, and says so. The last line says how many checks were good. The tool needs Node 26 or newer on the computer where you run it.
 
 ## Update
 
@@ -249,7 +249,7 @@ If the new version does not work for you, go back without a backup, and nothing 
 
 The old version reads and edits the files as the new one has left them. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost. A part of the app that only the new version has is gone until you update again. After that, update as before: run `./start.sh` in the new folder.
 
-This works for **one version back**, the one that ran right before. We have a drill for it, `bun --no-env-file --no-install packaging/going-back.mjs`: the old version makes files, the new one edits them and makes more, the old one reads every state of all of them, edits and undoes, and then the new one does the same. To go back further, or if the old version does not start, restore the backup. Then the work since the backup is lost.
+This works for **one version back**, the one that ran right before. We have a drill for it, `node packaging/going-back.mjs`: the old version makes files, the new one edits them and makes more, the old one reads every state of all of them, edits and undoes, and then the new one does the same. To go back further, or if the old version does not start, restore the backup. Then the work since the backup is lost.
 
 ## The record of what was taken away
 
@@ -316,7 +316,7 @@ Try a restore on another computer before you need one.
 
 ### Without our container
 
-Use `bun --no-env-file --no-install app/src/server/backup.ts <new folder>` and `bun --no-env-file --no-install app/src/server/restore.ts <folder>` with the same `OFFICE_` settings as for the server. They need `pg_dump` and `pg_restore` of Postgres 16, and the owner of the database needs the right `CREATEDB`. Stop the server yourself before a restore.
+Use `node app/src/server/backup.ts <new folder>` and `node app/src/server/restore.ts <folder>` with the same `OFFICE_` settings as for the server. They need `pg_dump` and `pg_restore` of Postgres 16, and the owner of the database needs the right `CREATEDB`. Stop the server yourself before a restore.
 
 ## Move an organisation here, or away
 
@@ -340,7 +340,7 @@ Do this in the folder with `compose.yaml`, on the old server and on the new one:
 ```sh
 mkdir -p move
 sudo chown 1000 move
-alias move='docker compose run --rm --no-deps --volume "$PWD/move:/move" server bun --no-env-file --no-install server/move.js'
+alias move='docker compose run --rm --no-deps --volume "$PWD/move:/move" server node server/move.js'
 move
 ```
 
@@ -348,7 +348,7 @@ The server runs as user 1000, and the second line lets it write into the folder 
 
 In a command, `/move` is the folder `move` as the server sees it. Type it exactly like that.
 
-Without the container, set the same `OFFICE_` settings as for the server and use `bun --no-env-file --no-install app/src/server/move.ts` in place of `move`, with the path of any folder in place of `/move`. If you work from this repository with `bun run start`, no settings are needed.
+Without the container, set the same `OFFICE_` settings as for the server and use `node app/src/server/move.ts` in place of `move`, with the path of any folder in place of `/move`. If you work from this repository with `pnpm start`, no settings are needed.
 
 ### The steps
 
@@ -439,9 +439,9 @@ OFFICE_LICENCE_FILE=/settings/licence.txt
 This part is for the company that sells the software. Make the keys once, in a folder outside every repository:
 
 ```sh
-bun --no-env-file --no-install packaging/licence.mjs pair ~/office-licence-keys
-bun --no-env-file --no-install packaging/image.mjs --licence-key ~/office-licence-keys/public.pem
-bun --no-env-file --no-install packaging/licence.mjs sign acme.licence --key ~/office-licence-keys/private.pem --customer "Acme Ltd" --last-day 2027-12-31
+node packaging/licence.mjs pair ~/office-licence-keys
+node packaging/image.mjs --licence-key ~/office-licence-keys/public.pem
+node packaging/licence.mjs sign acme.licence --key ~/office-licence-keys/private.pem --customer "Acme Ltd" --last-day 2027-12-31
 ```
 
 Whoever has `private.pem` can make licences. If it is lost, every customer needs a new image.

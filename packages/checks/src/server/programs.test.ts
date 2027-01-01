@@ -35,7 +35,7 @@ describe('the programs that a customer runs', () => {
   const program = (name: string, args: readonly string[] = [], more: Run['env'] = {}): Promise<Said> => {
     const owner = new URL(place.database.owner)
     owner.password = ''
-    return runs(process.execPath, ['--no-env-file', '--no-install', `app/src/server/${name}.ts`, ...args], {
+    return runs(process.execPath, [`app/src/server/${name}.ts`, ...args], {
       env: {
         PATH: `${folder}:${path}`,
         OFFICE_DATABASE: owner.href,
@@ -112,16 +112,15 @@ describe('the programs that a customer runs', () => {
     await script(join(without, 'docker'), 'echo "Cannot connect to the Docker daemon" >&2', 'exit 1')
     for (const starts of ['startLocally({})', 'startLocalDatabase()'])
       expect(
-        await runs(
-          process.execPath,
-          ['--no-env-file', '--no-install', '-e', `(await import("@office/server")).${starts}`],
-          { cwd: join(root, 'packages/checks'), env: { PATH: `${without}:${path}` } },
-        ),
+        await runs(process.execPath, ['-e', `(await import("@office/server")).${starts}`], {
+          cwd: join(root, 'packages/checks'),
+          env: { PATH: `${without}:${path}` },
+        }),
       ).toMatchObject({ code: 1, wrong: saying('Docker has to be installed and running') })
   }, 60_000)
   it('V03 signs a licence that a server with the public key accepts, and never writes over a key', async () => {
     const licence = (...args: readonly string[]): Promise<Said> =>
-        runs(process.execPath, ['--no-env-file', '--no-install', 'packaging/licence.mjs', ...args]),
+        runs(process.execPath, ['packaging/licence.mjs', ...args]),
       keys = join(folder, 'keys'),
       file = join(folder, 'acme.licence')
     expect(await licence('pair', keys)).toMatchObject({ code: 0, wrong: '' })

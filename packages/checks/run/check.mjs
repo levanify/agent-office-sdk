@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,11 +9,13 @@ const root = fileURLToPath(new URL('../../../', import.meta.url)),
   isSerial = process.env.OFFICE_CHECK_SERIAL === '1',
   lanes = isSerial ? 1 : Math.max(2, Math.floor(availableParallelism() / 2))
 // The scripts `lint` and `typecheck` come in as words, so that package.json says what `check` runs.
+const { scripts } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 const steps = [
   ...process.argv
     .slice(2)
     .filter((word) => !word.startsWith('--'))
-    .map((words) => [words.split(' ').at(-1), ...words.split(' ').slice(1)]),
+    .map((words) => words.split(' ').at(-1))
+    .map((name) => [name, ...scripts[name].replace(/^node /, '').split(' ')]),
   ['rules', 'packages/checks/run/rules.mjs'],
   ['format', 'packages/checks/run/format.mjs'],
   ['known gaps', 'packages/checks/run/capabilities.mjs'],
@@ -26,7 +28,7 @@ const run = ([name, ...args]) =>
   new Promise((done) => {
     const from = performance.now(),
       env = name === 'lint' ? { ...process.env, GOMEMLIMIT: process.env.GOMEMLIMIT ?? '1536MiB' } : process.env
-    const child = spawn(process.execPath, ['--no-env-file', '--no-install', ...args], { cwd: root, env })
+    const child = spawn(process.execPath, args, { cwd: root, env })
     let out = ''
     const keep = (part) => {
       out += part

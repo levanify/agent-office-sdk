@@ -1634,7 +1634,7 @@
     },
     {
       "path": "packages/server/src/deploy/worker-runtime.ts",
-      "digest": "41fba9f172a609bff6e7d8e60a70289c4d44f2c94f2ea905a8628937462a738a",
+      "digest": "450c8d99fa8c6d1cf42116c757bffe259db3c879df81de43d9ba761d3ad88e81",
       "reason": "large-models"
     },
     {
@@ -1689,7 +1689,7 @@
     },
     {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "3f2edad050b8a2265a18ba1502198cbc5283fce204749199a31db52901c945b6",
+      "digest": "f3e6d2840927a1201649bff1d23cfc345e42255b4d3a330d2d5c1ba424ea5021",
       "reason": "product"
     },
     {
@@ -1859,7 +1859,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/formula-tokens.ts",
-      "digest": "fd18aea45fed3829146306198522a7855d539d2784208c9a92544449f5ba923d",
+      "digest": "dcbf7d8b133da81c6a08e18812c2a158e4dcb2b0188de6bddac299950bbc4b06",
       "reason": "large-models"
     },
     {

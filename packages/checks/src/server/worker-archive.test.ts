@@ -56,7 +56,7 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
     )
     for (const file of ['worker-process', 'unrelated'])
       await writeFile(join(deploy, file + '.ts'), 'export const value=1')
-    const args = ['--no-env-file', '--no-install', 'packaging/packages.mjs']
+    const args = ['packaging/packages.mjs']
     await run(process.execPath, args, { cwd: folder })
     const archive = join(folder, `packaging/dist/archives/office-server-${version}.tgz`)
     const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')

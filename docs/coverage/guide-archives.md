@@ -185,3 +185,31 @@ adbc7ba7235fe4e0f353d69e2394d942a88507daebe7ab2c598b8016902cc239  office-sheet-0
 ```
 
 One change of `@office/server` came after these archives were built. When the same new workspace is asked for twice at the same moment, the second answer is `again` in place of an error. The guide uses none of it.
+
+## Trial of the move to Node
+
+On 1 January 2027 a fresh agent received only the guide and the twelve archives built at `7362dda58`, and worked with Node 26.15.1 and npm. It copied the code of the guide by a script, and no code of the guide had to be corrected. It installed 69 packages without a warning, and the type check found no errors in 1,195 files. In a real Chrome the sheet opened with 120, 80 and 200. A change to 150 gave 230 and was still there after the page was loaded again. A second person and the administrator could neither read, change nor download the file, over HTTP and over the live connection. The button **Sign in** of the Office site led through `/open-office` back to the file, and a `return` to another site ended at the start page of Office. The production build was served with the content policy of the guide, and nothing was blocked. An agent without a paid key changed the sheet live, one that may only read was refused, and `takeBack` worked, also after a person had changed the same cell. No token was in an address, in the storage of the page, in the logs or in `dist`.
+
+It found no statement that was false. These places made it guess: the guide gives the code of an agent only in parts, without a file, a command or a whole example. `agents.md`, which it links for the actions, is not among the archives. The example has no button that takes changes back, and the guide does not say how the `request` of the agent gets to the page. The guide does not say how to set the content policy, nor which addresses it needs on `localhost`.
+
+It did not try the chat with OpenAI, the container, `https`, public addresses, PDF editing, sharing, `office.offer`, the variables for the look, a token that runs out, or another browser.
+
+These values identify that trial. The first is of the guide with its real version numbers.
+
+```text
+69cef263b7e0334b709db0248b79fda1268fb686a4b2f569271d183c5a01e249  put-it-in-your-app.md
+946a0652b6f43450b44767dd309d511dcca91edbc2edc1b805a162994bd01cf4  agent-access-client-0.5.1.tgz
+077067f1be648762b8b080dd4e7c631eeb23d0e7d9ea93f0f96fd122bd62e783  agent-kit-product-0.2.2.tgz
+3ee11bc9114d860e21d453e0d2ac268c8bd450c48c50caa5021b62a6ac63b3da  office-core-0.5.0.tgz
+a36ba07d624ebad70d238039f0a497c9260d5e7bd362d7270eb3efe2cc44a5ad  office-deck-0.5.0.tgz
+b1bde39a098044a725ac3cf9bdbbfa637a77ae7578578fcaa5f7281e050d1dc2  office-doc-0.5.0.tgz
+5b984c81c59bc74da460533f033772734d436801ede6846ca305461be3f36e6e  office-draw-0.5.0.tgz
+3992b7e1615b490dfa5abf7933e82cfea0fdf9ca9801facecbaf2b2dbaf13570  office-office-addins-0.5.0.tgz
+f71fb59848945473820c33b6ba87438225c90e6abf1cfd92bed9ee8cafbf5465  office-ooxml-0.5.0.tgz
+c2968eb8626986c3a65b0c1f142c60962852ec74638ec93b04f6b93384b53195  office-pdf-0.5.0.tgz
+57d146e6d878274269c142d04ee319b6e0c4837ff46a2db91529a1e24f189ddb  office-react-0.5.0.tgz
+0c649c7589cc96922db09c63ada5d62714757d9699e94c4fc0b16cfe8ab3c0cc  office-server-0.5.0.tgz
+4b94666bb9f991ba4b9660b69b1d0c2108066155804ad68a14fc6eadecd6488f  office-sheet-0.5.0.tgz
+```
+
+One change of `@office/server` came after these archives were built. A file worker asks Node for the folder of its compiled code, where it read `NODE_COMPILE_CACHE` itself. The guide uses none of it.

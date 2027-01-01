@@ -63,7 +63,7 @@ it('M07 runs every test each night on GitHub without write access, and asks at t
     { share, together } = workflow.jobs
   expect(share.strategy.matrix.share).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   const commands = share.steps.flatMap((step) => step.run ?? []).join('\n')
-  expect(commands).toContain('bun run test --on=github --share=${{ matrix.share }}/12')
+  expect(commands).toContain('pnpm test --on=github --share=${{ matrix.share }}/12')
   expect(commands).not.toContain('--quick')
   expect(together.steps.flatMap((step) => step.run ?? []).join('\n')).toContain('factory/shares.ts --on=github')
 })
@@ -128,7 +128,7 @@ it('M07 goes on after a file that breaks in a share, and names every failing tes
       [wrong]: fails('expect(1).toBe(2)'),
     })
     const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'),
-      ran = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--share=1/1', '--workers=1'], {
+      ran = await run(process.execPath, [runner, '--share=1/1', '--workers=1'], {
         in: repo.folder,
         env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
       }),

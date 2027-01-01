@@ -32,17 +32,17 @@ const filesIn = async (folder: string): Promise<string> =>
   (await must('find', ['.', '-type', 'f'], { in: folder })).split('\n').toSorted().join('\n')
 async function librariesOf(repository: string): Promise<string> {
   const print = createHash('sha256')
-      .update(await readFile(join(repository, 'bun.lock')))
+      .update(await readFile(join(repository, 'pnpm-lock.yaml')))
       .digest('hex')
       .slice(0, 16),
     places = await placesFolder(),
-    ours = join(repository, 'node_modules/.bun'),
+    ours = join(repository, 'node_modules/.pnpm'),
     whole = await filesIn(ours)
   for (const name of await namesIn(places)) {
     const folder = join(places, name)
-    if (name.startsWith(`bun-libraries-${print}`) && (await filesIn(folder)) === whole) return folder
+    if (name.startsWith(`node-libraries-${print}`) && (await filesIn(folder)) === whole) return folder
   }
-  const folder = await mkdtemp(join(places, `bun-libraries-${print}-`))
+  const folder = await mkdtemp(join(places, `node-libraries-${print}-`))
   await must('cp', [process.platform === 'darwin' ? '-c' : '--reflink=auto', '-R', `${ours}/.`, folder], { minutes: 5 })
   return folder
 }
@@ -50,7 +50,7 @@ const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> =>
   cp(from, to, { recursive: true, verbatimSymlinks: true, filter: (path) => !leftOut.test(relative(from, path)) })
 async function linkLibraries(repository: string, folder: string, libraries: string): Promise<void> {
   await copyLinks(await realpath(join(repository, 'node_modules')), join(folder, 'node_modules'), /^\.(?!bin(\/|$))/)
-  await symlink(libraries, join(folder, 'node_modules/.bun'))
+  await symlink(libraries, join(folder, 'node_modules/.pnpm'))
   const inside = await namesIn(join(folder, 'packages'))
   for (const part of ['app', 'plugin', ...inside.map((name) => `packages/${name}`)]) {
     const from = join(repository, part, 'node_modules')

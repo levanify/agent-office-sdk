@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { npm, quietNpm } from './npm.ts'
 import { version } from './release-version.ts'
 
 it('V01 installs only the server dependency graph from offline Office archives [cap:WORK-H4]', async () => {
@@ -11,13 +12,14 @@ it('V01 installs only the server dependency graph from offline Office archives [
   const build = join(folder, 'packaging')
   const dist = join(build, 'dist')
   const image = join(dist, 'image')
-  const env = { HOME: folder, PATH: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') }
+  const env = quietNpm(folder)
   const stage = () =>
-    spawnSync(
-      process.execPath,
-      ['--no-env-file', '--no-install', 'packaging/image.mjs', '--offline', '--platform', 'linux/arm64'],
-      { cwd: folder, encoding: 'utf8', env, timeout: 15000 },
-    )
+    spawnSync(process.execPath, ['packaging/image.mjs', '--offline', '--platform', 'linux/arm64'], {
+      cwd: folder,
+      encoding: 'utf8',
+      env,
+      timeout: 15000,
+    })
   const manifest = (name: string) => join(dist, 'packages', name, 'package.json')
   const pack = async (name: string, code: string, dependencies: Readonly<Record<string, string>>) => {
     const dir = join(dist, 'packages', name)
@@ -27,12 +29,7 @@ it('V01 installs only the server dependency graph from offline Office archives [
       JSON.stringify({ name: '@office/' + name, version, type: 'module', main: 'index.js', dependencies }),
     )
     await writeFile(join(dir, 'index.js'), code)
-    const result = spawnSync(
-      process.execPath,
-      ['--no-env-file', 'pm', 'pack', '--ignore-scripts', '--destination', join(dist, 'archives')],
-      { cwd: dir, env, encoding: 'utf8' },
-    )
-    expect(result.status).toBe(0)
+    await npm(folder, dir, 'pack', '--pack-destination', join(dist, 'archives'))
   }
   try {
     await cp(join(root, 'packaging'), build, { recursive: true, filter: (path) => !path.endsWith('/dist') })
@@ -54,11 +51,11 @@ it('V01 installs only the server dependency graph from offline Office archives [
     expect(wanted.size).toBeGreaterThan(5)
     expect([...wanted].filter((name) => !programs.includes(name))).toEqual([])
     expect(built.status).not.toBe(0)
-    const installed = spawnSync(
-      process.execPath,
-      ['--no-env-file', '--no-install', '-e', "import {title} from '@office/server'; console.log(title)"],
-      { cwd: image, env, encoding: 'utf8' },
-    )
+    const installed = spawnSync(process.execPath, ['-e', "import {title} from '@office/server'; console.log(title)"], {
+      cwd: image,
+      env,
+      encoding: 'utf8',
+    })
     expect(installed.stdout.trim()).toBe('from local palette')
     expect(installed.status).toBe(0)
     const card = await readFile(join(image, 'package.json'), 'utf8')

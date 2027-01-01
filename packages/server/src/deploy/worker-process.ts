@@ -32,6 +32,10 @@ function start(input: unknown): void {
       throw new Error('Broken worker channel')
     process.send(reply)
   })
+  worker.once('error', (error: unknown) => {
+    if (error instanceof Error && 'code' in error && error.code === 'ERR_WORKER_OUT_OF_MEMORY') process.exit(78)
+    throw error
+  })
   worker.once('exit', () => {
     process.exit(1)
   })

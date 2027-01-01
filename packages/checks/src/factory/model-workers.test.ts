@@ -6,7 +6,7 @@ it('N02 M04 refuses invalid model concurrency before loading customer files or s
   for (const value of ['0', '5', '-1', '1.5', 'all']) {
     const result = await run(
       process.execPath,
-      ['--no-env-file', '--no-install', 'packages/checks/factory/model-check.ts', '--chains', '1', '--workers', value],
+      ['packages/checks/factory/model-check.ts', '--chains', '1', '--workers', value],
       { in: ourRepository },
     )
     expect(result.code).not.toBe(0)

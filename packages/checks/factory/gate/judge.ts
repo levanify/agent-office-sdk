@@ -209,7 +209,7 @@ async function judgeRunning(
   if (chrome.length > 0)
     findings.push(
       askPerson(
-        `Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run bun run test`,
+        `Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run pnpm test`,
       ),
     )
   return findings

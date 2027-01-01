@@ -15,7 +15,7 @@ if (load > cpus().length / 2) {
       ? ['packages/checks/factory/speed.ts']
       : ['packages/checks/factory/runtime/tests.ts', '--speed', ...process.argv.slice(2)]
   process.exitCode =
-    spawnSync(process.execPath, ['--no-env-file', '--no-install', ...command], {
+    spawnSync(process.execPath, [...command], {
       cwd: root,
       stdio: 'inherit',
       env: { ...process.env, SPEED: 'yes' },

@@ -5,7 +5,7 @@ This is the list for the person who makes a release. [RELEASING.md](../RELEASING
 | | Step | What it proves |
 | --- | --- | --- |
 | 1 | Make a branch from `main`. Write the new number into `packaging/image-tag.mjs`, `packaging/container/compose.yaml`, `packaging/container/Dockerfile.tools`, `packages/server/src/deploy/create-server.ts` and the guides, also `docs/guide/use-a-deck-without-a-server.md`. Tests compare them | A file name never comes with other contents |
-| 2 | `bun run contract --release DAY` | The names that customers may rely on are written down |
+| 2 | `pnpm contract --release DAY` | The names that customers may rely on are written down |
 | 3 | Give the changelog a part `## X.Y.Z`. It becomes the text on GitHub | People read what changed for them |
 | 4 | Look through every commit since the last release for secrets, private files, names and mail addresses, also the author and committer | Nothing private becomes public. A public commit cannot be taken back |
 | 5 | Open a pull request, and wait for `check`. Start "Nightly" and "Release" for the branch under Actions, and wait for both | Everything passes on this commit, also the slow tests and the rehearsal below |
@@ -18,7 +18,7 @@ This is the list for the person who makes a release. [RELEASING.md](../RELEASING
 
 [release.yml](../.github/workflows/release.yml) runs `packaging/rehearse.mjs` on an arm64 machine, puts the files into a draft, downloads them again, compares them and publishes the release. It stops at the first fault, and then nothing is public. When somebody starts it for a branch, it does the rehearsal only.
 
-The same script runs on a Mac with [Rust](https://rustup.rs): `bun --no-env-file --no-install packaging/rehearse.mjs --tag VERSION --from TAG_BEFORE`. It keeps a log of each part in `packaging/dist/rehearsal/COMMIT/`. Leave the folder alone while it runs: when a file changes, it refuses the whole run at the end.
+The same script runs on a Mac with [Rust](https://rustup.rs): `node packaging/rehearse.mjs --tag VERSION --from TAG_BEFORE`. It keeps a log of each part in `packaging/dist/rehearsal/COMMIT/`. Leave the folder alone while it runs: when a file changes, it refuses the whole run at the end.
 
 | Part | What it proves |
 | --- | --- |
