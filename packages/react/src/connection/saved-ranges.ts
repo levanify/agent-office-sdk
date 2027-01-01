@@ -28,10 +28,12 @@ export function savedRanges(wire: Wire, scope: Scope): Shelf<Range> {
         limit: 20,
       })
       if (reply.revision !== revision || reply.range === undefined || reply.cells === undefined)
-        return yield* new Failure({
-          reason: 'changed_since',
-          message: 'The saved range is unavailable. Open the history again',
-        })
+        return yield* Effect.fail(
+          new Failure({
+            reason: 'changed_since',
+            message: 'The saved range is unavailable. Open the history again',
+          }),
+        )
       return {
         range: reply.range,
         rows: reply.cells.map((row, down) => ({

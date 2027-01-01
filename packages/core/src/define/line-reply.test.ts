@@ -1,7 +1,7 @@
 import { Result, Schema } from 'effect'
 import { it, expect } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 it('T13 checks optional section line rules on inspected paragraphs and permits future fields [cap:DO-25]', () => {
   const item = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }

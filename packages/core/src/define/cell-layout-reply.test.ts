@@ -1,7 +1,7 @@
 import { Result } from 'effect'
 import { expect, it } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 const cell = { table: 'k_1', anchor: 'A3', rowSpan: 1, columnSpan: 1 }
 const accepted = (extra: object) =>

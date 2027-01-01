@@ -6,9 +6,7 @@ import {
   createReply,
   decideAction,
   deleteAction,
-  downloadReply,
   editAction,
-  fetchReply,
   mergeAction,
   openAction,
   refuse,
@@ -24,7 +22,7 @@ import {
 import { Lifetime } from '@office/draw/editor'
 import { onceUntilItFails, startedInto } from '@office/draw/editor/effect'
 import type { Answered, Asked, Door } from './door.ts'
-import { Failure, isUnreached, unreadable } from './failure.ts'
+import { Failure, isUnreached, offline, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
 import { type Work } from './page-runner.ts'
 
@@ -34,22 +32,25 @@ export type InputOf<Name extends ActionName> = Omit<Definition<Name>['input']['E
 }
 type Replies = { readonly [Name in ActionName]: Definition<Name>['reply']['Type'] }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
-const replies: Readonly<{ readonly [Name in ActionName]: Schema.Codec<Replies[Name], unknown> }> = {
-  search: searchAction.reply,
-  fetch: fetchReply,
-  download: downloadReply,
-  open: openAction.reply,
-  upload: uploadAction.reply,
-  create: createReply,
-  edit: editAction.reply,
-  undo: undoAction.reply,
-  restore: restoreAction.reply,
-  merge: mergeAction.reply,
-  share: shareAction.reply,
-  delete: deleteAction.reply,
-  decide: decideAction.reply,
-  session: sessionAction.reply,
-}
+const Basis = giving({ request: Schema.String, seen: Schema.String, revision: Schema.Int })
+type ContentReplies = typeof import('./content-replies.ts')
+type Arriving = { readonly [Name in ActionName]: Work<Schema.Codec<Replies[Name], unknown>> }
+const repliesWith = (content: Work<ContentReplies>): Arriving => ({
+  search: Effect.succeed(searchAction.reply),
+  fetch: Effect.map(content, ({ fetchReply }) => fetchReply),
+  download: Effect.map(content, ({ downloadReply }) => downloadReply),
+  open: Effect.succeed(openAction.reply),
+  upload: Effect.succeed(uploadAction.reply),
+  create: Effect.succeed(createReply),
+  edit: Effect.succeed(editAction.reply),
+  undo: Effect.succeed(undoAction.reply),
+  restore: Effect.succeed(restoreAction.reply),
+  merge: Effect.succeed(mergeAction.reply),
+  share: Effect.succeed(shareAction.reply),
+  delete: Effect.succeed(deleteAction.reply),
+  decide: Effect.succeed(decideAction.reply),
+  session: Effect.succeed(sessionAction.reply),
+})
 const onlyReads: Readonly<{ readonly [Name in ActionName]: Definition<Name>['kind'] extends 'reads' ? true : false }> =
   {
     search: true,
@@ -149,7 +150,14 @@ export class Calls {
   #generation: string | undefined
   #caller = Deferred.makeUnsafe<never, Failure>()
   #server: Work<Described>
-  constructor(door: Door, life: Lifetime, signedOut: (why: string | undefined) => void) {
+  readonly #replies: Arriving
+  constructor(
+    door: Door,
+    life: Lifetime,
+    signedOut: (why: string | undefined) => void,
+    content: () => Promise<ContentReplies> = () => import('./content-replies.ts'),
+  ) {
+    this.#replies = repliesWith(onceUntilItFails(Effect.tryPromise({ try: content, catch: () => offline() })))
     this.#door = door
     this.#life = life
     life.until(() => {
@@ -185,17 +193,26 @@ export class Calls {
     Effect.suspend(() => {
       const asked =
         !onlyReads[name] && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
+      const arrives: Work<Schema.Codec<ReplyOf<Name>, unknown>> = this.#replies[name]
+      if (!onlyReads[name])
+        return Effect.flatMap(this.#fitting(name, asked, connection), (answer) =>
+          Effect.flatMap(arrives, (reply) => this.read(answer, reply)),
+        )
+      const still = this.caller()
+      Effect.runFork(Effect.ignore(arrives))
       return Effect.flatMap(this.#fitting(name, asked, connection), (answer) =>
-        this.read<ReplyOf<Name>>(answer, replies[name]),
+        Effect.flatMap(still(arrives), (reply) => this.read(answer, reply)),
       )
     })
+  readonly basis = (id: string, what: 'outline' | 'items' = 'outline'): Work<typeof Basis.Type> =>
+    this.ask('fetch', { id, what, limit: 1 }, Basis)
   readonly ask = <Reply>(
     action: string,
     input: Readonly<Record<string, unknown>>,
     reply: Schema.Codec<Reply, unknown>,
     connection?: string,
   ): Work<Reply> =>
-    action in replies
+    action in onlyReads
       ? Effect.flatMap(this.#fitting(action, input, connection), (answer) => this.read(answer, reply))
       : Effect.fail(new Failure({ reason: 'invalid', message: `There is no action called ${action}` }))
   readonly send = (asked: Asked): Work<Answered> =>

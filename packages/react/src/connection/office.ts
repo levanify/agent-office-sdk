@@ -3,7 +3,7 @@ import type { Extension } from './library.ts'
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
 import { promised, type Work } from './page-runner.ts'
-import { publishedConnection, type PublishedConnection } from './published-connection.ts'
+import type { PublishedConnection } from './published-connection.ts'
 import type { OpenStore } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
@@ -55,6 +55,7 @@ export class Office {
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
   #standard: Connection | undefined
+  #publish: (() => PublishedConnection) | undefined
   #published: PublishedConnection | undefined
   #extended: Connection<Extension> | undefined
   get #connected() {
@@ -217,14 +218,20 @@ export class Office {
 
   readonly join = (make: (office: Office) => PublishedConnection): PublishedConnection => {
     if (this.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
-    this.#published ??= this.#standard === undefined ? make(this) : publishedConnection(this.#standard)
+    this.#published ??= this.#publish === undefined ? make(this) : this.#publish()
     this.#joined?.()
     return this.#published
   }
-  static connected(office: Office, make: (office: Office) => Connection): Connection {
+  static connected(
+    office: Office,
+    make: (office: Office) => Connection,
+    published: (connection: Connection) => PublishedConnection,
+  ): Connection {
     if (office.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
     if (office.#standard === undefined) {
-      office.#standard = make(office)
+      const standard = make(office)
+      office.#standard = standard
+      office.#publish = () => published(standard)
       office.#published = undefined
     }
     office.#joined?.()

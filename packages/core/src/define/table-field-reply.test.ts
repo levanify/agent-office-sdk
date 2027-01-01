@@ -1,7 +1,7 @@
 import { Result } from 'effect'
 import { expect, it } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 it('T13 accepts a bounded document expression without allowing blank or unbounded instructions [cap:DO-35]', () => {
   const cell = { table: 'k_table', anchor: 'B4', rowSpan: 1, columnSpan: 1 }

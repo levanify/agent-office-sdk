@@ -17,6 +17,7 @@ import {
   type Role,
   type Touch,
 } from '@office/core'
+import './content-replies.ts'
 import type { Answered, Asked, Door } from './door.ts'
 import { offline } from './failure.ts'
 import { fromPromise } from './page-runner.ts'

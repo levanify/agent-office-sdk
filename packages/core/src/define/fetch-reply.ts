@@ -1,3 +1,4 @@
+import { contentEntries, inspectedObjects } from './content-fields.ts'
 import { differences } from './differences.ts'
 import { addInFormulas, macroModules, modelChecks } from './workbook-findings.ts'
 import { traceSources } from './trace-sources.ts'
@@ -11,8 +12,6 @@ import {
   answer,
   cell,
   contentCell,
-  inspectedObjects,
-  contentEntries,
   decision,
   dependents,
   id,

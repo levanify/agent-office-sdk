@@ -203,7 +203,7 @@ export class Papers {
     const reviewed = inputs
       .filter((n) => n.confirmable === true)
       .map(({ place, lastKnown }) => ({ place, value: lastKnown }))
-    return this.#wire.calls.act('fetch', { id, what: 'outline', limit: 1 }).pipe(
+    return this.#wire.calls.basis(id).pipe(
       Effect.flatMap(({ request, seen }) =>
         this.#wire.calls.act('edit', {
           id,
@@ -285,10 +285,12 @@ export class Papers {
           ...(draft === undefined ? {} : { draft }),
         })
         if (reply.revision !== revision || (after !== undefined && after === reply.next))
-          return yield* new Failure({
-            reason: 'changed_since',
-            message: 'The comparison changed. Open it again',
-          })
+          return yield* Effect.fail(
+            new Failure({
+              reason: 'changed_since',
+              message: 'The comparison changed. Open it again',
+            }),
+          )
         differences.push(...(reply.differences ?? []))
         after = reply.next
         if (after === undefined) return { differences, more: false, total: differences.length }

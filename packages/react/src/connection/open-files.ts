@@ -291,10 +291,12 @@ export class OpenFiles<E extends Extension> {
       )
       const kind = this.#kinds.find((k) => k === about.type)
       if (kind === undefined)
-        return yield* new Failure({
-          reason: 'unsupported',
-          message: 'This version of the page cannot show this kind of file. Reload the page',
-        })
+        return yield* Effect.fail(
+          new Failure({
+            reason: 'unsupported',
+            message: 'This version of the page cannot show this kind of file. Reload the page',
+          }),
+        )
       const title = about.title ?? snapshot.title
       this.#workspace.library.learn({ id, kind, title })
       const opener: Work<OpenerOf<E>> = this.#openers[kind]

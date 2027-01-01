@@ -323,7 +323,7 @@ export class Library<E extends Extension = never> {
 
   readonly #thenRefreshed = <T>(work: Work<T>): Work<T> => Effect.tap(work, () => this.refresh)
   readonly #edit = (id: string, edit: { readonly edit: string; readonly [field: string]: unknown }): Work<Outcome> =>
-    this.#wire.calls.act('fetch', { id, what: id.startsWith('w_') ? 'items' : 'outline', limit: 1 }).pipe(
+    this.#wire.calls.basis(id, id.startsWith('w_') ? 'items' : 'outline').pipe(
       Effect.flatMap(({ request, seen, revision }) =>
         this.#wire.calls.act('edit', { id, request, seen: [seen], baseRevision: revision, edits: [edit] }),
       ),

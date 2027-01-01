@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Connection } from './connection.ts'
 import type { Answered, Door } from './door.ts'
 import { Office } from './office.ts'
+import { publishedConnection } from './published-connection.ts'
 import { promised } from './page-runner.ts'
 
 const answered = (reply: object): Answered => ({
@@ -45,6 +46,7 @@ function mounted() {
   const connection = Office.connected(
     office,
     (host) => new Connection(host, door, () => ({ spreadsheet: unopened, deck: unopened, document: unopened })),
+    publishedConnection,
   )
   const next = async () => {
     person = 'second'

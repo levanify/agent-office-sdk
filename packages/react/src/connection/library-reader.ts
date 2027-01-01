@@ -1,4 +1,5 @@
-import { Effect } from 'effect'
+import { Effect, Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Entry, EntryKind, Extension, Found, Known, Lately, Listing, Order } from './library.ts'
 import type { Work } from './page-runner.ts'
 import type { Store } from './store.ts'
@@ -7,6 +8,15 @@ import type { Wire } from './wire.ts'
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
+const maybe = Schema.optional(Schema.String)
+const Inside = giving({
+  items: Schema.optional(
+    Schema.Array(
+      giving({ id: Schema.String, type: Schema.String, title: Schema.String, at: maybe, by: maybe, review: maybe }),
+    ),
+  ),
+  next: maybe,
+})
 
 export class LibraryReader<E extends Extension = never> {
   readonly #wire: Wire
@@ -46,13 +56,17 @@ export class LibraryReader<E extends Extension = never> {
   ): Work<Listing<E>> => {
     const from = (before: readonly Entry<E>[], after: string | undefined): Work<Listing<E>> =>
       Effect.flatMap(
-        this.#wire.calls.act('fetch', {
-          id,
-          what: 'items',
-          limit: onePage,
-          ...(place === undefined ? {} : { place }),
-          ...(after === undefined ? {} : { after }),
-        }),
+        this.#wire.calls.ask(
+          'fetch',
+          {
+            id,
+            what: 'items',
+            limit: onePage,
+            ...(place === undefined ? {} : { place }),
+            ...(after === undefined ? {} : { after }),
+          },
+          Inside,
+        ),
         ({ items = [], next }): Work<Listing<E>> => {
           const entries = [...before, ...this.#entriesFrom(items)]
           if (next === undefined || entries.length >= most) return Effect.succeed({ entries, more: next !== undefined })

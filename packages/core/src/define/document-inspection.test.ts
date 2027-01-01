@@ -1,7 +1,7 @@
 import { Result } from 'effect'
 import { expect, it } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 const item = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }
 const accepts = (extra: Readonly<Record<string, unknown>>) => readAs(inspectedObjects, [{ ...item, ...extra }])

@@ -1,7 +1,7 @@
 import { Result, Schema } from 'effect'
 import { it, expect } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 it('T13 validates completion and labels without rejecting older replies or future task fields [cap:DO-13]', () => {
   const paragraph = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }

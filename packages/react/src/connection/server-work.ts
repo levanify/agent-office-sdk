@@ -87,7 +87,7 @@ export class ServerWork {
       { changeId, edits, base } = job
     this.#asking = changeId
     return settled(
-      Effect.flatMap(calls.act('fetch', { id, what: 'outline', limit: 1 }), ({ request, seen }) =>
+      Effect.flatMap(calls.basis(id), ({ request, seen }) =>
         calls.act('edit', { id, changeId, request, seen: [seen], baseRevision: base, edits: [...edits] }, connection()),
       ),
     ).pipe(

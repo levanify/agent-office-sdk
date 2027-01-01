@@ -1,7 +1,7 @@
 import { Result, Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { readAs } from './read-as.ts'
-import { inspectedObjects } from './fields.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 it('T13 validates document cell span replies while accepting legacy inspection results [cap:DO-30]', () => {
   const entry = { id: 'k_1', place: 'table 1 B3', kind: 'table cell', text: 'North' }

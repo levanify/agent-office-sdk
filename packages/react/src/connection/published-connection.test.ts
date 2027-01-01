@@ -5,6 +5,7 @@ import { Connection } from './connection.ts'
 import type { Answered, Door } from './door.ts'
 import { Failure, offline } from './failure.ts'
 import { Office } from './office.ts'
+import { publishedConnection } from './published-connection.ts'
 
 const answered = (status: number, reply: object): Answered => ({
   status,
@@ -49,6 +50,7 @@ function application() {
         const unopened = Effect.sync(unused)
         return { spreadsheet: unopened, deck: unopened, document: unopened }
       }),
+    publishedConnection,
   )
   return { connection: office.join(unused), sent, state }
 }
