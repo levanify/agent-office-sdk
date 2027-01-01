@@ -122,6 +122,7 @@ const officeFor = (doors: Doors) => {
   })
 }
 
+const sent = (response: Response): Effect.Effect<Response> => Effect.succeed(new Response(response.body, response))
 export function mcpPage(doors: Doors): Page {
   const office = officeFor(doors),
     first = (): Refusal => refuse('no_session', 'Connect this app first')
@@ -155,10 +156,12 @@ export function mcpPage(doors: Doors): Page {
     path: '/mcp',
     answer: (ask) =>
       doors.people.agent(ask.request).pipe(
-        Effect.andThen(answer(ask)),
+        Effect.as(undefined),
+        Effect.catchTag('Respond', ({ response }) => Effect.succeed(response)),
+        Effect.flatMap((signIn) => (signIn === undefined ? answer(ask) : sent(signIn))),
         Effect.catchIf(
           (no) => no instanceof Respond,
-          ({ response }) => Effect.succeed(new Response(response.body, response)),
+          ({ response }) => sent(response),
         ),
       ),
   }
