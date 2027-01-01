@@ -6,7 +6,10 @@ export const honestTests = {
   id: 'honest-tests',
   stops: 'Tests that cannot fail',
   visit: (n, { file }) => {
-    if (!isTest(file) || !ts.isCallExpression(n)) return
+    if (!isTest(file)) return
+    if (ts.isImportSpecifier(n) && n.propertyName?.text === 'builtPage')
+      return 'Keep the name builtPage, so that the rule about its place can see it'
+    if (!ts.isCallExpression(n)) return
     const name = said(n.expression)
     if (/^(vi|jest)\.(mock|doMock|fn|spyOn)$/.test(name))
       return 'Do not replace our own code in a test. Use the real thing. What cannot run here has a stand-in in checks'
@@ -71,6 +74,7 @@ export const honestTests = {
     "it('S01 sets a cell', () => { expect(cell()).toBe })",
     "it('S01 sets a cell', () => { expect(cell()).not.toBeNull })",
     "it('S01 opens', async () => { expect(await open(await builtPage('app'))).toBe(1) })",
+    "import { builtPage as made } from './built-pages.ts'",
   ],
   right: [
     "it('S01 sets a cell', () => { expect(cell()).toBe(1) })",

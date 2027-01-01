@@ -1,7 +1,7 @@
 import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { assess, record } from '../../factory/expanded/assess.ts'
-import { exemptions, readExempt } from '../../factory/expanded/exempt.ts'
+import { changedSince, exemptions, printOfSources, readExempt, refreshed } from '../../factory/expanded/exempt.ts'
 import { bindingErrors } from '../../factory/expanded/proof.ts'
 
 const hash = (letter: string): string => letter.repeat(64),
@@ -140,7 +140,7 @@ it('M04 asks for a changed test unless the feature is listed for that too, and r
   expect(check({}, { claim: linked }).errors).toContain(loose + ' is linked and needs no exemption')
 })
 
-it('M04 never takes more than the 67 claims, and the 14 with unchanged tests, that the owner allowed [cap:WORK-G1]', () => {
+it('M04 never takes more than the 67 claims, the 14 with unchanged tests and the 747 files that the owner allowed [cap:WORK-G1]', () => {
   const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older' }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(67) })).not.toThrow()
@@ -148,5 +148,44 @@ it('M04 never takes more than the 67 claims, and the 14 with unchanged tests, th
   const ids = (length: number) => many(length).map((one) => one.id)
   expect(read({ firstFailure: many(67), sameTests: ids(14) })).not.toThrow()
   expect(read({ firstFailure: many(67), sameTests: ids(15) })).toThrow()
+  const loosely = (length: number) =>
+    Array.from({ length }, (_, at) => ({ path: 'a' + String(at), digest: hash('c'), reason: 'older' }))
+  expect(read({ files: loosely(747) })).not.toThrow()
+  expect(read({ files: loosely(748) })).toThrow()
   expect(read({ firstFailure: [{ ...list.firstFailure[0], changedTest: false }] })).toThrow()
+})
+
+it('M04 ends an exemption of the move to Effect when its sources change, and renews it only after a judgement [cap:WORK-G1]', () => {
+  const reasons = { ...list.reasons, 'effect-feature': 'Moved to Effect.', 'effect-product': 'Moved to Effect.' },
+    move = {
+      reasons,
+      firstFailure: [{ id, reason: 'effect-feature', sources: printOfSources(claim()) }],
+      files: [{ path: loose, digest: hash('c'), reason: 'effect-product' }],
+    },
+    later = {
+      sources: [
+        { path: code, digest: hash('f') },
+        { path: moved, digest: hash('d') },
+      ],
+    },
+    filesLater = new Map([...files, [code, hash('f')], [loose, hash('f')]])
+  expect(check(move).errors).toEqual([])
+  expect(check({ ...move, firstFailure: [{ id, reason: 'effect-feature' }] }).errors).toContain(
+    id + ' changed after it was exempt',
+  )
+  expect(check(move, { claim: later, files: filesLater }).errors).toEqual(
+    expect.arrayContaining([id + ' changed after it was exempt', loose + ' changed after it was exempt']),
+  )
+  const decision = readExempt(JSON.stringify({ ...list, ...move })),
+    now = {
+      known: new Set([id]),
+      claims: [claim(later)],
+      files: filesLater,
+      before,
+      changed: [old, code, moved, loose],
+    }
+  expect(changedSince(decision, { claims: [claim()], files })).toEqual([])
+  expect(changedSince(decision, now)).toEqual([id, loose])
+  expect(changedSince(readExempt(JSON.stringify(list)), now)).toEqual([])
+  expect(changedSince(refreshed(decision, now), now)).toEqual([])
 })

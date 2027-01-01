@@ -32,22 +32,22 @@ Save this as `package.json`:
   "name": "customer",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
-    "@agent-kit/product": "file:archives/agent-kit-product-0.2.0.tgz",
-    "@office/core": "file:archives/office-core-0.4.0.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.4.0.tgz",
-    "@office/draw": "file:archives/office-draw-0.4.0.tgz",
-    "@office/sheet": "file:archives/office-sheet-0.4.0.tgz",
-    "@office/deck": "file:archives/office-deck-0.4.0.tgz",
-    "@office/doc": "file:archives/office-doc-0.4.0.tgz",
-    "@office/pdf": "file:archives/office-pdf-0.4.0.tgz"
+    "@agent-access/client": "file:archives/agent-access-client-0.5.1.tgz",
+    "@agent-kit/product": "file:archives/agent-kit-product-0.2.2.tgz",
+    "@office/core": "file:archives/office-core-0.5.0.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.5.0.tgz",
+    "@office/draw": "file:archives/office-draw-0.5.0.tgz",
+    "@office/sheet": "file:archives/office-sheet-0.5.0.tgz",
+    "@office/deck": "file:archives/office-deck-0.5.0.tgz",
+    "@office/doc": "file:archives/office-doc-0.5.0.tgz",
+    "@office/pdf": "file:archives/office-pdf-0.5.0.tgz"
   },
   "private": true,
   "type": "module",
   "dependencies": {
-    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
-    "@office/react": "file:archives/office-react-0.4.0.tgz",
-    "@office/server": "file:archives/office-server-0.4.0.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.5.1.tgz",
+    "@office/react": "file:archives/office-react-0.5.0.tgz",
+    "@office/server": "file:archives/office-server-0.5.0.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -209,6 +209,8 @@ The token is good for one hour, as `office-token.ts` says with `seconds: 3600`, 
 
 To see what somebody else sees, put another person in place of Nia, such as `{ id: 'user-8', name: 'Omar' }`, start `app-server.ts` again and reload the page. `{ id: 'user-9', name: 'Ada', administrator: true }` is an administrator, who finds the settings of the organisation in the site of the Office server. Who is an administrator is for your own server to say, from its own records. Never take the person or `administrator` from what the browser sends.
 
+To see both in one browser, put Ada in, start `app-server.ts` again and sign in at `http://localhost:4200`. Then put Nia back, start `app-server.ts` again and reload your page. The site of the Office server stays with Ada, and your page is Nia.
+
 ## Make the first spreadsheet
 
 Usually an agent or a person makes files. Here a script does it for Nia. Save this as `first-file.ts`:
@@ -239,6 +241,8 @@ bun --env-file=.env first-file.ts
 ```
 
 The file is private to Nia. Nobody else sees it, not even an administrator.
+
+On the site of the Office server a file has the address `http://localhost:4200/files/<id>`. To link to it from your app, use `/open-office?return=` and that address, encoded with `encodeURIComponent`. Then the person is signed in on the way.
 
 ## Show the workspace
 
@@ -350,7 +354,7 @@ Now open the address that `first-file.ts` has printed. Until a file is open, the
 
 ### Put it online
 
-`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal. To try them here, stop the page and start `bun --bun run vite preview --port 4310 --strictPort` in its place. It serves `dist` and passes `/office-token` on as before. The address stays the same, because the Office server only talks to pages that `alsoFrom` names.
+`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal. To try them here, stop the page and start `bun --bun run vite preview --port 4310 --strictPort` in its place. It serves `dist` and passes `/office-token` and `/open-office` on as before. The address stays the same, because the Office server only talks to pages that `alsoFrom` names.
 
 The files above name `localhost`. Before you build, change these:
 
@@ -390,13 +394,15 @@ const agentToken = (person: Person): Promise<string> => officeToken(person, { id
 
 It is good for an hour. Sign a new one whenever the agent begins to work. Only your server can: the token of a person cannot make one, so nobody in a browser can give themselves more time than you allowed.
 
-The agent then works with the rights of that person, and the person sees each change as it happens. The history says "An agent for Nia" beside them. Do not give it the token of the person: its work would look like the person's own. An agent never shares anything and never deletes for good. [agents.md](agents.md) has the actions.
+The agent then works with the rights of that person, and the person sees each change as it happens. The history says "An agent for Nia" beside them. Do not give it the token of the person: its work would look like the person's own. An agent never shares anything and never deletes for good. [agents.md](agents.md) has the actions. The agent calls them as `first-file.ts` does, with its own token in place of the token of Nia.
 
 Answers of the server to the agent carry a `request`. Send it along with the next changes of the same request. Then one button takes back everything the agent did for it, over several files:
 
 ```ts
 const done = await office.takeBack(request)
 ```
+
+Here `office` is what `useOffice()` gives inside `OfficeProvider`, and not the address of the same name in `office-token.ts`. Your server sends the `request` of the agent to the page.
 
 It gives `done`, `needs_review` when somebody has worked on the same places since and the workspace shows the choice, or `left` when the person said no.
 

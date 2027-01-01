@@ -61,6 +61,7 @@ it('D11 D12 explicitly authorizes a synthetic camera and microphone, reviews loc
           draw()
           return [attempts, tracks.filter((t) => t.readyState === 'live').length]
         },
+        hasSounded: () => (contexts.at(-1)?.currentTime ?? 0) > 0.9,
         close: async () => {
           for (const t of tracks) t.stop()
           for (const c of contexts) await c.close()
@@ -97,6 +98,14 @@ it('D11 D12 explicitly authorizes a synthetic camera and microphone, reviews loc
       },
       1,
       5,
+    )
+    await until(
+      async () => {
+        await state()
+        return source.evaluate((s) => s.hasSounded())
+      },
+      true,
+      10,
     )
     await button('Stop recording').click()
     await until(state, [2, 0], 5)

@@ -157,3 +157,31 @@ c44111feb3af18f0ba01d3d8e447fcf9f7a8c764520741271e3fbcf222ce3f1b  office-react-0
 ```
 
 One change of `@office/react` came after that trial, in `0e2c80b22`. It touches three files of the connection, and the guide uses none of it. A page that loses the connection in the middle of the answer does not ask for the same new workspace again.
+
+## Trial of 0.5.0
+
+The guide was changed again for 0.5.0. It now says how to see two people in one browser, which address a file has on the Office site and how to link to it, that `vite preview` passes on `/open-office`, that an agent calls Office with its own token, and where `office.takeBack` comes from.
+
+On 1 January 2027 a fresh agent received only the guide and the twelve archives built at `b06997cde`. Every printed command worked the first time. It installed 55 packages, and the type check found no errors in 1,171 files. These parts worked: opening the sheet, changing it and loading the page again; the refusal of a second person; the way into the Office site and a link to a file there; two people in one browser; the production build with `vite preview`; and an agent that changes a cell, which the page takes back.
+
+It had to guess in six places. The guide does not say to choose "Sign out" first when two people share a browser, and that part comes before the page that it needs. The code with `agentToken` has no file name and no whole example, and the guide does not say how the `request` of the agent reaches the page. It also does not say that the first `fetch` needs no `request`, or what `changeId`, `baseRevision`, `seen` and `g1-` mean.
+
+These values identify that trial. The first is of the guide with its real version numbers.
+
+```text
+612e556991489f95fb74c4dba172564a6c727eb401275e26e82fb6221d56d3a9  put-it-in-your-app.md
+946a0652b6f43450b44767dd309d511dcca91edbc2edc1b805a162994bd01cf4  agent-access-client-0.5.1.tgz
+077067f1be648762b8b080dd4e7c631eeb23d0e7d9ea93f0f96fd122bd62e783  agent-kit-product-0.2.2.tgz
+6fbb445c498f5ccfdc3fd1d941eceab48fff7c6bc934961bb723d151e7ff27d2  office-core-0.5.0.tgz
+bee378965f1b1a5e43ae8e5df8b71f6cf8a35ebe00389a17bf6cbd64869de287  office-deck-0.5.0.tgz
+cb820db07af71cd56d54d1df386a6581848edd1a16820fad6d0ad97aa84caecd  office-doc-0.5.0.tgz
+d960030861a8dabbacb6fa408f8d4dbea45c1fdc14eaad2ebef809ffb6c8a820  office-draw-0.5.0.tgz
+afe592985fe16e93d6bcc004a93d6e24a3faaed7e91bcd742ef7ed24bac63971  office-office-addins-0.5.0.tgz
+1ac8a1be5f1fe30466348dcb9ec70113d66cc39a9809dc8a35e33e1434b1b7be  office-ooxml-0.5.0.tgz
+7493f94b063938346d13d7aa424aa70bb09a33304f4144cb860d9cda03ccec16  office-pdf-0.5.0.tgz
+9dfe1be64bbeb177166f057d6ca5218a4abfa023be217d966616d7bd3f716dd8  office-react-0.5.0.tgz
+be56a189a619be2e5e1b29acea7d3453b07188c4dd6a79ec84d7407e68febc55  office-server-0.5.0.tgz
+adbc7ba7235fe4e0f353d69e2394d942a88507daebe7ab2c598b8016902cc239  office-sheet-0.5.0.tgz
+```
+
+One change of `@office/server` came after these archives were built. When the same new workspace is asked for twice at the same moment, the second answer is `again` in place of an error. The guide uses none of it.

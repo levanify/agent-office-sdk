@@ -245,7 +245,7 @@ export function createServer(options: ServerOptions): Office {
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.4.0',
+    version: options.version ?? '0.5.0',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, [mcpPage(doors), ...(options.morePages ?? [])])

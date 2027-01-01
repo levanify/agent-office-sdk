@@ -8,10 +8,18 @@ import { person } from '../store/person.ts'
 import { artifact } from '../store/artifact.ts'
 import { workspace } from '../store/workspace.ts'
 import { ending } from '../store/together/ending.ts'
+import { mayUseChangeId, sent, usedForSomethingElse } from '../store/sent.ts'
 import { stillStands } from './still-stands.ts'
 import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
-import { freshId, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
+import {
+  freshId,
+  isClash,
+  printOfContent,
+  type Database,
+  type Entered,
+  type Transaction,
+} from '../store/together/transaction.ts'
 import { keyInCode } from './move-code.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
@@ -169,6 +177,7 @@ export class Settings {
     key: string,
     name: string,
     zone: string,
+    changeId?: string,
   ): Effect.Effect<{ readonly id: string } | Refusal, DatabaseTrouble> {
     return this.#as(key, onlyWeb, (tx, who) =>
       Effect.gen(function* () {
@@ -176,11 +185,28 @@ export class Settings {
           return refuse('invalid', 'A workspace name has 1 to 100 characters, and no slash')
         if (!Intl.supportedValuesOf('timeZone').includes(zone) && zone !== 'UTC')
           return refuse('invalid', 'This time zone is not known. It is like "Asia/Singapore"')
+        const { app, generation } = who,
+          print = printOfContent({ name: 'addWorkspace', wish: { name, zone } })
+        if (changeId !== undefined) {
+          const no = mayUseChangeId(changeId, generation)
+          if (no !== undefined) return no
+          const before = yield* tx.one(sent.one, { app, changeId })
+          if (before !== undefined)
+            return before.print === print && before.did.workspace !== undefined
+              ? { id: before.did.workspace }
+              : usedForSomethingElse()
+        }
         const id = freshId('w')
+        if (changeId !== undefined)
+          yield* tx.tell(sent.add, { app, changeId, request: null, print, did: JSON.stringify({ workspace: id }) })
         yield* tx.tell(workspace.add, { id, name, personal: false, zone })
         yield* tx.tell(grant.forMaker, { id: freshId('g'), workspace: id, principal: who.own })
         return { id }
       }),
+    ).pipe(
+      Effect.catchIf(isClash, () =>
+        Effect.succeed(refuse('again', 'The same is being done right now. Send it again, with the same changeId')),
+      ),
     )
   }
   people(key: string) {

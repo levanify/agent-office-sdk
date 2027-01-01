@@ -17,9 +17,9 @@
     },
     "app": {
       "name": "@office/app",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
-        "@agent-access/client": "file:../vendor/agent-access-client-0.5.0.tgz",
+        "@agent-access/client": "file:../vendor/agent-access-client-0.5.1.tgz",
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/react": "workspace:*",
@@ -37,10 +37,10 @@
     },
     "packages/checks": {
       "name": "@office/checks",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.0.tgz",
-        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.0.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.1.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.2.tgz",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
@@ -65,14 +65,14 @@
     },
     "packages/core": {
       "name": "@office/core",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "effect": "4.2.3",
       },
     },
     "packages/deck": {
       "name": "@office/deck",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -83,7 +83,7 @@
     },
     "packages/doc": {
       "name": "@office/doc",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -94,7 +94,7 @@
     },
     "packages/draw": {
       "name": "@office/draw",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/ooxml": "workspace:*",
@@ -106,7 +106,7 @@
     },
     "packages/office-addins": {
       "name": "@office/office-addins",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -121,7 +121,7 @@
     },
     "packages/ooxml": {
       "name": "@office/ooxml",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "effect": "4.2.3",
         "fflate": "0.8.4",
@@ -129,7 +129,7 @@
     },
     "packages/pdf": {
       "name": "@office/pdf",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@embedpdf/pdfium": "2.15.1",
         "@office/core": "workspace:*",
@@ -140,10 +140,10 @@
     },
     "packages/react": {
       "name": "@office/react",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.0.tgz",
-        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.0.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.1.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.2.tgz",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
@@ -156,10 +156,10 @@
     },
     "packages/server": {
       "name": "@office/server",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.0.tgz",
-        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.0.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.5.1.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.2.tgz",
         "@embedpdf/pdfium": "2.15.1",
         "@napi-rs/canvas": "1.2.1",
         "@office/core": "workspace:*",
@@ -176,7 +176,7 @@
     },
     "packages/sheet": {
       "name": "@office/sheet",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -187,13 +187,13 @@
     },
     "plugin": {
       "name": "@office/plugin",
-      "version": "0.4.0",
+      "version": "0.5.0",
     },
   },
   "packages": {
-    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.5.0.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-5momq74+KGoC1TYj99fNI1xaSx9hTTo4BfftAEwoclz1QexTp+WCHEsu0i0j4YdtbMTIxza9qBCAzqKJny2goQ=="],
+    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.5.1.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-GYnfqRytSTC576hV0v3GTaX+KG7tNdZGRUSWl3MVpIh7AKfv0dyJFl4Sq+q5T/m2VSkOCC86ZCDPrOC4Y9nO7Q=="],
 
-    "@agent-kit/product": ["@agent-kit/product@../../vendor/agent-kit-product-0.2.0.tgz", { "peerDependencies": { "@effect/platform-node": "4.2.3", "effect": "4.2.3" }, "optionalPeers": ["@effect/platform-node", "effect"] }, "sha512-nfw5NiKzlcGyCZCRA3KaDbEMGHCW89P+3ovvCa/3cthMhARf4upkr7Fu+uHpqGc0Tdf1gasCV9s2EYlyz2pO4A=="],
+    "@agent-kit/product": ["@agent-kit/product@../../vendor/agent-kit-product-0.2.2.tgz", { "peerDependencies": { "@effect/platform-node": "4.2.3", "effect": "4.2.3" }, "optionalPeers": ["@effect/platform-node", "effect"] }, "sha512-se28hp0lCBocD8PnuSZeas5kn38mP7BNmj0MSgDnccQeLb+5Uo0AaRgPy9yDqCZKHDqrMSGvbyqzJnrrIrd0MQ=="],
 
     "@babel/code-frame": ["@babel/code-frame@8.1.8", "", { "dependencies": { "@babel/helper-validator-identifier": "8.1.8", "js-tokens": "10.0.3" } }, "sha512-hGrKOLATDcAKhbZEZOvVCXmdPaDKNoD415hYBRtZ8uzfDmibQ9kYYOnemmQ/jQMrcocBrZc2cXuSyEjQB3+6nw=="],
 
@@ -651,11 +651,11 @@
 
     "@babel/traverse/@babel/types": ["@babel/types@8.1.8", "", { "dependencies": { "@babel/helper-string-parser": "8.1.8", "@babel/helper-validator-identifier": "8.1.8" } }, "sha512-w3mTVpalNxUkJYefGAdlRZv+58cxy/DbyR1/78a98hZosWRkGxWGy4Kj4kuMxB0N25vOrKo26G1TU4N+43Loqw=="],
 
-    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.0.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-5momq74+KGoC1TYj99fNI1xaSx9hTTo4BfftAEwoclz1QexTp+WCHEsu0i0j4YdtbMTIxza9qBCAzqKJny2goQ=="],
+    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.1.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-GYnfqRytSTC576hV0v3GTaX+KG7tNdZGRUSWl3MVpIh7AKfv0dyJFl4Sq+q5T/m2VSkOCC86ZCDPrOC4Y9nO7Q=="],
 
-    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.0.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-5momq74+KGoC1TYj99fNI1xaSx9hTTo4BfftAEwoclz1QexTp+WCHEsu0i0j4YdtbMTIxza9qBCAzqKJny2goQ=="],
+    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.1.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-GYnfqRytSTC576hV0v3GTaX+KG7tNdZGRUSWl3MVpIh7AKfv0dyJFl4Sq+q5T/m2VSkOCC86ZCDPrOC4Y9nO7Q=="],
 
-    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.0.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-5momq74+KGoC1TYj99fNI1xaSx9hTTo4BfftAEwoclz1QexTp+WCHEsu0i0j4YdtbMTIxza9qBCAzqKJny2goQ=="],
+    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.5.1.tgz", { "peerDependencies": { "effect": "4.2.3" } }, "sha512-GYnfqRytSTC576hV0v3GTaX+KG7tNdZGRUSWl3MVpIh7AKfv0dyJFl4Sq+q5T/m2VSkOCC86ZCDPrOC4Y9nO7Q=="],
 
     "bun-types/undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
 

@@ -85,7 +85,9 @@ export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly on
                 />
                 <span>
                   Only the people named on this file can open it
-                  <small>Without this, everyone who can open the workspace can open it too</small>
+                  <small>
+                    Without this, everyone who can open its workspace can open it too. Only you can open your My files
+                  </small>
                 </span>
               </label>
             )}

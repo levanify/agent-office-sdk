@@ -181,12 +181,35 @@ it('T21 waits two minutes for an answer, stops the request then and says that it
 })
 
 it('E05 T21 makes a workspace once when the line is cut in the middle of the answer [cap:WORK-K1]', async () => {
-  const { came, url } = await server((_came, to) => {
+  const { came, url } = await server(({ body }, to) => {
+    if (body.includes('changeId')) {
+      to.writeHead(400, { 'content-type': 'application/json' })
+      to.end(JSON.stringify({ error: { refused: 'invalid', message: 'There is no "changeId" here' } }))
+      return
+    }
     to.writeHead(200, { 'content-length': '20' })
     to.write('{"id":', () => life.after(5, () => to.destroy()))
   })
   const door = webDoor(url, () => undefined, false),
     pages = new PersonPages(new Calls(door, life, () => undefined))
   await expect(promised(pages.makeWorkspace('Finance'))).rejects.toMatchObject({ reason: 'unexpected' })
-  expect(came).toHaveLength(1)
+  expect(came.map(({ body }) => body.includes('changeId'))).toEqual([true, false])
+})
+
+it('E05 T21 asks again for a workspace with the same changeId when the answer was cut [cap:WORK-K1]', async () => {
+  const { came, url } = await server((_came, to) => {
+    if (came.length === 1) {
+      to.writeHead(200, { 'content-length': '20' })
+      to.write('{"id":', () => life.after(5, () => to.destroy()))
+      return
+    }
+    to.writeHead(200, { 'content-type': 'application/json' })
+    to.end(JSON.stringify({ id: 'w_1' }))
+  })
+  const door = webDoor(url, () => undefined, false),
+    pages = new PersonPages(new Calls(door, life, () => undefined))
+  expect(await promised(pages.makeWorkspace('Finance'))).toBe('w_1')
+  expect(came).toHaveLength(2)
+  expect(came[0]?.body).toContain('"changeId":"g1-')
+  expect(came[1]?.body).toEqual(came[0]?.body)
 })

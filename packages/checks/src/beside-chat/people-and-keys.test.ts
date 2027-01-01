@@ -110,6 +110,7 @@ describe('people, teams and keys in our own app', () => {
     await window.getByRole('combobox', { name: 'What Deal team can do' }).waitFor()
     await window.getByRole('button', { name: 'Close' }).click()
     await page.locator('.ao-people').getByText('Deal team', { exact: true }).waitFor()
+    await page.getByText(/Only you can open your My files$/).waitFor()
     await his.page.getByText('For the deal team').waitFor()
     expect(await cellsOf(ben, id, 'Sheet1!A1')).toEqual([[null]])
     await context.close()

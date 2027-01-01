@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page says what 0.4.0 has. The facts come from the code and the tests as they stood on 23 December 2026, with the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December added. The [guide](guide/run-it.md) says how to install it.
+This page says what 0.5.0 has. The facts come from the code and the tests as they stood on 23 December 2026, with the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December added. The [guide](guide/run-it.md) says how to install it.
 
 Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -117,7 +117,7 @@ Boards and tables are not part of this project any more. They are two projects o
 - **Undo of some chart changes leaves traces in the file.** After undoing a change of the style or axis of a chart that Excel made, or a change to a treemap on a slide, the file can keep a short note of ours, other inner numbers for the axes, or an XML namespace in another place. In the four charts that we compared, the numbers and the look that the file gives the chart were the same.
 - **Stopping the server cuts answers off.** A change that is running at that moment is saved, but whoever sent it loses the connection. Sent again with the same `changeId`, it is answered as done and not done twice. With a new `changeId` it is done twice.
 - **A token of your app is good until its time is over.** This is about people who come from your own app, with `HOST_APP_SECRET`. Whoever still has such a token can use it until then, also after the person signed out. An administrator whom your app has made an ordinary member stays one in Office for as long. The longest time is one hour, and your app can choose a shorter one.
-- **A new workspace can come twice.** If the connection breaks after the server has made the workspace and before its answer begins, the page asks again and a second one with the same name can appear. The same happens after an answer 502, 503 or 504, and when an answer begins and then stands still for two minutes. Nothing is lost.
+- **A new workspace can come twice on an older server.** A page of this version on a server before 0.5.0 makes a second one when the connection breaks after the first was made and before its answer begins. Nothing is lost.
 - **A file that needs too much memory or time is refused.** One that ran out of memory is tried once more at most, so that other people can go on.
 - **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout. Where the screen shows a document without pages, a new table of contents lists only the titles.
 - **No locked presentation** has been opened in PowerPoint, and no Word file that our server locked has been opened in Word.
