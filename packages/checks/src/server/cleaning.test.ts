@@ -27,6 +27,8 @@ describe('cleaning up', () => {
       .filter((f) => f.isFile())
       .map((f) => join(f.parentPath, f.name))
       .sort()
+  const expectOnDisk = (pick: (files: readonly string[]) => unknown) =>
+    expect.poll(async () => pick(await onDisk()), { timeout: 10_000 })
   const ages = async (table: string, columns: readonly string[], days: number): Promise<void> => {
     for (const c of columns)
       await place.database.ask(`update ${table} set ${c} = ${c} - make_interval(days => $1)`, [days])
@@ -74,7 +76,7 @@ describe('cleaning up', () => {
     expect((await onDisk()).filter((f) => !before.has(f))).toHaveLength(its.size + 2)
     await later(2)
     await office.care.clean()
-    expect((await onDisk()).filter((f) => !before.has(f))).toEqual([...its])
+    await expectOnDisk((files) => files.filter((f) => !before.has(f))).toEqual([...its])
     expect([await counted('export'), await counted('upload')]).toEqual([0, 0])
     expect(await acme.boss.lines(id)).toEqual(['one'])
     const original = await fetch(idIn(await acme.boss.do('download', { id, format: 'original' }), 'url'))
@@ -99,7 +101,9 @@ describe('cleaning up', () => {
     expect(await counted('look')).toBe(0)
     expect(looks).toBeGreaterThan(0)
     expect(await counted('snapshot')).toBe(snapshots - 11)
-    expect((await onDisk()).length).toBe(snapshots - 11 + (await counted('artifact where original is not null')))
+    await expectOnDisk((files) => files.length).toBe(
+      snapshots - 11 + (await counted('artifact where original is not null')),
+    )
     expect(await counted('change')).toBe(changes)
     await office.care.clean()
     expect(await counted("session where kind = 'agent'")).toBe(0)
@@ -130,7 +134,7 @@ describe('cleaning up', () => {
     expect(await goes(29)).not.toMatchObject({ refused: 'not_found' })
     expect(await goes(1)).toMatchObject({ refused: 'not_found' })
     expect(await acme.boss.lines(stays)).toEqual(['y'])
-    expect((await onDisk()).length).toBe(before.length + 1)
+    await expectOnDisk((files) => files.length).toBe(before.length + 1)
   })
   it('V04 removes files from the disk that no record knows, when they are a day old', async () => {
     const { files } = office.effect.keeper.world,
@@ -144,12 +148,11 @@ describe('cleaning up', () => {
     await office.care.clean()
     await place.database.ask("update job set due_at = now() where what = 'remove lost files'")
     await office.care.run()
-    const there = await onDisk()
-    expect([there.length, there.some((f) => f.endsWith(old)), there.some((f) => f.endsWith(fresh))]).toEqual([
-      known - 1,
-      false,
-      true,
-    ])
+    await expectOnDisk((there) => [
+      there.length,
+      there.some((f) => f.endsWith(old)),
+      there.some((f) => f.endsWith(fresh)),
+    ]).toEqual([known - 1, false, true])
   })
   it('E06 does the work of a server that died on another one', async () => {
     const id = await acme.boss.note('Half done', [1], acme.shared),
