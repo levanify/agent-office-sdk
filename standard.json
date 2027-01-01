@@ -384,5 +384,16 @@
       "holds": "the shared standard"
     }
   ],
-  "old": []
+  "old": [],
+  "plain": {
+    "packages/core/src/define/action-client.ts": "Customers call an action and wait for its promise, also on a page that does not load Effect.",
+    "packages/draw/src/fonts/font-book.ts": "A published function that gives a promise for the fonts, also on a page that does not load Effect.",
+    "packages/draw/src/paint/opened-picture.ts": "A published function that gives a promise for a picture that the page decodes.",
+    "packages/draw/src/paint/page-picture.ts": "A published function that gives a promise for a painted page.",
+    "packages/draw/src/sdk/": "Published functions that open and lock files and give promises.",
+    "packages/ooxml/src/protection/": "Published functions that lock and unlock files with Web Crypto, which gives promises.",
+    "packages/pdf/src/pdfium/engine.ts": "A published function that gives a promise for the PDFium module.",
+    "packages/sheet/src/sdk/workbook-report.ts": "A published function that gives a promise for a finished report.",
+    "packages/sheet/src/sdk/workbook-session.ts": "Published functions of a session that give promises."
+  }
 }
