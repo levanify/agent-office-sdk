@@ -71,12 +71,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { what: stopped merges, runs: 'server-merges --steps 800' }
+          - { what: people, runs: 'server-sheet server-deck server-doc server-folders --steps 800' }
           - { what: sheets, runs: 'sheet --steps 3000' }
           - { what: decks, runs: 'deck --steps 1500' }
           - { what: documents, runs: 'doc --chains 200' }
           - { what: charts, runs: 'chart --chains 150' }
           - { what: merges, runs: 'merge-pairs --chains 2000' }
-          - { what: people, runs: 'server-sheet server-deck server-doc server-folders server-merges --steps 800' }
           - { what: faults, runs: 'office-faults office-organisations --steps 800' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

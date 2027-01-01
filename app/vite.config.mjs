@@ -25,14 +25,35 @@ const withFonts = () => ({
     })
   },
 })
+const mayHoldReact = /<\/|\/>|\bjsxs?\b|\buse[A-Z0-9]|\buse(?: no)? memo\b/
 /** @param {boolean} strict */
-const compiled = (strict) => [
-  react(),
-  babel({
-    exclude: [/node_modules/],
-    presets: [reactCompilerPreset({ panicThreshold: strict ? 'all_errors' : 'none' })],
-  }),
-]
+const compiler = (strict) => {
+  const preset = reactCompilerPreset({ panicThreshold: strict ? 'all_errors' : 'none' })
+  return { ...preset, rolldown: { ...preset.rolldown, filter: { code: mayHoldReact } } }
+}
+/** @typedef {Extract<NonNullable<import('vite').Rolldown.Plugin['transform']>, { handler: unknown }>['handler']} Compile */
+/** @type {Map<string, { readonly code: string, readonly made: ReturnType<Compile> }>} */
+const compiledBefore = new Map()
+/** @param {boolean} strict @returns {Promise<import('vite').Rolldown.Plugin>} */
+const compiledOnce = async (strict) => {
+  /** @type {import('vite').Rolldown.Plugin} */
+  const plugin = await babel({ exclude: [/node_modules/], presets: [compiler(strict)] }),
+    { transform } = plugin
+  if (typeof transform !== 'object') throw new Error('The plugin of Babel has another form now')
+  const { handler } = transform
+  /** @type {Compile} */
+  transform.handler = function (code, id, options) {
+    const key = `${strict} ${id}`,
+      before = compiledBefore.get(key)
+    if (before?.code === code) return before.made
+    const made = handler.call(this, code, id, options)
+    compiledBefore.set(key, { code, made })
+    return made
+  }
+  return plugin
+}
+/** @param {boolean} strict */
+const compiled = (strict) => [react(), compiledOnce(strict)]
 /** @param {string} path */
 const here = (path) => fileURLToPath(new URL(path, import.meta.url)),
   target = 'es2023'
