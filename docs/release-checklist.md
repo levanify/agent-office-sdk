@@ -18,6 +18,8 @@ This is the list for the person who makes a release. [RELEASING.md](../RELEASING
 
 [release.yml](../.github/workflows/release.yml) runs `packaging/rehearse.mjs` on an arm64 machine, puts the files into a draft, downloads them again, compares them and publishes the release. It stops at the first fault, and then nothing is public. When somebody starts it for a branch, it does the rehearsal only.
 
+Without a terminal, publish an empty release for a new tag on the page [New release](https://github.com/levanify/agent-office-sdk/releases/new). That makes the tag. Leave the release there: the workflow puts the real one in its place.
+
 The same script runs on a Mac with [Rust](https://rustup.rs): `node packaging/rehearse.mjs --tag VERSION --from TAG_BEFORE`. It keeps a log of each part in `packaging/dist/rehearsal/COMMIT/`. Leave the folder alone while it runs: when a file changes, it refuses the whole run at the end.
 
 | Part | What it proves |
