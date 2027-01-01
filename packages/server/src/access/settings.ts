@@ -14,6 +14,7 @@ import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
 import {
   freshId,
+  isClash,
   printOfContent,
   type Database,
   type Entered,
@@ -202,6 +203,10 @@ export class Settings {
         yield* tx.tell(grant.forMaker, { id: freshId('g'), workspace: id, principal: who.own })
         return { id }
       }),
+    ).pipe(
+      Effect.catchIf(isClash, () =>
+        Effect.succeed(refuse('again', 'The same is being done right now. Send it again, with the same changeId')),
+      ),
     )
   }
   people(key: string) {
