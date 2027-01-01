@@ -33,13 +33,13 @@ jobs:
           GOMEMLIMIT: 4GiB
 
   tests:
-    name: Tests ${{ matrix.share }} of 9
+    name: Tests ${{ matrix.share }} of 14
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,9 +58,16 @@ jobs:
           path: /tmp/agent-office-pages
           key: pages-${{ hashFiles('bun.lock', 'app/**', 'packages/*/src/**') }}
           restore-keys: pages-
-      - run: sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
-      - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
-      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/9
+      - name: Get the database, the sample files and poppler, side by side
+        run: |
+          docker pull --quiet postgres:16 &
+          database=$!
+          bun --no-env-file --no-install packages/checks/factory/samples.ts &
+          samples=$!
+          sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
+          wait "$samples"
+          wait "$database"
+      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/14
 
   build:
     name: Engine, app and packages
