@@ -2164,7 +2164,7 @@
     {
       "path": "packages/sheet/src/changing/format-rule-input.ts",
       "before": "4cfc2ee6a00e8f07384aaace22b3d75da71a174f82daa9ed488fc5179ca3310f",
-      "now": "b65e8d839b684b81f13f750f99d989d3be2e5ebd73c6e547f6ef57e1b9f93096"
+      "now": "e7505bac7477643a5e0e76e2ec6294ff9693e5402fa6ae099ee53e29d45f0936"
     },
     {
       "path": "packages/sheet/src/file/format-rules.ts",
