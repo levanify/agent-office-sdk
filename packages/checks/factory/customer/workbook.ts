@@ -1,6 +1,5 @@
-import { run as ran } from '../closed/programs.ts'
 import { deepStrictEqual, match, ok } from 'node:assert/strict'
-import { execFile, spawn } from 'node:child_process'
+import { execFile, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -45,14 +44,14 @@ const calculation = taking({
 const folder = await mkdtemp(join(tmpdir(), 'office-workbook-'))
 const run = async (...args: readonly string[]) =>
   (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, maxBuffer: 8e6 })).stdout
-const check = async (valid: boolean) => {
-  const { code, out } = await ran(
+const check = (valid: boolean) => {
+  const { status, stdout, stderr } = spawnSync(
     process.execPath,
     ['--no-env-file', '--no-install', 'check', '--no-script', '--all', '--no-pretty', '--threads=2'],
-    { in: folder },
+    { cwd: folder, encoding: 'utf8', maxBuffer: 8e6 },
   )
-  if (code !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(code) + ' ' + out)
-  return out
+  if (status !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(status) + ' ' + stdout + stderr)
+  return stdout
 }
 const write = (name: string, data: string) => writeFile(join(folder, name), data)
 
@@ -74,7 +73,7 @@ async function install(extra: readonly string[] = []) {
   await run('install', '--offline', '--ignore-scripts')
   await cp(join(folder, 'node_modules/@office/draw/fonts'), join(folder, 'public/fonts'), { recursive: true })
   if (extra.length > 0) await cp(join(here, 'publications.ts'), join(folder, 'publications.ts'))
-  await check(true)
+  check(true)
   if (extra.length > 0) {
     await invalid(
       [3, 4, 5],
@@ -95,7 +94,7 @@ async function install(extra: readonly string[] = []) {
 }
 async function invalid(lines: readonly number[], code: string) {
   await write('invalid.ts', code)
-  const errors = await check(false)
+  const errors = check(false)
   for (const line of lines)
     ok(
       errors.includes('invalid.ts(' + String(line) + ','),
