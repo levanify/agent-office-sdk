@@ -1,7 +1,8 @@
 import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react'
 import { ArtifactCard, useOffice, useOfficeNow, type Selection } from '@office/react'
-import { ask, type AgentSays, type Message, type TouchedFile } from './agent-says.ts'
+import { ask, type Message } from './agent-says.ts'
+import type { AgentSays, TouchedFile } from './saying.ts'
 
 type Undone = 'no' | 'now' | 'yes' | 'to_decide'
 interface Turn {

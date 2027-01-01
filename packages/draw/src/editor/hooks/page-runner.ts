@@ -1,10 +1,12 @@
-import { Cause, Deferred, Effect, Exit, Schema } from 'effect'
+import { Cause, Deferred, Effect, Exit } from 'effect'
 import type { Lifetime, Stop } from './lifetime.ts'
 
-export class NotDone extends Schema.TaggedError<NotDone>()('NotDone', {
-  message: Schema.String,
-  cause: Schema.optional(Schema.Unknown),
-}) {}
+export class NotDone extends Error {
+  readonly _tag = 'NotDone'
+  constructor({ message, ...why }: { readonly message: string; readonly cause?: unknown }) {
+    super(message, why)
+  }
+}
 export type Asked<T> = Effect.Effect<T, NotDone>
 export const notDone = (message: string, cause?: unknown): Effect.Effect<never, NotDone> =>
   Effect.fail(new NotDone({ message, ...(cause === undefined ? {} : { cause }) }))

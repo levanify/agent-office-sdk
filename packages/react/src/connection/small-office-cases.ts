@@ -7,6 +7,7 @@ import { offline } from './failure.ts'
 import { FileConnection } from './file-connection.ts'
 import { Office } from './office.ts'
 import { fromPromise, promised } from './page-runner.ts'
+import { publishedConnection } from './published-connection.ts'
 import { page, type Page, type Reader } from './small-page-cases.ts'
 import { until } from './small-answer-cases.ts'
 import { SmallServer } from './small-server-cases.ts'
@@ -34,6 +35,7 @@ export class SmallOffice {
     this.connection = Office.connected(
       this.office,
       (office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })),
+      publishedConnection,
     )
   }
   readonly me = (person: string): string =>
