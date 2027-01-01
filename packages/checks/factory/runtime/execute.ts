@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { element, elementsOf, readXml, writeXml, type Element } from '@office/ooxml'
 import { run, type Ran } from '../closed/programs.ts'
+import { compiled } from './compiled.ts'
 import { InvalidRun, nativeResults } from './junit.ts'
 import { problemsIn, type Problem } from './problems.ts'
 
@@ -167,7 +168,7 @@ export async function execute(
           argumentsFor(group, 1, output, { sharesModules: kind === 'engine' }),
           {
             in: root,
-            env: { ...process.env, NODE_COMPILE_CACHE: join(folder, 'compiled') },
+            env: { ...process.env, NODE_COMPILE_CACHE: compiled },
             minutes: seconds / 60,
           },
         )

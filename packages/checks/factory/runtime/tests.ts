@@ -3,6 +3,7 @@ import { appendFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
+import { compileWorkers } from './compiled.ts'
 import { databaseOfTests, testContainer } from './database.ts'
 import { execute } from './execute.ts'
 import { discover, parallelism } from './discovery.ts'
@@ -59,12 +60,13 @@ for (const file of asked.filter((one) => !wanted.includes(one)))
 if (files.length === 0) throw new Error('No tests found')
 if (values.list === true) process.stdout.write(files.join('\n') + '\n')
 else {
-  if (
-    process.env['OFFICE_TEST_DATABASE'] === undefined &&
-    files.some((file) => file.startsWith('packages/checks/src/'))
-  ) {
-    process.env['OFFICE_TEST_DATABASE'] = await databaseOfTests()
-    process.env['OFFICE_TEST_CONTAINER'] = testContainer
+  if (files.some((file) => file.startsWith('packages/checks/src/'))) {
+    const needsDatabase = process.env['OFFICE_TEST_DATABASE'] === undefined,
+      [address] = await Promise.all([needsDatabase ? databaseOfTests() : undefined, compileWorkers(root)])
+    if (address !== undefined) {
+      process.env['OFFICE_TEST_DATABASE'] = address
+      process.env['OFFICE_TEST_CONTAINER'] = testContainer
+    }
   }
   const problems: Problem[] = [],
     summary = process.env['GITHUB_STEP_SUMMARY'],
