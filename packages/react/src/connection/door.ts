@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { connectionHeader } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import { noAnswer, offline } from './failure.ts'
+import { cutShort, Failure, noAnswer, offline } from './failure.ts'
 import type { Work } from './page-runner.ts'
 
 export interface Asked {
@@ -11,6 +11,7 @@ export interface Asked {
   readonly type?: string
   readonly connection?: string | undefined
   readonly onlyReads?: boolean
+  readonly makesNewEachTime?: boolean
 }
 export interface Answered {
   readonly status: number
@@ -38,7 +39,7 @@ const longest = 120_000
 export function webDoor(server: string, token: () => string | undefined, browserSession: boolean): Door {
   const base = new URL(server, window.location.href).href.replace(/\/$/, '')
   return {
-    ask: ({ method, path, body, connection, type = 'application/json' }) =>
+    ask: ({ method, path, body, connection, type = 'application/json', makesNewEachTime = false }) =>
       Effect.tryPromise({
         try: async (signal): Promise<Answered> => {
           const whole = /^https?:/.test(path) ? path : `${base}${path}`,
@@ -56,7 +57,11 @@ export function webDoor(server: string, token: () => string | undefined, browser
               },
               ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }),
             }),
-            bytes = new Uint8Array(await answer.arrayBuffer())
+            bytes = new Uint8Array(
+              await answer.arrayBuffer().catch((error: unknown) => {
+                throw makesNewEachTime ? cutShort() : error
+              }),
+            )
           return {
             status: answer.status,
             header: (name) => answer.headers.get(name) ?? undefined,
@@ -64,7 +69,7 @@ export function webDoor(server: string, token: () => string | undefined, browser
             bytes,
           }
         },
-        catch: offline,
+        catch: (error) => (error instanceof Failure ? error : offline()),
       }).pipe(Effect.timeoutOrElse({ duration: longest, orElse: () => Effect.fail(noAnswer()) })),
     dial: (path, heard) => {
       const life = new Lifetime(),

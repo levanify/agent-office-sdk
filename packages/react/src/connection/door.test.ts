@@ -5,6 +5,7 @@ import { Lifetime } from '@office/draw/editor'
 import { Effect, Schema } from 'effect'
 import { Calls } from './calls.ts'
 import { webDoor, type Door } from './door.ts'
+import { PersonPages } from './person-pages.ts'
 import { Wire } from './wire.ts'
 import { promised } from './page-runner.ts'
 
@@ -177,4 +178,15 @@ it('T21 waits two minutes for an answer, stops the request then and says that it
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('E05 T21 makes a workspace once when the line is cut in the middle of the answer', async () => {
+  const { came, url } = await server((_came, to) => {
+    to.writeHead(200, { 'content-length': '20' })
+    to.write('{"id":', () => life.after(5, () => to.destroy()))
+  })
+  const door = webDoor(url, () => undefined, false),
+    pages = new PersonPages(new Calls(door, life, () => undefined))
+  await expect(promised(pages.makeWorkspace('Finance'))).rejects.toMatchObject({ reason: 'unexpected' })
+  expect(came).toHaveLength(1)
 })

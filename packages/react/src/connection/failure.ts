@@ -18,6 +18,11 @@ export const noAnswer = (): Failure =>
     reason: 'no_answer',
     message: 'The server did not answer in time. We cannot tell whether this was done. Look before you do it again',
   })
+export const cutShort = (): Failure =>
+  new Failure({
+    reason: 'unexpected',
+    message: 'The answer broke off. We cannot tell whether this was done. Look before you do it again',
+  })
 export const offline = (): Failure =>
   new Failure({
     reason: 'offline',
