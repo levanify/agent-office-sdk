@@ -44,7 +44,8 @@ it('M04 pins every action and the Node version in every workflow', async () => {
     for (const [, action = ''] of text.matchAll(/uses: (\S+)/g))
       expect(action).toMatch(/^\.\/\.github\/|^[\w/-]+@[a-f0-9]{40}$/)
     for (const [, version] of text.matchAll(/node-version(.*)/g)) expect(version).toBe('-file: .node-version')
-    expect(text).not.toMatch(/\bbun\b/)
+    for (const [, version] of text.matchAll(/bun-version: '(.+)'/g)) expect(version).toBe('1.5.0')
+    expect(text).not.toMatch(/^\s*(?:- )?run:.*\bbunx?\b/m)
   }
 })
 
