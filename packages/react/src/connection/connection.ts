@@ -1,14 +1,16 @@
+import { Effect } from 'effect'
 import type { FileKind } from '@office/core'
 import { screenAt } from './addresses.ts'
 import { Lifetime, type Kept } from '@office/draw/editor'
+import { begin, OneAtATime } from '@office/draw/editor/effect'
 import { Calls, type InputOf } from './calls.ts'
 import type { Door } from './door.ts'
-import { Failure, report } from './failure.ts'
 import { Following, type ToApprove } from './following.ts'
 import { Library, type Extension, outcomeOf, type Outcome } from './library.ts'
-import type { Office } from './office.ts'
+import { wantedFile, type Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { lockedCopy } from './locked-files.ts'
+import { followedBy, fromPromise, settled, type Work } from './page-runner.ts'
 import { Papers } from './papers.ts'
 import {
   PersonPages,
@@ -27,8 +29,9 @@ import { Session } from './session.ts'
 import type { Store } from './store.ts'
 import { Wire, type SourceFile } from './wire.ts'
 
-import { OpenFiles, type Openers } from './open-files.ts'
-export type { OpenParts, Opened, OpenerOf, Openers, FileState } from './open-files.ts'
+import { OpenFiles } from './open-files.ts'
+import type { Openers } from './opened-file.ts'
+export type { OpenParts, Opened, OpenerOf, Openers, FileState } from './opened-file.ts'
 export type { ToApprove } from './following.ts'
 export type { Saying } from './sayings.ts'
 
@@ -39,16 +42,6 @@ export interface Leaving {
   readonly why: string
 }
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
-function fileOf({ settings, view }: Office): string | undefined {
-  const { screen } = view()
-  return settings.signIn !== undefined
-    ? undefined
-    : screen.at === 'file'
-      ? screen.id
-      : screen.at === 'review'
-        ? screen.file
-        : undefined
-}
 const everySoOften = 20_000
 const lookAgainAfter = 120_000
 const whileAgentDecides = 3_000
@@ -140,7 +133,7 @@ export class Connection<E extends Extension = never> {
   #whose: string | undefined
   #renewing: 'no' | 'now' | 'just' = 'no'
   #watching: Lifetime | undefined
-  #going: (() => void) | undefined
+  readonly #going = new OneAtATime(this.#life)
 
   constructor(
     office: Office,
@@ -161,19 +154,15 @@ export class Connection<E extends Extension = never> {
         this.#came(me)
       },
       isRenewing: () => this.#renewing === 'now',
-      wants: () => fileOf(this.#office),
+      wants: () => wantedFile(this.#office),
     })
     this.toApprove = this.#scope.store<readonly ToApprove[]>([])
     this.sayings = this.#scope.store<readonly Saying[]>([])
     this.#following = new Following(this.toApprove)
     const waysBack = this.#scope.store<WaysBack>(new Map())
-    this.#sayings = new Sayings(this.sayings, waysBack, this.#life, async (of, what) => {
-      try {
-        await this.takeBack(of, what)
-      } finally {
-        await this.library.refresh()
-      }
-    })
+    this.#sayings = new Sayings(this.sayings, waysBack, this.#life, (of, what) =>
+      followedBy(this.takeBack(of, what), this.library.refresh),
+    )
     this.say = this.#sayings.say
     this.leaving = this.#scope.store<readonly Leaving[]>([])
     this.kept = this.#scope.store<ReadonlyMap<string, readonly Kept[]>>(new Map())
@@ -190,7 +179,7 @@ export class Connection<E extends Extension = never> {
     this.sources = this.#scope.shelf(this.wire.source)
     this.access = this.#scope.shelf(this.pages.access)
     this.approvals = this.#scope.shelf<readonly ApprovalShown[]>((ids) =>
-      Promise.all(ids.split(' ').map(this.pages.approval)),
+      Effect.forEach(ids.split(' '), this.pages.approval, { concurrency: 'unbounded' }),
     )
 
     this.#files = new OpenFiles(
@@ -229,39 +218,41 @@ export class Connection<E extends Extension = never> {
       left,
     )
   }
-  readonly takeBack = async (of: readonly string[], what: string): Promise<TakenBack> => {
-    const caller = Calls.callerOf(this.calls),
-      done = await this.papers.undo(of)
-    caller.check()
-    if (done.review !== undefined) {
-      this.toReview(done.review)
-      return 'needs_review'
-    }
-    if (done.approval !== undefined) {
-      try {
-        const approved = await caller.wait(
-          () =>
-            new Promise<boolean>((go) => {
-              this.follow(
-                done,
-                () => {
-                  go(true)
-                },
-                () => {
-                  go(false)
-                },
-              )
-            }),
+  readonly takeBack = (of: readonly string[], what: string): Work<TakenBack> =>
+    Effect.suspend(() => {
+      const asCaller = this.calls.caller()
+      return Effect.flatMap(asCaller(this.papers.undo(of)), (done) => {
+        if (done.review !== undefined) {
+          this.toReview(done.review)
+          return Effect.succeed<TakenBack>('needs_review')
+        }
+        const isApproved = done.approval === undefined ? Effect.succeed(true) : asCaller(this.#approved(done))
+        return isApproved.pipe(
+          Effect.catchTag('Failure', (failure) =>
+            failure.reason === 'someone_else' || failure.reason === 'closed'
+              ? Effect.succeed(false)
+              : Effect.fail(failure),
+          ),
+          Effect.map((isYes): TakenBack => {
+            if (!isYes) return 'left'
+            this.say(`Took back: ${what}`)
+            return 'done'
+          }),
         )
-        caller.check()
-        if (!approved) return 'left'
-      } catch (error) {
-        if (error instanceof Failure && (error.reason === 'someone_else' || error.reason === 'closed')) return 'left'
-        throw error
-      }
-    }
-    this.say(`Took back: ${what}`)
-    return 'done'
+      })
+    })
+  #approved(done: Outcome): Work<boolean> {
+    return Effect.callback((resume) => {
+      this.follow(
+        done,
+        () => {
+          resume(Effect.succeed(true))
+        },
+        () => {
+          resume(Effect.succeed(false))
+        },
+      )
+    })
   }
   readonly toReview = (address: string): void => {
     this.#office.show(screenAt(address).screen)
@@ -270,43 +261,55 @@ export class Connection<E extends Extension = never> {
   readonly answered = (ids: string): void => {
     this.toApprove.put(this.toApprove.view().filter((asked) => asked.ids !== ids))
   }
-  readonly share = async (id: string, change: InputOf<'share'>['change']): Promise<void> => {
-    const reply = await this.calls.act('share', { id, change }),
-      again = this.access.of(id).refresh
-    this.follow(outcomeOf(reply.approvalUrl), () => {
-      void again()
+  readonly share = (id: string, change: InputOf<'share'>['change']): Work =>
+    Effect.flatMap(this.calls.act('share', { id, change }), (reply) => {
+      const again = this.access.of(id).refresh
+      this.follow(outcomeOf(reply.approvalUrl), () => {
+        begin(again)
+      })
+      return again
     })
-    await again()
-  }
-  readonly decide = async (ids: readonly string[], yes: boolean): Promise<void> => {
-    try {
-      for (const id of ids) {
-        const decisions = [{ item: id, choice: yes ? 'approve' : 'decline' }],
-          { change } = await this.calls.act('decide', { id, decisions })
-        if (yes && change !== undefined) this.#following.approved(id, change)
-      }
-    } finally {
-      await Promise.all([this.library.refresh(), this.access.refresh(), this.approvals.refresh()])
-    }
-  }
+  readonly decide = (ids: readonly string[], yes: boolean): Work =>
+    followedBy(
+      Effect.forEach(
+        ids,
+        (id) =>
+          Effect.map(
+            this.calls.act('decide', { id, decisions: [{ item: id, choice: yes ? 'approve' : 'decline' }] }),
+            ({ change }) => {
+              if (yes && change !== undefined) this.#following.approved(id, change)
+            },
+          ),
+        { discard: true },
+      ),
+      Effect.all([this.library.refresh, this.access.refresh(), this.approvals.refresh()], {
+        concurrency: 'unbounded',
+        discard: true,
+      }),
+    )
   readonly signedInAgain = (): void => {
-    void this.session.again()
+    begin(this.session.again)
   }
 
   readonly wake = (): void => {
-    this.#going?.()
-    this.#going = undefined
+    this.#going.stop()
     if (this.#watching !== undefined) return
     const watching = new Lifetime()
     this.#watching = watching
-    watching.every(everySoOften, () => {
-      if (document.visibilityState === 'visible' && !this.#line.connected) this.#freshen([])
+    const everyWhile = (milliseconds: number, go: () => void): void => {
+      const looks = Effect.sync(() => {
+        if (document.visibilityState === 'visible') go()
+      })
+      begin(Effect.forever(Effect.delay(looks, milliseconds)), watching)
+    }
+    everyWhile(everySoOften, () => {
+      if (!this.#line.connected) this.#freshen([])
     })
-    watching.every(lookAgainAfter, () => {
-      if (document.visibilityState === 'visible') void this.session.look()
+    everyWhile(lookAgainAfter, () => {
+      begin(this.session.look)
     })
-    watching.every(whileAgentDecides, () => {
-      if (document.visibilityState === 'visible') void this.papers.followAgent()
+    everyWhile(whileAgentDecides, () => {
+      begin(this.papers.followAgent)
     })
     watching.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => {
       this.#watchLibrary()
@@ -315,23 +318,23 @@ export class Connection<E extends Extension = never> {
     watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => {
       if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain()
       else {
-        void this.session.look()
+        begin(this.session.look)
         if (!this.#line.connected) this.#freshen([])
       }
     })
     this.#files.guardWork()
     this.#watchLibrary()
-    void this.session.who()
+    begin(this.session.who)
     this.#files.openAll()
   }
   readonly rest = (): void => {
-    this.#going ??= this.#life.after(beforeGoing, () => {
-      this.#going = undefined
+    if (this.#going.running) return
+    const goes = Effect.sync(() => {
       this.#watching?.close()
       this.#watching = undefined
-
       this.#files.rest()
     })
+    this.#going.start(Effect.delay(goes, beforeGoing))
   }
   #watchLibrary(): void {
     if (document.visibilityState === 'hidden') this.#line.rest()
@@ -339,20 +342,17 @@ export class Connection<E extends Extension = never> {
   }
   #freshen(workspaces: readonly string[]): void {
     if (this.session.me === undefined) return
-    this.library.changedIn(workspaces).catch((error: unknown) => {
-      report(error, () => undefined)
-    })
-    for (const shelf of [this.access, this.approvals, this.papers.draft]) void shelf.refresh()
+    begin(this.library.changedIn(workspaces))
+    for (const shelf of [this.access, this.approvals, this.papers.draft]) begin(shelf.refresh())
   }
-  readonly workIn = async (place: string): Promise<void> => {
-    await this.#files.finishAll()
-    await this.session.workIn(place)
-  }
-  readonly signOut = async (): Promise<void> => {
-    await this.#files.finishAll()
-    await this.session.signOut()
-    this.#startAfresh()
-  }
+  readonly workIn = (place: string): Work => Effect.andThen(this.#files.finishAll, this.session.workIn(place))
+  readonly signOut: Work = Effect.suspend(() =>
+    Effect.andThen(this.#files.finishAll, this.session.signOut).pipe(
+      Effect.map(() => {
+        this.#startAfresh()
+      }),
+    ),
+  )
   #came(me: Me): void {
     this.#renewing = 'no'
     if (this.#whose !== undefined && this.#whose !== keyOf(me)) this.#startAfresh()
@@ -363,9 +363,9 @@ export class Connection<E extends Extension = never> {
     this.#watchLibrary()
   }
   #startAfresh(): void {
-    this.calls.forgetPerson()
-
     this.#files.clear()
+    this.#scope.expire()
+    this.calls.forgetPerson()
     this.#scope.clear()
     this.#office.clear()
     this.#line.rest()
@@ -381,16 +381,17 @@ export class Connection<E extends Extension = never> {
     const { signIn } = this.#office.settings
     if (signIn === undefined || this.#renewing === 'now') return
     this.#renewing = 'now'
-    signIn()
-      .then((token) => {
-        this.#renewing = 'just'
-        this.#office.signIn(token)
-      })
-      .catch((error: unknown) => {
-        report(error, () => {
+    begin(
+      Effect.match(settled(fromPromise(signIn)), {
+        onSuccess: (token) => {
+          this.#renewing = 'just'
+          this.#office.signIn(token)
+        },
+        onFailure: () => {
           this.#renewing = 'no'
           this.session.ended()
-        })
-      })
+        },
+      }),
+    )
   }
 }

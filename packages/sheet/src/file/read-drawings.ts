@@ -1,4 +1,4 @@
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import { openChartOnSheet, overlayId } from '@office/draw'
 import {
   attribute,
@@ -21,6 +21,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { relationKind, type OpenedFile } from './opened-file.ts'
 import { given } from './sheet-source.ts'
 import { slicesOf, treeOf } from './xml-slices.ts'
+const readDrawing = ownData(Drawing)
 
 export const anchorNames: ReadonlySet<string> = new Set([
   'xdr:twoCellAnchor',
@@ -128,7 +129,7 @@ function readOne(
       ? attribute(chart, 'r:id')
       : attribute(blip, 'r:embed')) ?? '',
   )
-  return Drawing.parse({
+  return readDrawing({
     id,
     anchor: {
       from,
@@ -146,7 +147,7 @@ function readOne(
     name: attribute(about, 'name') ?? '',
     ...given('about', attribute(about, 'descr')),
     ...given('part', part === undefined || part.external ? undefined : part.target),
-    kept: KeptXml.parse(writeXml(withFullLinks(tree, relations), false)),
+    kept: KeptXml.make(writeXml(withFullLinks(tree, relations), false)),
   })
 }
 

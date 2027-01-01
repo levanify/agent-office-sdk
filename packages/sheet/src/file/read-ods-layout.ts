@@ -1,4 +1,4 @@
-import { Amount } from '@office/core'
+import { Amount, ownData } from '@office/core'
 import type { Element } from '@office/ooxml'
 import type { Box } from '../model/address.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
@@ -7,6 +7,7 @@ import type { Sheet } from '../model/workbook.ts'
 import type { ReadLines } from './ods-lines.ts'
 import { badOds } from './ods-package.ts'
 import { areaOf } from './places.ts'
+const readLineSize = ownData(LineSize)
 
 const usualWidth = 8.43,
   wholeSheet = 1_000,
@@ -15,10 +16,10 @@ const usualWidth = 8.43,
   mostSizes = 2_000_000,
   mostMergedColumns = 4_000_000
 const lineOf = (size: number | undefined, hidden: boolean): LineSize =>
-  LineSize.parse({
-    ...(size === undefined ? {} : { size: Amount.parse(size) }),
+  readLineSize({
+    ...(size === undefined ? {} : { size: Amount.make(size) }),
     hidden,
-    level: Amount.parse(0),
+    level: Amount.make(0),
     folded: false,
   })
 export class OdsRoom {
@@ -63,12 +64,13 @@ export class OdsLayout {
       })),
       rest = sized.find((run) => run.to - run.from >= wholeSheet)?.size,
       standard = rest ?? usualWidth
-    if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.parse(standard))
+    if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.make(standard))
     this.#hides ||= sized.some((run) => run.hidden)
     for (const { from, to, size, hidden } of sized)
       if (hidden || (size !== undefined && size !== standard)) {
         this.#room.sizes(to - from + 1)
-        for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size, hidden))
+        const own = lineOf(size, hidden)
+        for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), own)
       }
   }
   row({ from, to, line, hidden }: SizedRun): 'kept' | 'shown' {
@@ -77,7 +79,8 @@ export class OdsLayout {
     if (size === undefined && !hidden) return 'kept'
     if (to - from >= mostLines) return hidden ? 'shown' : 'kept'
     this.#room.sizes(to - from + 1)
-    for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), lineOf(size, hidden))
+    const own = lineOf(size, hidden)
+    for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), own)
     return 'kept'
   }
   merge({ name, attributes }: Element, row: number, column: number): void {

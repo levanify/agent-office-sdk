@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import { type WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -78,9 +78,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const discover = good(await sdk.act('fetch', detail))
     const command = discover.operations?.[0]
     if (command === undefined || discover.operations?.length !== 1) throw Error('Expected one pivot command')
-    const schema = z
-      .object({ required: z.array(z.string()), properties: z.record(z.string(), z.unknown()) })
-      .parse(command.schema)
+    const schema = Schema.decodeUnknownSync(
+      Schema.Struct({
+        required: Schema.Array(Schema.String),
+        properties: Schema.Record(Schema.String, Schema.Unknown),
+      }),
+    )(command.schema)
     const axes = ['source', 'rows', 'columns', 'values', 'aggregate', 'filter']
     record(
       'discover grouped sum with filters',

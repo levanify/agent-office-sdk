@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { groupOn } from '../server/shape-places.ts'
 import { idIn, joins, listIn } from '../server/test-office.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
@@ -35,7 +35,7 @@ it('U10 comments on selected words, replies after a shape is regrouped and follo
       listIn(
         await boss.do('fetch', { id, what: 'comments' }),
         'comments',
-        z.object({ place: z.string(), text: z.string() }),
+        Schema.Struct({ place: Schema.String, text: Schema.String }),
       )
         .map((c) => [c.place, c.text])
         .sort((a, b) => a.join().localeCompare(b.join()))

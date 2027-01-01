@@ -1,6 +1,6 @@
 import { areaName, placeOfArea } from '../../model/place.ts'
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf } from '../../changing/edit-parts.ts'
 import { RangeAddress, SheetName } from '../../changing/inputs.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
@@ -22,27 +22,23 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Protect a sheet, so that locked cells cannot be changed, or take the protection off',
-  input: z.strictObject({
+  input: taking({
     sheet: SheetName,
-    on: z.boolean(),
-    password: z
-      .string()
-      .min(1)
-      .max(255)
-      .optional()
-      .describe('To take a protection off, the password it was made with. We keep only what Excel needs to check it'),
-    editable: z
-      .union([RangeAddress, z.array(RangeAddress).max(200)])
-      .optional()
-      .describe('Cells that stay open. All others are locked unless their style says otherwise'),
-    allowed: z
-      .array(z.enum(protections))
-      .optional()
-      .describe(
+    on: Schema.Boolean,
+    password: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+      description: 'To take a protection off, the password it was made with. We keep only what Excel needs to check it',
+    }),
+    editable: Schema.optional(
+      Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMaxLength(200))]),
+    ).annotate({
+      description: 'Cells that stay open. All others are locked unless their style says otherwise',
+    }),
+    allowed: Schema.optional(Schema.Array(Schema.Literals(protections))).annotate({
+      description:
         'What else people may still do. A list that names neither selectLockedCells nor selectUnlockedCells stops people choosing cells',
-      ),
+    }),
   }),
-  stored: record({ sheet: SheetId, protection: Protection.nullable(), editable: listOf(Area) }),
+  stored: record({ sheet: SheetId, protection: Schema.NullOr(Protection), editable: listOf(Area) }),
   refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],
   resolve: (book, { sheet, on, password, editable = [], allowed }, { ids }) => {
     const id = sheetSaid(book, sheet),

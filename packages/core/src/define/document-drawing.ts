@@ -1,44 +1,48 @@
-import { z } from 'zod'
-import { giving, word } from './action.ts'
-const id = z.int().min(1).max(2147483647)
-export const drawingText = z
-  .string()
-  .max(2048)
-  .refine((value) => Array.from(value).every((c) => c.charCodeAt(0) >= 32), 'Use a single line of text')
-  .meta({ pattern: '^[^\\u0000-\\u001f]*$' })
-const colour = z.string().regex(/^[0-9A-Fa-f]{6}$/)
-const distance = z.number().min(0).max(1584)
-const size = z.number().min(12).max(1584)
+import * as Schema from 'effect/Schema'
+import { oneBy } from './one-by.ts'
+import { taking, giving, word } from './action.ts'
+const id = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(2147483647))
+export const drawingText = Schema.String.check(
+  Schema.isMaxLength(2048),
+  Schema.makeFilter((value) => Array.from(value).every((c) => c.charCodeAt(0) >= 32), {
+    message: 'Use a single line of text',
+  }),
+).annotate({ pattern: '^[^\\u0000-\\u001f]*$' })
+const colour = Schema.String.check(Schema.isPattern(/^[0-9A-Fa-f]{6}$/))
+const distance = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584))
+const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(12), Schema.isLessThanOrEqualTo(1584))
 const shapes = ['textBox', 'rect', 'roundRect', 'ellipse'] as const,
   sides = ['left', 'top', 'right', 'bottom'] as const
-const node = z.strictObject({
+const node = taking({
   id,
-  kind: z.enum(shapes),
-  box: z
-    .strictObject({ x: distance, y: distance, width: size, height: size })
-    .describe('Position and size in points from the canvas top left'),
+  kind: Schema.Literals(shapes),
+  box: taking({ x: distance, y: distance, width: size, height: size }).annotate({
+    description: 'Position and size in points from the canvas top left',
+  }),
   text: drawingText,
-  fill: colour.nullable().describe('Six hexadecimal RGB digits, or null for no fill'),
-  stroke: colour.nullable().describe('Six hexadecimal RGB digits, or null for no outline'),
+  fill: Schema.NullOr(colour).annotate({ description: 'Six hexadecimal RGB digits, or null for no fill' }),
+  stroke: Schema.NullOr(colour).annotate({ description: 'Six hexadecimal RGB digits, or null for no outline' }),
 })
-const port = z.strictObject({ node: id, side: z.enum(sides) })
-const connection = z.strictObject({ id, from: port, to: port, colour, arrow: z.boolean() })
-export const documentCanvas = z.strictObject({
-  nodes: z.array(node).min(1).max(64),
-  connectors: z.array(connection).max(128),
+const port = taking({ node: id, side: Schema.Literals(sides) })
+const connection = taking({ id, from: port, to: port, colour, arrow: Schema.Boolean })
+export const documentCanvas = taking({
+  nodes: Schema.Array(node).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  connectors: Schema.Array(connection).check(Schema.isMaxLength(128)),
 })
 
-export type DocumentCanvas = z.infer<typeof documentCanvas>
-const paragraph = z.string().min(1).max(400)
+export type DocumentCanvas = typeof documentCanvas.Type
+const paragraph = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(400))
 const shownPort = giving({ node: id, side: word(sides) })
 const shownCanvas = giving({
-  nodes: z
-    .array(giving({ ...node.shape, kind: word(shapes), box: giving(node.shape.box.shape) }))
-    .min(1)
-    .max(64),
-  connectors: z.array(giving({ ...connection.shape, from: shownPort, to: shownPort })).max(128),
+  nodes: Schema.Array(giving({ ...node.fields, kind: word(shapes), box: giving(node.fields.box.fields) })).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(64),
+  ),
+  connectors: Schema.Array(giving({ ...connection.fields, from: shownPort, to: shownPort })).check(
+    Schema.isMaxLength(128),
+  ),
 })
-export const documentDrawing = z.discriminatedUnion('kind', [
-  giving({ kind: z.literal('canvas'), paragraph, canvas: shownCanvas }),
-  giving({ kind: z.literal('textBox'), paragraph, text: drawingText }),
+export const documentDrawing = oneBy('kind', [
+  giving({ kind: Schema.Literal('canvas'), paragraph, canvas: shownCanvas }),
+  giving({ kind: Schema.Literal('textBox'), paragraph, text: drawingText }),
 ])

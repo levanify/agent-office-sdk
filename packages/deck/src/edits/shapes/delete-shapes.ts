@@ -1,6 +1,6 @@
 import { removeDrawings } from '../../model/diagram-parts.ts'
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { timingChange } from '../../model/grouping.ts'
@@ -16,7 +16,7 @@ export const deleteShapes = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Remove shapes, pictures, tables or charts with their animations.',
-  input: z.strictObject({ shapes: z.array(At).min(1).max(1_000) }),
+  input: taking({ shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)) }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes),
       list: DeckChange[] = []

@@ -66,7 +66,7 @@ export function partTargets(part: Part): readonly string[] {
 export function renamedTargets(inside: readonly string[], renamed: ReadonlyMap<string, string>) {
   return inside.flatMap((from) => {
     const to = renamed.get(from)
-    return to === undefined ? [] : [{ from: UserText.parse(from), to: UserText.parse(to) }]
+    return to === undefined ? [] : [{ from: UserText.make(from), to: UserText.make(to) }]
   })
 }
 
@@ -101,8 +101,8 @@ export function carryParts(
     if (same)
       changes.push({
         kind: 'copyPart',
-        from: UserText.parse(path),
-        path: UserText.parse(next),
+        from: UserText.make(path),
+        path: UserText.make(next),
         renamed: renamedTargets(inside, renamed),
       })
     else
@@ -234,7 +234,7 @@ export function carryLayout(
       ),
       {
         kind: 'partXml',
-        path: UserText.parse(target.main),
+        path: UserText.make(target.main),
         xml: keptXml(
           withChild(
             mainTree,

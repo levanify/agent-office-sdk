@@ -1,3 +1,5 @@
+import { attempt } from '@office/ooxml'
+import { Schema, type Result } from 'effect'
 import type { Reference } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
@@ -19,16 +21,20 @@ const looksLikeCell = /^([A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*)$/,
 const bound = '\u0001'
 export const bindSheet = (id: SheetId): string => `${bound}${id}`
 export const boundSheet = (name: string): SheetId | undefined =>
-  name.startsWith(bound) ? SheetId.parse(name.slice(1)) : undefined
+  name.startsWith(bound) ? SheetId.make(name.slice(1)) : undefined
 const boundWord = String.raw`'${bound}([^']+)'!((?:\\|[A-Za-z_\u0080-\uffff])[\w.\\?\u0080-\uffff]*)`
 export const withoutBound = (text: string, write: (id: SheetId, name: string) => string): string =>
   text.includes(bound)
-    ? text.replace(new RegExp(boundWord, 'g'), (_, id: string, name: string) => write(SheetId.parse(id), name))
+    ? text.replace(new RegExp(boundWord, 'g'), (_, id: string, name: string) => write(SheetId.make(id), name))
     : text
 
-export class Unreadable extends Error {
-  readonly kind = 'unreadable'
+export class Unreadable extends Schema.TaggedError<Unreadable, { readonly brand: unique symbol }>()('Unreadable', {
+  message: Schema.String,
+}) {}
+export function unreadable(message: string): never {
+  throw new Unreadable({ message })
 }
+export const reading = <T>(work: () => T): Result.Result<T, Unreadable> => attempt(work, Unreadable)
 
 const sheetWord = '[\\w.\\u0080-\\uffff]+',
   cell = '\\$?[A-Za-z]{1,3}\\$?[0-9]{1,7}',
@@ -57,7 +63,7 @@ function bracketEnd(text: string, start: number): number {
     else if (c === '[') deep++
     else if (c === ']' && --deep === 0) return i + 1
   }
-  throw new Unreadable('A bracket [ is not closed')
+  unreadable('A bracket [ is not closed')
 }
 export function plainName(name: string): string {
   const upper = name.toUpperCase()
@@ -95,17 +101,17 @@ export function tokensIn(typed: string): readonly Token[] {
   while (at < text.length) {
     next.lastIndex = at
     const m = next.exec(text)
-    if (m === null) throw new Unreadable(`This cannot be read: ${text.slice(at, at + 20)}`)
+    if (m === null) unreadable(`This cannot be read: ${text.slice(at, at + 20)}`)
     const all = m[0]
     at += all.length
     if (sheet !== undefined && m[3] === undefined && m[5] === undefined && m[7] === undefined)
-      throw new Unreadable('A cell, a range or a name is missing after the name of a sheet')
+      unreadable('A cell, a range or a name is missing after the name of a sheet')
     if (m[1] !== undefined) found.push({ kind: 'space', text: all })
     else if (m[2] !== undefined) found.push({ kind: 'string', text: all })
     else if (m[3] !== undefined) found.push({ kind: 'error', text: all })
     else if (m[4] !== undefined) {
       const before = found.at(-1)
-      if (before?.kind === 'error') throw new Unreadable('A sheet cannot follow an error')
+      if (before?.kind === 'error') unreadable('A sheet cannot follow an error')
       sheet = sheetWords(all)
       continue
     } else if (m[5] !== undefined) {
@@ -133,7 +139,7 @@ export function tokensIn(typed: string): readonly Token[] {
     } else found.push({ kind: 'mark', text: all })
     sheet = undefined
   }
-  if (sheet !== undefined) throw new Unreadable('A cell, a range or a name is missing after the name of a sheet')
+  if (sheet !== undefined) unreadable('A cell, a range or a name is missing after the name of a sheet')
   return withoutFileForms(withTrims(found))
 }
 const calledName = (name: string): string => {

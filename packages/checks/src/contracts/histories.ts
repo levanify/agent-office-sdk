@@ -1,19 +1,31 @@
 import { createHash } from 'node:crypto'
-import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type SettleContext } from '@office/core'
+import {
+  taking,
+  turnedInto,
+  isRefusal,
+  OpenArtifact,
+  Recorded,
+  type ArtifactType,
+  type SettleContext,
+} from '@office/core'
 import { deck, read as readDeck, type DeckReader } from '@office/deck'
 import { doc, read as readDocument, type DocReader } from '@office/doc'
 import { readSheet, sheet, type WorkbookReader } from '@office/sheet'
 import type { SessionRead } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { settling } from '../documents/sample-document.ts'
 import { allOf, trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 
-const Step = z
-  .strictObject({ edit: z.string(), start: z.int(), recorded: z.unknown(), shows: z.string(), showed: z.string() })
-  .readonly()
-const History = z.strictObject({ starts: z.array(z.string()).readonly(), steps: z.array(Step).readonly() }).readonly()
-export const Histories = z.strictObject({ spreadsheet: History, deck: History, document: History }).readonly()
-export type Histories = z.infer<typeof Histories>
+const Step = taking({
+  edit: Schema.String,
+  start: Schema.Int,
+  recorded: Schema.Unknown,
+  shows: Schema.String,
+  showed: Schema.String,
+})
+const History = taking({ starts: Schema.Array(Schema.String), steps: Schema.Array(Step) })
+export const Histories = taking({ spreadsheet: History, deck: History, document: History })
+export type Histories = typeof Histories.Type
 type Kind = keyof Histories
 type Display = SessionRead['historyDisplay']
 
@@ -87,7 +99,7 @@ function problems<Reader, Writer extends Reader>(
     ]
     try {
       const file = new OpenArtifact(type, bytesOf(starts[start] ?? '')),
-        change = Recorded.parse(recorded)
+        change = Schema.decodeUnknownSync(Recorded)(recorded)
       if (shows(file.reader, display) !== showed) return report('starts from a file that shows something else now')
       file.replay(change)
       if (shows(file.reader, display) !== then) return report('gives another file now')
@@ -107,13 +119,15 @@ export const players = {
 
 export function historiesNow(): Histories {
   const of = { spreadsheet: trialsOfSheets(), deck: trialsOfDecks(), document: trialsOfDocuments() }
-  return JsonSafe.parse({
+  return Schema.decodeUnknownSync(JsonSafe)({
     spreadsheet: make(players.spreadsheet, of.spreadsheet),
     deck: make(players.deck, of.deck),
     document: make(players.document, of.document),
   })
 }
-const JsonSafe = z.unknown().transform((value) => Histories.parse(JSON.parse(JSON.stringify(value))))
+const JsonSafe = turnedInto(Schema.Unknown, (value) =>
+  Schema.decodeUnknownSync(Histories)(JSON.parse(JSON.stringify(value))),
+)
 export const historyProblems = (was: Histories, display?: Display): readonly string[] => [
   ...problems(players.spreadsheet, was.spreadsheet, display),
   ...problems(players.deck, was.deck, display),

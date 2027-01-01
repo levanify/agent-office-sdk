@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 it('T13 retries through the public entry point of an offline SDK installation [cap:WORK-K1]', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-action-consumer-'))
@@ -23,26 +23,26 @@ it('T13 retries through the public entry point of an offline SDK installation [c
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     const archives = (await readdir(folder)).filter((name) => name.endsWith('.tgz'))
     expect(archives).toHaveLength(1)
-    const pin = z
-      .object({ dependencies: z.object({ zod: z.string().min(1) }) })
-      .parse(JSON.parse(await readFile(join(source, 'package.json'), 'utf8')))
+    const pin = Schema.decodeUnknownSync(
+      Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String.check(Schema.isMinLength(1)) }) }),
+    )(JSON.parse(await readFile(join(source, 'package.json'), 'utf8')))
     await rm(source, { recursive: true })
-    const installed = await realpath(join(core, 'node_modules/zod'))
-    const library = z
-      .object({ name: z.literal('zod'), version: z.string() })
-      .parse(JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')))
-    expect(library.version).toBe(pin.dependencies.zod)
+    const installed = await realpath(join(core, 'node_modules/effect'))
+    const library = Schema.decodeUnknownSync(Schema.Struct({ name: Schema.Literal('effect'), version: Schema.String }))(
+      JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')),
+    )
+    expect(library.version).toBe(pin.dependencies.effect)
     await cp(installed, source, { recursive: true })
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     await rm(source, { recursive: true })
-    const dependency = 'file:./zod-' + library.version + '.tgz'
+    const dependency = 'file:./effect-' + library.version + '.tgz'
     await writeFile(
       join(folder, 'package.json'),
       JSON.stringify({
         private: true,
         type: 'module',
-        dependencies: { '@office/core': 'file:./' + archives[0], zod: dependency },
-        overrides: { zod: dependency },
+        dependencies: { '@office/core': 'file:./' + archives[0], effect: dependency },
+        overrides: { effect: dependency },
       }),
     )
     await run(folder, 'install', '--offline', '--ignore-scripts')

@@ -1,4 +1,5 @@
-import { UserText, type Gap, type Place } from '@office/core'
+import { Result } from 'effect'
+import { readAs, UserText, type Gap, type Place } from '@office/core'
 import { bodyIn } from './shape-body.ts'
 import type { DeckReader } from './deck.ts'
 import { ShapeId, SlideId, TableColumnId, TableRowId } from './ids.ts'
@@ -22,11 +23,11 @@ type Within = Pick<DeckReader, 'slides' | 'tree'>
 
 function slideNamed(deck: Within, name: string): SlideEntry | undefined {
   const number = /^\s*slide\s+(\d+)\s*$/i.exec(name)?.[1],
-    byId = SlideId.safeParse(name)
+    byId = readAs(SlideId, name)
   return number !== undefined
     ? deck.slides[Number(number) - 1]
-    : byId.success
-      ? deck.slides.find((s) => s.id === byId.data)
+    : Result.isSuccess(byId)
+      ? deck.slides.find((s) => s.id === byId.success)
       : undefined
 }
 function shapeNamed(shapes: readonly ShapeView[], name: string): ShapeView | undefined {
@@ -55,10 +56,10 @@ export function cellNamed(shape: ShapeView, name: string): CellPlace | undefined
 
 export function findPlace(deck: Within, address: string): Found | undefined {
   const [first = '', ...rest] = address.split('/'),
-    alone = ShapeId.safeParse(first)
-  if (alone.success) {
+    alone = readAs(ShapeId, first)
+  if (Result.isSuccess(alone)) {
     for (const slide of deck.slides) {
-      const shape = shapeOn(deck.tree(slide.path), alone.data)
+      const shape = shapeOn(deck.tree(slide.path), alone.success)
       if (shape !== undefined) return inShape(slide, shape, rest)
     }
     return undefined
@@ -83,14 +84,14 @@ function inShape(slide: SlideEntry, shape: ShapeView, rest: readonly string[]): 
       mark = number === undefined ? text : marksIn(bodyIn(shape, cell))[Number(number) - 1]
     return mark !== undefined && /^t_[0-9a-f]{32}$/.test(mark) ? { mark } : undefined
   }
-  const row = TableRowId.safeParse(part),
-    column = TableColumnId.safeParse(more)
-  if (row.success && column.success)
+  const row = readAs(TableRowId, part),
+    column = readAs(TableColumnId, more)
+  if (Result.isSuccess(row) && Result.isSuccess(column))
     return {
       slide,
       shape,
-      cell: { row: row.data, column: column.data },
-      ...markOf(last, { row: row.data, column: column.data }),
+      cell: { row: row.success, column: column.success },
+      ...markOf(last, { row: row.success, column: column.success }),
     }
   const mark = markOf(part)
   if (mark !== undefined) return { slide, shape, ...mark }
@@ -105,7 +106,7 @@ export interface Anchor {
   readonly mark?: string
 }
 export const anchorOf = (found: Anchor): UserText =>
-  UserText.parse(
+  UserText.make(
     [
       found.slide.id,
       ...(found.notes === true ? ['notes'] : []),
@@ -134,16 +135,16 @@ export function placeAt(
   const parts = anchor.split('/'),
     slide = deck.slides.find((s) => s.id === parts[0])
   if (slide === undefined) return undefined
-  const id = ShapeId.safeParse(parts[1]),
-    shape = id.success ? shapeIn(slide, id.data) : undefined
-  if (id.success && shape === undefined) return undefined
-  const row = TableRowId.safeParse(parts[2]),
-    column = TableColumnId.safeParse(parts[3]),
+  const id = readAs(ShapeId, parts[1]),
+    shape = Result.isSuccess(id) ? shapeIn(slide, id.success) : undefined
+  if (Result.isSuccess(id) && shape === undefined) return undefined
+  const row = readAs(TableRowId, parts[2]),
+    column = readAs(TableColumnId, parts[3]),
     mark = parts.find((p) => p.startsWith('t_'))
   return {
     slide,
     shape,
-    cell: row.success && column.success ? { row: row.data, column: column.data } : undefined,
+    cell: Result.isSuccess(row) && Result.isSuccess(column) ? { row: row.success, column: column.success } : undefined,
     mark,
     notes: parts[1] === 'notes',
   }

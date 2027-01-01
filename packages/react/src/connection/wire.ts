@@ -1,8 +1,9 @@
-import { z } from 'zod'
-import { roles, type Role } from '@office/core'
-import { Calls } from './calls.ts'
+import { Effect, Result, Schema } from 'effect'
+import { readAs, roles, type Role } from '@office/core'
+import type { Calls } from './calls.ts'
 import type { Door } from './door.ts'
 import { unreadable } from './failure.ts'
+import { fromPromise, type Work } from './page-runner.ts'
 
 export interface Snapshot {
   readonly bytes: Uint8Array
@@ -24,63 +25,77 @@ export interface Chosen {
   readonly bytes: () => Promise<Uint8Array>
 }
 
-const Headers = z.object({ revision: z.string(), generation: z.string(), title: z.string(), role: z.enum(roles) })
+const Headers = Schema.Struct({
+  revision: Schema.String,
+  generation: Schema.String,
+  title: Schema.String,
+  role: Schema.Literals(roles),
+})
 
 export class Wire {
   readonly door: Door
   readonly calls: Calls
-  readonly ticket: () => Promise<string>
-  constructor(door: Door, calls: Calls, ticket: () => Promise<string>) {
+  readonly ticket: Work<string>
+  constructor(door: Door, calls: Calls, ticket: Work<string>) {
     this.door = door
     this.calls = calls
     this.ticket = ticket
   }
-  readonly snapshot = async (id: string): Promise<Snapshot> => {
-    const answer = await this.calls.send({ method: 'GET', path: `/v1/files/${encodeURIComponent(id)}/snapshot` })
-    const said = Headers.safeParse({
-      revision: answer.header('x-office-revision'),
-      generation: answer.header('x-office-generation'),
-      title: answer.header('x-office-title') ?? '',
-      role: answer.header('x-office-role') ?? 'viewer',
-    })
-    if (!said.success) throw unreadable()
-    this.calls.heardGeneration(said.data.generation)
-    return {
-      bytes: await answer.bytes(),
-      revision: Number(said.data.revision),
-      title: decodeURIComponent(said.data.title),
-      role: said.data.role,
-      ownerControls: answer.header('x-office-owner-controls') === 'yes',
-      signed: answer.header('x-office-signed') === 'yes',
-      uploaded: answer.header('x-office-uploaded') === 'yes',
-    }
-  }
-  readonly source = async (id: string): Promise<SourceFile> => {
-    const answer = await this.calls.send({ method: 'GET', path: `/v1/sources/${encodeURIComponent(id)}` }),
-      pages = answer.header('x-office-pages')
-    return {
-      file: new Blob([new Uint8Array(await answer.bytes())], { type: answer.header('content-type') ?? '' }),
-      title: decodeURIComponent(answer.header('x-office-title') ?? ''),
-      pages: pages === undefined ? undefined : Number(pages),
-    }
-  }
-  readonly edits = async (id: string): Promise<ReadonlySet<string>> =>
-    new Set((await this.calls.act('fetch', { id, what: 'edits' })).edits?.map(({ name }) => name))
-  readonly font = async (file: string): Promise<Uint8Array> =>
-    (await this.calls.send({ method: 'GET', path: `/fonts/${encodeURIComponent(file)}` })).bytes()
-  readonly sendFile = async (file: Chosen, into?: string): Promise<string> => {
-    const { check, wait } = Calls.callerOf(this.calls)
-    const { uploadId, url, arrived } = await this.calls.act('upload', {
-      name: file.name,
-      size: file.size,
-      ...(into === undefined ? {} : { in: into }),
-    })
-    if (!arrived && url !== undefined) {
-      const body = await wait(() => file.bytes())
-      check()
-      await (await this.calls.send({ method: 'PUT', path: url, body, type: 'application/octet-stream' })).bytes()
-    }
-    check()
-    return uploadId
-  }
+  readonly snapshot = (id: string): Work<Snapshot> =>
+    Effect.flatMap(
+      this.calls.send({ method: 'GET', path: `/v1/files/${encodeURIComponent(id)}/snapshot` }),
+      ({ header, bytes }) => {
+        const said = readAs(Headers, {
+          revision: header('x-office-revision'),
+          generation: header('x-office-generation'),
+          title: header('x-office-title') ?? '',
+          role: header('x-office-role') ?? 'viewer',
+        })
+        if (Result.isFailure(said)) return Effect.fail(unreadable())
+        const { revision, generation, title, role } = said.success
+        this.calls.heardGeneration(generation)
+        return Effect.succeed({
+          bytes,
+          revision: Number(revision),
+          title: decodeURIComponent(title),
+          role,
+          ownerControls: header('x-office-owner-controls') === 'yes',
+          signed: header('x-office-signed') === 'yes',
+          uploaded: header('x-office-uploaded') === 'yes',
+        })
+      },
+    )
+  readonly source = (id: string): Work<SourceFile> =>
+    Effect.map(
+      this.calls.send({ method: 'GET', path: `/v1/sources/${encodeURIComponent(id)}` }),
+      ({ header, bytes }) => {
+        const pages = header('x-office-pages')
+        return {
+          file: new Blob([new Uint8Array(bytes)], { type: header('content-type') ?? '' }),
+          title: decodeURIComponent(header('x-office-title') ?? ''),
+          pages: pages === undefined ? undefined : Number(pages),
+        }
+      },
+    )
+  readonly edits = (id: string): Work<ReadonlySet<string>> =>
+    Effect.map(this.calls.act('fetch', { id, what: 'edits' }), ({ edits }) => new Set(edits?.map(({ name }) => name)))
+  readonly font = (file: string): Work<Uint8Array> =>
+    Effect.map(this.calls.send({ method: 'GET', path: `/fonts/${encodeURIComponent(file)}` }), ({ bytes }) => bytes)
+  readonly sendFile = (file: Chosen, into?: string): Work<string> =>
+    Effect.suspend(() =>
+      this.calls.caller()(
+        Effect.gen({ self: this }, function* () {
+          const { uploadId, url, arrived } = yield* this.calls.act('upload', {
+            name: file.name,
+            size: file.size,
+            ...(into === undefined ? {} : { in: into }),
+          })
+          if (!arrived && url !== undefined) {
+            const body = yield* fromPromise(() => file.bytes())
+            yield* this.calls.send({ method: 'PUT', path: url, body, type: 'application/octet-stream' })
+          }
+          return uploadId
+        }),
+      ),
+    )
 }

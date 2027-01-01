@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import { authorizeForms, formRestrictions } from './model/word-forms.ts'
 import { form } from './edits/fields/form.ts'
 import { control } from './edits/fields/control.ts'
@@ -11,7 +12,15 @@ import { read, type DocumentPart } from './read/read-part.ts'
 import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { copiesForRecipients, mergeProblem, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
-import { type Context, type EditCommand, type Refusal, type SessionHost, defineType, editThrough } from '@office/core'
+import {
+  readAs,
+  type Context,
+  type EditCommand,
+  type Refusal,
+  type SessionHost,
+  defineType,
+  editThrough,
+} from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection, FontBook } from '@office/draw'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
@@ -161,11 +170,11 @@ export const doc = defineType<DocReader, Doc>()({
   overlaps: overlapping,
   settle: (state) => state.settle(),
   putResults: (state, results) => {
-    const settled = SettledBlocks.safeParse(results)
-    if (settled.success) state.putSettled(settled.data)
+    const settled = readAs(SettledBlocks, results)
+    if (Result.isSuccess(settled)) state.putSettled(settled.success)
   },
 })
-export { readDocument, type ReadDocument } from './file/read-document.ts'
+export { documentFrom, readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
 export { convertDocument, type Converted, type ConvertedFormat }

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, type Refusal } from '@office/core'
 import { whyExcelCannotLoad } from '../calculator/excel-loads.ts'
 import { notCalculated } from '../calculator/error-flow.ts'
 import { loadFormula, readFormula, storeFormula } from '../calculator/formula-text.ts'
@@ -11,18 +11,17 @@ import type { Located } from './where.ts'
 import { formulaFrom } from './where.ts'
 import { said } from './values.ts'
 
-export const Limit = z
-  .union([
-    z.number(),
-    z.string(),
-    z.strictObject({ kind: z.literal('date'), date: z.string() }),
-    z.strictObject({ kind: z.literal('dateTime'), dateTime: z.string() }),
-    z.strictObject({ kind: z.literal('time'), time: z.string() }),
-  ])
-  .describe(
+export const Limit = Schema.Union([
+  Schema.Finite,
+  Schema.String,
+  taking({ kind: Schema.Literal('date'), date: Schema.String }),
+  taking({ kind: Schema.Literal('dateTime'), dateTime: Schema.String }),
+  taking({ kind: Schema.Literal('time'), time: Schema.String }),
+]).annotate({
+  description:
     'A number, a text, a date such as {"kind":"date","date":"2026-12-31"}, or a formula that starts with =, written as for the first cell of the range',
-  )
-export type Limit = z.infer<typeof Limit>
+})
+export type Limit = typeof Limit.Type
 export const comparisons = [
   'between',
   'notBetween',

@@ -1,13 +1,15 @@
-import { actions } from '@office/core'
+import { readAs, actions } from '@office/core'
 import { joinedTypes, pdfPages } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { agentOf, company, makePlace, openOffice } from './test-office.ts'
 import { askMcp } from './over-mcp.ts'
 
-const tools = z.object({
-  result: z.object({
-    tools: z.array(z.object({ name: z.string(), description: z.string(), inputSchema: z.unknown() })),
+const tools = Schema.Struct({
+  result: Schema.Struct({
+    tools: Schema.Array(
+      Schema.Struct({ name: Schema.String, description: Schema.String, inputSchema: Schema.Unknown }),
+    ),
   }),
 })
 it('T16 scopes heading session discovery to installed document providers and writing credentials [cap:ACTION-SESSION] [cap:DO-14]', async () => {
@@ -29,7 +31,7 @@ it('T16 scopes heading session discovery to installed document providers and wri
       const list = async (readOnly: boolean) => {
         const who = await agentOf(boss, readOnly)
         const reply = await askMcp('http://127.0.0.1:' + port, who.key, 'tools/list')
-        return tools.parse(reply.json).result.tools.filter((t) => t.name === 'session')
+        return Schema.decodeUnknownSync(tools)(reply.json).result.tools.filter((t) => t.name === 'session')
       }
       expect(await list(true)).toEqual([])
       const available = await list(false)
@@ -48,7 +50,7 @@ it('T16 scopes heading session discovery to installed document providers and wri
 }, 180_000)
 it('T12 validates the revision and sequence of a heading fold [cap:ACTION-SESSION] [cap:DO-14]', () => {
   const accepts = (command: unknown) =>
-    actions.session.input.safeParse({ id: 'a_1', changeId: 'g1-start', command }).success
+    Result.isSuccess(readAs(actions.session.input, { id: 'a_1', changeId: 'g1-start', command }))
   const action = 'document.collapse'
   expect(accepts({ action, step: 'start', revision: 1 })).toBe(true)
   const set = { action, step: 'set', session: 's_1', sequence: 1, revision: 1, headingId: 'k_one', expanded: false }

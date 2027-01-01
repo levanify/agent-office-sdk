@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { child } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { notesShape } from '../../model/note-paragraphs.ts'
@@ -15,7 +15,7 @@ export const setNotes = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Edit speaker notes, keeping unchanged formatting.',
-  input: z.strictObject({ slide: At, text: z.string().max(200_000), part: TextPart.optional() }),
+  input: taking({ slide: At, text: Schema.String.check(Schema.isMaxLength(200_000)), part: Schema.optional(TextPart) }),
   resolve: (deck, { slide: address, text, part }, context) => {
     const slide = slideAt(deck, address)
     if (isRefusal(slide)) return slide

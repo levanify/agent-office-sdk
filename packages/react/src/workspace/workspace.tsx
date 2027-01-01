@@ -1,5 +1,6 @@
 import { Activity, lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
 import { IconPress, Press } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { Me, Place } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
 import { later } from './old-page.tsx'
@@ -50,7 +51,7 @@ export function Workspace({ files, signIn: SignIn }: WorkspaceProps): ReactNode 
             <Trouble
               failure={signed.failure}
               onAgain={() => {
-                void session.again()
+                begin(session.again)
               }}
             />
           </Nothing>

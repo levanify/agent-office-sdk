@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { Mark, markHeight, type Marked, type Marks, type MarkUpdate, type VisibleGlyph } from '../model/markup.ts'
 import { quad } from '../model/glyph.ts'
 import { pageId } from '../model/outline.ts'
@@ -140,7 +141,7 @@ export function readMarkup(pages: readonly Sheet[], file: ObjectFile) {
       const subtype = fields.get('/Subtype')
       const kind = subtype === '/Highlight' ? 'highlight' : subtype === '/Underline' ? 'underline' : 'strike'
       const target = pageId(page.id)
-      const parsed = Mark.safeParse({
+      const parsed = readAs(Mark, {
         id,
         target,
         kind,
@@ -149,8 +150,8 @@ export function readMarkup(pages: readonly Sheet[], file: ObjectFile) {
         count: Number(length),
         ...(kind === 'highlight' ? {} : { thickness: Number(width) }),
       })
-      if (!parsed.success || entries.has(parsed.data.id)) return invalid()
-      if (entries.size >= 512 || (remaining -= parsed.data.count) < 0) return unsupported()
+      if (Result.isFailure(parsed) || entries.has(parsed.success.id)) return invalid()
+      if (entries.size >= 512 || (remaining -= parsed.success.count) < 0) return unsupported()
       if (line === undefined) {
         const result = read(target)
         if (isRefusal(result)) return result
@@ -158,11 +159,11 @@ export function readMarkup(pages: readonly Sheet[], file: ObjectFile) {
         if (budget < 0) return unsupported()
         line = result
       }
-      const item = marked(parsed.data, line)
+      const item = marked(parsed.success, line)
       if (item === undefined) return invalid()
       const expected = objects(item, appearance, page.unit)
       if (!matches(file, ref, expected.annotation) || !matches(file, appearance, expected.form)) return invalid()
-      entries.set(parsed.data.id, { ...item, annotation: ref, appearance })
+      entries.set(parsed.success.id, { ...item, annotation: ref, appearance })
       refs.add(ref)
       refs.add(appearance)
     }

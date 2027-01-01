@@ -1,16 +1,16 @@
-import { isRefusal } from '@office/core'
+import { giving, isRefusal } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import type { Reply } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, inOffice, sendBack, sent } from './changed-in-office.ts'
 import { good, idIn, joins, listIn, numberIn, saying, type Caller } from './test-office.ts'
 import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
-const Change = z.looseObject({ says: z.string(), by: z.string(), revision: z.number() }),
-  State = z.looseObject({ state: z.string(), value: z.unknown().optional() })
-const Traced = z.looseObject({ place: z.string(), from: z.string() }),
-  Doubt = z.looseObject({ place: z.string() })
+const Change = giving({ says: Schema.String, by: Schema.String, revision: Schema.Finite }),
+  State = giving({ state: Schema.String, value: Schema.optional(Schema.Unknown) })
+const Traced = giving({ place: Schema.String, from: Schema.String }),
+  Doubt = giving({ place: Schema.String })
 describe('numbers that only an add-in can work out', () => {
   let office: AgentsOffice, agent: WorkingAgent, boss: Caller, uploaded: Uint8Array
   beforeAll(async () => {
@@ -47,11 +47,11 @@ describe('numbers that only an add-in can work out', () => {
     await agent.edits(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }])
     return id
   }
-  const history = async (id: string): Promise<readonly z.infer<typeof Change>[]> =>
+  const history = async (id: string): Promise<readonly (typeof Change.Type)[]> =>
     listIn(await boss.do('fetch', { id, what: 'history' }), 'changes', Change)
   const sheetOf = (bytes: Uint8Array): string => OfficePackage.open(bytes).text('xl/worksheets/sheet1.xml') ?? ''
   const stateAt = async (id: string, place: string): Promise<readonly unknown[]> =>
-    listIn(await boss.read(id, { place }), 'cells', z.array(State))
+    listIn(await boss.read(id, { place }), 'cells', Schema.Array(State))
       .flat()
       .map((c) => [c.state, c.value])
   const csvOf = async (id: string): Promise<Reply> => boss.do('download', { id, format: 'csv' })
@@ -69,7 +69,7 @@ describe('numbers that only an add-in can work out', () => {
       next = await boss.do('download', { ...ask, after })
     expect(next['url']).toBe(page['url'])
     expect(next).toMatchObject({ notCurrent: [{ place: 'Sheet1!C1' }] })
-    expect(listIn(next, 'notCurrent', z.looseObject({ place: z.string() }))[0]).not.toHaveProperty('confirmable')
+    expect(listIn(next, 'notCurrent', giving({ place: Schema.String }))[0]).not.toHaveProperty('confirmable')
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!G1', values: [[23]] }])
     expect(await boss.send('download', { ...ask, after })).toMatchObject({ refused: 'changed_since' })
     expect(

@@ -1,9 +1,10 @@
-import { NotAnOfficeFile } from '../package/office-package.ts'
+import { Result } from 'effect'
+import { NotAnOfficeFile, type Damage } from '../xml/damage.ts'
 import { lockAgile, openAgile } from './agile-file.ts'
-import { isCompound, readCompound } from './compound-file.ts'
+import { compoundFrom, isCompound } from './compound-file.ts'
 import { writeCompound } from './compound-writer.ts'
 import { joined, longsOf, type FileCipher } from './file-cipher.ts'
-import { LockedFile, wideText } from './password-key.ts'
+import { lockedOtherwise, unclearLock, wideText, type LockedFile } from './password-key.ts'
 import { openStandard } from './standard-file.ts'
 
 const spaceName = 'StrongEncryptionDataSpace',
@@ -34,30 +35,32 @@ function spaceParts(): ReadonlyMap<string, Uint8Array> {
   ])
 }
 
-export function needsPassword(bytes: Uint8Array): boolean {
-  if (!isCompound(bytes)) return false
-  try {
-    return readCompound(bytes).has('EncryptedPackage')
-  } catch (problem) {
-    if (!(problem instanceof NotAnOfficeFile)) throw problem
-    return false
-  }
-}
-export async function openLocked(cipher: FileCipher, bytes: Uint8Array, password: string): Promise<Uint8Array> {
+export const needsPassword = (bytes: Uint8Array): boolean =>
+  isCompound(bytes) && Result.getOrUndefined(compoundFrom(bytes))?.has('EncryptedPackage') === true
+export async function unlockedFrom(
+  cipher: FileCipher,
+  bytes: Uint8Array,
+  password: string,
+): Promise<Result.Result<Uint8Array, LockedFile | Damage>> {
   if (!isCompound(bytes))
-    throw new NotAnOfficeFile('This file is not locked with a password. Open it as an ordinary file')
-  const parts = readCompound(bytes),
-    description = parts.get('EncryptionInfo'),
-    packed = parts.get('EncryptedPackage')
+    return Result.fail(
+      new NotAnOfficeFile({ message: 'This file is not locked with a password. Open it as an ordinary file' }),
+    )
+  const parts = compoundFrom(bytes)
+  if (Result.isFailure(parts)) return Result.fail(parts.failure)
+  const description = parts.success.get('EncryptionInfo'),
+    packed = parts.success.get('EncryptedPackage')
   if (description === undefined || packed === undefined)
-    throw new LockedFile('unsupported', 'This is an older Office file. We cannot open its password protection')
-  if (description.length < 8) throw new NotAnOfficeFile('This file is damaged. We cannot read how it was locked')
+    return Result.fail(lockedOtherwise('This is an older Office file. We cannot open its password protection'))
+  if (description.length < 8) return Result.fail(unclearLock())
   const version = [description[0], description[2]].join('.'),
     rest = joined(description.subarray(8))
   if (version === '4.4') return openAgile(cipher, rest, joined(packed), password)
   if (['2.2', '3.2', '4.2'].includes(version)) return openStandard(cipher, rest, joined(packed), password)
-  throw new LockedFile('unsupported', 'This file is locked in a way that we cannot open')
+  return Result.fail(lockedOtherwise('This file is locked in a way that we cannot open'))
 }
+export const openLocked = async (cipher: FileCipher, bytes: Uint8Array, password: string): Promise<Uint8Array> =>
+  Result.getOrThrow(await unlockedFrom(cipher, bytes, password))
 export async function lockFile(cipher: FileCipher, file: Uint8Array, password: string): Promise<Uint8Array> {
   const { description, packed } = await lockAgile(cipher, file, password)
   return writeCompound(

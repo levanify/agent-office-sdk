@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { artifact, type Artifact } from '../store/artifact.ts'
 import { sharing } from '../store/together/sharing.ts'
@@ -18,8 +20,13 @@ const listed = (names: readonly string[]): string =>
   names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', ')
 
 export type WasConfirmed = (source: string, person: string, link: PlacedLink | undefined) => boolean
-export async function whoCannot(work: Work, opened: Opened, source: string, names: readonly string[]): Promise<string> {
-  const groups = (await work.tx.all(sharing.groupsThatCannotRead, { artifact: opened.row.id, source })).map(
+export const whoCannot = Effect.fn('whoCannot')(function* (
+  work: Work,
+  opened: Opened,
+  source: string,
+  names: readonly string[],
+): Effect.fn.Return<string, Trouble> {
+  const groups = (yield* work.tx.all(sharing.groupsThatCannotRead, { artifact: opened.row.id, source })).map(
     (g) => g.name,
   )
   const [first = '', ...others] = groups,
@@ -27,16 +34,16 @@ export async function whoCannot(work: Work, opened: Opened, source: string, name
   return groups.length === 0
     ? `${listed(names)} cannot open that file`
     : `${all} can open this, also whoever joins later, and not that file. Today that is ${listed(names)}`
-}
-export async function unconfirmed(
+})
+export const unconfirmed = Effect.fn('unconfirmed')(function* (
   work: Work,
   opened: Opened,
   before: ReadonlyMap<string, string | undefined> | undefined,
   people?: ReadonlySet<string>,
   wasConfirmed: WasConfirmed = () => false,
-): Promise<readonly Crossing[] | Refusal> {
+): Effect.fn.Return<readonly Crossing[] | Refusal, Trouble> {
   const shown = new Map(opened.held.file.links().map((l) => [l.id, l])),
-    found = (await work.tx.all(sharing.unreadableSources, { artifact: opened.row.id })).filter(
+    found = (yield* work.tx.all(sharing.unreadableSources, { artifact: opened.row.id })).filter(
       (l) =>
         (before === undefined || before.has(l.link_id)) &&
         (people === undefined || people.has(l.person_id)) &&
@@ -55,7 +62,7 @@ export async function unconfirmed(
   }
   const out: Crossing[] = []
   for (const [id, { source, names, people: their }] of by) {
-    const its = await work.tx.one(artifact.one, { id: source })
+    const its = yield* work.tx.one(artifact.one, { id: source })
     if (its === undefined || its.role === null)
       return refuse(
         'not_allowed',
@@ -73,7 +80,7 @@ export async function unconfirmed(
         link === undefined
           ? 'A number'
           : `${link.shownAt}: ${was === undefined || was === link.shown ? '' : `${was} becomes `}${link.shown}`,
-      detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${await whoCannot(work, opened, source, names)}. They will see this number`,
+      detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${yield* whoCannot(work, opened, source, names)}. They will see this number`,
       files: [source],
       exactly: { ...(link === undefined ? {} : { mark: link.mark }), people: their.toSorted() },
     })
@@ -83,7 +90,7 @@ export async function unconfirmed(
       right = JSON.stringify(b)
     return left < right ? -1 : left === right ? 0 : 1
   })
-}
+})
 const partKey = (part: GuardedPart): string => JSON.stringify([part.from, part.what, part.place, part.role])
 export const existingParts = (opened: Opened): ReadonlySet<string> => new Set(opened.held.file.guarded().map(partKey))
 export const addedParts = (opened: Opened, before: ReadonlySet<string>): readonly GuardedPart[] =>
@@ -91,20 +98,23 @@ export const addedParts = (opened: Opened, before: ReadonlySet<string>): readonl
     .guarded()
     .filter((part) => part.from !== undefined && part.from !== opened.row.id && !before.has(partKey(part)))
 
-export async function protectedParts(
+export const protectedParts = Effect.fn('protectedParts')(function* (
   work: Work,
   opened: Opened,
   parts: readonly GuardedPart[],
   among?: ReadonlySet<string>,
-): Promise<Crossing[] | Refusal> {
+): Effect.fn.Return<Crossing[] | Refusal, Trouble> {
   const out: Crossing[] = []
   for (const part of parts) {
     if (part.from === undefined || part.from === opened.row.id) continue
-    const people = await work.tx
-      .all(sharing.cannotRead, { artifact: opened.row.id, source: part.from, role: part.role === 'editor' ? 3 : 2 })
-      .then((all) => (among === undefined ? all : all.filter((p) => among.has(p.id))))
+    const all = yield* work.tx.all(sharing.cannotRead, {
+        artifact: opened.row.id,
+        source: part.from,
+        role: part.role === 'editor' ? 3 : 2,
+      }),
+      people = among === undefined ? all : all.filter((p) => among.has(p.id))
     if (people.length === 0) continue
-    const its = await work.tx.one(artifact.one, { id: part.from })
+    const its = yield* work.tx.one(artifact.one, { id: part.from })
     if (its?.role !== 4)
       return refuse(
         'not_allowed',
@@ -118,23 +128,23 @@ export async function protectedParts(
     })
   }
   return out
-}
-export async function partsFromElsewhere(
+})
+export const partsFromElsewhere = Effect.fn('partsFromElsewhere')(function* (
   work: Work,
   opened: Opened,
   among: ReadonlySet<string>,
-): Promise<readonly Crossing[] | Refusal> {
-  const out = await protectedParts(work, opened, opened.held.file.guarded(), among)
+): Effect.fn.Return<readonly Crossing[] | Refusal, Trouble> {
+  const out = yield* protectedParts(work, opened, opened.held.file.guarded(), among)
   if (isRefusal(out)) return out
   let source = opened.row.first_from
   while (source !== null) {
-    const original: Artifact | undefined = await work.tx.one(artifact.one, { id: source })
+    const original: Artifact | undefined = yield* work.tx.one(artifact.one, { id: source })
     if (original === undefined || original.gone)
       return refuse(
         'not_allowed',
         'The source of this copy is unavailable. Its sharing permissions cannot be confirmed',
       )
-    const readers = await work.tx.all(sharing.cannotRead, { artifact: opened.row.id, source, role: 1 })
+    const readers = yield* work.tx.all(sharing.cannotRead, { artifact: opened.row.id, source, role: 1 })
     const people = readers.filter((p) => among.has(p.id))
     if (people.length > 0) {
       if (original.role === null || (original.restricted && original.role < 4))
@@ -149,4 +159,4 @@ export async function partsFromElsewhere(
     source = original.first_from
   }
   return out
-}
+})

@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, textsOf } from '../server/changed-in-office.ts'
 import { holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-const part = z.object({ text: z.string(), kind: z.string() })
-const selected = z.object({ input: z.tuple([z.object({ content: z.string() }), z.object({ content: z.string() })]) })
+const part = Schema.Struct({ text: Schema.String, kind: Schema.String })
+const selected = Schema.Struct({
+  input: Schema.Tuple([Schema.Struct({ content: Schema.String }), Schema.Struct({ content: Schema.String })]),
+})
 
 describe('selected Office text', () => {
   let site: Site, owner: Caller, address: string, folder: string
@@ -43,14 +45,20 @@ describe('selected Office text', () => {
     const lines = (await reply.text())
       .trim()
       .split('\n')
-      .map((line) => z.object({ kind: z.string(), request: z.string().optional() }).parse(JSON.parse(line)))
-    const input = selected.parse(inputs[index])
-    expect(z.array(z.object({ value: z.string() })).parse(JSON.parse(input.input[0].content))).toEqual([
-      { value: 'Draft outlook' },
-    ])
+      .map((line) =>
+        Schema.decodeUnknownSync(Schema.Struct({ kind: Schema.String, request: Schema.optional(Schema.String) }))(
+          JSON.parse(line),
+        ),
+      )
+    const input = Schema.decodeUnknownSync(selected)(inputs[index])
+    expect(
+      Schema.decodeUnknownSync(Schema.Array(Schema.Struct({ value: Schema.String })))(
+        JSON.parse(input.input[0].content),
+      ),
+    ).toEqual([{ value: 'Draft outlook' }])
     expect(JSON.stringify(input.input)).not.toMatch(/Adjacent|Confidential/)
     expect(lines.map((line) => line.kind)).toEqual(['request', 'file', 'text'])
-    return z.string().parse(lines[0]?.request)
+    return Schema.decodeUnknownSync(Schema.String)(lines[0]?.request)
   }
 
   it('U03 preserves numbered paragraphs and headings across chat edit, DOCX reopen and undo [cap:CHAT-EDIT]', async () => {
@@ -67,7 +75,8 @@ describe('selected Office text', () => {
       },
       { edit: 'setList', paragraphs: ['paragraph 1', 'paragraph 2', 'paragraph 3'], list: { numbers: '1.' } },
     ])
-    const blocks = async (file: string) => z.array(part).parse((await owner.read(file))['text'])
+    const blocks = async (file: string) =>
+      Schema.decodeUnknownSync(Schema.Array(part))((await owner.read(file))['text'])
     const initial = await blocks(id)
     expect(initial[0]?.kind).toMatch(/^heading 1, numbered /)
     expect(initial[1]?.kind).toMatch(/^list item /)

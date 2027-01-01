@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Claim } from './assess.ts'
 import { readCorrections, type Corrections } from './corrected.ts'
 import { asMeasured, beforeMove, type MovedOut } from './moved-out.ts'
@@ -6,7 +6,7 @@ import { original } from './protected.ts'
 import { verifyProofs } from './proof.ts'
 
 type Files = ReadonlyMap<string, string>
-const rows = z.array(z.unknown())
+const rows = Schema.Array(Schema.Unknown)
 const oneLine = (row: unknown): string =>
   JSON.stringify(row, undefined, 1).replaceAll(/,\n */g, ', ').replaceAll(/\n */g, '')
 
@@ -25,7 +25,7 @@ export function renewedClaims(text: string, files: Files): { readonly text: stri
     }
     return Object.fromEntries([...fields].map(([name, held]) => [name, renewed(held)]))
   }
-  const now = rows.parse(JSON.parse(text)).map(renewed)
+  const now = Schema.decodeUnknownSync(rows)(JSON.parse(text)).map(renewed)
   return { text: `[\n${now.map(oneLine).join(',\n')}\n]\n`, was }
 }
 
@@ -46,15 +46,18 @@ export const provenWith = (claims: readonly Claim[], path: string): readonly str
 export const correctionsAt = async (repository: string): Promise<Corrections> =>
   readCorrections(await original(repository, 'corrected-failures.json'))
 
-async function firstDoubt({ repository, claims, corrected, out, files, was }: Measured): Promise<string | undefined> {
+const correctedOn = ({ corrected, out, files, was }: Measured): readonly string[] => {
   const before = beforeMove(out)
-  for (const { file, test } of corrected) {
+  return [...new Set(corrected.map(({ file }) => file))].filter((file) => {
     const now = files.get(file)
-    if (was.has(file) && now !== undefined && before(file, now) !== test) return file
-  }
-  const touched = claims.filter((claim) => [...was.keys()].some((path) => lists(path)(claim)))
+    return (
+      was.has(file) && now !== undefined && corrected.some((one) => one.file === file && before(file, now) !== one.test)
+    )
+  })
+}
+async function doubtIn(repository: string, claim: Claim, was: Files): Promise<string | undefined> {
   try {
-    await verifyProofs(repository, asMeasured(out, touched), {})
+    await verifyProofs(repository, [claim], {})
   } catch (error) {
     const path = error instanceof Error ? /^(\S+) changed after /.exec(error.message)?.[1] : undefined
     if (path === undefined || !was.has(path)) throw error
@@ -66,15 +69,15 @@ async function firstDoubt({ repository, claims, corrected, out, files, was }: Me
 export async function doubted(
   measured: Measured,
 ): Promise<{ readonly paths: readonly string[]; readonly out: MovedOut }> {
-  const paths: string[] = [],
+  const { repository, claims, files, was } = measured,
+    paths: string[] = [],
     before = beforeMove(measured.out)
   let { out } = measured
-  for (;;) {
-    const path = await firstDoubt({ ...measured, out }),
-      old = measured.was.get(path ?? ''),
-      now = measured.files.get(path ?? '')
-    if (path === undefined || old === undefined || now === undefined) return { paths, out }
-    if (paths.includes(path)) throw new Error(path + ' did not match its measurement before this change either')
+  const doubt = (path: string): void => {
+    const old = was.get(path),
+      now = files.get(path)
+    if (paths.includes(path) || old === undefined || now === undefined)
+      throw new Error(path + ' did not match its measurement before this change either')
     paths.push(path)
     const entry = { path, before: before(path, old), now }
     out = {
@@ -84,4 +87,12 @@ export async function doubted(
         : [...out.shared, entry],
     }
   }
+  for (const path of correctedOn(measured)) doubt(path)
+  for (const claim of claims.filter((one) => [...was.keys()].some((path) => lists(path)(one))))
+    for (;;) {
+      const path = await doubtIn(repository, asMeasured(out, [claim])[0] ?? claim, was)
+      if (path === undefined) break
+      doubt(path)
+    }
+  return { paths, out }
 }

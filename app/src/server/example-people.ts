@@ -1,6 +1,7 @@
-import { signHostPerson, type HostPerson } from '@agent-access/client'
-import { z } from 'zod'
-import type { AgentDoor } from './example-agent.ts'
+import type { HostPerson } from '@agent-access/client'
+import { signHostPerson } from '@agent-access/client/effect'
+import { Effect, Redacted, Schema } from 'effect'
+import { outside } from './outside.ts'
 
 export interface Person {
   readonly id: string
@@ -11,7 +12,7 @@ export interface OfficeSecret {
   readonly secret: string
   readonly organisation: { readonly id: string; readonly name: string }
 }
-const Me = z.object({ generation: z.string() })
+const readMe = Schema.decodeUnknownEffect(Schema.Struct({ generation: Schema.String }))
 const lasts = 3_600
 
 export class ExamplePeople {
@@ -23,27 +24,35 @@ export class ExamplePeople {
     this.#office = office
     this.#its = its
   }
-  tokenFor(person: Person): Promise<string> {
+  tokenFor(person: Person): Effect.Effect<string> {
     return this.#sign(person)
   }
-  async agentOf(person: Person): Promise<AgentDoor> {
-    const key = await this.#sign(person, {
-      id: 'example-agent',
-      name: this.#agent,
-      scopes: ['read', 'write'],
-      organization: this.#its.organisation.id,
+  agentOf(person: Person) {
+    return Effect.gen({ self: this }, function* () {
+      const key = yield* this.#sign(person, {
+        id: 'example-agent',
+        name: this.#agent,
+        scopes: ['read', 'write'],
+        organization: this.#its.organisation.id,
+      })
+      const answer = yield* outside(() =>
+        fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } }),
+      )
+      if (!answer.ok)
+        return yield* Effect.die(new Error(`Office refused the agent: ${yield* outside(() => answer.text())}`))
+      const { generation } = yield* readMe(yield* outside(() => answer.json())).pipe(
+        Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+      )
+      return { office: this.#office, key, generation }
     })
-    const answer = await fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } })
-    if (!answer.ok) throw new Error(`Office refused the agent: ${await answer.text()}`)
-    return { office: this.#office, key, generation: Me.parse(await answer.json()).generation }
   }
-  #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Promise<string> {
+  #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Effect.Effect<string> {
     const { address, secret, organisation } = this.#its
     return signHostPerson(
-      secret,
+      Redacted.make(secret),
       address,
       { id, name, organizations: [{ ...organisation, role: 'admin' }], ...(agent === undefined ? {} : { agent }) },
-      { seconds: lasts },
+      lasts,
     )
   }
 }

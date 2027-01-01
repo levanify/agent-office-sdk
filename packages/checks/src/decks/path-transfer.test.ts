@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot } from '@office/deck'
 import { at } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 
 const path = 'Slide 1/Path'
@@ -29,7 +29,9 @@ function inspect(file: TryDeck) {
     limit: 1,
   })
   if (isRefusal(result)) throw Error(result.message)
-  return z.record(z.string(), z.unknown()).parse(JSON.parse(result.objects?.[0]?.text ?? 'null'))
+  return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+    JSON.parse(result.objects?.[0]?.text ?? 'null'),
+  )
 }
 it('D08 keeps a wave and its amplitude when duplicating an editable slide text box [cap:SL-18] [cap:CMD-DECK-ADD-SHAPE]', () => {
   const file = first()

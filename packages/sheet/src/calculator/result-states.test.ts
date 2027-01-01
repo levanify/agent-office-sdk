@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { UserText } from '@office/core'
 import { saveSnapshot, sheet } from '../public.ts'
@@ -230,7 +231,7 @@ describe('the day and random numbers', () => {
   it('N25 takes the day that the file names before the day it is', () => {
     const made = worked(
       { A1: '=TODAY()', B1: '=YEAR(A1)*100+MONTH(A1)' },
-      { calculation: { day: UserText.parse('2020-02-29T23:59:00') } },
+      { calculation: { day: Schema.decodeUnknownSync(UserText)('2020-02-29T23:59:00') } },
     )
     expect(made.values('A1', 'B1')).toEqual([43_890, 202_002])
   })

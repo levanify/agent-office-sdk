@@ -1,20 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, numberIn, saying, type Caller, type Company } from './test-office.ts'
 
 const cells = (at: string, value: unknown) => [{ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] }],
-  Shown = z.object({ cells: z.array(z.array(z.looseObject({ value: z.unknown() }))) }),
-  Tools = z.object({
-    result: z.object({
-      tools: z.array(
-        z.object({
-          name: z.string(),
-          description: z.string(),
-          inputSchema: z.object({
-            properties: z.record(z.string(), z.unknown()),
-            required: z.array(z.string()).optional(),
+  Shown = Schema.Struct({ cells: Schema.Array(Schema.Array(giving({ value: Schema.Unknown }))) }),
+  Tools = Schema.Struct({
+    result: Schema.Struct({
+      tools: Schema.Array(
+        Schema.Struct({
+          name: Schema.String,
+          description: Schema.String,
+          inputSchema: Schema.Struct({
+            properties: Schema.Record(Schema.String, Schema.Unknown),
+            required: Schema.optional(Schema.Array(Schema.String)),
           }),
         }),
       ),
@@ -35,7 +36,8 @@ describe('an agent that hands back only what it has seen', () => {
   const makes = async (title: string) =>
       good(await agent.send('create', { type: 'spreadsheet', title, in: acme.shared })),
     valueIn = async (id: string, at: string) =>
-      Shown.parse(await agent.send('fetch', { id, what: 'content', place: `Sheet1!${at}` })).cells[0]?.[0]?.value
+      Schema.decodeUnknownSync(Shown)(await agent.send('fetch', { id, what: 'content', place: `Sheet1!${at}` }))
+        .cells[0]?.[0]?.value
 
   it('T21 reads and edits a file, one call after the other, as one request', async () => {
     const made = await makes('Budget'),
@@ -166,7 +168,7 @@ describe('an agent that hands back only what it has seen', () => {
     ).toMatchObject({ refused: 'not_found' })
   }, 60_000)
   it('C05 asks agents for an ID only to make a file, and then makes it once', async () => {
-    const { tools } = Tools.parse((await askMcp(its.origin, key, 'tools/list')).json).result
+    const { tools } = Schema.decodeUnknownSync(Tools)((await askMcp(its.origin, key, 'tools/list')).json).result
     for (const { name, description, inputSchema } of tools) {
       expect(Object.keys(inputSchema.properties).includes('changeId'), name).toBe(name === 'create')
       expect(Object.keys(inputSchema.properties), name).not.toContain('request')

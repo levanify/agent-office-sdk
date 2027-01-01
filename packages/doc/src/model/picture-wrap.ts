@@ -1,17 +1,16 @@
 import { isRefusal } from '@office/core'
 import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DocReader } from './doc.ts'
 import { turnedBy } from './drawing-place.ts'
 import { emu } from './picture-drawing.ts'
 import { drawingAt, cropOf } from './picture-tree.ts'
 
-export const Wrap = z
-  .enum(['inline', 'square', 'topBottom', 'front', 'behind'])
-  .describe(
+export const Wrap = Schema.Literals(['inline', 'square', 'topBottom', 'front', 'behind']).annotate({
+  description:
     'Keep the picture in text, wrap beside it or above and below, or float over or behind text. Changing wrap keeps the paragraph and resets page offsets.',
-  )
-type Wrap = z.infer<typeof Wrap>
+})
+type Wrap = typeof Wrap.Type
 export function pictureWrap(drawing: Element): Wrap | 'tight' | 'through' {
   const anchor = child(drawing, 'wp:anchor')
   if (anchor === undefined) return 'inline'

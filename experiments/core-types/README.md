@@ -1,6 +1,6 @@
 # Do the core types stop mistakes?
 
-A small test, run on 18 December 2026. It is evidence for the plan, not product code. Nothing here opens an Office file.
+A small test, run on 18 December 2026 with Zod, and measured again on 1 January 2027 with Effect 4.2.3. It is evidence for the plan, not product code. Nothing here opens an Office file.
 
 ```bash
 node experiments/core-types/run.mjs
@@ -26,7 +26,7 @@ node --no-warnings experiments/core-types/conflicts.mjs
 node experiments/core-types/publish.mjs
 ```
 
-Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Zod 4. Each takes under 30 seconds. Add `--explain` to the first to see the compiler's messages.
+Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Effect 4.2.3. Each takes under 30 seconds. Add `--explain` to the first to see the compiler's messages.
 
 | Question | Result |
 | --- | --- |
@@ -40,9 +40,9 @@ Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Zod 4. Each 
 | Do two edits collide when they should, and only then? | In 51 situations from finance, all as a person would judge. Eight simpler rules each get between one and ten of them wrong. Two of those were in earlier plans |
 | Can a model and its deck be saved together, with somebody else at work? | Yes. In 482,508 situations, also with an edit that arrives long after it was written, no slide shows a wrong number, calls an old one current, or is saved with something nobody approved. Eleven simpler rules fail |
 | In which order do several files go in? | Sources first. In 45,307 different groups of files the order is right, and each of the 40,055 circles is named. Every way to link four files is among them |
-| How long does one package with 100 edits take to check? | 0.16 seconds, and 87 MB of memory |
-| And an app that uses 30 finished packages with 100 edits each? | 0.15 seconds, and 104 MB |
-| And 30 packages with 100 edits each, all in one go? | About 4 seconds, and 2,440 MB. Separate packages avoid that |
+| How long does one package with 100 edits take to check? | 0.16 seconds with Zod. 75 MB of memory with Effect, and 87 MB with Zod |
+| And an app that uses 30 finished packages with 100 edits each? | 0.15 seconds with Zod. 119 to 124 MB with Effect, and 98 to 104 MB with Zod |
+| And 30 packages with 100 edits each, all in one go? | About 4 seconds with Zod. 612 MB with Effect, and 2,449 MB with Zod. Separate packages avoid that |
 | How long would the `edit` tool be if it described all 116 edits? | About 13,000 tokens, from the average of four. Too long, so agents look edits up |
 
 `src/core.ts` is the design. `mistakes.mjs` lists the mistakes, each next to its corrected version. The ones that outside reviewers found are marked.
@@ -77,6 +77,23 @@ Then they broke the second one, with ten new examples. All of them compiled, and
 **A fourth round** found that one call could need several roles. `fetch` reads many kinds of things, and one role stood for all of them. Now each part has its own role, and its own answer. `publish.mjs` is new. It plays every order of events around a model and the deck that quotes it.
 
 **Folders used to be here,** as an artifact type of their own. That was a mistake, and they are now [tables in the database](../database/README.md).
+
+## Measured again with Effect
+
+On 1 January 2027 the product moved from Zod to the schemas of Effect, and this design with it. `src/core.ts` has the same forms as `packages/core/src/define`. All 109 mistakes are still refused, each for the same reason as before: we compared the compiler's reasons one by one, not only the count. For 13 it gives another error number, and names the same rule of ours. The results of `behave.mjs`, `conflicts.mjs`, `publish.mjs` and `tool-size.mjs` did not change by one.
+
+| Different now | What follows |
+| --- | --- |
+| Lists and objects are readonly from the start | Someone has to write `Schema.mutableKey` to record something that can be changed. That is refused |
+| Reading makes a copy, but does not freeze it. Zod's `.readonly()` did | The edit freezes what it was asked and what it records. A value that somebody reads with a schema on their own can be changed |
+| The ID of a row could not name the entries of a list | The schema of an ID now says that it may, and `named` makes such a list |
+
+**Two things are refused less well.**
+
+- An object without fields has the type `{}`, which takes any value. So the compiler does not notice an answer with something in it where nothing was promised, and with Zod it did. It is still noticed when a schema reads the answer.
+- `RowId.make('C14', { disableChecks: true })` gives an ID that was never checked. Zod's `parse` has no such option. Types cannot forbid it, so it needs a lint rule.
+
+**The seconds in the first table are from 18 December.** On 1 January the computer was busy with other work, so its times say nothing on their own. We ran the old and the new form in turn, twice each. All in one go, 30 packages took 111 and 72 seconds with Zod, and 35 and 20 with Effect. For that, `scale.mjs` got a longer limit than its 50 seconds.
 
 ## Limits
 

@@ -1,3 +1,4 @@
+import { Effect, Schema } from 'effect'
 import { ChangeId, RequestId, Revision } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
@@ -6,7 +7,9 @@ import { HeldFile } from './held.ts'
 
 const at = '2026-12-31T10:00:00.000Z'
 it('E03 walks the history of a long task once, and leaves the file as it was [cap:ACTION-EDIT]', async () => {
-  const type = (await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).find((t) => t.name === 'document')
+  const type = (await Effect.runPromise(joinedTypes(new URL('../../../draw/fonts/', import.meta.url)))).find(
+    (t) => t.name === 'document',
+  )
   if (type === undefined) throw new Error('There are no documents here')
   const file = type.open(type.empty('T')),
     held = new HeldFile({ organisation: 'acme', artifact: 'a', branch: 'main' }, file, 0),
@@ -16,15 +19,15 @@ it('E03 walks the history of a long task once, and leaves the file as it was [ca
       recorded = file.request(edits, shelfContext(undefined), { now: at, fresh: 'no' })
     if ('refusal' in recorded) throw new Error(recorded.refusal.message)
     held.done({
-      id: ChangeId.parse(`h_${n}`.padEnd(26, 'a')),
-      revision: Revision.parse(n),
+      id: Schema.decodeUnknownSync(ChangeId)(`h_${n}`.padEnd(26, 'a')),
+      revision: Schema.decodeUnknownSync(Revision)(n),
       changeId: crypto.randomUUID(),
       by: 'ann',
       byName: 'Ann',
       via: 'agent',
       session: 's',
       at,
-      requestId: RequestId.parse('q_'.padEnd(26, 'a')),
+      requestId: Schema.decodeUnknownSync(RequestId)('q_'.padEnd(26, 'a')),
       undoes: [],
       says: '',
       recorded,

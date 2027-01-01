@@ -1,11 +1,12 @@
 import { areaName } from '../model/place.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal, ownData } from '@office/core'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { Page } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { headingCode, papers, type PageInput } from './page-input.ts'
 import { locate, type Located } from './where.ts'
+const readPage = ownData(Page)
 
 type Wrong = Refusal<'invalid' | 'deleted' | 'not_allowed'>
 function onSheet(
@@ -82,7 +83,7 @@ export function pageAfter(book: WorkbookReader, sheet: SheetReader, said: PageIn
         : { scale, fitWide: undefined, fitTall: undefined }
   const text = (next: PageInput['header'], old: string | undefined): string | undefined =>
     next === undefined ? old : next === null ? undefined : headingCode(next)
-  return Page.parse({
+  return readPage({
     ...page,
     ...flags,
     ...sized,

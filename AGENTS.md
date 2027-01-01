@@ -45,6 +45,21 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 2. List it in `catalogue.json` with a test that fails when it breaks. Break it on purpose, and see that test fail.
 3. For a tool, run `UPDATE_CONTRACT=1 bun run test packages/checks/src/contracts/kit-contract.test.ts`.
 
+## Effect
+
+Whatever waits, fails or holds something open is an [Effect](https://effect.website). Whatever only works out an answer stays a plain function: the engines, the readers and the rules.
+
+| You need | Write |
+| --- | --- |
+| A schema for an edit, an action or a reply | `exactly`, `named`, `taking`, `giving`, `record`, `listOf` from `packages/core/src/define`, read with `readAs`. A description stands on the outside: `Schema.optional(X).annotate({ description })` |
+| A refusal that a caller can meet | a value: `return refuse('deleted', '...')`. Inside a transaction it stays a value, and the keeper takes back what was written before it |
+| A failure of the world outside, such as the database | a class with `Schema.TaggedError`, `return yield* new CannotStart({ message })`, and `Effect.catchTag` where somebody can do something about it |
+| A bug of our own | `throw new Error('...')`. Nobody catches it but the door, which reports it |
+| Work beside the answer | `aside(report, work)`. One run for all who ask at the same time: `Going` |
+| Something to close | `Effect.acquireUseRelease` or `Effect.ensuring`. A `try` around a `yield*` catches nothing |
+| A promise for a customer | `packages/server/src/promises`. `@office/server` gives promises, `@office/server/effect` the Effects behind them. Nothing else runs an Effect, apart from the doors, the workers and `aside` |
+| A setting from the environment | `app/src/server/environment.ts`, or `packages/server/src/deploy/surroundings.ts` |
+
 ## Rules
 
 | Rule | Enforced by |
@@ -61,6 +76,7 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 | Engines use no clock, random number, network, file or page | lint: `repeatable-engine` |
 | Nothing at the top of a file may change. State belongs to the open file | lint: `no-shared-state` |
 | No `any`, `as`, `!`, lost promise or silenced check, also in tests | lint, `scripts/standard.mjs --prove` |
+| A failing Effect is caught as an Effect, runs only at an edge, and a tagged error is yielded and never thrown | lint: `effect-catch`, `effect-start`, `effect-throw`, `effect-parts` |
 | No comments. A name, a type or a case says it | lint: `no-comments` |
 | No `useEffect` and no `useMemo` by hand. The page is touched only in `hooks/` | lint: `no-effects`, `no-hand-memo`, `page-in-hooks` |
 | One edit, action or Excel function in one file, of at most 400 lines. Tables go in `.data.ts` | lint: `one-thing-one-file`, `file-size` |

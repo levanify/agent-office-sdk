@@ -1,8 +1,11 @@
+import { Deferred, Effect } from 'effect'
+import type { Trouble } from './trouble.ts'
+import type { How, NeedMore, Stopped, Wanted } from './signals.ts'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import type { Change, Refusal, Role } from '@office/core'
 import type { RightToChange } from '../access/right-to-change.ts'
 import { artifact, type Artifact } from '../store/artifact.ts'
 import type { DraftFile } from '../store/draft-file.ts'
-import type { RestsOn } from '../store/sent.ts'
 import type { Entered, FileStore, Transaction } from '../store/together/transaction.ts'
 import type { HeldFile, FileKey } from './held.ts'
 import type { Served } from './open-file.ts'
@@ -19,13 +22,6 @@ export interface World {
   readonly report: (error: unknown) => void
   readonly right: RightToChange
   readonly memory: Memory
-}
-export type How = 'save' | 'source' | 'look'
-export interface Wanted {
-  readonly artifact: string
-  readonly branch: string
-  readonly how: How
-  readonly agreedBy?: string | undefined
 }
 export interface About {
   readonly row: Artifact
@@ -53,7 +49,9 @@ export interface Asking {
   readonly organisation: string
   readonly who: Entered | undefined
 }
-export type Opener = <T>(run: (tx: Transaction, asking: Asking) => Promise<T>) => Promise<T>
+export type Opener = <T, E>(
+  run: (tx: Transaction, asking: Asking) => Effect.Effect<T, E>,
+) => Effect.Effect<T, E | DatabaseTrouble>
 export interface Saved {
   readonly key: FileKey
   readonly change: Change
@@ -64,62 +62,27 @@ export interface Work {
   readonly tx: Transaction
   readonly asking: Asking
   readonly world: World
-  readonly file: (id: string, branch?: string, how?: How) => Opened | Refusal
-  readonly about: (id: string, branch?: string) => Promise<About | Refusal>
+  readonly file: (id: string, branch?: string, how?: How) => Effect.Effect<Opened | Refusal, NeedMore>
+  readonly about: (id: string, branch?: string) => Effect.Effect<About | Refusal, Trouble>
   readonly workedOut: <K extends TaskName>(name: K, which: string) => Apart<K> | Refusal | undefined
   readonly apart: <K extends TaskName>(
     name: K,
     which: string,
-    gather: () => Promise<Gathered<K> | Refusal>,
-  ) => Promise<Apart<K> | Refusal>
+    gather: () => Effect.Effect<Gathered<K> | Refusal, Trouble>,
+  ) => Effect.Effect<Apart<K> | Refusal, Trouble>
   readonly isOpen: IsOpen
-  readonly opened: (id: string, branch?: string) => Opened | undefined
+  readonly there: (id: string, branch?: string) => Opened | Refusal | undefined
+  readonly opened: (id: string, branch?: string) => Effect.Effect<Opened | undefined, Stopped>
   readonly asked: (id: string, branch?: string) => boolean
-  readonly needed: (wanted: readonly Wanted[]) => void
+  readonly needed: (wanted: readonly Wanted[]) => Effect.Effect<void, NeedMore>
   readonly covered: readonly string[]
   readonly newDraft: string
-  readonly openNew: (id: string, branch: string) => Promise<Opened | Refusal>
-  readonly version: (opened: Opened, revision: number) => Promise<HeldFile>
-  readonly reach: (held: HeldFile, revision: number) => Promise<void>
+  readonly openNew: (id: string, branch: string) => Effect.Effect<Opened | Refusal, Trouble>
+  readonly version: (opened: Opened, revision: number) => Effect.Effect<HeldFile, Trouble>
+  readonly reach: (held: HeldFile, revision: number) => Effect.Effect<void, Trouble>
   readonly did: (held: HeldFile, change: Change, weight: number) => void
   readonly weigh: (id: string, snapshot: Uint8Array, revision: number) => void
   readonly later: (run: () => void) => void
-}
-export class NeedMore extends Error {
-  readonly wanted: readonly Wanted[]
-  constructor(wanted: readonly Wanted[]) {
-    super('More files are needed')
-    this.wanted = wanted
-  }
-}
-export interface Shows {
-  readonly says: string
-  readonly items: readonly { readonly name: string; readonly detail: string }[]
-}
-export class NeedsPerson extends Error {
-  readonly shows: Shows
-  readonly based: string
-  readonly rests: RestsOn
-  constructor(shows: Shows, based: string, rests: RestsOn) {
-    super('A person has to say yes first')
-    this.shows = shows
-    this.based = based
-    this.rests = rests
-  }
-}
-export class NeedsDraft extends Error {
-  readonly refusal: Refusal
-  constructor(refusal: Refusal) {
-    super(refusal.message)
-    this.refusal = refusal
-  }
-}
-export class Stopped extends Error {
-  readonly refusal: Refusal
-  constructor(refusal: Refusal) {
-    super(refusal.message)
-    this.refusal = refusal
-  }
 }
 export const strongest = (a: How, b: How): How =>
   a === 'save' || b === 'save' ? 'save' : a === 'source' || b === 'source' ? 'source' : 'look'
@@ -136,38 +99,45 @@ export const joined = (wanted: readonly Wanted[]): readonly Wanted[] => {
   return [...all.values()]
 }
 
-export async function visible(open: Opener, wanted: readonly Wanted[]): Promise<readonly string[]> {
+export const visible = Effect.fn('visible')(function* (
+  open: Opener,
+  wanted: readonly Wanted[],
+): Effect.fn.Return<readonly string[], DatabaseTrouble> {
   const roles = new Map<string, number | null>()
-  const isSystem = await open(async (tx, { who }) => {
-    for (const { artifact: id } of wanted) roles.set(id, (await tx.one(artifact.one, { id }))?.role ?? null)
-    return who === undefined
-  })
+  const isSystem = yield* open((tx, { who }) =>
+    Effect.gen(function* () {
+      for (const { artifact: id } of wanted) roles.set(id, (yield* tx.one(artifact.one, { id }))?.role ?? null)
+      return who === undefined
+    }),
+  )
   return [
     ...new Set(
       wanted.filter((w) => isSystem || w.agreedBy !== undefined || roles.get(w.artifact) !== null).map(nameOf),
     ),
   ].sort()
-}
+})
 export class FileQueues {
-  readonly #waiting = new Map<string, Promise<void>>()
+  readonly #waiting = new Map<string, Deferred.Deferred<void>>()
   has(name: string): boolean {
     return this.#waiting.has(name)
   }
-  async enter(names: readonly string[]): Promise<() => void> {
-    const releases: (() => void)[] = []
-    for (const name of names) {
-      const before = this.#waiting.get(name)
-      const mine = Promise.withResolvers<undefined>(),
-        tail = mine.promise.then(() => undefined)
-      this.#waiting.set(name, tail)
-      releases.push(() => {
-        if (this.#waiting.get(name) === tail) this.#waiting.delete(name)
-        mine.resolve(undefined)
+  inTurn<T, E>(names: readonly string[], work: Effect.Effect<T, E>): Effect.Effect<T, E> {
+    return Effect.acquireUseRelease(
+      Effect.forEach(names, (name) => this.#enter(name), { concurrency: 1 }),
+      () => work,
+      (all) => Effect.forEach(all, (leave) => leave, { concurrency: 1, discard: true }),
+    )
+  }
+  #enter(name: string): Effect.Effect<Effect.Effect<void>> {
+    return Effect.gen({ self: this }, function* () {
+      const before = this.#waiting.get(name),
+        mine = yield* Deferred.make<void>()
+      this.#waiting.set(name, mine)
+      if (before !== undefined) yield* Deferred.await(before)
+      return Effect.suspend(() => {
+        if (this.#waiting.get(name) === mine) this.#waiting.delete(name)
+        return Effect.asVoid(Deferred.succeed(mine, undefined))
       })
-      if (before !== undefined) await before
-    }
-    return () => {
-      for (const release of releases) release()
-    }
+    })
   }
 }

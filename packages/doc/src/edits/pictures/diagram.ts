@@ -1,7 +1,7 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { oneBy, taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { diagramFields, diagramChanges, orderedDiagram, revisedDiagram } from '@office/draw'
 import { everyElement } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { editableHierarchy, hierarchyRun, saveHierarchy } from '../../model/word-hierarchy.ts'
 import { withoutOldCopy } from '../../model/drawing-place.ts'
@@ -12,16 +12,16 @@ import { drawingAt } from '../../model/picture-tree.ts'
 import { At, paragraphAt, offsetAt, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const dimension = z.number().min(36).max(1584)
+const dimension = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(36), Schema.isLessThanOrEqualTo(1584))
 const { layout, nodes } = diagramFields
-const input = z.strictObject({
+const input = taking({
   at: At,
-  change: z.discriminatedUnion('action', [
-    z.strictObject({ action: z.literal('create'), width: dimension, height: dimension, layout, nodes }),
+  change: oneBy('action', [
+    taking({ action: Schema.Literal('create'), width: dimension, height: dimension, layout, nodes }),
     ...diagramChanges,
   ]),
 })
-export type DiagramChange = z.input<typeof input>['change']
+export type DiagramChange = (typeof input.Encoded)['change']
 export const diagram = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'diagram',

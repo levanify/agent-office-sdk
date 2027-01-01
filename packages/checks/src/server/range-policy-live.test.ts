@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { OpenArtifact, PersonId, type Guard } from '@office/core'
 import { sheet } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -10,7 +11,7 @@ it('P10 E01 revalidates an editor change on the live connection and acknowledges
   try {
     const { office, mia, boss, origin, acme } = files
     const id = await sheetWith(boss, 'Browser', [[1, 2]], acme.shared)
-    const person = PersonId.parse(good(await office.settings.me(mia.key)).person.id)
+    const person = Schema.decodeUnknownSync(PersonId)(good(await office.settings.me(mia.key)).person.id)
     const policy = { edit: 'rangePolicy', range: 'Sheet1!B1', grants: [person] }
     await boss.edit(id, [policy])
     const start = await fetch(origin + '/v1/files/' + id + '/snapshot', {

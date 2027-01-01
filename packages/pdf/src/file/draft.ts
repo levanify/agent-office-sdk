@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import { reviewDraft, reviewEdits, reviewCommands } from './review-draft.ts'
 import type { Reviews, ReviewState } from '../model/annotation-review.ts'
 import { drawingCommands, drawingDraft, drawingEdits } from './drawing-draft.ts'
@@ -19,7 +20,7 @@ import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages
 import type { Edition } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import type { HistoryStep, PdfChange } from '../model/history.ts'
-import { ChangeId, isRefusal, refuse } from '@office/core'
+import { readAs, ChangeId, isRefusal, refuse, ownData } from '@office/core'
 import type { Context, Refusal, Undo, Prepared } from '@office/core'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
@@ -62,6 +63,12 @@ import type { ObjectFile } from './objects.ts'
 import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
+const readRetarget = ownData(Retarget)
+const readReplacement = ownData(Replacement)
+const readLayerUpdate = ownData(LayerUpdate)
+const readRunUpdate = ownData(RunUpdate)
+const readBatch = ownData(Batch)
+const ownOutline = ownData(Outline)
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   MarkupState &
@@ -104,7 +111,7 @@ export function draft(
     { targets, slots } = text,
     stories = new Map(text.stories),
     { images, apply: changePlacement } = pictureEdits(text.images)
-  const initial = Outline.parse(
+  const initial = ownOutline(
     data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })),
   )
   let outline = initial,
@@ -191,11 +198,11 @@ export function draft(
   function apply(ready: Prepared<Writer> | NavigationBatch, base: number, unchanged: boolean): number | Refusal {
     if (base <= revision && unchanged) return revision
     if (base !== revision) return refuse('changed_since', 'Read the current revision before editing')
-    const change = ChangeId.safeParse('h_' + context.ids.next())
-    if (!change.success) return refuse('invalid', 'Supply a valid change identity')
+    const change = readAs(ChangeId, 'h_' + context.ids.next())
+    if (Result.isFailure(change)) return refuse('invalid', 'Supply a valid change identity')
     const inverse = ready.run(state)
     if (isRefusal(inverse)) return inverse
-    past.push({ summary: Object.freeze({ change: change.data, edit: ready.edit }), inverse })
+    past.push({ summary: Object.freeze({ change: change.success, edit: ready.edit }), inverse })
     latestRun = undefined
     latestPage = undefined
     future.length = 0
@@ -253,14 +260,14 @@ export function draft(
       return result
     },
     insertPage: (request) => {
-      const parsed = InsertPage.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a page, size, rotation and revision')
-      const { revision: base, ...change } = parsed.data
-      if (base + 1 === revision && latestPage === JSON.stringify(parsed.data)) return revision
+      const parsed = readAs(InsertPage, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a page, size, rotation and revision')
+      const { revision: base, ...change } = parsed.success
+      if (base + 1 === revision && latestPage === JSON.stringify(parsed.success)) return revision
       const ready = insertPage.prepare(state, change, context)
       if (isRefusal(ready)) return ready
       const result = apply(ready, base, false)
-      if (result === base + 1) latestPage = JSON.stringify(parsed.data)
+      if (result === base + 1) latestPage = JSON.stringify(parsed.success)
       return result
     },
     images: () => visibleImages(state),
@@ -270,55 +277,55 @@ export function draft(
     ...imageCommands(state, context, apply),
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
     previewReplace: (request) => {
-      const parsed = ReplaceQuery.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a query, replacement and scope of next or all')
-      const hits = selectHits(state, parsed.data)
-      return isRefusal(hits) ? hits : { revision, scope: 'imported', ...parsed.data, hits }
+      const parsed = readAs(ReplaceQuery, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a query, replacement and scope of next or all')
+      const hits = selectHits(state, parsed.success)
+      return isRefusal(hits) ? hits : { revision, scope: 'imported', ...parsed.success, hits }
     },
     replaceText: (request) => {
-      const parsed = ReplacePlan.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Supply a reviewed imported text preview')
-      const { revision: base } = parsed.data
+      const parsed = readAs(ReplacePlan, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Supply a reviewed imported text preview')
+      const { revision: base } = parsed.success
       if (base !== revision) {
-        if (base + 1 === revision && latestRun === JSON.stringify(parsed.data)) return revision
+        if (base + 1 === revision && latestRun === JSON.stringify(parsed.success)) return revision
         return refuse('changed_since', 'Preview matches on the current revision')
       }
-      const ready = replaceText.prepare(state, parsed.data, { ...context, baseRevision: revision })
+      const ready = replaceText.prepare(state, parsed.success, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
       const result = apply(
         ready,
         base,
-        Batch.parse(ready.recorded).every((update) => update.before === update.after),
+        readBatch(ready.recorded).every((update) => update.before === update.after),
       )
-      if (result === base + 1) latestRun = JSON.stringify(parsed.data)
+      if (result === base + 1) latestRun = JSON.stringify(parsed.success)
       return result
     },
     editableText: () => editableText(state),
     editableTextLimited: limited,
     editText: (request) => {
-      const parsed = EditText.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a run, text range, replacement and revision')
-      const { revision: base } = parsed.data
-      if (base + 1 === revision && latestRun === JSON.stringify(parsed.data)) return revision
-      const ready = editText.prepare(state, parsed.data, { ...context, baseRevision: revision })
+      const parsed = readAs(EditText, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a run, text range, replacement and revision')
+      const { revision: base } = parsed.success
+      if (base + 1 === revision && latestRun === JSON.stringify(parsed.success)) return revision
+      const ready = editText.prepare(state, parsed.success, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
-      const { before, after } = RunUpdate.parse(ready.recorded)
+      const { before, after } = readRunUpdate(ready.recorded)
       const result = apply(ready, base, before === after)
-      if (result === base + 1) latestRun = JSON.stringify(parsed.data)
+      if (result === base + 1) latestRun = JSON.stringify(parsed.success)
       return result
     },
     textBoxes: () => textBoxes(state),
     ...storyCommands(state, context, () => revision, apply),
     layers: () => layers.map((item) => ({ ...item })),
     setLayer: (request) => {
-      const parsed = SetLayer.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a layer, visibility or position and a revision')
-      const base = parsed.data.revision,
-        key = JSON.stringify(parsed.data)
+      const parsed = readAs(SetLayer, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a layer, visibility or position and a revision')
+      const base = parsed.success.revision,
+        key = JSON.stringify(parsed.success)
       if (base + 1 === revision && latestLayer === key) return revision
-      const ready = setLayer.prepare(state, parsed.data, { ...context, baseRevision: revision })
+      const ready = setLayer.prepare(state, parsed.success, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
-      const { before, after } = LayerUpdate.parse(ready.recorded)
+      const { before, after } = readLayerUpdate(ready.recorded)
       const same = before.next === after.next && before.view === after.view && before.print === after.print
       const result = apply(ready, base, same)
       if (result === base + 1) latestLayer = key
@@ -326,23 +333,24 @@ export function draft(
     },
     bookmarks,
     setBookmarks: (request) => {
-      const parsed = SetBookmarks.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose valid bookmark titles, pages, depths and a revision')
-      const ready = setBookmarks.prepare(state, parsed.data.entries, context)
+      const parsed = readAs(SetBookmarks, request)
+      if (Result.isFailure(parsed))
+        return refuse('invalid', 'Choose valid bookmark titles, pages, depths and a revision')
+      const ready = setBookmarks.prepare(state, parsed.success.entries, context)
       if (isRefusal(ready)) return ready
-      const { after } = Replacement.parse(ready.recorded)
-      return apply(ready, parsed.data.revision, same(after, outline))
+      const { after } = readReplacement(ready.recorded)
+      return apply(ready, parsed.success.revision, same(after, outline))
     },
     links: links.pageLinks,
     pdfLinks: links.pdfLinks,
     setPdfLink: regionCommand(state, context, () => revision, apply),
     setLinkTarget: (request) => {
-      const parsed = SetLinkTarget.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a link, page and revision')
-      const { id, target, revision: base } = parsed.data
+      const parsed = readAs(SetLinkTarget, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a link, page and revision')
+      const { id, target, revision: base } = parsed.success
       const ready = setLinkTarget.prepare(state, { id, target }, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Retarget.parse(ready.recorded)
+      const { before, after } = readRetarget(ready.recorded)
       return apply(ready, base, before === after)
     },
     undo: () => travel('undo'),

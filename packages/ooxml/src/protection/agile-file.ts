@@ -1,11 +1,12 @@
-import { NotAnOfficeFile } from '../package/office-package.ts'
+import { Result } from 'effect'
+import { NotAnOfficeFile, type Damage } from '../xml/damage.ts'
 import { attribute, child, childrenOf, element, elementsOf, localName, type Element } from '../xml/element.ts'
 import { base64, fromBase64 } from '../xml/base64.ts'
 import { bytesOfText, textOfBytes } from '../xml/encoding.ts'
-import { readXml } from '../xml/read.ts'
+import { xmlFrom } from '../xml/read.ts'
 import { writeXml } from '../xml/write.ts'
 import { blockSize, joined, longsOf, type Bytes, type FileCipher, type HashName } from './file-cipher.ts'
-import { isSame, LockedFile, stretched, wrongPassword } from './password-key.ts'
+import { isSame, lockedOtherwise, stretched, unclearLock, wrongPassword, type LockedFile } from './password-key.ts'
 
 const segment = 4096,
   mostTurns = 1_000_000,
@@ -27,7 +28,6 @@ const hashes: ReadonlyMap<string, { readonly name: HashName; readonly size: numb
   ['SHA384', { name: 'SHA-384', size: 48 }],
   ['SHA512', { name: 'SHA-512', size: 64 }],
 ])
-const damaged = (): NotAnOfficeFile => new NotAnOfficeFile('This file is damaged. We cannot read how it was locked')
 const blocksFor = (size: number): number => Math.ceil(size / blockSize) * blockSize
 function sized(bytes: Uint8Array, size: number): Bytes {
   const out = new Uint8Array(size).fill(0x36)
@@ -46,13 +46,12 @@ interface Lock {
   readonly keySize: number
   readonly salt: Bytes
 }
-function bytesAt(from: Element, name: string, size: number): Bytes {
+function bytesAt(from: Element, name: string, size: number): Result.Result<Bytes, NotAnOfficeFile> {
   const said = attribute(from, name) ?? '',
     bytes = /^[A-Za-z0-9+/]+={0,2}$/.test(said) ? fromBase64(said) : undefined
-  if (bytes?.length !== size) throw damaged()
-  return joined(bytes)
+  return bytes?.length === size ? Result.succeed(joined(bytes)) : Result.fail(unclearLock())
 }
-function lockOf(from: Element): Lock {
+function lockOf(from: Element): Result.Result<Lock, LockedFile | NotAnOfficeFile> {
   const hash = hashes.get(attribute(from, 'hashAlgorithm') ?? ''),
     bits = Number(attribute(from, 'keyBits'))
   if (
@@ -61,15 +60,20 @@ function lockOf(from: Element): Lock {
     attribute(from, 'cipherChaining') !== 'ChainingModeCBC' ||
     ![128, 192, 256].includes(bits)
   )
-    throw new LockedFile('unsupported', 'This file is locked in a way that we cannot open')
+    return Result.fail(lockedOtherwise('This file is locked in a way that we cannot open'))
   const saltSize = Number(attribute(from, 'saltSize'))
   if (
     Number(attribute(from, 'hashSize')) !== hash.size ||
     Number(attribute(from, 'blockSize')) !== blockSize ||
     saltSize !== blockSize
   )
-    throw damaged()
-  return { hash: hash.name, hashSize: hash.size, keySize: bits / 8, salt: bytesAt(from, 'saltValue', saltSize) }
+    return Result.fail(unclearLock())
+  return Result.map(bytesAt(from, 'saltValue', saltSize), (salt) => ({
+    hash: hash.name,
+    hashSize: hash.size,
+    keySize: bits / 8,
+    salt,
+  }))
 }
 const ivFor = async (cipher: FileCipher, lock: Lock, mark: Uint8Array): Promise<Bytes> =>
   sized(await cipher.hash(lock.hash, joined(lock.salt, mark)), blockSize)
@@ -83,56 +87,67 @@ async function keysOf(
   const sum = await stretched(cipher, lock.hash, lock.salt, password, turns)
   return async (purpose) => sized(await cipher.hash(lock.hash, joined(sum, markOf(purpose))), lock.keySize)
 }
-export function lengthOf(packed: Uint8Array): number {
-  if (packed.length < 8 || (packed.length - 8) % blockSize !== 0) throw damaged()
+export function lengthOf(packed: Uint8Array): number | undefined {
+  if (packed.length < 8 || (packed.length - 8) % blockSize !== 0) return undefined
   const view = new DataView(packed.buffer, packed.byteOffset, 8),
     length = view.getUint32(0, true)
-  if (view.getUint32(4, true) !== 0 || length === 0 || length > packed.length - 8) throw damaged()
-  return length
+  return view.getUint32(4, true) !== 0 || length === 0 || length > packed.length - 8 ? undefined : length
 }
 
+interface Locks {
+  readonly lock: Lock
+  readonly entry: Lock
+  readonly turns: number
+  readonly length: number
+  readonly said: Readonly<Record<Purpose, Bytes>>
+}
+const readLocks = (description: Uint8Array, packed: Bytes): Result.Result<Locks, LockedFile | Damage> =>
+  Result.gen(function* () {
+    const root = yield* xmlFrom(textOfBytes(description)),
+      data = child(root, 'keyData'),
+      integrity = child(root, 'dataIntegrity'),
+      ways = childrenOf(child(root, 'keyEncryptors'), 'keyEncryptor'),
+      way = ways.find((one) => attribute(one, 'uri') === passwordSpace),
+      access = way === undefined ? undefined : elementsOf(way).find((one) => localName(one.name) === 'encryptedKey')
+    if (ways.length > 0 && way === undefined)
+      return yield* Result.fail(lockedOtherwise('This file opens with a certificate and not with a password'))
+    if (data === undefined || integrity === undefined || access === undefined) return yield* Result.fail(unclearLock())
+    const lock = yield* lockOf(data),
+      entry = yield* lockOf(access),
+      turns = Number(attribute(access, 'spinCount')),
+      length = lengthOf(packed)
+    if (length === undefined || !Number.isInteger(turns) || turns < 0) return yield* Result.fail(unclearLock())
+    if (turns > mostTurns) return yield* Result.fail(lockedOtherwise('Opening this file would take too much work'))
+    const said = {
+      input: yield* bytesAt(access, 'encryptedVerifierHashInput', blockSize),
+      value: yield* bytesAt(access, 'encryptedVerifierHashValue', blocksFor(entry.hashSize)),
+      key: yield* bytesAt(access, 'encryptedKeyValue', blocksFor(lock.keySize)),
+      mac: yield* bytesAt(integrity, 'encryptedHmacKey', blocksFor(lock.hashSize)),
+      code: yield* bytesAt(integrity, 'encryptedHmacValue', blocksFor(lock.hashSize)),
+    }
+    return { lock, entry, turns, length, said }
+  })
 export async function openAgile(
   cipher: FileCipher,
   description: Uint8Array,
   packed: Bytes,
   password: string,
-): Promise<Bytes> {
-  const root = readXml(textOfBytes(description)),
-    data = child(root, 'keyData'),
-    integrity = child(root, 'dataIntegrity'),
-    ways = childrenOf(child(root, 'keyEncryptors'), 'keyEncryptor'),
-    way = ways.find((one) => attribute(one, 'uri') === passwordSpace),
-    access = way === undefined ? undefined : elementsOf(way).find((one) => localName(one.name) === 'encryptedKey')
-  if (ways.length > 0 && way === undefined)
-    throw new LockedFile('unsupported', 'This file opens with a certificate and not with a password')
-  if (data === undefined || integrity === undefined || access === undefined) throw damaged()
-  const lock = lockOf(data),
-    entry = lockOf(access),
-    turns = Number(attribute(access, 'spinCount')),
-    length = lengthOf(packed)
-  if (!Number.isInteger(turns) || turns < 0) throw damaged()
-  if (turns > mostTurns) throw new LockedFile('unsupported', 'Opening this file would take too much work')
-  const said = {
-    input: bytesAt(access, 'encryptedVerifierHashInput', blockSize),
-    value: bytesAt(access, 'encryptedVerifierHashValue', blocksFor(entry.hashSize)),
-    key: bytesAt(access, 'encryptedKeyValue', blocksFor(lock.keySize)),
-    mac: bytesAt(integrity, 'encryptedHmacKey', blocksFor(lock.hashSize)),
-    code: bytesAt(integrity, 'encryptedHmacValue', blocksFor(lock.hashSize)),
-  }
-  const keyFor = await keysOf(cipher, entry, password, turns),
+): Promise<Result.Result<Bytes, LockedFile | Damage>> {
+  const locks = readLocks(description, packed)
+  if (Result.isFailure(locks)) return Result.fail(locks.failure)
+  const { lock, entry, turns, length, said } = locks.success,
+    keyFor = await keysOf(cipher, entry, password, turns),
     given = async (purpose: 'input' | 'value' | 'key'): Promise<Bytes> =>
       cipher.unlock(await keyFor(purpose), entry.salt, said[purpose]),
     check = await cipher.hash(entry.hash, await given('input'))
-  if (!isSame(check, (await given('value')).subarray(0, entry.hashSize))) throw wrongPassword()
+  if (!isSame(check, (await given('value')).subarray(0, entry.hashSize))) return Result.fail(wrongPassword())
   const key = (await given('key')).slice(0, lock.keySize),
     kept = async (purpose: 'mac' | 'code'): Promise<Bytes> =>
       (await cipher.unlock(key, await ivFor(cipher, lock, markOf(purpose)), said[purpose])).slice(0, lock.hashSize)
   if (!isSame(await cipher.mac(lock.hash, await kept('mac'), packed), await kept('code')))
-    throw new NotAnOfficeFile('This file is damaged or was changed after it was locked')
-  return (await throughSegments(cipher, lock, packed.slice(8), (iv, part) => cipher.unlock(key, iv, part))).slice(
-    0,
-    length,
-  )
+    return Result.fail(new NotAnOfficeFile({ message: 'This file is damaged or was changed after it was locked' }))
+  const file = await throughSegments(cipher, lock, packed.slice(8), (iv, part) => cipher.unlock(key, iv, part))
+  return Result.succeed(file.slice(0, length))
 }
 async function throughSegments(
   cipher: FileCipher,

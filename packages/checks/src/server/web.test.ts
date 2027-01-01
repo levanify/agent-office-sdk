@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { turnedInto } from '@office/core'
 import { limits, type Office } from '@office/server'
 import { Browser, type Page } from './browser.ts'
 import {
@@ -19,10 +20,7 @@ import {
 import { version } from './release-version.ts'
 
 const field = (page: Page, name: string): string =>
-  z
-    .record(z.string(), z.unknown())
-    .transform((r) => String(r[name]))
-    .parse(page.json)
+  Schema.decodeUnknownSync(turnedInto(Schema.Record(Schema.String, Schema.Unknown), (r) => String(r[name])))(page.json)
 describe('the server over HTTP', () => {
   let place: Place, office: Office, web: Browser, origin: string
   let acme: Company
@@ -68,9 +66,9 @@ describe('the server over HTTP', () => {
     const rival = await company(office, 'Rival'),
       { cookie = '' } = acme.boss.shows,
       browser = new Browser(origin, { cookie }),
-      { places } = z
-        .object({ places: z.array(z.object({ id: z.string(), kind: z.string() })) })
-        .parse((await browser.get('/v1/places')).json)
+      { places } = Schema.decodeUnknownSync(
+        Schema.Struct({ places: Schema.Array(Schema.Struct({ id: Schema.String, kind: Schema.String })) }),
+      )((await browser.get('/v1/places')).json)
     expect(places.map(({ id, kind }) => [id, kind])).toEqual([
       [acme.id, 'organisation'],
       [`alone:${personIn(acme, 'boss')}`, 'alone'],
@@ -197,10 +195,11 @@ describe('the server over HTTP', () => {
     const ann = await joins(office, acme, 'ann'),
       reader = await agentOf(ann, true),
       people = async () =>
-        z
-          .object({ people: z.array(z.object({ name: z.string(), administrator: z.boolean() })) })
-          .parse((await web.get('/v1/people')).json)
-          .people.map(({ name, administrator }) => [name, administrator]),
+        Schema.decodeUnknownSync(
+          Schema.Struct({
+            people: Schema.Array(Schema.Struct({ name: Schema.String, administrator: Schema.Boolean })),
+          }),
+        )((await web.get('/v1/people')).json).people.map(({ name, administrator }) => [name, administrator]),
       script = new Browser(origin, reader.shows)
     await ann.do('search', {})
     expect(await people()).toEqual([

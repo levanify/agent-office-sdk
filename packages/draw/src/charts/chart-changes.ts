@@ -1,6 +1,6 @@
 import { KeptXml, UserText, listOf, record } from '@office/core'
 import { attribute, child, elementsOf, readXml, withChildren, writeXml, type Element } from '@office/ooxml'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import { orderOf } from './assembled.ts'
 import { base64, fromBase64 } from './base64.ts'
 import { Packed, type ChartFiles } from './chart-files.ts'
@@ -8,15 +8,15 @@ import { carryingNames } from './extensions.ts'
 import { kindRules } from './chart-rules.data.ts'
 import { byPlace, byRow, marksGone, onlySeries, rowsIn, type RowsOfSeries } from './marks-by-row.ts'
 
-const Piece = record({ at: UserText, xml: KeptXml.optional() })
-type Piece = z.infer<typeof Piece>
+const Piece = record({ at: UserText, xml: Schema.optional(KeptXml) })
+type Piece = typeof Piece.Type
 export const ChartChange = record({
   xml: listOf(Piece),
-  workbook: Packed.optional(),
-  overlay: KeptXml.optional(),
+  workbook: Schema.optional(Packed),
+  overlay: Schema.optional(KeptXml),
   gone: listOf(UserText),
 })
-export type ChartChange = z.infer<typeof ChartChange>
+export type ChartChange = typeof ChartChange.Type
 
 const whole = 'chart'
 const seriesOrder = (group: string): string | undefined =>
@@ -63,7 +63,7 @@ function keyed(parent: Element): readonly Keyed[] {
     return { e, key: times === 0 ? name : `${name}:again${times}` }
   })
 }
-const text = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+const text = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 function alike(a: Element, b: Element): boolean {
   if (a === b) return true
   const names = Object.keys(a.attributes)
@@ -92,16 +92,16 @@ const sameOpening = (a: Element, b: Element): boolean => same(withChildren(a, []
 function* differences(before: Element, after: Element, at: string): Generator<Piece | typeof whole> {
   const was = new Map(keyed(before).map((k) => [k.key, k.e])),
     is = new Map(keyed(after).map((k) => [k.key, k.e]))
-  for (const [key, e] of was) if (!is.has(key)) yield fixed(e.name) ? whole : { at: UserText.parse(`${at}${key}`) }
+  for (const [key, e] of was) if (!is.has(key)) yield fixed(e.name) ? whole : { at: UserText.make(`${at}${key}`) }
   for (const [key, e] of is) {
     const old = was.get(key),
       place = `${at}${key}`
-    if (old === undefined) yield fixed(e.name) ? whole : { at: UserText.parse(place), xml: text(e) }
+    if (old === undefined) yield fixed(e.name) ? whole : { at: UserText.make(place), xml: text(e) }
     else if (opened(e.name) && sameOpening(old, e)) yield* differences(old, e, `${place}/`)
-    else if (!same(old, e)) yield { at: UserText.parse(place), xml: text(e) }
+    else if (!same(old, e)) yield { at: UserText.make(place), xml: text(e) }
   }
 }
-const wholeChart = (e: Element): readonly Piece[] => [{ at: UserText.parse(whole), xml: text(e) }]
+const wholeChart = (e: Element): readonly Piece[] => [{ at: UserText.make(whole), xml: text(e) }]
 function piecesBetween(before: Element, after: Element): readonly Piece[] {
   if (!sameRoot(before, after)) return wholeChart(after)
   const found: Piece[] = []
@@ -199,8 +199,8 @@ export function changeBetween(before: ChartFiles, after: ChartFiles): ChartChang
     gone: [
       ...(workbook && after.workbook === undefined ? ['workbook'] : []),
       ...(overlay && after.overlay === undefined ? ['overlay'] : []),
-    ].map((name) => UserText.parse(name)),
-    ...(workbook && after.workbook !== undefined ? { workbook: Packed.parse(base64(after.workbook)) } : {}),
+    ].map((name) => UserText.make(name)),
+    ...(workbook && after.workbook !== undefined ? { workbook: Packed.make(base64(after.workbook)) } : {}),
     ...(overlay && after.overlay !== undefined ? { overlay: text(after.overlay) } : {}),
   }
 }
@@ -265,10 +265,10 @@ export function reachOf(change: ChartChange): readonly Reach[] {
   )
   return [
     ...pieces,
-    ...(change.workbook === undefined && !change.gone.includes(UserText.parse('workbook'))
+    ...(change.workbook === undefined && !change.gone.includes(UserText.make('workbook'))
       ? []
       : [{ at: 'workbook', what: 'content' } as const]),
-    ...(change.overlay === undefined && !change.gone.includes(UserText.parse('overlay'))
+    ...(change.overlay === undefined && !change.gone.includes(UserText.make('overlay'))
       ? []
       : [{ at: 'overlay', what: 'content' } as const]),
   ]

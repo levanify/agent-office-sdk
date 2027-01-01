@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { putBinaryStructure } from './binary-protection.ts'
 import { LostFormulas } from './lost-formulas.ts'
 import type { SheetsMeant } from './xls-expression.ts'
@@ -15,6 +16,7 @@ import { emptyWorkbook } from './empty-workbook.ts'
 import { relationKinds } from './part-kinds.data.ts'
 import { binaryRecords, binaryText, binaryType, invalidBinary } from './xlsb-records.ts'
 import { readBinarySheet } from './xlsb-sheets.ts'
+const readCalculation = ownData(Calculation)
 
 function contents(parts: OfficePackage, rel: Relation, kind: string) {
   if (rel.external || parts.contentType(rel.target) !== binaryType + kind)
@@ -77,7 +79,7 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
       if (relation === undefined || relation.type !== relationKinds.worksheet || targets.has(relation.target))
         return invalidBinary('Invalid worksheet relationship.')
       targets.add(relation.target)
-      const sheet = new Sheet(SheetId.parse('w_' + (tabs.length + 1)), name, emptyParts())
+      const sheet = new Sheet(SheetId.make('w_' + (tabs.length + 1)), name, emptyParts())
       sheet.show(visibilities[body.long(0)] ?? invalidBinary('Invalid sheet visibility.'))
       tabs.push({ sheet, relation })
     } else if (type === 0x99) date1904 = (body.long(0) & 1) !== 0
@@ -140,7 +142,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous names were omitted.')
   book.putNames(definitions)
   book.putCalculation(
-    Calculation.parse({
+    readCalculation({
       ...book.calculation,
       date1904,
       ...(legacyGeneration(engine) === undefined ? {} : { legacyCalcId: engine }),

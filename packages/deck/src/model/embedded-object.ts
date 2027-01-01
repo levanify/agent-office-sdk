@@ -1,13 +1,5 @@
-import {
-  BrokenXml,
-  child,
-  element,
-  everyElement,
-  NotAnOfficeFile,
-  OfficePackage,
-  withChild,
-  type Element,
-} from '@office/ooxml'
+import { Result } from 'effect'
+import { child, element, everyElement, OfficePackage, reading, withChild, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { contentMark } from './encoding.ts'
@@ -40,17 +32,15 @@ const objects = 'http://schemas.openxmlformats.org/presentationml/2006/ole'
 const mainKind = /\/officeDocument$/
 
 export function objectFile(bytes: Uint8Array): ObjectFile | undefined {
-  try {
+  const kind = reading(() => {
     const file = OfficePackage.open(bytes)
     const main = file.relations('').find((r) => !r.external && mainKind.test(r.type))?.target
     if (main === undefined || !file.has(main)) return undefined
     if (file.paths.some((path) => /vbaProject|macroEnabled/i.test(file.contentType(path) ?? ''))) return undefined
     const type = file.contentType(main)
     return kinds.find(({ family }) => type === `${office}${family}.main+xml`)
-  } catch (error) {
-    if (error instanceof NotAnOfficeFile || error instanceof BrokenXml) return undefined
-    throw error
-  }
+  })
+  return Result.getOrUndefined(kind)
 }
 
 export function placeFile(

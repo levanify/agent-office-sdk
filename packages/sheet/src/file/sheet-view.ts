@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import {
   attribute,
   child,
@@ -17,13 +18,14 @@ import { fitsOnPages } from './page-setup.ts'
 import type { View } from './places.ts'
 import { given, type SheetSource } from './sheet-source.ts'
 import { fileWidth, shownOfPixels, shownWidth } from '../model/column-width.ts'
+const readViewPart = ownData(ViewPart)
 
 export function readView(source: SheetSource): ViewPart {
   const view = child(source.one('sheetViews'), 'sheetView'),
     pane = child(view, 'pane'),
     outline = child(source.one('sheetPr'), 'outlinePr'),
     frozen = (attribute(pane, 'state') ?? '').startsWith('frozen')
-  return ViewPart.parse({
+  return readViewPart({
     ...(flagAt(outline, 'summaryBelow') === false ? { summaryAbove: true } : {}),
     ...(flagAt(outline, 'summaryRight') === false ? { summaryLeft: true } : {}),
     frozenRows: frozen ? (numberAt(pane, 'ySplit') ?? 0) : 0,

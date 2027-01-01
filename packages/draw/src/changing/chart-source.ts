@@ -1,5 +1,7 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import {
+  taking,
+  readAs,
   type Context,
   isRefusal,
   type LinkedRange,
@@ -9,6 +11,7 @@ import {
   type Refusal,
   refuse,
   UserText,
+  ownData,
 } from '@office/core'
 import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, StockKind, Value } from '../charts/chart-spec.ts'
@@ -18,51 +21,67 @@ import { formatsOf } from '../charts/formats-of-values.ts'
 import { stockDirection } from '../charts/stock.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
+const readLink = ownData(Link)
+const readLinkFeeds = ownData(LinkFeeds)
 
-export const Values = z
-  .union([
-    z.string().min(1).max(2_000).describe('Range, e.g. Revenue!B2:F2'),
-    z.array(z.union([z.number(), z.string().max(2_000), z.null()])).max(100_000),
-  ])
-  .describe('null leaves a gap')
-const Format = z.string().min(1).max(255).optional().describe('For typed numbers, e.g. 0.0%')
-const SeriesSource = z.strictObject({
-  name: z.string().max(2_000).optional().describe('Name or cell, e.g. =Revenue!B1'),
+export const Values = Schema.Union([
+  Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+    description: 'Range, e.g. Revenue!B2:F2',
+  }),
+  Schema.Array(Schema.Union([Schema.Finite, Schema.String.check(Schema.isMaxLength(2_000)), Schema.Null])).check(
+    Schema.isMaxLength(100_000),
+  ),
+]).annotate({ description: 'null leaves a gap' })
+const Format = Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+  description: 'For typed numbers, e.g. 0.0%',
+})
+const SeriesSource = taking({
+  name: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+    description: 'Name or cell, e.g. =Revenue!B1',
+  }),
   values: Values,
   format: Format,
 })
-const PointsSource = z.strictObject({
-  name: z.string().max(2_000).optional(),
-  ids: z.string().min(1).max(2_000).optional().describe('Unique point ID range'),
+const PointsSource = taking({
+  name: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
+  ids: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Unique point ID range',
+  }),
   x: Values,
   y: Values,
-  size: Values.optional(),
-  texts: Values.optional(),
+  size: Schema.optional(Values),
+  texts: Schema.optional(Values),
   format: Format,
 })
-export const ChartSource = z
-  .strictObject({
-    range: z
-      .string()
-      .min(1)
-      .max(2_000)
-      .optional()
-      .describe('Labels and numbers, e.g. Revenue!A1:F6. Headers name series.'),
-    seriesIn: z.enum(['columns', 'rows']).optional(),
-    labels: Values.optional(),
-    outerLabels: z.array(Values).min(1).max(7).optional().describe('Outer first. null repeats the last label'),
-    series: z.array(SeriesSource).min(1).max(255).optional(),
-    points: z.array(PointsSource).min(1).max(255).optional().describe('Scatter or bubble'),
-    sourceRevision: z.number().int().nonnegative().optional().describe('Require previewed workbook revision'),
-    artifact: z.string().max(200).optional().describe('Workbook ID of linked ranges'),
-    labelFormat: Format,
-    oldIsFine: z.boolean().optional().describe('Only with human approval of stale or possibly stale data.'),
-  })
-  .describe('Use range, labels with series, or points')
-export const WholeChartSource = ChartSource.extend({
-  ids: z.string().min(1).max(2_000).optional().describe('Unique category IDs, so styles track rows'),
-}).describe('Use range, labels with series, or points')
-export type ChartSource = z.infer<typeof WholeChartSource>
+export const ChartSource = taking({
+  range: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Labels and numbers, e.g. Revenue!A1:F6. Headers name series.',
+  }),
+  seriesIn: Schema.optional(Schema.Literals(['columns', 'rows'])),
+  labels: Schema.optional(Values),
+  outerLabels: Schema.optional(Schema.Array(Values).check(Schema.isMinLength(1), Schema.isMaxLength(7))).annotate({
+    description: 'Outer first. null repeats the last label',
+  }),
+  series: Schema.optional(Schema.Array(SeriesSource).check(Schema.isMinLength(1), Schema.isMaxLength(255))),
+  points: Schema.optional(Schema.Array(PointsSource).check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+    description: 'Scatter or bubble',
+  }),
+  sourceRevision: Schema.optional(Schema.Natural).annotate({ description: 'Require previewed workbook revision' }),
+  artifact: Schema.optional(Schema.String.check(Schema.isMaxLength(200))).annotate({
+    description: 'Workbook ID of linked ranges',
+  }),
+  labelFormat: Format,
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'Only with human approval of stale or possibly stale data.',
+  }),
+}).annotate({ description: 'Use range, labels with series, or points' })
+export const WholeChartSource = taking({
+  ...ChartSource.fields,
+  ids: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Unique category IDs, so styles track rows',
+  }),
+}).annotate({ description: 'Use range, labels with series, or points' })
+export type ChartSource = typeof WholeChartSource.Type
 export interface Gathered {
   readonly data: NewData
   readonly links: readonly Link[]
@@ -91,11 +110,15 @@ interface Fed {
   readonly level?: number
 }
 const fedBy = ({ part, series, level }: Fed): LinkFeeds =>
-  LinkFeeds.parse({ part, series: series === undefined ? [] : [series], ...(level === undefined ? {} : { level }) })
+  readLinkFeeds({
+    part,
+    series: series === undefined ? [] : [series],
+    ...(level === undefined ? {} : { level }),
+  })
 const withName = (feeds: LinkFeeds, { rows, format }: LinkedRange): LinkFeeds => {
   const value = rows[0]?.[0]
   return feeds.part === 'name' && value !== undefined
-    ? { ...feeds, names: [UserText.parse(cellText(said(value), format) ?? '')] }
+    ? { ...feeds, names: [UserText.make(cellText(said(value), format) ?? '')] }
     : feeds
 }
 const mostShown = 12
@@ -103,7 +126,7 @@ export function pointIds(values: readonly Value[]): readonly UserText[] | Refusa
   const ids: UserText[] = []
   for (const value of values) {
     if (value === null || String(value).trim() === '') return refuse('invalid', 'Every point needs a non-empty ID')
-    ids.push(UserText.parse(String(value)))
+    ids.push(UserText.make(String(value)))
   }
   return new Set(ids).size === ids.length ? ids : refuse('invalid', 'Each point ID must be unique within a group')
 }
@@ -178,7 +201,7 @@ export class Gathering {
     }
     return block
   }
-  values(given: z.infer<typeof Values>, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'unconfirmed'> {
+  values(given: typeof Values.Type, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'unconfirmed'> {
     if (typeof given !== 'string') return { values: given, format, texts: given.map((v) => cellText(v, format)) }
     const block = this.block(given, feeds === undefined ? undefined : fedBy(feeds), format)
     if (isRefusal(block)) return block
@@ -206,13 +229,13 @@ export class Gathering {
     }
   }
   #link(range: LinkedRange, feeds: LinkFeeds | undefined, ownFormat: string | undefined): Link {
-    const by = PersonId.safeParse(this.#context.author)
-    return Link.parse({
-      id: LinkId.parse(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+    const by = readAs(PersonId, this.#context.author)
+    return readLink({
+      id: LinkId.make(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       at: this.#at,
       kind: 'embeds',
       artifact: range.artifact,
-      address: UserText.parse(range.at ?? range.address),
+      address: UserText.make(range.at ?? range.address),
       revision: range.revision,
       mark: range.mark,
       value: null,
@@ -220,7 +243,7 @@ export class Gathering {
       ...(range.format === undefined ? {} : { format: range.format }),
       ...(ownFormat === undefined ? {} : { ownFormat }),
       ...(feeds === undefined ? {} : { feeds: withName(feeds, range) }),
-      ...(range.old && by.success ? { confirmedBy: by.data } : {}),
+      ...(range.old && Result.isSuccess(by) ? { confirmedBy: by.success } : {}),
       state: 'current',
     })
   }
@@ -290,7 +313,7 @@ export function gather(
     ignored = read.textsIgnored
     if (read.data.series.length === 0) return withoutNumbers([{ cells: { address: source.range, waits: false } }])
     const { series } = read.data,
-      feeds = LinkFeeds.parse({
+      feeds = readLinkFeeds({
         part: 'table',
         across: read.across,
         series: series.map((_, i) => i),

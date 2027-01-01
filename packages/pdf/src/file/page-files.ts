@@ -1,5 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { readOutline } from './outlines.ts'
 import { jobFields } from './job-fields.ts'
 import { pageTree, type Sheet } from './page-tree.ts'
@@ -16,12 +16,14 @@ import {
   type Dictionary,
 } from './objects.ts'
 
-const pages = z
-  .array(z.string().regex(/^[1-9][0-9]{0,4} 0 R$/))
-  .min(1)
-  .max(512)
-  .readonly()
-const file = z.strictObject({ bytes: z.instanceof(Uint8Array), pages: pages.optional() }).readonly()
+const pages = Schema.Array(Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(512),
+)
+const file = taking({
+  bytes: Schema.instanceOf(Uint8Array).annotate({ wanted: 'Uint8Array' }),
+  pages: Schema.optional(pages),
+})
 export interface FileInput {
   readonly bytes: Uint8Array
   readonly pages?: readonly string[] | undefined
@@ -192,20 +194,20 @@ function assemble(inputs: readonly FileInput[], open: Open) {
   return checked.count === result.lineage.length ? result : invalid()
 }
 export function combine(open: Open, inputs: readonly FileInput[]) {
-  const parsed = z.array(file).min(2).max(8).safeParse(inputs)
-  if (!parsed.success) return wrong()
-  if (parsed.data.reduce((n, input) => n + input.bytes.length, 0) > 16 * 1024 * 1024) return full()
-  return assemble(parsed.data, open)
+  const parsed = readAs(Schema.Array(file).check(Schema.isMinLength(2), Schema.isMaxLength(8)), inputs)
+  if (Result.isFailure(parsed)) return wrong()
+  if (parsed.success.reduce((n, input) => n + input.bytes.length, 0) > 16 * 1024 * 1024) return full()
+  return assemble(parsed.success, open)
 }
 export function split(open: Open, bytes: Uint8Array, partitions: readonly (readonly string[])[]) {
   if (bytes instanceof Uint8Array && bytes.length > 16 * 1024 * 1024) return full()
-  const parsed = z.array(pages).min(1).max(16).safeParse(partitions)
-  if (!parsed.success || !(bytes instanceof Uint8Array)) return wrong()
-  const selected = parsed.data.flat()
+  const parsed = readAs(Schema.Array(pages).check(Schema.isMinLength(1), Schema.isMaxLength(16)), partitions)
+  if (Result.isFailure(parsed) || !(bytes instanceof Uint8Array)) return wrong()
+  const selected = parsed.success.flat()
   if (selected.length > 512 || new Set(selected).size !== selected.length) return wrong()
   const outputs = []
   let total = 0
-  for (const group of parsed.data) {
+  for (const group of parsed.success) {
     const result = assemble([{ bytes, pages: group }], open)
     if (isRefusal(result)) return result
     total += result.bytes.length

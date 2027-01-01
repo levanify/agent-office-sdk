@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { ordinaryPdf } from '../server/ordinary-pdf.cases.ts'
@@ -26,11 +27,11 @@ it('L09 loads full PDF pages only near what is in view and reuses visible thumbn
     const { page, context } = await site.window({ width: 680, height: 720 })
     await context.addCookies(viewer.cookies(site.address))
     const places: string[] = []
-    const picture = z.object({ id: z.literal(id), what: z.literal('picture'), place: z.string() })
+    const picture = Schema.Struct({ id: Schema.Literal(id), what: Schema.Literal('picture'), place: Schema.String })
     page.on('request', (request) => {
       if (request.method() === 'POST' && new URL(request.url()).pathname === '/v1/fetch') {
-        const input = picture.safeParse(request.postDataJSON())
-        if (input.success) places.push(input.data.place)
+        const input = readAs(picture, request.postDataJSON())
+        if (Result.isSuccess(input)) places.push(input.success.place)
       }
     })
     await page.goto(site.address + '/files/' + id)

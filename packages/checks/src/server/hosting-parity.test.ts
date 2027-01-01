@@ -6,7 +6,7 @@ import { loadFonts, shelfContext } from '@office/draw'
 import { filesOnDisk, spreadsheets, type FileStore, type Office, type ServerOptions } from '@office/server'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { overMcp } from './over-mcp.ts'
 import {
@@ -109,7 +109,7 @@ function objectService(inspect: FileStore) {
     get: async (tenant, path) => new Uint8Array(await (await call({ tenant, path })).arrayBuffer()),
     writtenBefore: async function* (tenant, moment) {
       const response = await call({ tenant, before: String(moment.getTime()) })
-      yield* z.array(z.string()).parse(await response.json())
+      yield* Schema.decodeUnknownSync(Schema.Array(Schema.String))(await response.json())
     },
     remove: async (tenant, path) => {
       await call({ tenant, path }, 'DELETE')
@@ -154,7 +154,7 @@ async function verifyStore(backend: Storage) {
   await store.removeAll('second')
 }
 
-const record = z.record(z.string(), z.unknown())
+const record = Schema.Record(Schema.String, Schema.Unknown)
 async function enter(origin: string, cookie: string) {
   const web = new Browser(origin, { cookie })
   expect((await web.get('/v1/me')).json).toMatchObject({ person: { name: 'writer' }, organisation: { name: 'Parity' } })
@@ -164,11 +164,11 @@ async function enter(origin: string, cookie: string) {
 async function send(web: Browser, action: string, input: Readonly<Record<string, unknown>>) {
   const answer = await web.post('/v1/' + action, input)
   expect(answer.status).toBe(200)
-  return record.parse(answer.json)
+  return Schema.decodeUnknownSync(record)(answer.json)
 }
 
-const numbers = z.array(z.array(z.object({ value: z.number() })))
-const values = (cells: unknown) => numbers.parse(cells)[0]?.map((cell) => cell.value)
+const numbers = Schema.Array(Schema.Array(Schema.Struct({ value: Schema.Finite })))
+const values = (cells: unknown) => Schema.decodeUnknownSync(numbers)(cells)[0]?.map((cell) => cell.value)
 const range = 'Sheet1!A1:B1'
 async function write(web: Browser, id: string, amount: number) {
   const read = await send(web, 'fetch', { id, what: 'outline' })
@@ -236,7 +236,7 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
   let office = openOffice(place)
   try {
     const [database] = await place.database.ask('select current_database() as name')
-    const name = z.string().parse(database?.['name'])
+    const name = Schema.decodeUnknownSync(Schema.String)(database?.['name'])
     await verifyStore(backend)
     const { port } = await office.listen({ port: 0 })
     await office.close()

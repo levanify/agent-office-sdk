@@ -1,6 +1,6 @@
 import type { Reply } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, good, idIn, joins, listIn, numberIn, saying, type Caller } from './test-office.ts'
 import { agentsOffice, type AgentsOffice } from './working-agent.ts'
 
@@ -31,7 +31,7 @@ describe('a slide number belongs to the revision that is sent with it', () => {
     listIn(
       await ann.do('fetch', { id, what: 'outline' }),
       'outline',
-      z.object({ place: z.string(), title: z.string() }),
+      Schema.Struct({ place: Schema.String, title: Schema.String }),
     )
       .filter((e) => /^Slide \d+$/.test(e.place))
       .map((e) => e.title.split(' (')[0] ?? '')
@@ -45,7 +45,7 @@ describe('a slide number belongs to the revision that is sent with it', () => {
       edits,
     })
   const idOf = async (id: string, title: string): Promise<string> => {
-    const found = listIn(await ann.read(id), 'text', z.object({ text: z.string(), id: z.string() })).find(
+    const found = listIn(await ann.read(id), 'text', Schema.Struct({ text: Schema.String, id: Schema.String })).find(
       (t) => t.text === title,
     )
     return found?.id.split('/')[0] ?? ''

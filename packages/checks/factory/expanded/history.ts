@@ -1,11 +1,11 @@
 import { Buffer } from 'node:buffer'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { must } from '../closed/programs.ts'
 import { fingerprint } from './catalog.ts'
 import { MeasurementError } from './measured.ts'
 
 const specs = 'docs/coverage/specifications.json'
-const identities = z.array(z.object({ id: z.string().min(1) }))
+const identities = Schema.Array(Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) }))
 const revision = /^[a-f0-9]{40}$/
 interface Failure {
   readonly id: string
@@ -182,7 +182,7 @@ export class ProofHistory {
     }
     for (const [oid, required] of requested)
       expectBlob(oid, (text) => {
-        const known = new Set(identities.parse(JSON.parse(text)).map(({ id }) => id))
+        const known = new Set(Schema.decodeUnknownSync(identities)(JSON.parse(text)).map(({ id }) => id))
         for (const id of required) if (!known.has(id)) throw new MissingSpecification(id)
       })
     for (const { build, path, digest, measured } of this.#snapshots)

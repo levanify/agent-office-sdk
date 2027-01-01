@@ -1,17 +1,17 @@
-import { lastingId, record } from '@office/core'
-import { z } from 'zod'
+import { taking, lastingId, record } from '@office/core'
+import { Schema } from 'effect'
 
 export const LayerId = lastingId('PdfLayer', 'g_')
-export type LayerId = z.infer<typeof LayerId>
-const order = z.int().positive()
-const settings = z.strictObject({
+export type LayerId = typeof LayerId.Type
+const order = Schema.Int.check(Schema.isGreaterThan(0))
+const settings = taking({
   id: LayerId,
-  view: z.boolean().optional(),
-  print: z.boolean().optional(),
-  order: order.optional(),
+  view: Schema.optional(Schema.Boolean),
+  print: Schema.optional(Schema.Boolean),
+  order: Schema.optional(order),
 })
-export const SetLayer = settings.extend({ revision: z.int().nonnegative() }).readonly()
-export type SetLayer = z.input<typeof SetLayer>
+export const SetLayer = record({ ...settings.fields, revision: Schema.Natural })
+export type SetLayer = typeof SetLayer.Encoded
 export interface Layer {
   readonly id: LayerId
   readonly name: string
@@ -20,9 +20,9 @@ export interface Layer {
   readonly print: boolean
   readonly order: number
 }
-const choice = record({ view: z.boolean(), print: z.boolean(), next: LayerId.nullable() })
+const choice = record({ view: Schema.Boolean, print: Schema.Boolean, next: Schema.NullOr(LayerId) })
 export const LayerUpdate = record({ id: LayerId, before: choice, after: choice })
-export type LayerUpdate = z.infer<typeof LayerUpdate>
+export type LayerUpdate = typeof LayerUpdate.Type
 export interface LayerState {
   readonly layerSettings?: {
     readonly layers: readonly Layer[]

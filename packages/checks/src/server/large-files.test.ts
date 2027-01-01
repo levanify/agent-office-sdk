@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { giving, isRefusal, refuse, type Refusal } from '@office/core'
 import { fileWorkers, joinedTypes, WorkerPool, type Office, type Reply } from '@office/server'
 import {
   company,
@@ -138,7 +138,7 @@ describe('spreadsheets worked out in workers', () => {
   })
   const bytesAt = async (reply: Reply): Promise<Uint8Array> =>
       new Uint8Array(await (await fetch(idIn(reply, 'url'))).arrayBuffer()),
-    Cells = z.array(z.looseObject({ value: z.unknown() }))
+    Cells = Schema.Array(giving({ value: Schema.Unknown }))
 
   it('T14 makes Excel, PDF and PNG of the newest version, and reads the Excel file again', async () => {
     const { boss } = acme,
@@ -238,7 +238,7 @@ describe('spreadsheets worked out in workers', () => {
     for (const n of [1, 2, 3]) await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[n]] }])
     expect(listIn(await boss.read(id, { place: 'Sheet1!A1', revision: 2 }), 'cells', Cells)[0]?.[0]?.value).toBe(2)
     expect(
-      listIn(await boss.do('fetch', { id, what: 'comparison', since: 1 }), 'differences', z.unknown()),
+      listIn(await boss.do('fetch', { id, what: 'comparison', since: 1 }), 'differences', Schema.Unknown),
     ).toHaveLength(1)
     const drawn = await boss.do('fetch', { id, what: 'picture' })
     expect(

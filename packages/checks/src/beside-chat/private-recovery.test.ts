@@ -7,8 +7,10 @@ import { Site } from './site.ts'
 
 import { guest } from './recovery-guest.ts'
 
+const appFolder = await builtPage('app', guest)
+
 it('E05 recovers an encrypted pending workbook value only after host consent and authentication [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found()
     const id = await sheetWith(boss, 'Offline costs', [[10, 20]], shared)
@@ -59,7 +61,7 @@ it('E05 recovers an encrypted pending workbook value only after host consent and
   }
 }, 120000)
 it('E05 restores document typing after another paragraph changed during an outage [cap:DO-63]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found()
     const id = idIn(await boss.do('create', { type: 'document', title: 'Memo', in: shared }))

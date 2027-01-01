@@ -1,6 +1,6 @@
-import { BrokenXml } from './read.ts'
+import { broken } from './damage.ts'
 
-export const cutOff = (): never => { throw new BrokenXml('The file ends too early') }
+export const cutOff = (): never => broken('The file ends too early')
 function behind(text: string, mark: string, from: number): number {
   const at = text.indexOf(mark, from)
   return at < 0 ? cutOff() : at + mark.length
@@ -17,7 +17,8 @@ export function tagEnd(text: string, from: number): number {
   return cutOff()
 }
 export function elementEnd(text: string, start: number): number {
-  let i = tagEnd(text, start), deep = text.charCodeAt(i - 2) === 47 ? 0 : 1
+  let i = tagEnd(text, start),
+    deep = text.charCodeAt(i - 2) === 47 ? 0 : 1
   while (deep > 0) {
     const tag = text.indexOf('<', i)
     if (tag < 0) return cutOff()

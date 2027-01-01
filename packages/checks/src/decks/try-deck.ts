@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   Address,
   Amount,
@@ -101,9 +102,9 @@ export class TryDeck {
       this.#linked === undefined
         ? undefined
         : {
-            artifact: ArtifactId.parse(id),
-            address: Address.parse(address),
-            rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]],
+            artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+            address: Schema.decodeUnknownSync(Address)(address),
+            rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(this.#linked.number) }]],
             shown: [[this.#linked.shown]],
             format: this.#linked.format,
             revision: 2,

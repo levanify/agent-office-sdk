@@ -1,4 +1,5 @@
-import { workbookRegistration } from '@office/core'
+import { Result } from 'effect'
+import { readAs, workbookRegistration } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press } from '@office/draw/editor'
 import { signatureOf, type Signature } from '../changing/registered-formula.ts'
@@ -20,9 +21,9 @@ export function RegisterForm({ view, onDone }: Open & { readonly onDone: () => v
       const parts = input.trim().split(/\s+/)
       return { name: parts[0], type: parts.length === 1 ? 'number' : parts.length === 2 ? parts[1] : undefined }
     })
-    const signature = signatureOf.safeParse({ package: provider.trim(), parameters, version: Number(version), returns })
+    const signature = readAs(signatureOf, { package: provider.trim(), parameters, version: Number(version), returns })
     if (
-      !signature.success ||
+      Result.isFailure(signature) ||
       !/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(word.trim()) ||
       String(Number(version)) !== version.trim()
     ) {
@@ -31,7 +32,7 @@ export function RegisterForm({ view, onDone }: Open & { readonly onDone: () => v
       )
       return
     }
-    if (edit([setName(name, expression.trim(), { signature: signature.data })], 'Register ' + name)) onDone()
+    if (edit([setName(name, expression.trim(), { signature: signature.success })], 'Register ' + name)) onDone()
   }
   return (
     <Part title="Workbook function">

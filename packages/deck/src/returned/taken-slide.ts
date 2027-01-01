@@ -226,9 +226,9 @@ function takenLayout(upload: Upload, slide: SlideEntry, { gave, came }: PairedSl
     {
       kind: 'relate',
       path: slide.path,
-      relation: UserText.parse(relation.id),
-      type: UserText.parse(relationTypes.layout),
-      target: UserText.parse(there.path),
+      relation: UserText.make(relation.id),
+      type: UserText.make(relationTypes.layout),
+      target: UserText.make(there.path),
     },
   ]
   taking.put('setSlide', changes, 'the layout of a slide')

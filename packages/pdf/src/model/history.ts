@@ -1,8 +1,12 @@
 import { ChangeId, record } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
-export const HistoryStep = record({ revision: z.int().nonnegative(), direction: z.enum(['undo', 'redo']), change: ChangeId })
-export type HistoryStep = z.input<typeof HistoryStep>
+export const HistoryStep = record({
+  revision: Schema.Natural,
+  direction: Schema.Literals(['undo', 'redo']),
+  change: ChangeId,
+})
+export type HistoryStep = typeof HistoryStep.Encoded
 export interface PdfChange {
   readonly change: ChangeId
   readonly edit: string

@@ -207,7 +207,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly rename = (title: string): void => {
     const before = this.#title
     this.#title = title
-    this.#did({ kind: 'title', title: UserText.parse(before) })
+    this.#did({ kind: 'title', title: UserText.make(before) })
   }
   readonly record = (
     change: () => void,
@@ -299,7 +299,7 @@ export class Doc implements DocReader, WritesMargin {
     if (next !== undefined) this.#tell(path, next)
     this.#did({
       kind: 'part',
-      path: PartPath.parse(path),
+      path: PartPath.make(path),
       ...sharing(before, next, users),
       part: before === undefined ? null : storedPart(before, tree),
     })
@@ -313,8 +313,8 @@ export class Doc implements DocReader, WritesMargin {
     this.#resources++
     this.#did({
       kind: 'relation',
-      path: PartPath.parse(path),
-      id: SlotKey.parse(id),
+      path: PartPath.make(path),
+      id: SlotKey.make(id),
       to: before === undefined ? null : storedRelation(before),
       ...sharing(before, next, before === undefined ? this.#users.ofRelation(this, path, id) : 0),
     })
@@ -328,8 +328,8 @@ export class Doc implements DocReader, WritesMargin {
     this.#parts.set(path, { ...part, content: { kind: 'tree', tree: withSlot(tree, before, next) } })
     this.#did({
       kind: 'slot',
-      path: PartPath.parse(path),
-      key: SlotKey.parse(key),
+      path: PartPath.make(path),
+      key: SlotKey.make(key),
       xml: before === undefined ? null : keptXml(before),
       ...sharing(before, next, users),
     })
@@ -372,7 +372,7 @@ export class Doc implements DocReader, WritesMargin {
   }
   #tell(path: string, part: Part): void {
     if (part.content.kind === 'tree' && storyNames.has(part.content.tree.name))
-      this.#stories.set(path, new Story(PartPath.parse(path), part.content.tree))
+      this.#stories.set(path, new Story(PartPath.make(path), part.content.tree))
   }
   #relatedTree(kind: keyof typeof relationTypes): Element | undefined {
     const path = this.related(kind)

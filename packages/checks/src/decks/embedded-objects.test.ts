@@ -2,7 +2,7 @@ import { isRefusal, type Role } from '@office/core'
 import { openSnapshot, read, readDeck, snapshotFor, writeDeck, type DeckReader } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { filesToEmbed } from './files-to-embed.ts'
 import { asFile, moviePoster, partsWith, TryDeck } from './try-deck.ts'
 
@@ -21,7 +21,9 @@ function prepared() {
 }
 function about(deck: DeckReader, place = at, role: Role = 'editor'): unknown {
   const part = read(deck, { what: 'object', place: `Embedded file of ${place}`, role, after: undefined, limit: 10 })
-  return isRefusal(part) ? part.refused : z.unknown().parse(JSON.parse(part.objects?.[0]?.text ?? 'null'))
+  return isRefusal(part)
+    ? part.refused
+    : Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(part.objects?.[0]?.text ?? 'null'))
 }
 function native(bytes: Uint8Array) {
   const file = OfficePackage.open(bytes),

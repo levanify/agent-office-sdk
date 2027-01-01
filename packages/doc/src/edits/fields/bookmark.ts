@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { bookmark as marks, withMarks } from '../../model/marks.ts'
@@ -7,10 +7,10 @@ import { changeTarget, targetsIn } from '../../model/named-bookmarks.ts'
 import { At, TextPart, paragraphAt, stretchOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const name = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/)
-const input = z.union([
-  z.strictObject({ name, at: At, part: TextPart.optional() }),
-  z.strictObject({ name, rename: name.nullable() }),
+const name = Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9_]{0,39}$/))
+const input = Schema.Union([
+  taking({ name, at: At, part: Schema.optional(TextPart) }),
+  taking({ name, rename: Schema.NullOr(name) }),
 ])
 export const bookmark = defineEdit<DocReader, Doc>()({
   ...asSteps,

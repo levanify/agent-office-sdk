@@ -232,7 +232,7 @@ export class ConditionalStyles<Bar = never, Icon = never> {
     if (known !== undefined) return known
     let { font, fill, borders, numberFormat } = style,
       ownFill: Fill | undefined =
-        scale === undefined ? undefined : { pattern: 'solid', colour: { rgb: FixedColour.parse(scale.toUpperCase()) } },
+        scale === undefined ? undefined : { pattern: 'solid', colour: { rgb: FixedColour.make(scale.toUpperCase()) } },
       edges: Borders | undefined
     for (const { style: next } of [...rules].reverse()) {
       if (next === undefined) continue

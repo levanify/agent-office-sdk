@@ -1,5 +1,6 @@
+import { issuesIn, readAs, type RawEdit } from '@office/core'
 import { expect, it } from 'vitest'
-import type { RawEdit } from '@office/core'
+import { Result } from 'effect'
 import { doc } from '../public.ts'
 import * as raw from './raw-edits.ts'
 
@@ -90,10 +91,18 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
 it('W01 the editor sends every edit in the form that the document type reads', () => {
   const wrong = Object.values(sent).flatMap(({ edit, ...fields }) => {
     const known = doc.edits.find((e) => e.name === edit),
-      read = known?.input.safeParse(fields)
-    return read?.success === true
+      read = known === undefined ? undefined : readAs(known.input, fields)
+    return read !== undefined && Result.isSuccess(read)
       ? []
-      : [`${edit}: ${read?.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join(', ') ?? 'not known'}`]
+      : [
+          `${edit}: ${
+            (read &&
+              issuesIn(read.failure)
+                .map((i) => `${i.path.join('.')} ${i.message}`)
+                .join(', ')) ??
+            'not known'
+          }`,
+        ]
   })
   expect(wrong).toEqual([])
 })

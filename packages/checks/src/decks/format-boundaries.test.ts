@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot } from '@office/deck'
 import { at, child, checkPackage, everyElement, OfficePackage, textOf } from '@office/ooxml'
@@ -71,7 +71,11 @@ it('D08 applies one cell’s typography to two other cells without moving data o
       role: 'viewer',
     })
     if (isRefusal(answer)) throw Error(answer.message)
-    expect(z.record(z.string(), z.unknown()).parse(JSON.parse(answer.objects?.[0]?.text ?? 'null'))).toMatchObject({
+    expect(
+      Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+        JSON.parse(answer.objects?.[0]?.text ?? 'null'),
+      ),
+    ).toMatchObject({
       text,
       style: { size: 24, bold: true },
       paragraphStyle: { align: 'centre' },

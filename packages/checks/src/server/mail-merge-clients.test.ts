@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type actions, type OfficeActionClient } from '@office/core'
 import { OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -9,7 +9,7 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
-type Job = NonNullable<z.input<typeof actions.download.input>['mergeJob']>
+type Job = NonNullable<(typeof actions.download.input.Encoded)['mergeJob']>
 type Recipient = Extract<Job, { readonly action: 'document.mailMerge' }>['recipients'][number]
 const ada = { name: 'Ada / Köln', values: { client: 'Ada Alpha', account: 'ACC-1001', note: 'Signed in May' } },
   ben = { name: 'ada - köln', values: { client: 'Ben Beta', account: 'ACC-2002', phone: '555 0199' } },
@@ -60,7 +60,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       [names.map((name, i) => ({ row: [1, 2, 4][i], name })), [[3, 'invalid', true]]],
       [mergeOutput?.files, mergeOutput?.refused.map((r) => [r.row, r.refused, /account.*paragraph 2/.test(r.message)])],
     )
-    const get = async (address: unknown) => fetch(z.string().parse(address))
+    const get = async (address: unknown) => fetch(Schema.decodeUnknownSync(Schema.String)(address))
     const zip = async (address: unknown) => {
       const answer = await get(address)
       expect(answer.status).toBe(200)

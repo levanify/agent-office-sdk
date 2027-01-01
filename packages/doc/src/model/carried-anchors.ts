@@ -9,7 +9,7 @@ import { tagOf } from './inline.ts'
 import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
-export const deletedSelection = UserText.parse('deleted-selection')
+export const deletedSelection = UserText.make('deleted-selection')
 export type Anchor = Omit<AnchorStep, 'kind'>
 export interface AnchorsAfter {
   readonly moved: readonly Anchor[]

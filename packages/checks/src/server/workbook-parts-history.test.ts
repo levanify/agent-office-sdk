@@ -1,6 +1,7 @@
 import { OfficePackage, packFiles, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { cellsIn, given, openFiles, sent, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { askMcp, overMcp } from './over-mcp.ts'
@@ -13,11 +14,11 @@ const main = 'xl/workbook.xml',
   relation = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject',
   macros = Uint8Array.of(9, 0, 250, 3, 77),
   plugin = Uint8Array.of(1, 2, 3, 5, 8, 13)
-const Tools = z.object({
-  result: z.object({ tools: z.array(z.looseObject({ name: z.string(), inputSchema: z.unknown() })) }),
+const Tools = Schema.Struct({
+  result: Schema.Struct({ tools: Schema.Array(giving({ name: Schema.String, inputSchema: Schema.Unknown })) }),
 })
-const Input = z.looseObject({ properties: z.looseObject({ format: z.looseObject({ enum: z.array(z.string()) }) }) })
-const Hit = z.looseObject({ id: z.string() })
+const Input = giving({ properties: giving({ format: giving({ enum: Schema.Array(Schema.String) }) }) })
+const Hit = giving({ id: Schema.String })
 function withParts(bytes: Uint8Array): Uint8Array {
   const pack = OfficePackage.open(bytes),
     book = pack.bytes(main)
@@ -43,8 +44,9 @@ it('F05 T16 keeps macros and unknown parts through undo, redo and edits by two p
     const { acme, boss, mia, origin } = files,
       http = overHttp(await agentOf(boss), origin).caller,
       mcp = overMcp(await agentOf(mia), origin)
-    const { tools } = Tools.parse((await askMcp(origin, mcp.key, 'tools/list')).json).result,
-      formats = Input.parse(tools.find(({ name }) => name === 'download')?.inputSchema).properties.format.enum
+    const { tools } = Schema.decodeUnknownSync(Tools)((await askMcp(origin, mcp.key, 'tools/list')).json).result,
+      formats = Schema.decodeUnknownSync(Input)(tools.find(({ name }) => name === 'download')?.inputSchema).properties
+        .format.enum
     expect(formats).toEqual(expect.arrayContaining(['office', 'original']))
     const plain = await sheetWith(boss, 'Plan', [[21, '=A1*2', 5]], acme.shared),
       bytes = withParts(await given(boss, plain)),

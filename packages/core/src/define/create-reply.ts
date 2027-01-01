@@ -1,26 +1,28 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { forms, giving, word } from './action.ts'
 import { answer, id, taken, type } from './fields.ts'
 
 export const createReply = giving({
-  status: word(['done', 'waiting_for_approval']).describe(
-    'A person has to say yes first if the copy would show someone content that they cannot open today',
-  ),
-  approvalUrl: z.string().optional(),
+  status: word(['done', 'waiting_for_approval']).annotate({
+    description: 'A person has to say yes first if the copy would show someone content that they cannot open today',
+  }),
+  approvalUrl: Schema.optional(Schema.String),
   ...taken,
-  id: id.optional(),
+  id: Schema.optional(id),
   type,
-  revision: z.int().optional(),
+  revision: Schema.optional(Schema.Int),
   in: id,
-  url: z.string().optional(),
-  existed: z.boolean(),
-  draft: id
-    .optional()
-    .describe('What was changed in the other program, as a draft. Nothing is in the file until you merge it'),
-  reviewUrl: z.string().optional(),
-  notes: z.array(z.string()).max(100).optional().describe('What we could not read exactly, or left out'),
+  url: Schema.optional(Schema.String),
+  existed: Schema.Boolean,
+  draft: Schema.optional(id).annotate({
+    description: 'What was changed in the other program, as a draft. Nothing is in the file until you merge it',
+  }),
+  reviewUrl: Schema.optional(Schema.String),
+  notes: Schema.optional(Schema.Array(Schema.String).check(Schema.isMaxLength(100))).annotate({
+    description: 'What we could not read exactly, or left out',
+  }),
   ...answer,
-}).meta(
+}).annotate(
   forms('status', { done: ['change', 'id', 'revision', 'url'], waiting_for_approval: ['approvalUrl'] }, [
     'draft?',
     'reviewUrl?',

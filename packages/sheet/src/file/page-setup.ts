@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import {
   attribute,
   child,
@@ -18,6 +19,7 @@ import { Page, type SheetParts } from '../model/sheet-parts.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { refOf, type View } from './places.ts'
 import { given, type SheetSource } from './sheet-source.ts'
+const ownPage = ownData(Page)
 
 export interface PrintNames {
   readonly areas: readonly Area[]
@@ -36,7 +38,7 @@ export function readPage(source: SheetSource, names: PrintNames): Page {
     const e = child(words, name)
     return e === undefined ? undefined : readEscaped(textOf(e))
   }
-  return Page.parse({
+  return ownPage({
     landscape: attribute(setup, 'orientation') === 'landscape',
     paper: numberAt(setup, 'paperSize') ?? 1,
     ...given('scale', fits ? undefined : numberAt(setup, 'scale')),

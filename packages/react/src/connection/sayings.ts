@@ -1,5 +1,7 @@
-import type { Lifetime } from '@office/draw/editor'
-import { Failure, report } from './failure.ts'
+import { Effect } from 'effect'
+import { type Lifetime } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
+import { settled, type Work } from './page-runner.ts'
 import type { Store } from './store.ts'
 
 export interface Saying {
@@ -15,14 +17,14 @@ export class Sayings {
   readonly #now: Store<readonly Saying[]>
   readonly #life: Lifetime
   readonly waysBack: Store<WaysBack>
-  readonly #takeBack: (of: readonly string[], what: string) => Promise<void>
+  readonly #takeBack: (of: readonly string[], what: string) => Work<unknown>
   #said = 0
 
   constructor(
     now: Store<readonly Saying[]>,
     waysBack: Store<WaysBack>,
     life: Lifetime,
-    takeBack: (of: readonly string[], what: string) => Promise<void>,
+    takeBack: (of: readonly string[], what: string) => Work<unknown>,
   ) {
     this.#now = now
     this.waysBack = waysBack
@@ -50,22 +52,25 @@ export class Sayings {
             id,
             () => {
               close()
-              void this.#putBack(changes, message)
+              begin(this.#putBack(changes, message))
             },
           ],
         ]),
       )
     this.#now.put([...this.#now.view(), { id, message }])
-    this.#life.after(stays, close)
+    begin(Effect.delay(Effect.sync(close), stays), this.#life)
   }
-  async #putBack(changes: readonly string[], what: string): Promise<void> {
-    try {
-      for (let at = 0; at < changes.length; at += mostAtOnce)
-        await this.#takeBack(changes.slice(at, at + mostAtOnce), what)
-    } catch (error) {
-      report(error, (failure: Failure) => {
-        if (failure.reason !== 'someone_else' && failure.reason !== 'closed') this.say(failure.message)
-      })
-    }
+  #putBack(changes: readonly string[], what: string): Effect.Effect<void> {
+    const parts = Array.from({ length: Math.ceil(changes.length / mostAtOnce) }, (_, at) =>
+      changes.slice(at * mostAtOnce, (at + 1) * mostAtOnce),
+    )
+    return Effect.catchTag(
+      settled(Effect.forEach(parts, (part) => this.#takeBack(part, what), { discard: true })),
+      'Failure',
+      (failure) =>
+        Effect.sync(() => {
+          if (failure.reason !== 'someone_else' && failure.reason !== 'closed') this.say(failure.message)
+        }),
+    )
   }
 }

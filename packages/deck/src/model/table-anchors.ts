@@ -43,8 +43,8 @@ export function movedAnchors(
     const holder = holderOf(at),
       { cell } = placeAt(deck, holder) ?? {},
       stays = cell !== undefined && cellPlace(after, cell) !== undefined,
-      home = stays ? undefined : next(UserText.parse(holder))
-    return home === undefined ? undefined : UserText.parse(`${home}${at.slice(holder.length)}`)
+      home = stays ? undefined : next(UserText.make(holder))
+    return home === undefined ? undefined : UserText.make(`${home}${at.slice(holder.length)}`)
   }
   const next = (at: UserText): UserText | undefined => {
     const { cell, mark } = at.startsWith(`${whole}/`) ? (placeAt(deck, at) ?? {}) : {},

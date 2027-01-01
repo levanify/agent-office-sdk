@@ -5,6 +5,6 @@
   "type": "module",
   "exports": { ".": "./src/public.ts" },
   "scripts": { "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "@office/core": "workspace:*", "@office/draw": "workspace:*", "@office/sheet": "workspace:*", "zod": "4.6.7" },
+  "dependencies": { "@office/core": "workspace:*", "@office/draw": "workspace:*", "@office/sheet": "workspace:*", "effect": "4.2.3" },
   "devDependencies": { "@office/deck": "workspace:*", "playwright-core": "1.66.1", "vite": "8.4.5" }
 }

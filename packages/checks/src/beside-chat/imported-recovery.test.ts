@@ -15,8 +15,10 @@ function withPlugin(bytes: Uint8Array): Uint8Array {
   file.relate('xl/workbook.xml', 'urn:example:plugin', part)
   return file.save()
 }
+const appFolder = await builtPage('app', guest)
+
 it('E05 F05 downloads an imported workbook with an edit recovered after a closed tab and everything beside it [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found(),
       source = await sheetWith(boss, 'Costs', [[10, 20, '=A1+B1']], shared),

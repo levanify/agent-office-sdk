@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfPlace } from './pdf-edits.ts'
 import { sent } from './changed-in-office.ts'
 import { placedPdf } from './placed-pdf.cases.ts'
@@ -53,7 +53,7 @@ it('L09 checks editing rights on all PDF inputs at issuance and consumption with
       if (result['approvalUrl'] !== undefined) good(await boss.approve(result))
     }
     const link = async (input: Readonly<Record<string, unknown>>) =>
-      z.string().parse((await writer.do('download', input))['url'])
+      Schema.decodeUnknownSync(Schema.String)((await writer.do('download', input))['url'])
     const pages = async (url: string) => {
       const response = await fetch(url)
       expect(response.ok).toBe(true)

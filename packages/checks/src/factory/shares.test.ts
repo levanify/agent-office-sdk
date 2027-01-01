@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { run } from '../../factory/closed/programs.ts'
 import { discover } from '../../factory/runtime/discovery.ts'
 import { missingCases, verifiedIn } from '../../factory/runtime/inventory.ts'
@@ -38,19 +39,26 @@ it('M07 accepts the shares together only when every file and every verified case
   ).toThrow(InvalidRun)
 })
 it('M07 runs every test each night on GitHub without write access, and asks at the end whether every file ran', async () => {
-  const workflow = z
-      .object({
-        on: z.object({ schedule: z.array(z.object({ cron: z.string() })).nonempty() }),
-        permissions: z.strictObject({ contents: z.literal('read') }),
-        jobs: z.object({
-          share: z.object({
-            strategy: z.object({ matrix: z.object({ share: z.array(z.int()) }) }),
-            steps: z.array(z.object({ uses: z.string().optional(), run: z.string().optional() })),
-          }),
-          together: z.object({ needs: z.literal('share'), steps: z.array(z.object({ run: z.string().optional() })) }),
+  const workflow = Schema.decodeUnknownSync(
+      Schema.Struct({
+        on: Schema.Struct({
+          schedule: Schema.Array(Schema.Struct({ cron: Schema.String })).check(Schema.isMinLength(1)),
         }),
-      })
-      .parse(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/nightly.yml'), 'utf8'))),
+        permissions: taking({ contents: Schema.Literal('read') }),
+        jobs: Schema.Struct({
+          share: Schema.Struct({
+            strategy: Schema.Struct({ matrix: Schema.Struct({ share: Schema.Array(Schema.Int) }) }),
+            steps: Schema.Array(
+              Schema.Struct({ uses: Schema.optional(Schema.String), run: Schema.optional(Schema.String) }),
+            ),
+          }),
+          together: Schema.Struct({
+            needs: Schema.Literal('share'),
+            steps: Schema.Array(Schema.Struct({ run: Schema.optional(Schema.String) })),
+          }),
+        }),
+      }),
+    )(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/nightly.yml'), 'utf8'))),
     { share, together } = workflow.jobs
   expect(share.strategy.matrix.share).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   const commands = share.steps.flatMap((step) => step.run ?? []).join('\n')

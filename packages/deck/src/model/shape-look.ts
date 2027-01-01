@@ -1,7 +1,8 @@
 import { WarpInput, withWarp } from './text-warp.ts'
 import { floorKey } from './font-floor.ts'
 import { nativeMode, writingModes } from './writing-mode.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, byDefault } from '@office/core'
 import { child, element, withAttributes, withChild, without, withChildren, type Element } from '@office/ooxml'
 import { ShapeFill, withShapeFill } from './shape-gradient.ts'
 import { toUnits } from './ids.ts'
@@ -10,42 +11,52 @@ import { readPiece } from './pieces.ts'
 import { ColourInput, colourElement, LineInput, withLine } from './style-input.ts'
 import { emptyBody } from './text-body.ts'
 
-export const ShadowInput = z.union([
-  z.literal('none'),
-  z.strictObject({
-    colour: ColourInput.default({ fixed: '#000000', opacity: 0.35 }),
-    blur: z.number().min(0).max(500).default(4),
-    distance: z.number().min(0).max(500).default(3),
-    angle: z.number().min(0).max(360).default(45),
+export const ShadowInput = Schema.Union([
+  Schema.Literal('none'),
+  taking({
+    colour: byDefault(ColourInput, { fixed: '#000000', opacity: 0.35 }),
+    blur: byDefault(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(500)), 4),
+    distance: byDefault(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(500)), 3),
+    angle: byDefault(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)), 45),
   }),
 ])
-export const TextFitInput = z
-  .strictObject({
-    warp: WarpInput.optional(),
-    minFont: z.number().min(1).max(4000).optional().describe('Minimum points with shrink'),
-    writingMode: z.enum(writingModes).optional(),
-    fit: z.enum(['none', 'shrink', 'grow']).optional().describe('shrink scales text, grow expands the box'),
-    wrap: z.boolean().optional(),
-    anchor: z.enum(['top', 'middle', 'bottom']).optional(),
-    inset: z
-      .strictObject({
-        left: z.number().min(0).max(1000).optional(),
-        top: z.number().min(0).max(1000).optional(),
-        right: z.number().min(0).max(1000).optional(),
-        bottom: z.number().min(0).max(1000).optional(),
-      })
-      .optional(),
-    columns: z.int().min(1).max(16).optional(),
-  })
-  .refine((value) => value.minFont === undefined || value.fit === 'shrink', 'Use minFont with shrink')
-export const LookInput = z.strictObject({
-  fill: ShapeFill.optional(),
-  line: LineInput.optional(),
-  shadow: ShadowInput.nullable().optional(),
-  textBox: TextFitInput.optional(),
-  description: z.string().max(10_000).optional().describe('What it shows, for people who cannot see it'),
+export const TextFitInput = taking({
+  warp: Schema.optional(WarpInput),
+  minFont: Schema.optional(
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000)),
+  ).annotate({
+    description: 'Minimum points with shrink',
+  }),
+  writingMode: Schema.optional(Schema.Literals(writingModes)),
+  fit: Schema.optional(Schema.Literals(['none', 'shrink', 'grow'])).annotate({
+    description: 'shrink scales text, grow expands the box',
+  }),
+  wrap: Schema.optional(Schema.Boolean),
+  anchor: Schema.optional(Schema.Literals(['top', 'middle', 'bottom'])),
+  inset: Schema.optional(
+    taking({
+      left: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000))),
+      top: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000))),
+      right: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000))),
+      bottom: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000))),
+    }),
+  ),
+  columns: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(16))),
+}).check(
+  Schema.makeFilter((value) => value.minFont === undefined || value.fit === 'shrink', {
+    message: 'Use minFont with shrink',
+  }),
+)
+export const LookInput = taking({
+  fill: Schema.optional(ShapeFill),
+  line: Schema.optional(LineInput),
+  shadow: Schema.optional(Schema.NullOr(ShadowInput)),
+  textBox: Schema.optional(TextFitInput),
+  description: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))).annotate({
+    description: 'What it shows, for people who cannot see it',
+  }),
 })
-export type LookInput = z.infer<typeof LookInput>
+export type LookInput = typeof LookInput.Type
 
 const anchors = { top: 't', middle: 'ctr', bottom: 'b' } as const,
   effects = [
@@ -58,7 +69,7 @@ const anchors = { top: 't', middle: 'ctr', bottom: 'b' } as const,
     'a:reflection',
     'a:softEdge',
   ] as const
-export function withTextFit(body: Element, input: z.infer<typeof TextFitInput>): Element {
+export function withTextFit(body: Element, input: typeof TextFitInput.Type): Element {
   const before = child(body, 'a:bodyPr') ?? element('a:bodyPr'),
     inset = (value: number | undefined, now: string | undefined): string | undefined =>
       value === undefined ? now : String(toUnits(value))

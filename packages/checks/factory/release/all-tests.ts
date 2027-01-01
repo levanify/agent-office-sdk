@@ -2,7 +2,8 @@ import { globSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { BrokenXml } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { readIfThere } from '../closed/if-there.ts'
 import { must } from '../closed/programs.ts'
 import { discover, parallelism } from '../runtime/discovery.ts'
@@ -12,21 +13,17 @@ import { InvalidRun, inventoryOf } from '../runtime/junit.ts'
 import { keepsFolder } from '../gate/before.ts'
 import type { Ran } from './standing.ts'
 
-const Kept = z
-  .strictObject({
-    commit: z.string(),
-    tests: z
-      .array(
-        z.strictObject({
-          file: z.string(),
-          suite: z.array(z.string()).readonly().optional(),
-          title: z.string(),
-          state: z.enum(['passed', 'failed', 'did not run']),
-        }),
-      )
-      .readonly(),
-  })
-  .readonly()
+const Kept = taking({
+  commit: Schema.String,
+  tests: Schema.Array(
+    taking({
+      file: Schema.String,
+      suite: Schema.optional(Schema.Array(Schema.String)),
+      title: Schema.String,
+      state: Schema.Literals(['passed', 'failed', 'did not run']),
+    }),
+  ),
+})
 const inNames = /(?:\b(?:it|test)(?:\.\w+)?|\))\(\s*['"`]((?:[A-Z]\d{2} )+(?=[A-Za-z$])[^'"`\n]*)/g
 
 export async function titlesIn(
@@ -67,7 +64,7 @@ export async function ranOn(
 ): Promise<readonly Ran[] | undefined> {
   const kept = isClean ? await readIfThere(fileFor(repository, commit, kind)) : undefined
   if (kept === undefined) return undefined
-  const report = Kept.parse(JSON.parse(kept))
+  const report = Schema.decodeUnknownSync(Kept)(JSON.parse(kept))
   return report.commit === commit && missingCases(expected, inventoryOf(report.tests)).length === 0
     ? report.tests
     : undefined

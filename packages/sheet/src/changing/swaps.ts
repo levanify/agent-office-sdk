@@ -27,7 +27,7 @@ export function swapsBack<T extends object>(
     return from === undefined || from === to || same(from, to) ? [] : [{ from, to }]
   })
   const gone = before.flatMap((to, at): readonly Swap<T>[] =>
-    now.has(key(to)) ? [] : [{ to, at: Amount.parse(start + at) }],
+    now.has(key(to)) ? [] : [{ to, at: Amount.make(start + at) }],
   )
   return [...added, ...changed, ...gone]
 }

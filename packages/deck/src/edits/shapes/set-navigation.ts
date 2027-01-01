@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, UserText } from '@office/core'
 import { element, mapElements, withChild, without, type Element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -12,15 +12,14 @@ import { aboutShape } from '../../model/shape-tree.ts'
 import { At, changes, shapeAtAddress, slideAt } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const destination = z
-  .string()
-  .max(2_000)
-  .regex(/^(?:slide\s+\d+|p_[a-z0-9]+)$/i)
-  .describe('Slide 2 or its ID')
-const navigation = z.union([
-  z.strictObject({ slide: destination }),
-  z.strictObject({ return: z.literal(true) }),
-  z.strictObject({ sequence: z.array(destination).min(1).max(1000) }),
+const destination = Schema.String.check(
+  Schema.isMaxLength(2_000),
+  Schema.isPattern(/^(?:slide\s+\d+|p_[a-z0-9]+)$/i),
+).annotate({ description: 'Slide 2 or its ID' })
+const navigation = Schema.Union([
+  taking({ slide: destination }),
+  taking({ return: Schema.Literal(true) }),
+  taking({ sequence: Schema.Array(destination).check(Schema.isMinLength(1), Schema.isMaxLength(1000)) }),
 ])
 export const setNavigation = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -28,7 +27,7 @@ export const setNavigation = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'On click or hover, jump, return to last slide or play a sequence and return. null clears.',
-  input: z.strictObject({ at: At, trigger: z.enum(['click', 'hover']), action: navigation.nullable() }),
+  input: taking({ at: At, trigger: Schema.Literals(['click', 'hover']), action: Schema.NullOr(navigation) }),
   resolve: (deck, input) => {
     const place = shapeAtAddress(deck, input.at)
     if (isRefusal(place)) return place
@@ -61,7 +60,7 @@ export const setNavigation = defineEdit<DeckReader, Deck>()({
           slides.push(target)
         }
         const show = withSequence(tree, slides)
-        list.push({ kind: 'partXml', path: UserText.parse(deck.main), xml: keptXml(show.tree) })
+        list.push({ kind: 'partXml', path: UserText.make(deck.main), xml: keptXml(show.tree) })
         next = element(name, { action: show.action })
       }
     }

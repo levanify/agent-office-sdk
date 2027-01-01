@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { loadFormula, storeFormula } from '../../calculator/formula-text.ts'
 import { clearing } from '../../changing/clearing.ts'
 import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
@@ -21,19 +21,33 @@ import { undoable } from '../undo/put-back.ts'
 
 const limit = 10_000
 export const setArrayFormula = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setArrayFormula', version: 1, role: 'editor',
+  name: 'setArrayFormula',
+  version: 1,
+  role: 'editor',
   says: 'Enter a fixed Excel array formula over an empty range or replace the entire existing array. To remove it clear the entire range with clearCells',
-  input: z.strictObject({ range: RangeAddress, formula: z.string().startsWith('=').min(2).max(8192), mayCover: z.boolean().optional() }),
-  stored: record({ sheet: SheetId, area: Area, formula: StoredFormula, mayCover: z.boolean() }),
+  input: taking({
+    range: RangeAddress,
+    formula: Schema.String.check(Schema.isStartingWith('='), Schema.isMinLength(2), Schema.isMaxLength(8192)),
+    mayCover: Schema.optional(Schema.Boolean),
+  }),
+  stored: record({ sheet: SheetId, area: Area, formula: StoredFormula, mayCover: Schema.Boolean }),
   refuses: [...writeReasons, 'in_the_way', 'would_cover', 'invalid'],
   resolve: (book, { range, formula, mayCover = false }, { later }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found
     const { sheet, area, box, whole } = found
-    if (whole !== 'cells' || cellsIn(box) > limit) return refuse('invalid', 'Choose a fixed rectangle of up to 10,000 cells')
+    if (whole !== 'cells' || cellsIn(box) > limit)
+      return refuse('invalid', 'Choose a fixed rectangle of up to 10,000 cells')
     const read = formulaFrom(book, formula, { sheet: sheet.id, row: area.fromRow, column: area.fromColumn })
     if (isRefusal(read)) return read
-    return refusingFormulas(book, later)(read, sheet.id) ?? { sheet: sheet.id, area, formula: storeFormula({ ...read, kind: 'array' }), mayCover }
+    return (
+      refusingFormulas(book, later)(read, sheet.id) ?? {
+        sheet: sheet.id,
+        area,
+        formula: storeFormula({ ...read, kind: 'array' }),
+        mayCover,
+      }
+    )
   },
   check: (book, { sheet, area, mayCover }) => {
     const here = hereOf(book, sheet, area)
@@ -46,19 +60,28 @@ export const setArrayFormula = defineEdit<WorkbookReader, Workbook>()({
     if (apart !== undefined) return saysNo(apart)
     const existing = blockOf(here.sheet, { row: area.fromRow, column: area.fromColumn })
     if (existing?.kind === 'array' && same(existing.area, area)) return undefined
-    if (held.some((h) => (h.kind === 'spill' || h.kind === 'data_table' || h.kind === 'array') && crosses(h.box, here.box))) return refuse('in_the_way', 'Clear the existing formula region first or replace the exact fixed array')
-    return !mayCover && clearing(here).length > 0 ? refuse('would_cover', 'Select empty cells or allow replacement with mayCover') : undefined
+    if (
+      held.some(
+        (h) => (h.kind === 'spill' || h.kind === 'data_table' || h.kind === 'array') && crosses(h.box, here.box),
+      )
+    )
+      return refuse('in_the_way', 'Clear the existing formula region first or replace the exact fixed array')
+    return !mayCover && clearing(here).length > 0
+      ? refuse('would_cover', 'Select empty cells or allow replacement with mayCover')
+      : undefined
   },
   touches: (book, { sheet, area, formula }) => {
-    const touches = new Touches(book), here = hereOf(book, sheet, area)
+    const touches = new Touches(book),
+      here = hereOf(book, sheet, area)
     if (here !== undefined) touches.boxes(here.sheet, [here.box], 'writes', 'content')
     touches.formulas(sheet, [loadFormula(formula)])
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, formula }) => undoable(book, (to) => {
-    const here = hereOf(book, sheet, area)
-    if (here === undefined) throw new Error('The checked array region disappeared')
-    putFormulaBlock(to, here, loadFormula(formula))
-  }),
+  apply: (book, { sheet, area, formula }) =>
+    undoable(book, (to) => {
+      const here = hereOf(book, sheet, area)
+      if (here === undefined) throw new Error('The checked array region disappeared')
+      putFormulaBlock(to, here, loadFormula(formula))
+    }),
   example: { range: 'Revenue!Q20:R21', formula: '={1,2;3,4}' },
 })

@@ -1,3 +1,5 @@
+import { DateTime, Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import type { Presenting } from './session.ts'
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
@@ -17,24 +19,33 @@ import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { authorHistory } from './author-history.ts'
 import { history } from './past.ts'
 import { branchOf } from './which-draft.ts'
-import { comparison, now, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
+import { now } from './where-from.ts'
+import { comparison, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
 
-async function dependentFiles(work: Work, about: About, { after, limit }: Input): Promise<Found | Refusal> {
+const dependentFiles = Effect.fn('dependentFiles')(function* (
+  work: Work,
+  about: About,
+  { after, limit }: Input,
+): Effect.fn.Return<Found | Refusal, Trouble> {
   const from = Number(after ?? 0),
     opened =
       about.draft === undefined
-        ? work.file(about.row.id, 'main')
+        ? yield* work.file(about.row.id, 'main')
         : refuse('unsupported', 'Nothing is linked to a draft. Ask this of the file itself')
   if (!Number.isSafeInteger(from)) return refuse('invalid', 'Send "after" as the last reply gave it')
   if (isRefusal(opened)) return opened
-  const all = await everyDependent(work, [opened.held])
+  const all = yield* everyDependent(work, [opened.held])
   return {
     revision: opened.held.revision,
     body: { ...dependentsSaid(all, from, limit), ...(all.length > from + limit ? { next: String(from + limit) } : {}) },
   }
-}
-async function approvalState(work: Work, call: Call, id: string): Promise<Answer | Refusal> {
-  const its = await work.tx.one(approval.one, { id })
+})
+const approvalState = Effect.fn('approvalState')(function* (
+  work: Work,
+  call: Call,
+  id: string,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
+  const its = yield* work.tx.one(approval.one, { id })
   return its === undefined
     ? notThere()
     : {
@@ -47,15 +58,15 @@ async function approvalState(work: Work, call: Call, id: string): Promise<Answer
           ...(its.state === 'waiting' ? { approvalUrl: addressToApprove(call.desk.origin, id) } : {}),
         },
       }
-}
-async function found(
+})
+const found = Effect.fn('found')(function* (
   work: Work,
   call: Call,
   about: About,
   role: Role,
   input: Input,
   presenting: Presenting,
-): Promise<Found | Refusal> {
+): Effect.fn.Return<Found | Refusal, Trouble> {
   const here = (body: Answer['body'] | Refusal): Found | Refusal =>
     isRefusal(body) ? body : { revision: now(about), body }
   switch (input.what) {
@@ -64,7 +75,7 @@ async function found(
     case 'approval':
       return refuse('invalid', 'Name the ID of the approval')
     case 'draft':
-      return here(await readDraft(work, call, about, input))
+      return here(yield* readDraft(work, call, about, input))
     case 'presentation': {
       if (about.draft !== undefined || input.revision !== undefined || about.row.gone)
         return refuse('invalid', 'Choose the current deck')
@@ -93,30 +104,30 @@ async function found(
       const denied = needs(role, 'editor')
       if (denied) return denied
       return input.place === undefined
-        ? here(await history(work, about, input))
-        : authorHistory(work, about, input, input.place)
+        ? here(yield* history(work, about, input))
+        : yield* authorHistory(work, about, input, input.place)
     }
     case 'comparison':
-      return comparison(work, about, input)
+      return yield* comparison(work, about, input)
     case 'dependents':
-      return dependentFiles(work, about, input)
+      return yield* dependentFiles(work, about, input)
     case 'view':
-      return view(work, call, about, role, input)
+      return yield* view(work, call, about, role, input)
     case 'picture':
-      return picture(work, call, about, role, input)
+      return yield* picture(work, call, about, role, input)
     case 'macros':
-      return needs(role, 'editor') ?? readingOf(work, call, about, input, input.what)
+      return needs(role, 'editor') ?? (yield* readingOf(work, call, about, input, input.what))
     case 'comments':
-      return needs(role, 'commenter') ?? readingOf(work, call, about, input, input.what)
+      return needs(role, 'commenter') ?? (yield* readingOf(work, call, about, input, input.what))
     case 'object':
     case 'content':
     case 'outline':
     case 'trace':
     case 'checks':
     case 'addIns':
-      return readingOf(work, call, about, input, input.what)
+      return yield* readingOf(work, call, about, input, input.what)
   }
-}
+})
 const readsNow: ReadonlySet<Input['what']> = new Set<Input['what']>([
   'content',
   'object',
@@ -142,7 +153,7 @@ function continuations() {
   const memory = new Shelf<Continuation>({ entries: 500, weight: traceMemory })
   function cursor(token: string | undefined, scope: string): string | Refusal | undefined {
     if (token === undefined) return undefined
-    const prior = memory.at(token, Date.now())
+    const prior = memory.at(token, DateTime.nowUnsafe().epochMilliseconds)
     if (prior === undefined || prior.scope !== scope)
       return refuse('changed_since', 'This list changed or expired. Read it again from the beginning')
     return prior.after
@@ -154,7 +165,7 @@ function continuations() {
     if (next.length > traceMemory)
       return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
     const token = freshKey('trace'),
-      time = Date.now()
+      time = DateTime.nowUnsafe().epochMilliseconds
     const { organisation_id: organisation } = who
     memory.keep(
       token,
@@ -174,132 +185,128 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main')
         ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }]
         : [],
-    run: async (work, call, asked: Input) => {
-      const input = fromAddress(call.desk.origin, asked)
-      if (
-        input.filterView !== undefined &&
-        (input.what !== 'object' ||
-          input.find !== undefined ||
-          input.duplicates !== undefined ||
-          input.split !== undefined ||
-          input.place === undefined)
-      )
-        return refuse('invalid', 'Use a private view on a single spreadsheet object range')
-      if (
-        input.duplicates !== undefined &&
-        (input.what !== 'object' || input.find !== undefined || input.split !== undefined || input.place === undefined)
-      )
-        return refuse('invalid', 'Preview duplicates with an object read on one range without find or split')
-      if (
-        input.split !== undefined &&
-        (input.what !== 'object' || input.find !== undefined || input.place === undefined)
-      )
-        return refuse('invalid', 'Preview a split with an object read on one column without find')
-      if (input.find !== undefined && input.what !== 'object')
-        return refuse('invalid', 'Use find with a spreadsheet object read')
-      if (input.places !== undefined && input.what !== 'picture')
-        return refuse('invalid', 'Only pictures take several places. Read each place with a call of its own')
-      if (input.categories !== undefined && input.comparedWith === undefined)
-        return refuse('invalid', 'Choose categories for a comparison with another document, named in comparedWith')
-      if (
-        input.comparedWith !== undefined &&
-        (input.what !== 'comparison' ||
-          input.since !== undefined ||
-          input.revision !== undefined ||
-          input.draft !== undefined ||
-          !input.id.startsWith('a_'))
-      )
-        return refuse('invalid', 'Compare the current versions of two documents, without since, revision or draft')
-      if (input.what === 'capabilities') {
+    run: (work, call, asked: Input) =>
+      Effect.gen(function* () {
+        const input = fromAddress(call.desk.origin, asked)
         if (
-          input.revision !== undefined ||
-          input.since !== undefined ||
-          input.only !== undefined ||
-          input.places !== undefined
+          input.filterView !== undefined &&
+          (input.what !== 'object' ||
+            input.find !== undefined ||
+            input.duplicates !== undefined ||
+            input.split !== undefined ||
+            input.place === undefined)
         )
-          return refuse(
-            'invalid',
-            'Capabilities describe current access. Supply a file ID or installed kind and optionally one operation in place',
+          return refuse('invalid', 'Use a private view on a single spreadsheet object range')
+        if (
+          input.duplicates !== undefined &&
+          (input.what !== 'object' ||
+            input.find !== undefined ||
+            input.split !== undefined ||
+            input.place === undefined)
+        )
+          return refuse('invalid', 'Preview duplicates with an object read on one range without find or split')
+        if (
+          input.split !== undefined &&
+          (input.what !== 'object' || input.find !== undefined || input.place === undefined)
+        )
+          return refuse('invalid', 'Preview a split with an object read on one column without find')
+        if (input.find !== undefined && input.what !== 'object')
+          return refuse('invalid', 'Use find with a spreadsheet object read')
+        if (input.places !== undefined && input.what !== 'picture')
+          return refuse('invalid', 'Only pictures take several places. Read each place with a call of its own')
+        if (input.categories !== undefined && input.comparedWith === undefined)
+          return refuse('invalid', 'Choose categories for a comparison with another document, named in comparedWith')
+        if (
+          input.comparedWith !== undefined &&
+          (input.what !== 'comparison' ||
+            input.since !== undefined ||
+            input.revision !== undefined ||
+            input.draft !== undefined ||
+            !input.id.startsWith('a_'))
+        )
+          return refuse('invalid', 'Compare the current versions of two documents, without since, revision or draft')
+        if (input.what === 'capabilities') {
+          if (
+            input.revision !== undefined ||
+            input.since !== undefined ||
+            input.only !== undefined ||
+            input.places !== undefined
           )
-        const installed = work.world.types.get(input.id)
-        if (installed !== undefined) {
-          if (input.draft !== undefined) return refuse('invalid', 'Use a file ID to inspect a draft')
+            return refuse(
+              'invalid',
+              'Capabilities describe current access. Supply a file ID or installed kind and optionally one operation in place',
+            )
+          const installed = work.world.types.get(input.id)
+          if (installed !== undefined) {
+            if (input.draft !== undefined) return refuse('invalid', 'Use a file ID to inspect a draft')
+            const scope = JSON.stringify([
+              input.what,
+              call.who.organisation_id,
+              call.who.session_id,
+              call.who.person_id,
+              input.id,
+              input.place,
+            ])
+            const after = cursor(input.after, scope)
+            if (isRefusal(after)) return after
+            const page = operationsOf(installed, undefined, call.who.only_reads, false, input.place, after, input.limit)
+            return isRefusal(page)
+              ? page
+              : continuing(call, scope, { id: input.id, type: installed.name, what: input.what, revision: 0, ...page })
+          }
+          if (!input.id.startsWith('a_'))
+            return refuse('unsupported', 'Choose an installed file kind or an accessible file ID')
+        }
+        if (input.id.startsWith('p_')) return yield* approvalState(work, call, input.id)
+        if (input.id.startsWith('w_') || input.id.startsWith('f_')) return yield* readFolder(work, call, input)
+        const branch = yield* branchOf(work, input)
+        if (isRefusal(branch)) return branch
+        const about = yield* input.revision === undefined
+          ? asOfToday(work, input.id, branch, authorOf(call))
+          : work.about(input.id, branch)
+        if (isRefusal(about)) return about
+        const { role, row } = about
+        if (role === undefined || (row.gone && role !== 'owner')) return notThere()
+        if (
+          (input.find !== undefined ||
+            input.split !== undefined ||
+            input.duplicates !== undefined ||
+            input.filterView !== undefined) &&
+          row.type !== 'spreadsheet'
+        )
+          return refuse('invalid', 'Choose a spreadsheet for cell search')
+        if (
+          (input.what === 'history' && input.place !== undefined) ||
+          input.what === 'trace' ||
+          input.what === 'capabilities' ||
+          input.what === 'object' ||
+          (row.type === 'document' && input.what === 'outline')
+        ) {
           const scope = JSON.stringify([
             input.what,
             call.who.organisation_id,
             call.who.session_id,
             call.who.person_id,
+            role,
             input.id,
+            branch,
+            input.revision ?? now(about),
             input.place,
+            input.since,
+            input.only,
+            input.find,
+            input.split,
+            input.duplicates,
+            input.filterView,
           ])
           const after = cursor(input.after, scope)
           if (isRefusal(after)) return after
-          const page = operationsOf(installed, undefined, call.who.only_reads, false, input.place, after, input.limit)
-          return isRefusal(page)
-            ? page
-            : continuing(call, scope, { id: input.id, type: installed.name, what: input.what, revision: 0, ...page })
-        }
-        if (!input.id.startsWith('a_'))
-          return refuse('unsupported', 'Choose an installed file kind or an accessible file ID')
-      }
-      if (input.id.startsWith('p_')) return approvalState(work, call, input.id)
-      if (input.id.startsWith('w_') || input.id.startsWith('f_')) return readFolder(work, call, input)
-      const branch = await branchOf(work, input)
-      if (isRefusal(branch)) return branch
-      const about = await (input.revision === undefined
-        ? asOfToday(work, input.id, branch, authorOf(call))
-        : work.about(input.id, branch))
-      if (isRefusal(about)) return about
-      const { role, row } = about
-      if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-      if (
-        (input.find !== undefined ||
-          input.split !== undefined ||
-          input.duplicates !== undefined ||
-          input.filterView !== undefined) &&
-        row.type !== 'spreadsheet'
-      )
-        return refuse('invalid', 'Choose a spreadsheet for cell search')
-      if (
-        (input.what === 'history' && input.place !== undefined) ||
-        input.what === 'trace' ||
-        input.what === 'capabilities' ||
-        input.what === 'object' ||
-        (row.type === 'document' && input.what === 'outline')
-      ) {
-        const scope = JSON.stringify([
-          input.what,
-          call.who.organisation_id,
-          call.who.session_id,
-          call.who.person_id,
-          role,
-          input.id,
-          branch,
-          input.revision ?? now(about),
-          input.place,
-          input.since,
-          input.only,
-          input.find,
-          input.split,
-          input.duplicates,
-          input.filterView,
-        ])
-        const after = cursor(input.after, scope)
-        if (isRefusal(after)) return after
-        const answer = await found(work, call, about, role, { ...input, after }, presenting)
-        if (isRefusal(answer)) return answer
-        return continuing(
-          call,
-          scope,
-          { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body },
-          answer.marks,
-        )
-      }
-      const answer = await found(work, call, about, role, input, presenting)
-      return isRefusal(answer)
-        ? answer
-        : {
-            body: {
+          const answer = yield* found(work, call, about, role, { ...input, after }, presenting)
+          if (isRefusal(answer)) return answer
+          return continuing(
+            call,
+            scope,
+            {
               id: row.id,
               type: row.type,
               what: input.what,
@@ -307,8 +314,23 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
               revision: answer.revision,
               ...answer.body,
             },
-            marks: answer.marks ?? [],
-            ...(answer.isOnlyALook === true ? { isOnlyALook: true } : {}),
-          }
-    },
+            answer.marks,
+          )
+        }
+        const answer = yield* found(work, call, about, role, input, presenting)
+        return isRefusal(answer)
+          ? answer
+          : {
+              body: {
+                id: row.id,
+                type: row.type,
+                what: input.what,
+                title: row.title,
+                revision: answer.revision,
+                ...answer.body,
+              },
+              marks: answer.marks ?? [],
+              ...(answer.isOnlyALook === true ? { isOnlyALook: true } : {}),
+            }
+      }),
   })

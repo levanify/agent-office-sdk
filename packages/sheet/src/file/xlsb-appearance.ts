@@ -1,9 +1,15 @@
+import { ownData } from '@office/core'
 import { Alignment, Borders, Colour, Fill, Font, type Line } from '../model/style.ts'
 import { across, down, fills, lines, raised, underline } from './binary-looks.data.ts'
 import { joinXls, long, words } from './xls-binary.ts'
 import type { Biff } from './xls-records.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryText, invalidBinary } from './xlsb-records.ts'
+const readAlignment = ownData(Alignment)
+const readBorders = ownData(Borders)
+const readFill = ownData(Fill)
+const readFont = ownData(Font)
+const readColour = ownData(Colour)
 
 function colour(body: Biff, at: number): Colour {
   const kind = body.byte(at) >>> 1,
@@ -11,7 +17,7 @@ function colour(body: Biff, at: number): Colour {
   if (kind === 3) {
     const raw = body.word(at + 2),
       tint = (raw > 32767 ? raw - 65536 : raw) / 32767
-    return Colour.parse({ theme: index, ...(raw === 0 ? {} : { tint: Math.max(-1, tint) }) })
+    return readColour({ theme: index, ...(raw === 0 ? {} : { tint: Math.max(-1, tint) }) })
   }
   if (kind === 2) {
     const hex = (i: number) =>
@@ -19,9 +25,9 @@ function colour(body: Biff, at: number): Colour {
         .byte(at + i)
         .toString(16)
         .padStart(2, '0')
-    return Colour.parse({ rgb: ('#' + hex(4) + hex(5) + hex(6)).toUpperCase() })
+    return readColour({ rgb: ('#' + hex(4) + hex(5) + hex(6)).toUpperCase() })
   }
-  if (kind === 1) return Colour.parse({ indexed: index })
+  if (kind === 1) return readColour({ indexed: index })
   return { auto: true }
 }
 function colorBytes(c: Colour | undefined) {
@@ -42,7 +48,7 @@ export function binaryFont(body: Biff) {
   if (size <= 0 || size > 409 || name.length > 31 || body.bytes.length !== 25 + name.length * 2)
     invalidBinary('Invalid font.')
   const scheme = body.byte(20)
-  return Font.parse({
+  return readFont({
     name,
     size,
     bold: body.word(4) >= 700,
@@ -76,10 +82,10 @@ export function binaryFill(body: Biff, note: (message: string) => void) {
   const pattern = fills[body.long(0)]
   if (pattern === undefined) {
     note('Unsupported fills were omitted.')
-    return Fill.parse({ pattern: 'none' })
+    return readFill({ pattern: 'none' })
   }
-  if (pattern === 'none' || pattern === 'gray125') return Fill.parse({ pattern })
-  return Fill.parse({ pattern, colour: colour(body, 4), back: colour(body, 12) })
+  if (pattern === 'none' || pattern === 'gray125') return readFill({ pattern })
+  return readFill({ pattern, colour: colour(body, 4), back: colour(body, 12) })
 }
 export function fillBytes(fill: Fill) {
   const pattern = fill.pattern === 'gradient' ? 'solid' : fill.pattern
@@ -98,7 +104,7 @@ export function binaryBorder(body: Biff) {
     return kind === 'none' ? undefined : { kind, colour: colour(body, offset + 2) }
   }
   const flags = body.byte(0)
-  return Borders.parse({
+  return readBorders({
     top: edge(1),
     bottom: edge(11),
     left: edge(21),
@@ -124,7 +130,7 @@ export function borderBytes(border: Borders) {
 }
 export function binaryAlignment(xf: Biff) {
   const flags = xf.word(12)
-  return Alignment.parse({
+  return readAlignment({
     across: across[flags & 7],
     down: down[(flags >>> 3) & 7] ?? invalidBinary('Invalid alignment.'),
     wrap: (flags & 64) !== 0,

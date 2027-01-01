@@ -1,9 +1,20 @@
 import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import { company, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { Schema } from 'effect'
+import {
+  company,
+  good,
+  idIn,
+  joins,
+  listIn,
+  makePlace,
+  openOffice,
+  type Caller,
+  type Company,
+  type Place,
+} from './test-office.ts'
 
-const Item = z.object({ title: z.string() })
+const Item = Schema.Struct({ title: Schema.String })
 describe('a folder that comes back from the bin', () => {
   let place: Place, office: Office, acme: Company, boss: Caller, ben: Caller
   beforeAll(async () => {
@@ -13,24 +24,41 @@ describe('a folder that comes back from the bin', () => {
     boss = acme.boss
     ben = await joins(office, acme, 'ben', 'editor')
   }, 60_000)
-  afterAll(async () => { await office.close(); await place.drop() })
-  const inside = async (id: string): Promise<readonly string[]> => listIn(await boss.do('fetch', { id, what: 'items' }), 'items', Item).map(({ title }) => title).sort()
-  const folder = async (title: string, into = acme.shared): Promise<string> => idIn(await boss.do('create', { type: 'folder', title, in: into }))
-  const bins = async (id: string, who = boss): Promise<void> => { const asked = await who.do('delete', { id }); if (asked['status'] !== 'done') good(await who.approve(asked)) }
-  const moves = (ids: readonly string[], to?: string, who = boss) => who.edit(acme.shared, [{ edit: 'moveItems', ids, ...(to === undefined ? {} : { in: to }) }])
+  afterAll(async () => {
+    await office.close()
+    await place.drop()
+  })
+  const inside = async (id: string): Promise<readonly string[]> =>
+    listIn(await boss.do('fetch', { id, what: 'items' }), 'items', Item)
+      .map(({ title }) => title)
+      .sort()
+  const folder = async (title: string, into = acme.shared): Promise<string> =>
+    idIn(await boss.do('create', { type: 'folder', title, in: into }))
+  const bins = async (id: string, who = boss): Promise<void> => {
+    const asked = await who.do('delete', { id })
+    if (asked['status'] !== 'done') good(await who.approve(asked))
+  }
+  const moves = (ids: readonly string[], to?: string, who = boss) =>
+    who.edit(acme.shared, [{ edit: 'moveItems', ids, ...(to === undefined ? {} : { in: to }) }])
 
   it('G06 brings back a folder with the folders and files in it, where it was', async () => {
-    const top = await folder('Whole'), middle = await folder('Middle', top)
+    const top = await folder('Whole'),
+      middle = await folder('Middle', top)
     await boss.note('At the top', [1], top)
     const deep = await boss.note('Deep inside', ['kept'], middle)
     await bins(top)
     expect(await inside(acme.shared)).not.toContain('Whole')
     expect(await boss.tryEdit(deep, [{ edit: 'rename', title: 'Other' }])).toMatchObject({ refused: 'deleted' })
     await boss.do('restore', { id: top, baseRevision: 0 })
-    expect([await inside(top), await inside(middle), await boss.lines(deep)]).toEqual([['At the top', 'Middle'], ['Deep inside'], ['kept']])
+    expect([await inside(top), await inside(middle), await boss.lines(deep)]).toEqual([
+      ['At the top', 'Middle'],
+      ['Deep inside'],
+      ['kept'],
+    ])
   })
   it('G06 puts it at the top of the workspace when the folder around it is gone', async () => {
-    const around = await folder('Around'), own = await folder('Orphan', around)
+    const around = await folder('Around'),
+      own = await folder('Orphan', around)
     await boss.note('Still here', [1], own)
     await bins(own)
     await bins(around)
@@ -50,7 +78,9 @@ describe('a folder that comes back from the bin', () => {
     expect([await inside(first), await inside(second)]).toEqual([['Old'], ['New']])
   })
   it('G06 leaves files alone that were moved out before it went to the bin', async () => {
-    const from = await folder('Emptied'), to = await folder('Kept'), file = await boss.note('Moved out', [1], from)
+    const from = await folder('Emptied'),
+      to = await folder('Kept'),
+      file = await boss.note('Moved out', [1], from)
     await boss.note('Stayed', [1], from)
     await moves([file], to)
     await bins(from)
@@ -59,7 +89,8 @@ describe('a folder that comes back from the bin', () => {
     expect([await inside(from), await inside(to)]).toEqual([['Stayed'], ['Moved out']])
   })
   it('G06 leaves a file where its owner has put it since', async () => {
-    const from = await folder('Shared work'), own = await ben.note('From Ben', [1], from)
+    const from = await folder('Shared work'),
+      own = await ben.note('From Ben', [1], from)
     await boss.note('From the boss', [1], from)
     await bins(from)
     await ben.do('restore', { id: own, baseRevision: 0 })

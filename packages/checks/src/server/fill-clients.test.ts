@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { picture } from '../decks/try-deck.ts'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -51,7 +51,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -71,17 +73,17 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       const item = good(await connection.act('fetch', { id, what: 'object', place: 'Background of ' + slide }))
         .objects?.[0]
       if (!item || item.kind !== 'background' || item.text === undefined) throw new Error('The background was missing')
-      const summary = z
-        .object({
-          source: z.string(),
-          fill: z.object({
-            kind: z.string(),
-            ink: z.object({ colour: z.string() }).optional(),
-            stops: z.array(z.object({ colour: z.string() })).optional(),
-            angle: z.number().optional(),
+      const summary = Schema.decodeUnknownSync(
+        Schema.Struct({
+          source: Schema.String,
+          fill: Schema.Struct({
+            kind: Schema.String,
+            ink: Schema.optional(Schema.Struct({ colour: Schema.String })),
+            stops: Schema.optional(Schema.Array(Schema.Struct({ colour: Schema.String }))),
+            angle: Schema.optional(Schema.Finite),
           }),
-        })
-        .parse(JSON.parse(item.text))
+        }),
+      )(JSON.parse(item.text))
       return {
         source: summary.source,
         kind: summary.fill.kind,

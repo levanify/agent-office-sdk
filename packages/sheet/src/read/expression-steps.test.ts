@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { worked } from '../calculator/worked-workbook.ts'
@@ -40,7 +41,7 @@ it('N05 L05 refuses to disclose intermediate values when a precedent is hidden, 
     at = book.find('S!A1'),
     target = book.find('S!B2')
   if (!at || !target) throw new Error('Missing fixture')
-  const hidden = { hidden: true, level: Amount.parse(0), folded: false }
+  const hidden = { hidden: true, level: Schema.decodeUnknownSync(Amount)(0), folded: false }
   const restricted = () =>
     expect(inspect(book, 'S!B2')).toHaveProperty('evaluation', { state: 'unavailable', reason: 'restricted' })
   book.putRowSize(at.sheet.id, at.area.fromRow, hidden)

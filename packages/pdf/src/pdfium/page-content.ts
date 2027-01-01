@@ -170,7 +170,7 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
       const [across = 0, down = 0] =
         pdfium.integers(2, (at) => calls.FPDFImageObj_GetImagePixelSize(object, at, at + 4)) ?? []
       pictures.push({
-        id: PictureId.parse(`g_${number}x${i}`),
+        id: PictureId.make(`g_${number}x${i}`),
         box: { x: e + (a + c) / 2 - width / 2, y: f + (b + d) / 2 - height / 2, width, height },
         angle: degrees(b, a),
         pixels: { width: across, height: down },
@@ -184,7 +184,7 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
     const [a, b, , , x, y] = joined(first.matrix, view)
     const { font, size, color, bold, italic } = first
     return {
-      id: LineId.parse(`t_${number}x${first.object}`),
+      id: LineId.make(`t_${number}x${first.object}`),
       text: text.trim(),
       box: bounds(view, edges),
       font,

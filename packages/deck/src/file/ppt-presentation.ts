@@ -1,4 +1,4 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import { OldPictures } from './ppt-pictures.ts'
 import { drawingOf, type OldDrawing, type OldShape } from './ppt-shapes.ts'
 import { hexOf, masterLevels, type OldLevel } from './ppt-styles.ts'
@@ -52,8 +52,9 @@ const encrypted = 0xf3d1c4df,
   mostPlaces = 1_048_576,
   mostFootLetters = 255
 const other = 4
-const locked = (): NotAnOfficeFile =>
-  new NotAnOfficeFile('This PowerPoint file has a password. Save a copy without one and open that')
+function locked(): never {
+  notOffice('This PowerPoint file has a password. Save a copy without one and open that')
+}
 
 function persisted(
   data: DataView,
@@ -64,22 +65,22 @@ function persisted(
   let read = 0,
     document: number | undefined
   for (let at = start; at !== 0 || seen.size === 0;) {
-    if (seen.has(at) || seen.size > mostEdits) throw damaged('Its history runs in a circle')
+    if (seen.has(at) || seen.size > mostEdits) damaged('Its history runs in a circle')
     seen.add(at)
     const edit = recordAt(data, at)
-    if (edit.type !== kinds.userEdit) throw damaged('Its history is missing')
+    if (edit.type !== kinds.userEdit) damaged('Its history is missing')
     const cursor = new Cursor(edit.data)
     cursor.skip(8)
     const [before, directory, main] = [cursor.long(), cursor.long(), cursor.long()]
-    if (edit.data.byteLength >= 32) throw locked()
+    if (edit.data.byteLength >= 32) locked()
     document ??= main
     const list = recordAt(data, directory)
-    if (list.type !== kinds.persistDirectory) throw damaged('Its list of parts is missing')
+    if (list.type !== kinds.persistDirectory) damaged('Its list of parts is missing')
     const entries = new Cursor(list.data)
     while (entries.left >= 4) {
       const head = entries.long()
       read += head >>> 20
-      if (read > mostPlaces) throw damaged('Its history is too long')
+      if (read > mostPlaces) damaged('Its history is too long')
       for (let i = 0; i < head >>> 20; i++) {
         const place = entries.long(),
           number = (head & 0xfffff) + i
@@ -88,7 +89,7 @@ function persisted(
     }
     at = before
   }
-  if (document === undefined) throw damaged('Its document is missing')
+  if (document === undefined) damaged('Its document is missing')
   return { places, document }
 }
 interface Listed {
@@ -107,7 +108,7 @@ function listed(document: readonly OldRecord[], instance: number, room: Room): r
     cursor.skip(8)
     all.push({ part, number: cursor.long(), from: i + 1 })
   }
-  if (all.length > mostSlides) throw damaged('It has too many slides')
+  if (all.length > mostSlides) damaged('It has too many slides')
   return all.map(({ part, number, from }, i) => ({
     part,
     number,
@@ -204,18 +205,18 @@ function newestOf(all: ReadonlyMap<string, Uint8Array>): ReadonlyMap<string, Uin
 }
 export function oldPresentation(all: ReadonlyMap<string, Uint8Array>): OldPresentation {
   const streams = newestOf(all)
-  if (streams.has('EncryptedSummary')) throw locked()
+  if (streams.has('EncryptedSummary')) locked()
   const file = streams.get('PowerPoint Document'),
     user = streams.get('Current User')
   if (file === undefined || user === undefined || streams.has('PersistentStorage Directory'))
-    throw new NotAnOfficeFile(
+    notOffice(
       file !== undefined || olderStreams.some((name) => streams.has(name))
         ? 'This is a PowerPoint 95 file, or an older one. Save it as PPTX and open that'
         : 'This is not a PowerPoint file',
     )
   const start = new Cursor(new DataView(user.buffer, user.byteOffset, user.byteLength))
   start.skip(12)
-  if (start.long() === encrypted) throw locked()
+  if (start.long() === encrypted) locked()
   const data = new DataView(file.buffer, file.byteOffset, file.byteLength),
     { places, document: main } = persisted(data, start.long())
   const room = new Room()
@@ -225,19 +226,19 @@ export function oldPresentation(all: ReadonlyMap<string, Uint8Array>): OldPresen
     if (at === undefined) return undefined
     const record = recordAt(data, at)
     unread -= record.data.byteLength
-    if (unread < 0) throw damaged('Its parts overlap')
+    if (unread < 0) damaged('Its parts overlap')
     return record
   }
   const root = part(main)
-  if (root?.type !== kinds.document) throw damaged('Its document is missing')
+  if (root?.type !== kinds.document) damaged('Its document is missing')
   const document = recordsIn(root),
     atom = ofKind(document, kinds.documentAtom),
     environment = ofKind(document, kinds.environment),
     around = environment === undefined ? [] : recordsIn(environment)
-  if (atom === undefined) throw damaged('Its settings are missing')
+  if (atom === undefined) damaged('Its settings are missing')
   const settings = new Cursor(atom.data),
     [width, height] = [settings.whole(), settings.whole()]
-  if (width < 576 || height < 576 || width > 32_256 || height > 32_256) throw damaged('Its slides have no usable size')
+  if (width < 576 || height < 576 || width > 32_256 || height > 32_256) damaged('Its slides have no usable size')
   settings.skip(24)
   const firstNumber = settings.short(),
     fonts = ofKind(around, kinds.fonts),
@@ -267,7 +268,7 @@ export function oldPresentation(all: ReadonlyMap<string, Uint8Array>): OldPresen
     if (record?.type !== kinds.slide) return []
     const records = recordsIn(record),
       own = ofKind(records, kinds.slideAtom)
-    if (own === undefined || own.data.byteLength < 22) throw damaged('A slide has no settings')
+    if (own === undefined || own.data.byteLength < 22) damaged('A slide has no settings')
     const show = ofKind(records, kinds.slideShow),
       said = notes.get(own.data.getUint32(16, true)),
       page = said === undefined ? undefined : part(said),

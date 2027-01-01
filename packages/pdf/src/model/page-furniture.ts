@@ -1,33 +1,39 @@
 import type { BatesUpdate, Labels } from './bates.ts'
 import type { Stamps, StampUpdate } from './watermark.ts'
-import { Amount, lastingText, record, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { listOf, taking, Amount, lastingText, record, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
 import { dimensions, type PageSpace } from './page-space.ts'
-const id = z.string().regex(/^[1-9][0-9]{0,4} 0 R$/)
-const ids = z.array(id).min(1).max(1000).readonly()
-export const PageSelection = z.union([z.literal('all'), ids])
-const text = z
-  .string()
-  .max(120)
-  .regex(/^[ -~]*$/)
-const number = z.strictObject({ start: z.int().min(0).max(999990000), padding: z.int().min(1).max(9) })
-const command = z.strictObject({ pages: PageSelection, header: text, footer: text, number })
-export const Furniture = command.readonly()
-export const FurnitureCommand = command.extend({ edit: z.literal('pageFurniture') })
-export const PageFurniture = command.extend({ revision: z.int().nonnegative() })
-export type PageFurniture = z.input<typeof PageFurniture>
+const id = Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))
+const ids = listOf(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+export const PageSelection = Schema.Union([Schema.Literal('all'), ids])
+const text = Schema.String.check(Schema.isMaxLength(120), Schema.isPattern(/^[ -~]*$/))
+const number = taking({
+  start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(999990000)),
+  padding: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)),
+})
+const command = record({ pages: PageSelection, header: text, footer: text, number })
+export const Furniture = command
+export const FurnitureCommand = taking({ ...command.fields, edit: Schema.Literal('pageFurniture') })
+export const PageFurniture = taking({ ...command.fields, revision: Schema.Natural })
+export type PageFurniture = typeof PageFurniture.Encoded
 const reference = lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const label = lastingText('RunningLabel', 120, /^[ -~]*$/)
-export const FurniturePages = z.union([z.literal('all'), z.array(reference).min(1).max(1000).readonly()])
+export const FurniturePages = Schema.Union([
+  Schema.Literal('all'),
+  listOf(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+])
 export const Template = record({
   pages: FurniturePages,
   header: label,
   footer: label,
-  number: record({ start: z.pipe(number.shape.start, Amount), padding: z.pipe(number.shape.padding, Amount) }),
+  number: record({
+    start: number.fields.start.pipe(Schema.decodeTo(Amount)),
+    padding: number.fields.padding.pipe(Schema.decodeTo(Amount)),
+  }),
 })
-export type Template = z.output<typeof Template>
-export const FurnitureUpdate = record({ before: Template.nullable(), after: Template.nullable() })
-export type FurnitureUpdate = z.output<typeof FurnitureUpdate>
+export type Template = typeof Template.Type
+export const FurnitureUpdate = record({ before: Schema.NullOr(Template), after: Schema.NullOr(Template) })
+export type FurnitureUpdate = typeof FurnitureUpdate.Type
 export interface FurnitureState {
   readonly furniture?: {
     readonly template: Template | null
@@ -37,7 +43,7 @@ export interface FurnitureState {
     readonly apply: (update: FurnitureUpdate | StampUpdate | BatesUpdate) => void
   }
 }
-export function validateTemplate(input: z.output<typeof Furniture>, available: readonly string[]) {
+export function validateTemplate(input: typeof Furniture.Type, available: readonly string[]) {
   if ([input.header, input.footer].some((value) => /[{}]/.test(value.replaceAll(/\{pages?\}/g, ''))))
     return refuse('invalid', 'Use {page} and {pages} as running text fields')
   if (input.pages === 'all') return undefined
@@ -49,7 +55,7 @@ export function validateTemplate(input: z.output<typeof Furniture>, available: r
   return undefined
 }
 export function runningText(
-  template: Pick<z.output<typeof Furniture>, 'header' | 'footer' | 'number'>,
+  template: Pick<typeof Furniture.Type, 'header' | 'footer' | 'number'>,
   index: number,
   total: number,
 ) {
@@ -60,7 +66,7 @@ export function runningText(
   return { header: substitute(template.header), footer: substitute(template.footer) }
 }
 export type Running = {
-  readonly template: Pick<z.output<typeof Furniture>, 'header' | 'footer' | 'number'> & { readonly all: boolean }
+  readonly template: Pick<typeof Furniture.Type, 'header' | 'footer' | 'number'> & { readonly all: boolean }
   readonly header: string
   readonly footer: string
 }

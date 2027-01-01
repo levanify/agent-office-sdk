@@ -1,4 +1,5 @@
-import { Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import {
   besideChart,
@@ -72,7 +73,7 @@ const pointingAt = (chart: Element, name: string, id: string): Element =>
   )
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
   a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
-const amount = (n: number): Amount => Amount.parse(n),
+const amount = (n: number): Amount => Amount.make(n),
   seenTop = 'office:above'
 
 export class DeckCharts implements ChartWriter<string> {
@@ -154,9 +155,9 @@ export class DeckCharts implements ChartWriter<string> {
       ),
       top = topOf(tree)
     return {
-      at: UserText.parse(`${slide.id}/${id}`),
-      within: UserText.parse(slide.id),
-      name: UserText.parse(name),
+      at: UserText.make(`${slide.id}/${id}`),
+      within: UserText.make(slide.id),
+      name: UserText.make(name),
       x: amount(place.x),
       y: amount(place.y),
       width: amount(place.width),
@@ -191,9 +192,9 @@ export class DeckCharts implements ChartWriter<string> {
     if (place === undefined || shape === undefined || transform === undefined) return undefined
     const { x, y, width, height } = onSlide(readTransform(transform), shape.groups)
     return {
-      at: UserText.parse(at),
-      within: UserText.parse(place.slide.id),
-      name: UserText.parse(shape.name),
+      at: UserText.make(at),
+      within: UserText.make(place.slide.id),
+      name: UserText.make(shape.name),
       x: amount(x),
       y: amount(y),
       width: amount(width),
@@ -201,7 +202,7 @@ export class DeckCharts implements ChartWriter<string> {
       kept: keptXml(shape.element),
     }
   }
-  readonly isRoom = (seat: ChartSeat): boolean => this.#deck.slide(SlideId.parse(seat.within)) !== undefined
+  readonly isRoom = (seat: ChartSeat): boolean => this.#deck.slide(SlideId.make(seat.within)) !== undefined
   #freePath(folder: string, id: string, ending: string): string {
     const name = `ppt/${folder}-${id.slice(2)}`
     let path = `${name}.${ending}`
@@ -314,13 +315,13 @@ export class DeckCharts implements ChartWriter<string> {
   }
   readonly add = (seat: ChartSeat, files: ChartFiles): KeptXml | undefined => {
     const deck = this.#deck,
-      slide = deck.slide(SlideId.parse(seat.within)),
+      slide = deck.slide(SlideId.make(seat.within)),
       tree = slide === undefined ? undefined : deck.tree(slide.path)
     if (slide === undefined || tree === undefined || seat.kept === undefined) return undefined
-    const id = ShapeId.parse(seat.at.split('/')[1]),
+    const id = ShapeId.make(seat.at.split('/')[1]),
       was = shapeAt(tree, id),
       kept = readKept(seat.kept),
-      top = ShapeId.safeParse(kept.attributes[seenTop]),
+      top = readAs(ShapeId, kept.attributes[seenTop]),
       bare = withAttributes(kept, { [seenTop]: undefined }),
       path = partIn(bare)
     if (path === undefined) return undefined
@@ -332,7 +333,7 @@ export class DeckCharts implements ChartWriter<string> {
           {
             kind: 'addShape',
             slide: slide.id,
-            ...(top.success ? { after: top.data, before: 'end' as const } : { after: topOf(tree) }),
+            ...(Result.isSuccess(top) ? { after: top.success, before: 'end' as const } : { after: topOf(tree) }),
             xml: keptXml(frame),
           },
         ],
@@ -354,7 +355,7 @@ export class DeckCharts implements ChartWriter<string> {
       tree = deck.tree(place.slide.path),
       old = chart === undefined ? undefined : beside(chart),
       gone = [path, old?.workbook, old?.overlay, ...this.#unnamed(path).map((r) => r.target)].flatMap((p) =>
-        p === undefined ? [] : [UserText.parse(p)],
+        p === undefined ? [] : [UserText.make(p)],
       )
     if (was !== undefined && tree !== undefined)
       deck.putTree(

@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import {
   isRefusal,
   OpenArtifact,
@@ -7,8 +8,8 @@ import {
   type Refusal,
   type Returning,
 } from '@office/core'
-import { BrokenXml, NotAnOfficeFile, OfficePackage } from '@office/ooxml'
-import { readWorkbook } from '../file/read-workbook.ts'
+import { damageInWords, OfficePackage } from '@office/ooxml'
+import { workbookFrom } from '../file/read-workbook.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -27,16 +28,11 @@ import { matchSheets, type SheetPair } from './structure.ts'
 import { Taking } from './taking.ts'
 
 type SheetType = ArtifactType<string, WorkbookReader, Workbook>
-function opened(bytes: Uint8Array, name: string): Workbook | Refusal {
-  try {
-    return readWorkbook(bytes, { title: name.replace(/\.[^.]+$/, ''), zone: 'UTC' }).book
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
-}
+const opened = (bytes: Uint8Array, name: string): Workbook | Refusal =>
+  Result.match(workbookFrom(bytes, { title: name.replace(/\.[^.]+$/, ''), zone: 'UTC' }), {
+    onSuccess: ({ book }) => book,
+    onFailure: (problem) => refuse('invalid', damageInWords(problem, name)),
+  })
 function automaticHeights(bytes: Uint8Array): Automatic {
   const parts = OfficePackage.open(bytes)
   return (sheet: SheetReader) => {

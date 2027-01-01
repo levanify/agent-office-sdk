@@ -1,23 +1,24 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { date } from '@office/core'
 import { count, defineTogether, given, sql } from '../db/table.ts'
 import { Item } from '../folder-change.ts'
 
-const revision = z.object({ revision: count })
-const listed = z.object({
-  id: z.string(),
-  type: z.string(),
-  title: z.string(),
-  in: z.string().nullable(),
-  workspace: z.string(),
+const revision = Schema.Struct({ revision: count })
+const listed = Schema.Struct({
+  id: Schema.String,
+  type: Schema.String,
+  title: Schema.String,
+  in: Schema.NullOr(Schema.String),
+  workspace: Schema.String,
 })
-export const Lately = z.object({
-  changed_at: z.date().nullable(),
-  changed_by: z.string().nullable(),
-  changed_app: z.string().nullable(),
-  review: z.string().nullable(),
+export const Lately = Schema.Struct({
+  changed_at: Schema.NullOr(date),
+  changed_by: Schema.NullOr(Schema.String),
+  changed_app: Schema.NullOr(Schema.String),
+  review: Schema.NullOr(Schema.String),
 })
-export type Lately = z.infer<typeof Lately>
-const inPages = listed.extend({ key: z.string(), ...Lately.shape })
+export type Lately = typeof Lately.Type
+const inPages = Schema.Struct({ ...listed.fields, key: Schema.String, ...Lately.fields })
 export const folders = defineTogether(
   [
     'folder',
@@ -67,11 +68,11 @@ export const folders = defineTogether(
       run: sql`select restore_item(${given('workspace')}, ${given('id')}, ${given('change')}, ${given('request')}) as revision`,
     },
     stamps: {
-      gives: z.object({ stamps: z.array(z.string()).nullable() }),
+      gives: Schema.Struct({ stamps: Schema.NullOr(Schema.Array(Schema.String)) }),
       run: sql`select in_folder(${given('workspace')}, ${given('id')}) as stamps`,
     },
     stampOf: {
-      gives: z.object({ stamp: z.string() }),
+      gives: Schema.Struct({ stamp: Schema.String }),
       run: sql`select a.id || '@' || a.moved_in || '@' || a.revision as stamp from artifact a where (a.id in (select g.artifact_id from my_grants() g) or (not a.restricted and a.workspace_id in (select g.workspace_id from my_grants() g))) and a.id = ${given('id')} and not a.gone`,
     },
     named: {
@@ -94,18 +95,18 @@ export const folders = defineTogether(
     union all select a.id, a.type, a.title, a.folder_id, a.workspace_id, a.gone_at from artifact a where a.workspace_id = ${given('workspace')} and a.gone and (select max(g.role) from my_grants() g where g.artifact_id = a.id or (not a.restricted and g.workspace_id = a.workspace_id)) = 4 and not exists (select from folder p where p.id = a.folder_id and p.gone and p.moved_in = a.moved_in)) x) y where ${given('after')}::text is null or y.key > ${given('after')} order by y.key limit ${given('limit')}) z left join lateral lately(z.id) l on true order by z.key`,
     },
     history: {
-      gives: z.object({
-        id: z.string(),
+      gives: Schema.Struct({
+        id: Schema.String,
         revision: count,
-        by: z.string(),
-        at: z.date(),
-        says: z.string(),
-        request: z.string().nullable(),
+        by: Schema.String,
+        at: date,
+        says: Schema.String,
+        request: Schema.NullOr(Schema.String),
       }),
       run: sql`select c.id, c.revision, p.name as "by", c.at, c.says, c.request_id as request from folder_change c join person p on p.id = c.person_id where c.workspace_id = ${given('workspace')} and c.revision < ${given('before')} and exists (select from history_for(${given('workspace')}) h where h.revision = c.revision) order by c.revision desc limit ${given('limit')}`,
     },
     lastDid: {
-      gives: z.object({ after: z.array(Item) }),
+      gives: Schema.Struct({ after: Schema.Array(Item) }),
       run: sql`select after from folder_change where workspace_id = ${given('workspace')} and revision = ${given('revision')}`,
     },
   },

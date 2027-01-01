@@ -8,6 +8,7 @@ import {
   type Context,
   type LinkedRange,
   type Recorded,
+  ownData,
 } from '@office/core'
 import {
   faultsIn,
@@ -28,6 +29,7 @@ import { sheet } from '../public.ts'
 import { amount } from './lasting.ts'
 import { richWorkbook } from './rich-workbook.ts'
 import { workbookWith } from './workbook-with-more.ts'
+const readAddress = ownData(Address)
 
 export { cameBack } from '../public.ts'
 export type OpenSheet = OpenArtifact<WorkbookReader, Workbook>
@@ -36,7 +38,7 @@ export function policyGuard(edit: string): Guard {
   return edit === ownerRange.edit
     ? {
         principal: {
-          person: PersonId.parse('u_1'),
+          person: PersonId.make('u_1'),
           role: 'owner',
           via: 'person',
           member: (id) => ['u_1', 'u_2'].includes(id),
@@ -58,8 +60,8 @@ export function contextOf(author = 'u_1', first = 'n'): Context {
     artifact === 'a_gone'
       ? undefined
       : {
-          artifact: ArtifactId.parse(artifact),
-          address: Address.parse(address),
+          artifact: ArtifactId.make(artifact),
+          address: readAddress(address),
           old: artifact === 'a_old',
           rows: [[{ kind: 'number', number: amount(41) }]],
           shown: [['41.0']],

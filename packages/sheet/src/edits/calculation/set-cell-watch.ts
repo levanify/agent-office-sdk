@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { CellAddress } from '../../changing/inputs.ts'
 import { locateCell } from '../../changing/where.ts'
 import { Area } from '../../model/cell.ts'
@@ -14,8 +14,8 @@ export const setCellWatch = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Add or remove a shared watch on one cell. Read watched cells in the workbook outline and inspect their current values with content or object.',
-  input: z.strictObject({ cell: CellAddress, watched: z.boolean() }),
-  stored: record({ sheet: SheetId, area: Area, watched: z.boolean() }),
+  input: taking({ cell: CellAddress, watched: Schema.Boolean }),
+  stored: record({ sheet: SheetId, area: Area, watched: Schema.Boolean }),
   refuses: ['deleted', 'not_allowed', 'nothing_to_change', 'unsupported'],
   resolve: (book, { cell, watched }) => {
     const found = locateCell(book, cell)

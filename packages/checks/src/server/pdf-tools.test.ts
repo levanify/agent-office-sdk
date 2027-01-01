@@ -1,13 +1,18 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { joinedTypes, pdfPages } from '@office/server'
 import { agentOf, company, makePlace, openOffice } from './test-office.ts'
 import { askMcp } from './over-mcp.ts'
 
-const tools = z.object({
-  result: z.object({
-    tools: z.array(
-      z.object({ name: z.string(), title: z.string(), description: z.string(), inputSchema: z.unknown() }),
+const tools = Schema.Struct({
+  result: Schema.Struct({
+    tools: Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        title: Schema.String,
+        description: Schema.String,
+        inputSchema: Schema.Unknown,
+      }),
     ),
   }),
 })
@@ -26,7 +31,7 @@ it('T16 publishes PDF navigation independently of presentation support to writin
       const list = async (readOnly: boolean) => {
         const agent = await agentOf(boss, readOnly)
         const response = await askMcp('http://127.0.0.1:' + port, agent.key, 'tools/list')
-        return tools.parse(response.json).result.tools.filter((tool) => tool.name === 'session')
+        return Schema.decodeUnknownSync(tools)(response.json).result.tools.filter((tool) => tool.name === 'session')
       }
       expect(await list(true)).toEqual([])
       const available = await list(false)

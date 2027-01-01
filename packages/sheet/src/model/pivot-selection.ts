@@ -3,7 +3,7 @@ import { calendarOf } from '@office/draw'
 import { shownValue } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import { key, type TableHere } from './pivot-group.ts'
-import type { Pivot } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 
 interface RowsChosen {
   readonly filter: Pivot['filter']

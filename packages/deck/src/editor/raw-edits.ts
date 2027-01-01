@@ -1,6 +1,5 @@
 import type { Stroke } from '../model/slide-ink.ts'
 import type { ShapePathEdit } from '../model/path-input.ts'
-import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
 import type { ProofSelection } from '../model/proofing.ts'
 import type { FormatGroup } from '../model/format-transfer.ts'
@@ -352,12 +351,12 @@ export const citeSource = (at: string, source: Readonly<Record<string, unknown>>
 })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
 
-type DiagramRequest = z.input<typeof DiagramEdit>
+type DiagramRequest = typeof DiagramEdit.Encoded
 type Fields<T> = T extends { readonly diagram: string } ? Omit<T, 'diagram'> : never
 export type DiagramChange = Fields<DiagramRequest>
 export const setDiagram = (request: DiagramRequest): RawEdit => ({ edit: 'setDiagram', ...request })
 
-export const setShapePath = (request: z.input<typeof ShapePathEdit>): RawEdit => ({ edit: 'setShapePath', ...request })
+export const setShapePath = (request: typeof ShapePathEdit.Encoded): RawEdit => ({ edit: 'setShapePath', ...request })
 export const copyFormat = (
   source: string,
   targets: readonly string[],

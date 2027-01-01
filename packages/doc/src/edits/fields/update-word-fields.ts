@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { contentsParagraphs } from '../../model/contents.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { fieldRuns, fieldSeats, saidBy, withResults } from '../../model/field-results.ts'
@@ -41,11 +41,13 @@ export const updateWordFields = defineEdit<DocReader, Doc>()({
   },
   name: 'updateWordFields',
   says: 'Refresh body fields, or those of one paragraph with at. requireAll stops on unsupported or locked fields. insertDate with at alone appends a date.',
-  input: z.strictObject({
-    at: At.optional(),
-    instructions: z.array(z.enum(instructions)).min(1).max(instructions.length).optional(),
-    updatePolicy: z.enum(['supported', 'requireAll']).optional(),
-    insertDate: z.enum(datePictures).optional(),
+  input: taking({
+    at: Schema.optional(At),
+    instructions: Schema.optional(
+      Schema.Array(Schema.Literals(instructions)).check(Schema.isMinLength(1), Schema.isMaxLength(instructions.length)),
+    ),
+    updatePolicy: Schema.optional(Schema.Literals(['supported', 'requireAll'])),
+    insertDate: Schema.optional(Schema.Literals(datePictures)),
   }),
   example: { at: 'paragraph 1', insertDate: 'yyyy-MM-dd' },
   resolve: (doc, { at, instructions, updatePolicy, insertDate }, context) => {

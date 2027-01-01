@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { fragmentPart, kinds } from '../../model/fragments.ts'
 import { Making } from '../../model/making.ts'
@@ -11,7 +11,7 @@ import { fieldsOf, revisionIn, templateIn, type Template } from '../../model/tem
 import { runOf } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const scalar = z.union([z.string().max(2_000), z.number(), z.null()])
+const scalar = Schema.Union([Schema.String.check(Schema.isMaxLength(2_000)), Schema.Finite, Schema.Null])
 function wrongRows(
   name: string,
   fields: readonly Slot[],
@@ -84,10 +84,13 @@ export const populate = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'populate',
   says: 'Fill {{name}}, {{total:number}}, {{due:date}}, optional {{note?}} slots and {{#items}} to {{/items}} rows from values. Run again to update. Inspect @slots.',
-  input: z.strictObject({
-    values: z.record(z.string(), z.union([scalar, z.array(z.record(z.string(), scalar)).max(500)])),
-    dataRevision: z.int().min(0).optional(),
-    requireAll: z.literal(true).optional(),
+  input: taking({
+    values: Schema.Record(
+      Schema.String,
+      Schema.Union([scalar, Schema.Array(Schema.Record(Schema.String, scalar)).check(Schema.isMaxLength(500))]),
+    ),
+    dataRevision: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
+    requireAll: Schema.optional(Schema.Literal(true)),
   }),
   resolve: (doc, { values, dataRevision, requireAll }, context) => {
     const last = revisionIn(doc)

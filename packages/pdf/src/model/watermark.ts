@@ -1,41 +1,37 @@
-import { Amount, lastingText, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { listOf, taking, Amount, lastingText, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { PageSelection, FurniturePages, type Template } from './page-furniture.ts'
 import { ImageId } from './placed-image.ts'
 import { dimensions, type PageSpace } from './page-space.ts'
-const layer = z.enum(['background', 'foreground'])
-const asset = z
-  .union([
-    z.strictObject({
-      text: z
-        .string()
-        .min(1)
-        .max(64)
-        .regex(/^[ -~]+$/),
+const layer = Schema.Literals(['background', 'foreground'])
+const asset = Schema.NullOr(
+  Schema.Union([
+    taking({
+      text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64), Schema.isPattern(/^[ -~]+$/)),
     }),
-    z.strictObject({ image: ImageId }),
-  ])
-  .nullable()
-const opacity = z.number().min(0.01).max(1)
-const mark = z.strictObject({ pages: PageSelection, layer, asset, opacity })
-export const WatermarkInput = mark.readonly()
-export const Watermark = mark.extend({ revision: z.int().nonnegative() })
-export type Watermark = z.input<typeof Watermark>
-export const WatermarkCommand = mark.extend({ edit: z.literal('watermark') })
+    taking({ image: ImageId }),
+  ]),
+)
+const opacity = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1))
+const mark = record({ pages: PageSelection, layer, asset, opacity })
+export const WatermarkInput = mark
+export const Watermark = taking({ ...mark.fields, revision: Schema.Natural })
+export type Watermark = typeof Watermark.Encoded
+export const WatermarkCommand = taking({ ...mark.fields, edit: Schema.Literal('watermark') })
 const value = record({
   pages: FurniturePages,
   layer,
-  asset: z.union([record({ text: lastingText('WatermarkText', 64, /^[ -~]+$/) }), record({ image: ImageId })]),
-  opacity: z.pipe(opacity, Amount),
+  asset: Schema.Union([record({ text: lastingText('WatermarkText', 64, /^[ -~]+$/) }), record({ image: ImageId })]),
+  opacity: opacity.pipe(Schema.decodeTo(Amount)),
 })
-export type Stamp = z.output<typeof value>
-export const Stamps = z.array(value).max(2).readonly()
-export type Stamps = z.output<typeof Stamps>
-export const StampUpdate = record({ layer, before: value.nullable(), after: value.nullable() })
-export type StampUpdate = z.output<typeof StampUpdate>
+export type Stamp = typeof value.Type
+export const Stamps = listOf(value).check(Schema.isMaxLength(2))
+export type Stamps = typeof Stamps.Type
+export const StampUpdate = record({ layer, before: Schema.NullOr(value), after: Schema.NullOr(value) })
+export type StampUpdate = typeof StampUpdate.Type
 export type VisibleStamp = {
   readonly all: boolean
-  readonly layer: z.output<typeof layer>
+  readonly layer: typeof layer.Type
   readonly asset: { readonly text: string } | { readonly image: string }
   readonly opacity: number
 }

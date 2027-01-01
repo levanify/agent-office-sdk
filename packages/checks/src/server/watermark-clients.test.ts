@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -31,7 +31,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     ])
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setHeaderFooter' }))
       .operations?.[0]
-    const properties = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(info?.schema).properties
+    const properties = Schema.decodeUnknownSync(
+      Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+    )(info?.schema).properties
     record(
       'discover watermark inputs',
       ['allowed', true, true, true],

@@ -1,7 +1,8 @@
-import { type FileHost, type RawEdit } from '@office/core'
+import { readAs, type FileHost, type RawEdit } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { Frame, Story, StoryText, fits } from '../model/text-box.ts'
 import { Target } from '../model/outline.ts'
@@ -12,31 +13,31 @@ interface Props {
   readonly page: number
   readonly revision: number
 }
-const metadata = z.object({
+const metadata = Schema.Struct({
   box: Frame,
-  size: z.int().positive().max(144),
+  size: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(144)),
   text: StoryText,
-  font: z.literal('Courier'),
-  fit: z.enum(['strict', 'wrap']),
-  styles: z.union([Styles, z.array(z.never()).max(0)]),
-  lines: z
-    .array(z.object({ start: z.number(), baseline: z.number(), width: z.number() }))
-    .min(1)
-    .max(128),
+  font: Schema.Literal('Courier'),
+  fit: Schema.Literals(['strict', 'wrap']),
+  styles: Schema.Union([Styles, Schema.Array(Schema.Never).check(Schema.isMaxLength(0))]),
+  lines: Schema.Array(Schema.Struct({ start: Schema.Finite, baseline: Schema.Finite, width: Schema.Finite })).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(128),
+  ),
 })
-const detail = z.object({
+const detail = Schema.Struct({
   id: Target,
-  kind: z.enum(['textSlot', 'story']),
-  pdf: z.object({
-    page: z.int().positive(),
-    width: z.number().positive(),
-    height: z.number().positive(),
-    warnings: z.array(z.string()),
-    story: metadata.optional(),
+  kind: Schema.Literals(['textSlot', 'story']),
+  pdf: Schema.Struct({
+    page: Schema.Int.check(Schema.isGreaterThan(0)),
+    width: Schema.Finite.check(Schema.isGreaterThan(0)),
+    height: Schema.Finite.check(Schema.isGreaterThan(0)),
+    warnings: Schema.Array(Schema.String),
+    story: Schema.optional(metadata),
   }),
 })
-const reply = z.object({ revision: z.int(), objects: z.array(detail).length(1) })
-type Item = z.infer<typeof detail>
+const reply = Schema.Struct({ revision: Schema.Int, objects: Schema.Array(detail).check(Schema.isBetweenLength(1, 1)) })
+type Item = typeof detail.Type
 function Form({ host, page, revision, item: { id, pdf } }: Props & { readonly item: Item }): ReactNode {
   const { story } = pdf
   const { role, ready } = useRead(host, (v) => ({
@@ -70,18 +71,18 @@ function Form({ host, page, revision, item: { id, pdf } }: Props & { readonly it
   const submit = (bounds: boolean) => {
     const frame = { x: Number(box.x), y: Number(box.y), width: Number(box.width), height: Number(box.height) }
     const area = story !== undefined && !bounds ? story.box : frame
-    const parsed = Story.safeParse({
+    const parsed = readAs(Story, {
       text,
       box: area,
       size: Number(size),
       ...(fit === 'wrap' ? { fit } : {}),
       ...(active ? { styles: story.styles } : {}),
     })
-    if (!parsed.success) {
+    if (Result.isFailure(parsed)) {
       report('Use printable ASCII text, line breaks and positive whole dimensions.')
       return
     }
-    if (!fits(pdf, parsed.data)) {
+    if (!fits(pdf, parsed.success)) {
       report('These bounds would clip the text or extend outside the visible page.')
       return
     }
@@ -263,24 +264,21 @@ function Panel(props: Props): ReactNode {
   const [loaded, show] = useState<Item>()
   const [error, fail] = useState<string>()
   const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) fail(reason instanceof Error ? reason.message : 'Unable to inspect this page.')
-    }
-    void host.ask('fetch', { id: host.view().id, what: 'object', place: 'pdf.text ' + page }, reply).then((result) => {
-      if (!current) return
-      const item = result.objects[0]
-      if (
-        result.revision !== revision ||
-        item?.pdf.page !== page ||
-        (item.kind === 'story') !== (item.pdf.story !== undefined)
-      )
-        fail('The page changed. Reopen this panel.')
-      else show(item)
-    }, report)
-    return () => {
-      current = false
-    }
+    const place = { id: host.view().id, what: 'object', place: 'pdf.text ' + page }
+    return beginWith(
+      asked(() => host.ask('fetch', place, reply)),
+      (result) => {
+        const item = result.objects[0]
+        if (
+          result.revision !== revision ||
+          item?.pdf.page !== page ||
+          (item.kind === 'story') !== (item.pdf.story !== undefined)
+        )
+          fail('The page changed. Reopen this panel.')
+        else show(item)
+      },
+      ({ message }) => fail(message),
+    )
   })
   return (
     <section className="pdf-story" aria-label="PDF text box" ref={load}>

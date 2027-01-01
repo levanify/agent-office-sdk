@@ -1,4 +1,4 @@
-import { actions, isPreview, type ActionName } from '@office/core'
+import { type ActionName, actions, byDefault, giving, isPreview, ownData } from '@office/core'
 import type { Entered } from '../access/visitors.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import { publishedAction } from '../contract/published.ts'
@@ -7,15 +7,15 @@ import { addressOfView } from './file-view.ts'
 import { paperwork } from '../actions/paperwork.ts'
 import { previewWords } from './preview-words.ts'
 import { toolWords } from './tools.data.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
-const ActionSchema = z.looseObject({
-  type: z.literal('object'),
-  properties: z.record(z.string(), z.unknown()).default({}),
-  required: z.array(z.string()).default([]),
+const ActionSchema = giving({
+  type: Schema.Literal('object'),
+  properties: byDefault(Schema.Record(Schema.String, Schema.Unknown), {}),
+  required: byDefault(Schema.Array(Schema.String), []),
 })
-function withoutPaperwork(name: ActionName, schema: unknown): z.infer<typeof ActionSchema> {
-  const { additionalProperties: _, properties, required, ...rest } = ActionSchema.parse(schema),
+function withoutPaperwork(name: ActionName, schema: unknown): typeof ActionSchema.Type {
+  const { additionalProperties: _, properties, required, ...rest } = ownData(ActionSchema)(schema),
     isAsked = (field: string): boolean => !paperwork.has(field) || (name === 'create' && field === 'changeId')
   return {
     ...rest,
@@ -44,28 +44,26 @@ function withoutTheObvious(schema: unknown, doors: Doors): unknown {
 }
 export interface Tool {
   readonly name: ActionName
-  readonly inputSchema: z.infer<typeof ActionSchema>
+  readonly inputSchema: typeof ActionSchema.Type
   readonly [field: string]: unknown
 }
 export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
-  Object.values(
-    z.enum([
-      'search',
-      'fetch',
-      'download',
-      'open',
-      'upload',
-      'create',
-      'edit',
-      'undo',
-      'restore',
-      'merge',
-      'share',
-      'delete',
-      'decide',
-      'session',
-    ]).enum,
-  ).filter(
+  Schema.Literals([
+    'search',
+    'fetch',
+    'download',
+    'open',
+    'upload',
+    'create',
+    'edit',
+    'undo',
+    'restore',
+    'merge',
+    'share',
+    'delete',
+    'decide',
+    'session',
+  ]).literals.filter(
     (name) =>
       (name !== 'session' ||
         doors.types.has('deck') ||

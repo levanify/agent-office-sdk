@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot, writeDeck } from '@office/deck'
 import { at, checkPackage, child, OfficePackage, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 const address = 'Slide 1/Direction'
 const text = 'Budget 29 שלום'
@@ -38,7 +38,9 @@ function inspect(file: TryDeck) {
     limit: 1,
   })
   if (isRefusal(result)) throw Error(result.message)
-  return z.record(z.string(), z.unknown()).parse(JSON.parse(result.objects?.[0]?.text ?? 'null'))
+  return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+    JSON.parse(result.objects?.[0]?.text ?? 'null'),
+  )
 }
 it('D08 creates a rotated text box with clockwise writing and independently toggles paragraph direction [cap:SL-16] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]', () => {
   const file = fixture()

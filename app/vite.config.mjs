@@ -78,8 +78,40 @@ const withInChat = (strict) => ({
     })
   },
 })
+/** @param {ReadonlyMap<string, readonly string[]>} needs @returns {readonly string[] | undefined} */
+export function circleIn(needs) {
+  const done = new Set()
+  /** @param {string} piece @param {readonly string[]} path @returns {readonly string[] | undefined} */
+  const from = (piece, path) => {
+    if (path.includes(piece)) return [...path.slice(path.indexOf(piece)), piece]
+    if (done.has(piece)) return undefined
+    for (const next of needs.get(piece) ?? []) {
+      const circle = from(next, [...path, piece])
+      if (circle !== undefined) return circle
+    }
+    done.add(piece)
+    return undefined
+  }
+  for (const piece of needs.keys()) {
+    const circle = from(piece, [])
+    if (circle !== undefined) return circle
+  }
+  return undefined
+}
+/** @returns {import('vite').Plugin} */
+const withoutCircles = () => ({
+  name: 'without-circles',
+  apply: 'build',
+  generateBundle(_options, bundle) {
+    const pieces = Object.values(bundle).flatMap((one) => (one.type === 'chunk' ? [one] : [])),
+      circle = circleIn(new Map(pieces.map(({ fileName, imports }) => [fileName, imports])))
+    if (circle !== undefined)
+      this.error(`These pieces of the page need each other, so one of them runs too early: ${circle.join(', ')}`)
+  },
+})
 const server = process.env['OFFICE_SERVER'] ?? 'http://localhost:4100'
 
+const isDeveloping = process.env['NODE_ENV'] === 'development'
 const page =
   process.env['OFFICE_PAGE'] === 'chat'
     ? { input: here('./chat.html'), folder: 'dist-chat', more: [] }
@@ -87,12 +119,18 @@ const page =
 
 export default defineConfig(({ mode }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
-  plugins: [...compiled(mode === 'check'), withFonts(), ...page.more.map((make) => make(mode === 'check'))],
+  plugins: [
+    ...compiled(mode === 'check'),
+    withFonts(),
+    ...(isDeveloping ? [] : [withoutCircles()]),
+    ...page.more.map((make) => make(mode === 'check')),
+  ],
   build: {
     outDir: mode === 'check' ? 'dist-check' : page.folder,
     rolldownOptions: {
       input: page.input,
       output: {
+        strictExecutionOrder: isDeveloping,
         codeSplitting: {
           includeDependenciesRecursively: false,
           groups: [

@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { separated } from '../../model/block-steps.ts'
 import { seriesName } from '../../model/captions.ts'
 import { contentsCode, contentsParagraphs } from '../../model/contents.ts'
@@ -12,23 +12,25 @@ import { runOf } from '../../model/text-changes.ts'
 import { setting, withId } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const level = z.int().min(1).max(9)
+const level = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))
 export const insertContents = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'insertContents',
   says: 'Lists headings or captions by label, with links and page numbers',
-  input: z.strictObject({
+  input: taking({
     where: Where,
-    label: z
-      .string()
-      .min(1)
-      .max(60)
-      .regex(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u)
-      .optional()
-      .describe('List captions in a sequence such as Figure or Table'),
-    from: level.default(1),
-    to: level.default(3).describe('The deepest level of heading in it'),
-    title: z.string().max(200).default('Contents').describe('Empty for none'),
+    label: Schema.optional(
+      Schema.String.check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(60),
+        Schema.isPattern(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u),
+      ),
+    ).annotate({ description: 'List captions in a sequence such as Figure or Table' }),
+    from: byDefault(level, 1),
+    to: byDefault(level, 3).annotate({ description: 'The deepest level of heading in it' }),
+    title: byDefault(Schema.String.check(Schema.isMaxLength(200)), 'Contents').annotate({
+      description: 'Empty for none',
+    }),
   }),
   resolve: (doc, input, context) => {
     const seat = seatAt(doc, input.where),

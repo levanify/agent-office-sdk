@@ -1,5 +1,5 @@
 import { Amount, KeptXml, UserText, record, type Context, type Place, type Refusal } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import type { HasMargin, WritesMargin } from '../model/margin.ts'
 import type { ChartFiles } from './chart-files.ts'
 import type { Value } from './chart-spec.ts'
@@ -13,9 +13,9 @@ export const ChartSeat = record({
   y: Amount,
   width: Amount,
   height: Amount,
-  kept: KeptXml.optional(),
+  kept: Schema.optional(KeptXml),
 })
-export type ChartSeat = z.infer<typeof ChartSeat>
+export type ChartSeat = typeof ChartSeat.Type
 export interface WantedSeat<On> {
   readonly on: On
   readonly name?: string | undefined

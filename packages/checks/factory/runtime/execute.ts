@@ -49,6 +49,13 @@ interface Group {
   readonly kind: Kind
   readonly files: readonly string[]
 }
+export function longestFirst<G extends Pick<Group, 'files'>>(
+  groups: readonly G[],
+  seconds: Readonly<Record<string, number>>,
+): readonly G[] {
+  const lasts = ({ files }: G): number => files.reduce((sum, file) => sum + (seconds[file] ?? 1), 0)
+  return groups.toSorted((a, b) => lasts(b) - lasts(a))
+}
 function groupsOf(files: readonly string[], workers: number): readonly Group[] {
   return [...Map.groupBy(files, kindOf)].flatMap(([kind, its]) => {
     const size = Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers)))
@@ -103,6 +110,7 @@ export async function execute(
   workers: number,
   shows: boolean,
   goesOnAfter?: (problems: readonly Problem[]) => void,
+  seconds: Readonly<Record<string, number>> = {},
 ) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 6) throw new InvalidRun('Choose one to six workers')
   if (files.length === 0 || new Set(files).size !== files.length)
@@ -112,7 +120,7 @@ export async function execute(
   const suites: Element[] = []
   const total = { groups: 0, tests: 0, failures: 0, broken: false }
   try {
-    await sideBySide(groupsOf(files, workers), workers, async (group) => {
+    await sideBySide(longestFirst(groupsOf(files, workers), seconds), workers, async (group) => {
       const output = join(folder, String(total.groups++) + '.xml')
       const seconds = Math.floor((deadline - performance.now()) / 1000)
       if (seconds <= 0) throw new InvalidRun('Test process timed out')

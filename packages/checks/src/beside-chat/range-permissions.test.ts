@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, sheetWith } from '../server/changed-in-office.ts'
 import { joins, type Caller } from '../server/test-office.ts'
 import { toCell, until } from './hands.ts'
@@ -30,9 +30,11 @@ it('P10 S18 manages a range as the signed-in owner and writes as the invited edi
     const path = '/files/' + id
     const { page } = await site.as(boss, path, { width: 1600, height: 960 })
     const access = async (who: Caller) =>
-      z
-        .object({ cells: z.array(z.array(z.object({ rangeAccess: z.string().optional() }))) })
-        .parse(await who.read(id, { place: 'Sheet1!B1' })).cells[0]?.[0]?.rangeAccess ?? 'open'
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          cells: Schema.Array(Schema.Array(Schema.Struct({ rangeAccess: Schema.optional(Schema.String) }))),
+        }),
+      )(await who.read(id, { place: 'Sheet1!B1' })).cells[0]?.[0]?.rangeAccess ?? 'open'
     const open = async () => {
       const manage = await rules(page)
       expect(await manage.count()).toBe(1)

@@ -1,7 +1,7 @@
 import { unpackFiles } from '@office/ooxml'
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, sheetWith } from '../server/changed-in-office.ts'
 import type { Caller } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
@@ -56,10 +56,13 @@ const redIn = async (page: Page, box: Readonly<Record<'x' | 'y' | 'width' | 'hei
   )
 }
 const shownIn = async (who: Caller, id: string, place: string) =>
-  z
-    .object({ cells: z.array(z.array(z.object({ value: z.unknown().optional(), error: z.string().optional() }))) })
-    .parse(await who.read(id, { place }))
-    .cells.map((row) => row.map(({ value, error }) => error ?? value ?? null))
+  Schema.decodeUnknownSync(
+    Schema.Struct({
+      cells: Schema.Array(
+        Schema.Array(Schema.Struct({ value: Schema.optional(Schema.Unknown), error: Schema.optional(Schema.String) })),
+      ),
+    }),
+  )(await who.read(id, { place })).cells.map((row) => row.map(({ value, error }) => error ?? value ?? null))
 const near = (value: number): unknown => expect.closeTo(value, 6)
 
 it('N05 types totals over mixed cells, returns on cash flows and unit conversions and shows their errors [cap:SH-31] [cap:SH-42] [cap:SH-43]', async () => {
@@ -186,12 +189,13 @@ it('S28 puts a picture inside a cell, draws it there, copies it with the cell an
       height: 28,
     })
     const picturesIn = async () =>
-      z
-        .object({
-          cells: z.array(z.array(z.object({ picture: z.object({ description: z.string() }).optional() }))),
-        })
-        .parse(await boss.read(id, { place: 'Sheet1!B1:B2' }))
-        .cells.map(([cell]) => cell?.picture !== undefined)
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          cells: Schema.Array(
+            Schema.Array(Schema.Struct({ picture: Schema.optional(Schema.Struct({ description: Schema.String })) })),
+          ),
+        }),
+      )(await boss.read(id, { place: 'Sheet1!B1:B2' })).cells.map(([cell]) => cell?.picture !== undefined)
     await toCell(page, 'B1')
     await page.getByLabel('Add picture in cell', { exact: true }).setInputFiles(logo)
     await until(picturesIn, [true, false])

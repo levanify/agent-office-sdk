@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, numberIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -17,13 +17,12 @@ it('W09 labels a Word table, inserts a linked list and refreshes it after the ed
       },
     ])
     const agent = await agentOf(boss)
-    const rows = z.object({ text: z.array(z.object({ text: z.string() })) })
+    const rows = Schema.Struct({ text: Schema.Array(Schema.Struct({ text: Schema.String })) })
     const read = async () => {
       const reply = await agent.read(id, { what: 'content' })
       return {
         version: numberIn(reply),
-        captions: rows
-          .parse(reply)
+        captions: Schema.decodeUnknownSync(rows)(reply)
           .text.filter((x) => x.text.startsWith('Table 1: Margin'))
           .map((x) => (x.text.includes('\t') ? 'linked' : 'caption'))
           .sort(),

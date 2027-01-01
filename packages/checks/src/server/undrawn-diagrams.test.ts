@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { OfficePackage, textOfBytes } from '@office/ooxml'
 import { bytesAt, sends, sharesWith } from '../access/marked-files.ts'
@@ -31,7 +31,7 @@ it('D08 tells a viewer who downloads a deck what the copy says beyond the app, a
       id = idIn(await boss.do('create', { type: 'deck', title: 'Team', asNew: true, from }))
     await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer')
     const copy = await vic.do('download', { id, format: 'office' })
-    expect(listIn(copy, 'notes', z.string())).toEqual(said)
+    expect(listIn(copy, 'notes', Schema.String)).toEqual(said)
     const words = [...OfficePackage.entries(await bytesAt(copy))]
       .filter(([path]) => path.startsWith('ppt/diagrams/data'))
       .map(([, part]) => textOfBytes(part))

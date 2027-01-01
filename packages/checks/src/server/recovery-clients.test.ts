@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, given, openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -55,14 +55,15 @@ async function recover(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
       const request = { ...restore, changeId: who.changeId() }
       if (who === limited && surface === 'mcp') {
         const list = async (person: Caller) =>
-          z
-            .object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
-            .parse((await askMcp(origin, person.key, 'tools/list')).json)
-            .result.tools.map((tool) => tool.name)
+          Schema.decodeUnknownSync(
+            Schema.Struct({ result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String })) }) }),
+          )((await askMcp(origin, person.key, 'tools/list')).json).result.tools.map((tool) => tool.name)
         expect(await list(actor)).toContain('restore')
         expect(await list(limited)).toEqual(['search', 'fetch', 'download', 'open'])
         const response = await askMcp(origin, limited.key, 'tools/call', { name: 'restore', arguments: request })
-        const denied = z.object({ error: z.object({ code: z.number(), message: z.string() }) }).parse(response.json)
+        const denied = Schema.decodeUnknownSync(
+          Schema.Struct({ error: Schema.Struct({ code: Schema.Finite, message: Schema.String }) }),
+        )(response.json)
         expect(denied.error.message).toContain('There is no tool called restore')
         expect(denied.error.code).toBe(-32602)
         check(name, true, denied.error.code === -32602)

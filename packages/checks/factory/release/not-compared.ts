@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, calendarDate } from '@office/core'
 import type { Missing } from './compared-under.ts'
 
 const candidates: ReadonlySet<string> = new Set([
@@ -14,9 +15,10 @@ const candidates: ReadonlySet<string> = new Set([
   'SL-54',
   'SL-60',
 ])
-const named = z.strictObject({ id: z.string(), why: z.string().trim().min(1), accepted: z.iso.date() })
-export type Accepted = z.infer<typeof named>
-export const readAccepted = (text: string): readonly Accepted[] => z.array(named).parse(JSON.parse(text))
+const named = taking({ id: Schema.String, why: Schema.Trim.check(Schema.isMinLength(1)), accepted: calendarDate })
+export type Accepted = typeof named.Type
+export const readAccepted = (text: string): readonly Accepted[] =>
+  Schema.decodeUnknownSync(Schema.Array(named))(JSON.parse(text))
 interface Seen {
   readonly missing: readonly Missing[]
   readonly compared: ReadonlySet<string>

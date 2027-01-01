@@ -1,49 +1,21 @@
-import type { ReactNode } from 'react'
-import { fileKinds, type ArtifactKind, type FileKind, type PersonHere } from '@office/core'
+import { Effect } from 'effect'
+import { fileKinds, type ArtifactKind, type FileKind } from '@office/core'
 import { Lifetime, type Kept } from '@office/draw/editor'
+import { begin, OneAtATime, onceUntilItFails } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
-import { Failure, failureFrom, report } from './failure.ts'
+import { Failure } from './failure.ts'
 import type { WorkHost } from './file-connection.ts'
 import type { Connection } from './connection.ts'
 import { outcomeOf, type Extension } from './library.ts'
 import type { Office } from './office.ts'
+import { settled, type Work } from './page-runner.ts'
 import type { Me } from './person-pages.ts'
-import type { Wire, Snapshot } from './wire.ts'
+import type { FileState, OpenerOf, Opened, OpenParts, Openers } from './opened-file.ts'
+import type { Snapshot } from './wire.ts'
 import { isSaved, standing, type Finished } from './standing.ts'
 import type { Recovery } from './edit-journal.ts'
 import { privateRecovery } from './recovery-policy.ts'
 import { Store } from './store.ts'
-
-export interface OpenParts<E extends Extension = Extension> {
-  readonly wire: Wire
-  readonly id: string
-  readonly kind: FileKind | E
-  readonly recovery?: Recovery | undefined
-  readonly snapshot: Snapshot
-  readonly me: PersonHere
-  readonly serverDoes: ReadonlySet<string> | undefined
-  readonly toReview: (address: string) => void
-  readonly toApprove: (address: string | undefined, left: () => void) => void
-  readonly openFile: (id: string, place?: string) => void
-  readonly othersChanged: () => void
-  readonly placed: (place: string) => void
-  readonly titled: (title: string) => void
-  readonly mayLess: (kept: readonly Kept[]) => void
-  readonly endedFor: () => void
-  readonly onlyReads: () => boolean
-  readonly stopped: () => void
-  readonly kept: readonly Kept[]
-}
-export interface Opened<E extends Extension = Extension> {
-  readonly host: WorkHost<HasMargin, FileKind | E>
-  readonly editor: () => ReactNode
-}
-export type OpenerOf<E extends Extension = never> = (parts: OpenParts<E>) => Promise<Opened<E>>
-export type Openers<E extends Extension = never> = Readonly<Record<FileKind | E, () => Promise<OpenerOf<E>>>>
-export type FileState<E extends Extension = Extension> =
-  | { readonly state: 'opening' }
-  | { readonly state: 'open'; readonly opened: Opened<E> }
-  | { readonly state: 'failed'; readonly failure: Failure }
 
 type Workspace<E extends Extension> = Pick<
   Connection<E>,
@@ -72,10 +44,10 @@ export class OpenFiles<E extends Extension> {
   readonly #activity: Activity
   readonly #office: Office
   readonly #openers: Openers<E>
-  readonly #attempts = new Map<Store<FileState<E>>, object>()
+  readonly #attempts = new Map<Store<FileState<E>>, OneAtATime>()
   readonly #files = new Map<string, Store<FileState<E>>>()
   readonly #finishing = new Map<string, object>()
-  readonly #serverDoes = new Map<ArtifactKind, Promise<ReadonlySet<string> | undefined>>()
+  readonly #serverDoes = new Map<ArtifactKind, Work<ReadonlySet<string>>>()
   #guard: Lifetime | undefined
 
   constructor(
@@ -102,43 +74,48 @@ export class OpenFiles<E extends Extension> {
     const file = this.file(id),
       now = file.view()
     if (now.state === 'open') this.#toPlace(id, now.opened)
-    else if (this.#activity.watching()) void this.#open(id, file)
+    else if (this.#activity.watching()) this.#open(id, file)
   }
   readonly offered = (id: string): void => {
     if (this.#workspace.library.entry(id) === undefined)
-      this.#workspace.calls
-        .act('fetch', { id, what: 'outline', limit: 1 })
-        .then(({ type, title = '' }) => {
-          const kind = this.#kinds.find((k) => k === type)
-          if (kind !== undefined) this.#workspace.library.learn({ id, kind, title })
-        })
-        .catch((error: unknown) => {
-          report(error, () => undefined)
-        })
+      begin(
+        Effect.ignore(
+          Effect.map(this.#workspace.calls.act('fetch', { id, what: 'outline', limit: 1 }), ({ type, title = '' }) => {
+            const kind = this.#kinds.find((k) => k === type)
+            if (kind !== undefined) this.#workspace.library.learn({ id, kind, title })
+          }),
+        ),
+      )
   }
   readonly again = (id: string): void => {
     const file = this.#files.get(id)
     if (file === undefined) return
-    this.#attempts.delete(file)
+    this.#stopOpening(file)
     this.#hostOf(id)?.close()
     this.#workspace.papers.forget(id)
     file.put({ state: 'opening' })
-    void this.#open(id, file)
+    this.#open(id, file)
   }
   readonly prepare = (requested: ArtifactKind): void => {
     const kind = this.#kinds.find((item) => item === requested)
     if (kind === undefined) return
-    this.#openers[kind]().catch((error: unknown) => {
-      report(error, () => undefined)
-    })
+    const opener: Work<OpenerOf<E>> = this.#openers[kind]
+    begin(Effect.ignore(opener))
   }
   readonly handOver = (id: string): void => {
-    void this.#hostOf(id)?.finish()
+    const host = this.#hostOf(id)
+    if (host !== undefined) void host.finish()
   }
-  readonly finished = async (id: string): Promise<void> => {
-    const end = (await this.#hostOf(id)?.finish()) ?? this.#standing(id)
-    if (!end.done) throw new Failure('unsaved', end.why)
+  readonly #finishOf = (id: string): Effect.Effect<Finished> => {
+    const host = this.#hostOf(id)
+    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(() => host.finish())
   }
+  readonly finished = (id: string): Work =>
+    Effect.suspend(() =>
+      Effect.flatMap(this.#finishOf(id), (end) =>
+        end.done ? Effect.void : Effect.fail(new Failure({ reason: 'unsaved', message: end.why })),
+      ),
+    )
   readonly leave = (id: string): void => {
     const host = this.#hostOf(id),
       ask = (why: string): void => {
@@ -156,20 +133,23 @@ export class OpenFiles<E extends Extension> {
       ask(left.why)
       return
     }
-    const finished = host?.finish()
+    const finishes = host?.finish(),
+      finished = finishes === undefined ? undefined : Effect.promise(() => finishes)
     if (host === undefined || finished === undefined || isSaved(host.view())) {
       this.leaveAnyway(id)
       return
     }
     const leaving = {}
     this.#finishing.set(id, leaving)
-    void finished.then((end) => {
-      if (this.#finishing.get(id) !== leaving) return
-      this.#finishing.delete(id)
-      if (this.#hostOf(id) !== host) return
-      if (end.done) this.leaveAnyway(id)
-      else ask(end.why)
-    })
+    begin(
+      Effect.map(finished, (end) => {
+        if (this.#finishing.get(id) !== leaving) return
+        this.#finishing.delete(id)
+        if (this.#hostOf(id) !== host) return
+        if (end.done) this.leaveAnyway(id)
+        else ask(end.why)
+      }),
+    )
   }
   readonly stay = (id: string): void => {
     this.#finishing.delete(id)
@@ -178,7 +158,7 @@ export class OpenFiles<E extends Extension> {
   readonly leaveAnyway = (id: string): void => {
     this.stay(id)
     this.#hostOf(id)?.close()
-    this.#files.delete(id)
+    this.#remove(id)
     this.forgetKept(id)
     this.#office.drop(id)
   }
@@ -192,9 +172,11 @@ export class OpenFiles<E extends Extension> {
       this.#workspace.kept.put(new Map([...this.#workspace.kept.view()].filter(([of]) => of !== id)))
   }
 
-  finishAll(): Promise<void[]> {
-    return Promise.all([...this.#files.keys()].map(this.finished))
-  }
+  readonly finishAll: Work = Effect.suspend(() => {
+    const ids = [...this.#files.keys()]
+    for (const id of ids) this.handOver(id)
+    return Effect.forEach(ids, this.finished, { concurrency: 'unbounded', discard: true })
+  })
   refresh(): void {
     for (const file of this.#files.values()) {
       const now = file.view()
@@ -202,7 +184,10 @@ export class OpenFiles<E extends Extension> {
     }
   }
   clear(): void {
-    for (const id of this.#files.keys()) this.#hostOf(id)?.close()
+    for (const [id, file] of this.#files) {
+      this.#stopOpening(file)
+      this.#hostOf(id)?.close()
+    }
     this.#files.clear()
     this.#serverDoes.clear()
   }
@@ -218,7 +203,7 @@ export class OpenFiles<E extends Extension> {
   }
   #rested(id: string, file: Store<FileState<E>>): void {
     const host = this.#hostOf(id)
-    void host?.finish()
+    if (host !== undefined) void host.finish()
     const life = new Lifetime(),
       look = (): void => {
         if (this.#activity.watching() || this.#files.get(id) !== file) {
@@ -228,7 +213,7 @@ export class OpenFiles<E extends Extension> {
         if (host !== undefined && !isSaved(host.view())) return
         life.close()
         host?.close()
-        this.#files.delete(id)
+        this.#remove(id)
         if (this.#files.size === 0) {
           this.#guard?.close()
           this.#guard = undefined
@@ -261,33 +246,64 @@ export class OpenFiles<E extends Extension> {
   }
 
   openAll(): void {
-    for (const id of this.#office.view().tabs)
-      if (this.file(id).view().state !== 'open') void this.#open(id, this.file(id))
+    for (const id of this.#office.view().tabs) if (this.file(id).view().state !== 'open') this.#open(id, this.file(id))
   }
-  async #open(id: string, file: Store<FileState<E>>): Promise<void> {
-    const attempt = {},
-      current = (): boolean =>
-        this.#attempts.get(file) === attempt && this.#files.get(id) === file && file.view().state !== 'open'
+  #remove(id: string): void {
+    const file = this.#files.get(id)
+    if (file !== undefined) this.#stopOpening(file)
+    this.#files.delete(id)
+  }
+  #stopOpening(file: Store<FileState<E>>): void {
+    const attempt = this.#attempts.get(file)
+    this.#attempts.delete(file)
+    attempt?.stop()
+  }
+  #open(id: string, file: Store<FileState<E>>): void {
     if (this.#attempts.has(file)) return
+    const attempt = new OneAtATime(),
+      current = (): boolean => this.#attempts.get(file) === attempt && this.#files.get(id) === file
     this.#attempts.set(file, attempt)
-    try {
-      const me = await this.#workspace.session.who()
-      if (me === undefined || !current()) return
+    attempt.start(
+      settled(this.#reach(id, file, current)).pipe(
+        Effect.catchTag('Failure', (failure) =>
+          Effect.sync(() => {
+            if (current()) file.put({ state: 'failed', failure })
+          }),
+        ),
+        Effect.ensuring(
+          Effect.sync(() => {
+            if (this.#attempts.get(file) === attempt) this.#attempts.delete(file)
+          }),
+        ),
+      ),
+    )
+  }
+  #reach(id: string, file: Store<FileState<E>>, current: () => boolean): Work {
+    return Effect.gen({ self: this }, function* () {
+      const me = yield* this.#workspace.session.who
+      if (me === undefined) return
       this.#activity.openedBy(me)
       const guess = this.#kinds.find((kind) => kind === this.#workspace.library.entry(id)?.kind)
       if (guess !== undefined) this.prepare(guess)
-      const [about, snapshot] = await Promise.all([
-        this.#workspace.calls.act('fetch', { id, what: 'outline', limit: 1 }),
-        this.#workspace.wire.snapshot(id),
-      ])
+      const [about, snapshot] = yield* Effect.all(
+        [this.#workspace.calls.act('fetch', { id, what: 'outline', limit: 1 }), this.#workspace.wire.snapshot(id)],
+        { concurrency: 'unbounded' },
+      )
       const kind = this.#kinds.find((k) => k === about.type)
-      const load = kind === undefined ? undefined : this.#openers[kind]
-      if (kind === undefined || load === undefined)
-        throw new Failure('unsupported', 'This version of the page cannot show this kind of file. Reload the page')
-      this.#workspace.library.learn({ id, kind, title: about.title ?? snapshot.title })
-      const [open, serverDoes] = await Promise.all([load(), this.#editsOf(kind, id)])
-      if (!current()) return
-      const recovery = await privateRecovery(
+      if (kind === undefined)
+        return yield* Effect.fail(
+          new Failure({
+            reason: 'unsupported',
+            message: 'This version of the page cannot show this kind of file. Reload the page',
+          }),
+        )
+      const title = about.title ?? snapshot.title
+      this.#workspace.library.learn({ id, kind, title })
+      const opener: Work<OpenerOf<E>> = this.#openers[kind]
+      const [open, serverDoes] = yield* Effect.all([opener, this.#editsOf(kind, id)], {
+        concurrency: 'unbounded',
+      })
+      const recovery = yield* privateRecovery(
         this.#office.settings,
         this.#workspace.pages,
         me,
@@ -296,69 +312,72 @@ export class OpenFiles<E extends Extension> {
         kind,
         snapshot,
       )
-      if (!current()) return
-      const { person } = me,
-        opened = await open({
-          wire: this.#workspace.wire,
-          recovery,
-          serverDoes: kind === 'pdf' ? (serverDoes ?? new Set<string>()) : serverDoes,
-          toReview: this.#workspace.toReview,
-          toApprove: (address, left) => {
-            this.#workspace.follow(outcomeOf(address), () => undefined, left)
-          },
-          id,
-          kind,
-          snapshot: { ...snapshot, title: about.title ?? snapshot.title },
-          me: { id: person.id, name: person.name, colour: person.colour, connection: '' },
-          openFile: this.#office.open,
-          othersChanged: () => {
-            this.#office.mark(id)
-          },
-          kept: this.#workspace.kept.view().get(id) ?? [],
-          mayLess: (words) => {
-            this.#keep(id, words)
-            this.again(id)
-          },
-          onlyReads: () => this.#workspace.session.me?.onlyReads === true,
-          stopped: () => {
-            void this.#workspace.session.look()
-          },
-          endedFor: () => {
-            this.#forget(id)
-          },
-          placed: (place) => {
-            this.#office.placed(id, place)
-          },
-          titled: (title) => {
-            this.#workspace.library.learn({ id, kind, title })
-          },
-        })
-      if (!current()) {
-        opened.host.close()
-        return
-      }
-      file.put({ state: 'open', opened })
-      this.forgetKept(id)
-      this.#toPlace(id, opened)
-    } catch (error) {
-      report(error, (failure) => {
-        if (current()) file.put({ state: 'failed', failure: failureFrom(failure) })
-      })
-    } finally {
-      if (this.#attempts.get(file) === attempt) this.#attempts.delete(file)
-    }
-  }
-  #editsOf(kind: FileKind | E, id: string): Promise<ReadonlySet<string> | undefined> {
-    const known =
-      this.#serverDoes.get(kind) ??
-      this.#workspace.wire.edits(id).catch((error: unknown) =>
-        report(error, () => {
-          this.#serverDoes.delete(kind)
-          return undefined
+      const parts = this.#partsFor(id, kind, me, { ...snapshot, title }, recovery, serverDoes)
+      yield* Effect.uninterruptible(
+        Effect.map(open(parts), (opened) => {
+          if (!current()) {
+            opened.host.close()
+            return
+          }
+          file.put({ state: 'open', opened })
+          this.forgetKept(id)
+          this.#toPlace(id, opened)
         }),
       )
+    })
+  }
+  #partsFor(
+    id: string,
+    kind: FileKind | E,
+    { person }: Me,
+    snapshot: Snapshot,
+    recovery: Recovery | undefined,
+    serverDoes: ReadonlySet<string> | undefined,
+  ): OpenParts<E> {
+    return {
+      wire: this.#workspace.wire,
+      recovery,
+      serverDoes: kind === 'pdf' ? (serverDoes ?? new Set<string>()) : serverDoes,
+      toReview: this.#workspace.toReview,
+      toApprove: (address, left) => {
+        this.#workspace.follow(outcomeOf(address), () => undefined, left)
+      },
+      id,
+      kind,
+      snapshot,
+      me: { id: person.id, name: person.name, colour: person.colour, connection: '' },
+      openFile: this.#office.open,
+      othersChanged: () => {
+        this.#office.mark(id)
+      },
+      kept: this.#workspace.kept.view().get(id) ?? [],
+      mayLess: (words) => {
+        this.#keep(id, words)
+        this.again(id)
+      },
+      onlyReads: () => this.#workspace.session.me?.onlyReads === true,
+      stopped: () => {
+        begin(this.#workspace.session.look)
+      },
+      endedFor: () => {
+        this.#forget(id)
+      },
+      placed: (place) => {
+        this.#office.placed(id, place)
+      },
+      titled: (title) => {
+        this.#workspace.library.learn({ id, kind, title })
+      },
+    }
+  }
+  #editsOf(kind: FileKind | E, id: string): Effect.Effect<ReadonlySet<string> | undefined> {
+    const forget = Effect.sync(() => {
+      this.#serverDoes.delete(kind)
+    })
+    const known =
+      this.#serverDoes.get(kind) ?? onceUntilItFails(Effect.tapError(this.#workspace.wire.edits(id), () => forget))
     this.#serverDoes.set(kind, known)
-    return known
+    return Effect.catchTag(known, 'Failure', () => Effect.undefined)
   }
   #toPlace(id: string, opened: Opened<E>): void {
     const place = this.#office.takePlace(id)

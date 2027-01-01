@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { bookmarkedPdf } from './bookmarked-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
@@ -16,7 +16,7 @@ const expected = [
   ['Margin', 1, 2, '4 0 R'],
   ['Sales', 0, 2, '4 0 R'],
 ]
-const bookmark = z.object({ bookmark: z.object({ title: z.string(), depth: z.number() }) })
+const bookmark = Schema.Struct({ bookmark: Schema.Struct({ title: Schema.String, depth: Schema.Finite }) })
 const set = { edit: 'setBookmarks', revision: 0, entries }
 function compare() {
   return pdfEdits(bookmarkedPdf(), async ({ id, viewer, editor, peer, outsider, next, record, restart, download }) => {
@@ -39,7 +39,7 @@ function compare() {
     const before = await read(editor)
     const tree = (reply: typeof before) =>
       reply.objects?.map(({ id: ref, pdf }) => {
-        const { title, depth } = bookmark.parse(pdf).bookmark
+        const { title, depth } = Schema.decodeUnknownSync(bookmark)(pdf).bookmark
         return [title, depth, pdf?.page, ref]
       })
     const based = (reply: typeof before) => ({
@@ -77,7 +77,7 @@ function compare() {
     record(
       'remaining entries',
       expected.slice(1),
-      tree(good(await viewer.act('fetch', { ...request, after: z.string().parse(page.next) }))),
+      tree(good(await viewer.act('fetch', { ...request, after: Schema.decodeUnknownSync(Schema.String)(page.next) }))),
     )
     denied(
       'conflicting outline',

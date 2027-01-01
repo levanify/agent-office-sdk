@@ -1,7 +1,8 @@
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 import { openFiles, type Files } from './changed-in-office.ts'
 import {
   look,
@@ -17,7 +18,7 @@ import { agentOf, joins, type Caller } from './test-office.ts'
 import { Typist } from './typist.ts'
 
 const types = { spreadsheet: sheet, deck, document: doc } as const
-const Example = z.looseObject({ edit: z.string() })
+const Example = giving({ edit: Schema.String })
 type Refused = Extract<Answer, { readonly is: 'refused' }>
 const isNamed = (message: string, who: 'mia' | 'ola'): boolean =>
   message.startsWith('It is called') ||
@@ -217,13 +218,14 @@ export async function withWrongInput({ boss, mia, ola }: People, every: EveryEdi
     for (const [field, bad] of spoiled(edit, right.input)) {
       const reply = await every.ask(who, id, basis, bad),
         example = reply.is === 'refused' ? /The right form is like (\{.*\})$/s.exec(reply.message)?.[1] : undefined,
-        { edit: named, ...said } = example === undefined ? { edit: 'no example' } : Example.parse(JSON.parse(example))
+        { edit: named, ...said } =
+          example === undefined ? { edit: 'no example' } : Schema.decodeUnknownSync(Example)(JSON.parse(example))
       if (
         reply.is === 'done' ||
         reply.why !== 'invalid' ||
         !reply.message.includes(field) ||
         named !== edit.edit ||
-        !right.input.safeParse(said).success
+        Result.isFailure(readAs(right.input, said))
       )
         wrong.push(`${edit.edit}, ${field} in ${JSON.stringify(bad).slice(0, 200)}: ${reply.says}`)
     }

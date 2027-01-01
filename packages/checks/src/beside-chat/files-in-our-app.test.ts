@@ -2,16 +2,13 @@ import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { agentOf, whomOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
+import { asks, filing } from './files-to-try.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const pageOf = (n: number): string => `${n + 3} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >> endobj\n`
-const filing = (pages: number): Uint8Array =>
-  new TextEncoder().encode(
-    `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [${Array.from({ length: pages }, (_, n) => `${n + 3} 0 R`).join(' ')}] /Count ${pages} >> endobj\n${Array.from({ length: pages }, (_, n) => pageOf(n)).join('')}trailer << /Root 1 0 R >>\n%%EOF`,
-  )
 describe('working in a file in our own app', () => {
   let site: Site, acme: Company, boss: Caller, ben: Caller
   const model = async (title: string, who = boss): Promise<string> => {
@@ -37,8 +34,6 @@ describe('working in a file in our own app', () => {
       .waitFor()
     return made
   }
-  const asks = (page: Page, title: string | RegExp) =>
-    page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: title }) })
   let offset = 0
   beforeEach(() => {
     const minute = 60_000
@@ -252,7 +247,9 @@ describe('working in a file in our own app', () => {
     ])
     const preview = await mcp.do('fetch', ask)
     expect(preview).toMatchObject({ objects: [{ kind: 'duplicate', place: 'Sheet1!6:6', text: 'Sheet1!5:5' }] })
-    const result = z.object({ objects: z.array(z.object({ id: z.string().min(1) })) }).parse(preview)
+    const result = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Array(Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) })) }),
+    )(preview)
     expect(await http.do('fetch', ask)).toMatchObject(result)
     const { page, context } = await opens(boss, id)
     try {
@@ -357,7 +354,7 @@ describe('working in a file in our own app', () => {
         listIn(
           await http.do('fetch', { id, what: 'outline' }),
           'outline',
-          z.object({ title: z.string(), place: z.string() }),
+          Schema.Struct({ title: Schema.String, place: Schema.String }),
         )
           .filter((o) => o.title.startsWith('Drawing'))
           .map((o) => o.title)
@@ -399,7 +396,7 @@ describe('working in a file in our own app', () => {
         listIn(
           await http.do('fetch', { id, what: 'outline' }),
           'outline',
-          z.object({ title: z.string(), place: z.string() }),
+          Schema.Struct({ title: Schema.String, place: Schema.String }),
         )
           .filter((o) => o.title.includes('Picture'))
           .map((o) => o.place)
@@ -484,7 +481,7 @@ describe('working in a file in our own app', () => {
     const items = listIn(
       await boss.do('fetch', { id, what: 'draft', draft }),
       'clashes',
-      z.object({ item: z.string() }),
+      Schema.Struct({ item: Schema.String }),
     )
     for (const { item } of items)
       await agent.do('decide', { id: draft, decisions: [{ item, choice: 'draft', why: 'It matches the contract' }] })
@@ -558,7 +555,9 @@ describe('working in a file in our own app', () => {
         return
       }
       const answer = await route.fetch(),
-        known = z.looseObject({ edits: z.array(z.looseObject({ name: z.string() })) }).parse(await answer.json())
+        known = Schema.decodeUnknownSync(giving({ edits: Schema.Array(giving({ name: Schema.String })) }))(
+          await answer.json(),
+        )
       await route.fulfill({
         response: answer,
         json: { ...known, edits: known.edits.filter(({ name }) => name !== 'addComment') },

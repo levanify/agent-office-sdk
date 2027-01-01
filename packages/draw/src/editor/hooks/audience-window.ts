@@ -2,6 +2,7 @@ import { slideTransition } from './slide-transition.ts'
 import type { AudienceMark } from '@office/core'
 import { audienceInk, type Overlay } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
+import { asked, beginWith } from './page-runner.ts'
 import { nothingHasKeys } from './text-field.ts'
 
 export interface Audience {
@@ -59,7 +60,12 @@ export function audienceWindow(
   life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
   life.listen<HTMLElementEventMap, 'click'>(body, 'click', () => {
     if (ink.active()) return
-    if (page.fullscreenElement === null) body.requestFullscreen().catch(report)
+    if (page.fullscreenElement === null)
+      beginWith(
+        asked(() => body.requestFullscreen()),
+        () => undefined,
+        report,
+      )
     else key('ArrowRight')
   })
   life.until(() => {

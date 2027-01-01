@@ -1,24 +1,25 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { takesInWords } from './takes-in-words.ts'
 
 it('T20 keeps compact names scoped to types and preserves bounds, quoted values and descriptions [cap:ROUTE-FETCH]', () => {
-  const fields = z.strictObject({
-    T: z.string(),
-    N: z.number(),
-    I: z.int().min(3).max(37),
-    B: z.boolean(),
-    literal: z.enum(['T', 'N', 'text', 'number']),
-    items: z.array(z.string().describe('N and T are literal field names')),
+  const fields = taking({
+    T: Schema.String,
+    N: Schema.Finite,
+    I: Schema.Int.check(Schema.isGreaterThanOrEqualTo(3), Schema.isLessThanOrEqualTo(37)),
+    B: Schema.Boolean,
+    literal: Schema.Literals(['T', 'N', 'text', 'number']),
+    items: Schema.Array(Schema.String.annotate({ description: 'N and T are literal field names' })),
   })
   const list = Array.from({ length: 48 }, (_, i) => ({
     name: 'entry' + i,
-    takes: z.strictObject({
-      ['point' + i]: fields.shape.N,
-      ['flag' + i]: fields.shape.B,
-      ['index' + i]: fields.shape.I,
-      ['label' + i]: fields.shape.T,
-      ...fields.shape,
+    takes: taking({
+      ['point' + i]: fields.fields.N,
+      ['flag' + i]: fields.fields.B,
+      ['index' + i]: fields.fields.I,
+      ['label' + i]: fields.fields.T,
+      ...fields.fields,
     }),
   }))
   const reply = takesInWords(list)

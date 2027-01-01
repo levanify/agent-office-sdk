@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import { isRefusal, type Refusal } from '@office/core'
+import { isRefusal } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { readWorkbook } from '@office/sheet'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { send } from './sheets-to-try.ts'
 import { overHttp } from '../server/over-http.ts'
 import { askMcp, overMcp } from '../server/over-mcp.ts'
 import {
@@ -25,7 +26,7 @@ import {
 } from '../server/test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-  Any = z.record(z.string(), z.unknown())
+  Any = Schema.Record(Schema.String, Schema.Unknown)
 describe('a spreadsheet on the real server', () => {
   let place: Place, office: Office, acme: Company, origin: string
   beforeAll(async () => {
@@ -66,23 +67,6 @@ describe('a spreadsheet on the real server', () => {
     expect(answer.status).toBe(200)
     return new Uint8Array(await answer.arrayBuffer())
   }
-  const send = (
-    who: Caller,
-    id: string,
-    look: Reply,
-    edits: readonly object[],
-    base = numberIn(look),
-  ): Promise<Reply | Refusal> =>
-    who.send('edit', {
-      id,
-      changeId: who.changeId(),
-      request: idIn(look, 'request'),
-      seen: [idIn(look, 'seen')],
-      reliedOn: [idIn(look, 'seen')],
-      baseRevision: base,
-      edits,
-    })
-
   it('U01 exposes file capabilities alongside edit schemas to a read-only agent', async () => {
     const id = await budget(acme.boss, 'Discover'),
       agent = await agentOf(acme.boss, true)
@@ -143,7 +127,7 @@ describe('a spreadsheet on the real server', () => {
       expect(denied.json).toMatchObject({ error: { code: -32602, message: saying('There is no tool called edit') } })
       const made = good(await who.send('edit', input))
       expect(good(await other.send('edit', input))['change']).toBe(idIn(made, 'change'))
-      const total = async () => listIn(await other.read(id, { place: 'Sheet1!I5' }), 'cells', z.array(Any))[0]?.[0]
+      const total = async () => listIn(await other.read(id, { place: 'Sheet1!I5' }), 'cells', Schema.Array(Any))[0]?.[0]
       expect(await total()).toMatchObject({ value: 41 })
       expect(await other.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!I5', values: [[0]] }])).toMatchObject({
         refused: 'pivot',
@@ -169,7 +153,7 @@ describe('a spreadsheet on the real server', () => {
       await who.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[45292], [45383], [45412]] }])
       await other.edit(id, [{ ...edits[0], edit: 'setPivot', columnDates: 'quarter', rowOrder: 'largest' }])
       expect(await stateOf(who)).toContain('columns by quarter · largest first')
-      const header = listIn(await who.read(id, { place: 'Sheet1!G2:H2' }), 'cells', z.array(Any))[0]
+      const header = listIn(await who.read(id, { place: 'Sheet1!G2:H2' }), 'cells', Schema.Array(Any))[0]
       expect(header?.map((cell) => cell['value'])).toEqual(['2024 Q1', '2024 Q2'])
       expect(await total()).toMatchObject({ value: 41 })
       const change = {
@@ -181,7 +165,7 @@ describe('a spreadsheet on the real server', () => {
       const analysis = await who.edit(id, [change])
       expect(await stateOf(other)).toContain('shareOfRow · Quarter 2024-01-01 to 2024-04-01')
       expect(await total()).toMatchObject({ state: 'empty' })
-      expect(listIn(await who.read(id, { place: 'Sheet1!I4' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({
+      expect(listIn(await who.read(id, { place: 'Sheet1!I4' }), 'cells', Schema.Array(Any))[0]?.[0]).toMatchObject({
         value: 1,
       })
       await other.do('undo', { of: [idIn(analysis, 'change')] })
@@ -189,7 +173,7 @@ describe('a spreadsheet on the real server', () => {
       await other.edit(id, [
         { ...change, dateWindow: null, showAs: 'runningTotal', filter: { field: 'Region', members: ['East'] } },
       ])
-      expect(listIn(await who.read(id, { place: 'Sheet1!H3' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({
+      expect(listIn(await who.read(id, { place: 'Sheet1!H3' }), 'cells', Schema.Array(Any))[0]?.[0]).toMatchObject({
         value: 21,
       })
       expect(await stateOf(who)).toContain('Region in ["East"]')
@@ -202,7 +186,7 @@ describe('a spreadsheet on the real server', () => {
         columnDates: 'quarter',
       }
       await who.edit(id, [linked])
-      const count = async (place: string) => listIn(await other.read(id, { place }), 'cells', z.array(Any))[0]?.[0]
+      const count = async (place: string) => listIn(await other.read(id, { place }), 'cells', Schema.Array(Any))[0]?.[0]
       expect(await count('Sheet1!N4')).toMatchObject({ value: 2 })
       const cleared = await other.edit(id, [{ edit: 'setPivot', at: 'Sheet1!F1', filter: null }])
       expect(await count('Sheet1!N5')).toMatchObject({ value: 3 })
@@ -258,7 +242,7 @@ describe('a spreadsheet on the real server', () => {
     const formula = '=EXPAND(CHOOSEROWS(CHOOSECOLS(A1:B3,-1,1),-1,1),3,2,0)'
     await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!D1', values: [[formula]] }])
     const read = async (caller: Caller) =>
-      listIn(await caller.read(id, { place: 'Sheet1!D1:E3' }), 'cells', z.array(Any)).map((line) =>
+      listIn(await caller.read(id, { place: 'Sheet1!D1:E3' }), 'cells', Schema.Array(Any)).map((line) =>
         line.map((cell) => cell['value']),
       )
     expect(await read(http)).toEqual([
@@ -296,7 +280,7 @@ describe('a spreadsheet on the real server', () => {
       },
     ])
     const values = async (who: Caller) =>
-      listIn(await who.read(id, { place: 'Sheet1!C1:F3' }), 'cells', z.array(Any)).map((line) =>
+      listIn(await who.read(id, { place: 'Sheet1!C1:F3' }), 'cells', Schema.Array(Any)).map((line) =>
         line.map((c) => c['value'] ?? c['error'] ?? null),
       )
     expect((await values(http))[0]?.[0]).toBe('#SPILL!')
@@ -352,7 +336,7 @@ describe('a spreadsheet on the real server', () => {
       fixed,
     ])
     const read = async (caller: Caller) =>
-      listIn(await caller.read(id, { place: fixed.range }), 'cells', z.array(Any))
+      listIn(await caller.read(id, { place: fixed.range }), 'cells', Schema.Array(Any))
         .flat()
         .map((c) => c['value'])
     expect(await read(mcp)).toEqual([2, 4, 6, 8])
@@ -387,7 +371,7 @@ describe('a spreadsheet on the real server', () => {
     const seed = { edit: 'setCalculation', seed: 19 }
     await http.edit(id, [seed, { edit: 'setCells', at: 'Sheet1!A1', values: [['=RANDARRAY(2,3)']] }])
     const read = async (caller: Caller) =>
-      listIn(await caller.read(id, { place: 'Sheet1!A1:C2' }), 'cells', z.array(Any))
+      listIn(await caller.read(id, { place: 'Sheet1!A1:C2' }), 'cells', Schema.Array(Any))
         .flat()
         .map((c) => c['value'])
     const before = await read(mcp)
@@ -415,7 +399,9 @@ describe('a spreadsheet on the real server', () => {
       tries: 80,
     }
     const values = async (caller: Caller) =>
-      listIn(await caller.read(id, { place: 'Sheet1!A1:B1' }), 'cells', z.array(Any))[0]?.map((cell) => cell['value'])
+      listIn(await caller.read(id, { place: 'Sheet1!A1:B1' }), 'cells', Schema.Array(Any))[0]?.map(
+        (cell) => cell['value'],
+      )
     const solved = []
     for (const [send, read] of [
       [http, mcp],
@@ -444,7 +430,7 @@ describe('a spreadsheet on the real server', () => {
     const outline = listIn(await mcp.read(id, { what: 'outline' }), 'outline', Any)
     expect(outline.map((item) => item['title'])).toContain('Scenario · Base · changed · saved 10 · now 20')
     const total = async () =>
-      listIn(await http.read(id, { place: 'Sheet1!C1' }), 'cells', z.array(Any))[0]?.[0]?.['value']
+      listIn(await http.read(id, { place: 'Sheet1!C1' }), 'cells', Schema.Array(Any))[0]?.[0]?.['value']
     const restore = { ...target, action: 'restore' }
     const viewer = await agentOf(acme.boss, true)
     expect(await overHttp(viewer, origin).caller.tryEdit(id, [restore])).toMatchObject({ refused: 'not_allowed' })
@@ -460,7 +446,7 @@ describe('a spreadsheet on the real server', () => {
     const id = await budget(acme.boss, 'Budget'),
       read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
     expect(read['range']).toBe('Sheet1!A1:B4')
-    expect(listIn(read, 'cells', z.array(Any)).map((row) => row[1])).toEqual([
+    expect(listIn(read, 'cells', Schema.Array(Any)).map((row) => row[1])).toEqual([
       { state: 'typed', value: 'FY26' },
       { state: 'typed', value: 100 },
       { state: 'typed', value: 250 },
@@ -495,7 +481,9 @@ describe('a spreadsheet on the real server', () => {
       refused: 'changed_since',
     })
     expect(
-      listIn(await ben.read(id, { place: 'Sheet1!B2:B5' }), 'cells', z.array(Any)).map(([cell]) => cell?.['value']),
+      listIn(await ben.read(id, { place: 'Sheet1!B2:B5' }), 'cells', Schema.Array(Any)).map(
+        ([cell]) => cell?.['value'],
+      ),
     ).toEqual([10, 101, 300, 401])
   })
   it('E08 undoes a change and leaves what others did after it', async () => {
@@ -512,13 +500,15 @@ describe('a spreadsheet on the real server', () => {
       }),
     ).toMatchObject({ status: 'done' })
     expect(
-      listIn(await acme.boss.read(id, { place: 'Sheet1!A2:D4' }), 'cells', z.array(Any)).map(
+      listIn(await acme.boss.read(id, { place: 'Sheet1!A2:D4' }), 'cells', Schema.Array(Any)).map(
         (row) => row[1]?.['value'],
       ),
     ).toEqual([100, 250, 350])
-    expect(listIn(await acme.boss.read(id, { place: 'Sheet1!E21' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({
-      value: 'kept',
-    })
+    expect(listIn(await acme.boss.read(id, { place: 'Sheet1!E21' }), 'cells', Schema.Array(Any))[0]?.[0]).toMatchObject(
+      {
+        value: 'kept',
+      },
+    )
   })
   it('T14 downloads an Excel file that holds the edits, and reads the same file back from an upload', async () => {
     const id = await budget(acme.boss, 'Out and in'),
@@ -540,7 +530,7 @@ describe('a spreadsheet on the real server', () => {
         in: acme.shared,
       }),
     )
-    expect(listIn(await acme.boss.read(again, { place: 'Sheet1!B4' }), 'cells', z.array(Any))).toEqual([
+    expect(listIn(await acme.boss.read(again, { place: 'Sheet1!B4' }), 'cells', Schema.Array(Any))).toEqual([
       [{ state: 'calculated', value: 350, formula: '=SUM(B2:B3)' }],
     ])
   })
@@ -580,7 +570,7 @@ describe('a spreadsheet on the real server', () => {
       to = await budget(acme.boss, 'Report'),
       look = await acme.boss.read(to)
     good(await send(acme.boss, to, look, [{ edit: 'linkTo', at: 'Sheet1!D2', artifact: source, address: 'Sheet1!B4' }]))
-    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))).toEqual([
+    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', Schema.Array(Any))).toEqual([
       [expect.objectContaining({ state: 'typed', value: 350 })],
     ])
     await acme.boss.edit(source, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['APAC', 50]] }])
@@ -599,7 +589,7 @@ describe('a spreadsheet on the real server', () => {
       },
     ])
     await acme.boss.edit(to, [{ edit: 'updateLinks', links: ['Sheet1!D2'] }])
-    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({
+    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', Schema.Array(Any))[0]?.[0]).toMatchObject({
       value: 400,
     })
     expect(await trace()).toEqual(holding({ id: source, state: 'current', from: saying('Sheet1!B5') }))

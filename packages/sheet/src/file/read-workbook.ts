@@ -1,3 +1,5 @@
+import { type Result } from 'effect'
+import { ownData } from '@office/core'
 import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
@@ -7,11 +9,13 @@ import {
   attribute,
   child,
   childrenOf,
-  NotAnOfficeFile,
+  notOffice,
   OfficePackage,
+  reading,
   readXml,
   relationsPath,
   withoutChoices,
+  type Damage,
   type Element,
 } from '@office/ooxml'
 import { holdsCells } from '../model/holds-cells.ts'
@@ -54,6 +58,8 @@ import { hasMacros, isSigned, unknownInFile, unknownInSheet } from './unknown-pa
 import { vendorNote } from './vendor-note.ts'
 import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
+const readOutsideBook = ownData(OutsideBook)
+const readSheetParts = ownData(SheetParts)
 
 export const originalFile = 'original.xlsx'
 export interface Opened {
@@ -73,10 +79,13 @@ export interface ReadOptions {
   readonly known?: WorkbookReader
 }
 
-export function readWorkbook(
-  bytes: Uint8Array,
-  options: ReadOptions,
-): { readonly book: Workbook; readonly notes: readonly string[] } {
+export interface OpenedWorkbook {
+  readonly book: Workbook
+  readonly notes: readonly string[]
+}
+export const workbookFrom = (bytes: Uint8Array, options: ReadOptions): Result.Result<OpenedWorkbook, Damage> =>
+  reading(() => readWorkbook(bytes, options))
+export function readWorkbook(bytes: Uint8Array, options: ReadOptions): OpenedWorkbook {
   const opened = readPackage(OfficePackage.open(bytes), options, bytes)
   const start = restoredPivots(opened.book, opened.start, opened.file, treesNamed(opened.workbook, 'pivotCaches')[0])
   const book = start === opened.start ? opened.book : new Workbook(start),
@@ -126,7 +135,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   const places = file.parts.relations(file.workbook),
     entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'),
     used = new Set<string>()
-  if (entries.length === 0) throw new NotAnOfficeFile('This workbook has no sheets that we can read')
+  if (entries.length === 0) notOffice('This workbook has no sheets that we can read')
   const sheets = entries.map((e, i) => {
     const part = places.find((r) => r.id === attribute(e, 'r:id')),
       state = attribute(e, 'state'),
@@ -134,7 +143,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       id = used.has(own) || !/^w_\d+$/.test(own) ? `w_x${i}` : own
     used.add(id)
     const sheet = new Sheet(
-      SheetId.parse(id),
+      SheetId.make(id),
       attribute(e, 'name') ?? `Sheet${i + 1}`,
       emptyParts(),
       undefined,
@@ -183,7 +192,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     const text = sheet.part === undefined ? undefined : file.text(sheet.part)
     if (sheet.part === undefined && named.get(sheet.id) === '') continue
     if (sheet.part === undefined || text === undefined)
-      throw new NotAnOfficeFile(
+      notOffice(
         'The cells of a sheet are missing from this file. Open it in Excel, let Excel repair it, and save it again',
       )
     const sliced = slicesOf(text)
@@ -262,7 +271,7 @@ function readParts(
   const notes = noted === undefined ? undefined : file.tree(noted),
     said = threads === undefined ? undefined : file.tree(threads),
     drawn = drawing === undefined ? undefined : file.text(drawing)
-  const parts = SheetParts.parse({
+  const parts = readSheetParts({
     ...(sliced.open.includes('<chartsheet') ? { chartTab: true } : {}),
     ...readScenarios(source),
     merges: readMerges(source),
@@ -318,7 +327,7 @@ function outsideBook(file: OpenedFile, part: string | undefined, number: number)
       : file.parts.relations(part).find((r) => r.external && relationKind(r).startsWith('externalLink'))
   const path = from === undefined ? '' : decoded(from.target),
     name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
-  return OutsideBook.parse({ number, name, ...given('part', part) })
+  return readOutsideBook({ number, name, ...given('part', part) })
 }
 const decoded = (text: string): string =>
   /%(?![0-9A-Fa-f]{2})/.test(text)

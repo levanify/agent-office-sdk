@@ -1,7 +1,7 @@
-import { isRefusal, type Refusal, type Role } from '@office/core'
+import { taking, isRefusal, type Refusal, type Role } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { documents, openSnapshot, read } from '../public.ts'
 
 const host = { context: shelfContext }
@@ -9,13 +9,13 @@ function done<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw new Error(result.message)
   return result
 }
-const Suggestion = z.strictObject({
-  language: z.enum(['en-US', 'en-GB']),
-  kind: z.enum(['spelling', 'repetition', 'regional']),
-  original: z.string(),
-  replacement: z.string(),
-  from: z.number(),
-  to: z.number(),
+const Suggestion = taking({
+  language: Schema.Literals(['en-US', 'en-GB']),
+  kind: Schema.Literals(['spelling', 'repetition', 'regional']),
+  original: Schema.String,
+  replacement: Schema.String,
+  from: Schema.Finite,
+  to: Schema.Finite,
 })
 function letter() {
   const file = documents.create('Letter', host)
@@ -43,7 +43,11 @@ const ask = (file: Letter, place: string, role: Role = 'editor', limit = 10, aft
 function fixes(file: Letter, place: string) {
   const answer = ask(file, place)
   if (isRefusal(answer)) return []
-  return (answer.objects ?? []).map(({ id, place, text }) => ({ id, place, ...Suggestion.parse(JSON.parse(text)) }))
+  return (answer.objects ?? []).map(({ id, place, text }) => ({
+    id,
+    place,
+    ...Schema.decodeUnknownSync(Suggestion)(JSON.parse(text)),
+  }))
 }
 
 it('W01 suggests spelling, repetition and regional corrections with an address that setText accepts [cap:DO-08]', () => {

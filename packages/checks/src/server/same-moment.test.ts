@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { joinedTypes, type Office, type Reply } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { fontFolder } from '../access/office-with-real-files.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import {
@@ -19,7 +19,7 @@ import {
   type Place,
 } from './test-office.ts'
 
-const Entry = z.object({ text: z.string() })
+const Entry = Schema.Struct({ text: Schema.String })
 const slide = (title: string, where = 'end') => ({ edit: 'addSlide', layout: 'Title Only', where, title })
 describe('an agent and a colleague who save in the same moment, on two servers', () => {
   let place: Place, one: Office, two: Office, acme: Company, mia: Caller, agent: Caller, other: Caller

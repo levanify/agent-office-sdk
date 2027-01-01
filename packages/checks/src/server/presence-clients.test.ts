@@ -1,6 +1,6 @@
-import { actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
+import { readAs, actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -98,16 +98,18 @@ it('E01 T12 publishes the same session commands to writing clients and keeps req
     const { origin, mia } = files
     const listed = async (reads: boolean) => {
       const who = await agentOf(mia, reads)
-      const listing = z.object({
-        result: z.object({ tools: z.array(z.object({ name: z.string(), inputSchema: z.unknown() })) }),
+      const listing = Schema.Struct({
+        result: Schema.Struct({
+          tools: Schema.Array(Schema.Struct({ name: Schema.String, inputSchema: Schema.Unknown })),
+        }),
       })
-      return listing
-        .parse((await askMcp(origin, who.key, 'tools/list')).json)
-        .result.tools.find((t) => t.name === 'session')
+      return Schema.decodeUnknownSync(listing)((await askMcp(origin, who.key, 'tools/list')).json).result.tools.find(
+        (t) => t.name === 'session',
+      )
     }
-    const published = z
-      .object({ actions: z.object({ session: z.object({ input: z.unknown() }) }) })
-      .parse((await new Browser(origin).get('/v1/description')).json)
+    const published = Schema.decodeUnknownSync(
+      Schema.Struct({ actions: Schema.Struct({ session: Schema.Struct({ input: Schema.Unknown }) }) }),
+    )((await new Browser(origin).get('/v1/description')).json)
     const schema = published.actions.session.input
     expect((await listed(false))?.inputSchema).toEqual(asListed(schema))
     for (const action of ['join', 'select', 'observe', 'leave', 'inspect', 'report', 'start', 'close', 'send'])
@@ -119,7 +121,7 @@ it('E01 T12 publishes the same session commands to writing clients and keeps req
     expect(people).toEqual([])
     expect([selection, revision]).toEqual(['Sheet1!A1', 1])
     const screen = { slide: 'Slide 1', black: false }
-    const valid = (fields: object) => actions.session.reply.safeParse({ ...reply, ...fields }).success
+    const valid = (fields: object) => Result.isSuccess(readAs(actions.session.reply, { ...reply, ...fields }))
     for (const status of ['active', 'closed', 'rejected']) {
       expect(valid({ status })).toBe(false)
       expect(valid({ status, screen })).toBe(true)

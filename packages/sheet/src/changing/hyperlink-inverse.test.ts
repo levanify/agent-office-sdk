@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { atNine, calculated, contextOf, done, openSheet } from './on-the-rich-workbook.ts'
@@ -17,7 +18,10 @@ it('S18 keeps link appearance authority internal and preserves ordinary saved in
   )
   const reopened = openSheet(file.save())
   const before = reopened.save()
-  const legacy = change.undo.map((item) => ({ ...item, recorded: { steps: Steps.parse(item.recorded).steps } }))
+  const legacy = change.undo.map((item) => ({
+    ...item,
+    recorded: { steps: Schema.decodeUnknownSync(Steps)(item.recorded).steps },
+  }))
   expect(reopened.accept(change.undo, atNine)).toMatchObject({ refusal: { refused: 'invalid' } })
   expect(reopened.accept(legacy, atNine, {}, 'undo')).toMatchObject({ refusal: { refused: 'not_allowed' } })
   expect(reopened.save()).toEqual(before)

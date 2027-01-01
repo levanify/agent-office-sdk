@@ -18,8 +18,8 @@ import { imageRotation } from '../edits/images/image-rotation.ts'
 import { setBookmarks } from '../edits/collaboration/set-bookmarks.ts'
 import { setLinkTarget } from '../edits/collaboration/set-link-target.ts'
 import { pdfBatch } from './navigation-batch.ts'
-import type { z } from 'zod'
-import { ChangeId, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
+import { Result } from 'effect'
+import { readAs, ChangeId, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
 import {
   PageBoxes,
   DeletePages,
@@ -37,7 +37,7 @@ import type { Edition, PdfDraft } from './pdf-draft.ts'
 import { HistoryStep, type PdfChange } from '../model/history.ts'
 
 type Working = FurnitureState & ArrangementState & RotationState & PageState & OutlineState & LinkState
-type Action = z.output<typeof pdfBatch>[number]
+type Action = (typeof pdfBatch.Type)[number]
 function prepare(
   state: Working,
   command: Action,
@@ -158,11 +158,11 @@ export function arrangementDraft(
       movePages: MovePages,
       deletePages: DeletePages,
     }[op]
-    const input = schema.safeParse(request)
-    if (!input.success) return invalid()
-    const { revision: base, ...command } = input.data
-    const parsed = pdfBatch.safeParse([{ edit: op, ...command }])
-    return parsed.success ? stage(base, op, parsed.data) : invalid()
+    const input = readAs(schema, request)
+    if (Result.isFailure(input)) return invalid()
+    const { revision: base, ...command } = input.success
+    const parsed = readAs(pdfBatch, [{ edit: op, ...command }])
+    return Result.isSuccess(parsed) ? stage(base, op, parsed.success) : invalid()
   }
   function stage(base: number, op: string, edits: readonly Action[]) {
     const key = JSON.stringify([op, base, edits])
@@ -184,10 +184,10 @@ export function arrangementDraft(
     if (bytes.length === prior.length && bytes.every((n, i) => prior[i] === n)) return revision
     const next = open(bytes)
     if (isRefusal(next)) return next
-    const id = ChangeId.safeParse('h_' + context.ids.next())
-    if (!id.success) return invalid()
+    const id = readAs(ChangeId, 'h_' + context.ids.next())
+    if (Result.isFailure(id)) return invalid()
     next.advance(revision + 1)
-    added({ summary: Object.freeze({ change: id.data, edit: op }), previous: current, next })
+    added({ summary: Object.freeze({ change: id.success, edit: op }), previous: current, next })
     current = next
     last = key
     return revision + 1
@@ -234,19 +234,19 @@ export function arrangementDraft(
       redo: future.at(-1)?.summary ?? null,
     }),
     historyStep: (request) => {
-      const parsed = HistoryStep.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose undo or redo with a change identity and revision')
-      return travel(parsed.data.direction, parsed.data)
+      const parsed = readAs(HistoryStep, request)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Choose undo or redo with a change identity and revision')
+      return travel(parsed.success.direction, parsed.success)
     },
     undo: () => travel('undo'),
     redo: () => travel('redo'),
     save: () => current.save(),
     editAt: (base, edits) => {
-      const result = pdfBatch.safeParse(edits)
-      if (!result.success || !Number.isSafeInteger(base) || base < 0)
+      const result = readAs(pdfBatch, edits)
+      if (Result.isFailure(result) || !Number.isSafeInteger(base) || base < 0)
         return refuse('invalid', 'Supply one through 1,000 valid PDF edits and a nonnegative revision')
       if (
-        !result.data.some(
+        !result.success.some(
           (item) =>
             'ids' in item ||
             item.edit === 'formField' ||
@@ -258,7 +258,7 @@ export function arrangementDraft(
         )
       )
         return ordinary(() => current.editAt(base, edits))
-      return stage(base, 'batch', result.data)
+      return stage(base, 'batch', result.success)
     },
     get editableTextLimited() {
       return current.editableTextLimited

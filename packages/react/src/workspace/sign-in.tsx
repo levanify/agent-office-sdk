@@ -42,7 +42,7 @@ export function SignIn({ again, why, places }: SignInProps): ReactNode {
               className="ao-item"
               disabled={work.busy}
               onClick={() => {
-                work.run(() => session.workIn(id))
+                work.run(session.workIn(id))
               }}
             >
               {name}

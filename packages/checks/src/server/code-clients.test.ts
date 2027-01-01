@@ -1,6 +1,6 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { readAs, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -8,14 +8,16 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, type Caller } from './test-office.ts'
 
 const source = '{\n\t"rate": 3,  \n\n  "paid": true\n}  '
-const sample = z.object({
-  properties: z.object({
-    source: z.object({ type: z.literal('string') }),
-    language: z.object({ enum: z.array(z.string()) }),
-    theme: z.object({ enum: z.array(z.string()) }),
+const sample = Schema.Struct({
+  properties: Schema.Struct({
+    source: Schema.Struct({ type: Schema.Literal('string') }),
+    language: Schema.Struct({ enum: Schema.Array(Schema.String) }),
+    theme: Schema.Struct({ enum: Schema.Array(Schema.String) }),
   }),
 })
-const schema = z.object({ properties: z.object({ text: z.object({ anyOf: z.array(z.unknown()) }) }) })
+const schema = Schema.Struct({
+  properties: Schema.Struct({ text: Schema.Struct({ anyOf: Schema.Array(Schema.Unknown) }) }),
+})
 
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
@@ -38,8 +40,10 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setText' }))
     const [edit] = info.operations ?? []
-    const choices = schema.parse(edit?.schema).properties.text.anyOf
-    const styles = sample.parse(choices.find((choice) => sample.safeParse(choice).success)).properties
+    const choices = Schema.decodeUnknownSync(schema)(edit?.schema).properties.text.anyOf
+    const styles = Schema.decodeUnknownSync(sample)(
+      choices.find((choice) => Result.isSuccess(readAs(sample, choice))),
+    ).properties
     record(
       'discover source',
       { permission: 'allowed', language: ['plain', 'json'], theme: ['light', 'dark'] },

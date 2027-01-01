@@ -1,6 +1,9 @@
+import { Effect } from 'effect'
 import type { Extension } from './library.ts'
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
+import { promised, type Work } from './page-runner.ts'
+import type { PublishedConnection } from './published-connection.ts'
 import type { OpenStore } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
@@ -41,6 +44,8 @@ const kept = 4,
     cameFrom: { at: 'files' },
   }),
   lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
+const everything = 'everything from this request',
+  notMounted = (): Failure => new Failure({ reason: 'not_ready', message: 'The workspace is not on this page yet' })
 const isSame = (a: Screen, b: Screen): boolean => JSON.stringify(a) === JSON.stringify(b)
 
 export class Office {
@@ -50,9 +55,14 @@ export class Office {
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
   #standard: Connection | undefined
+  #publish: (() => PublishedConnection) | undefined
+  #published: PublishedConnection | undefined
   #extended: Connection<Extension> | undefined
-  get #connection() {
+  get #connected() {
     return this.#standard ?? this.#extended
+  }
+  get #connection() {
+    return this.#connected ?? this.#published
   }
   #joined: (() => void) | undefined
   constructor(settings: OfficeSettings) {
@@ -93,25 +103,28 @@ export class Office {
     })
     this.#connection?.offered(id)
   }
-  static async openSheetInside(office: Office, parent: string, id: string, place: string): Promise<boolean> {
-    const connection = office.#connection
-    if (connection === undefined || parent === id) return false
-    const about = await connection.calls.act('fetch', { id, what: 'outline', limit: 1 })
-    const { screen } = office.view()
-    if (
-      about.type !== 'spreadsheet' ||
-      connection !== office.#connection ||
-      screen.at !== 'file' ||
-      screen.id !== parent
-    )
-      return false
-    office.offer(id, place)
-    connection.arrive(id)
-    return true
+  static openSheetInside(office: Office, parent: string, id: string, place: string): Work<boolean> {
+    const connection = office.#connected
+    if (connection === undefined || parent === id) return Effect.succeed(false)
+    return Effect.map(connection.calls.act('fetch', { id, what: 'outline', limit: 1 }), (about) => {
+      const { screen } = office.view()
+      if (
+        about.type !== 'spreadsheet' ||
+        connection !== office.#connected ||
+        screen.at !== 'file' ||
+        screen.id !== parent
+      )
+        return false
+      office.offer(id, place)
+      connection.arrive(id)
+      return true
+    })
   }
-  readonly takeBack = async (request: string): Promise<TakenBack> => {
-    if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')
-    return this.#connection.takeBack([request], 'everything from this request')
+  readonly takeBack = (request: string): Promise<TakenBack> => {
+    const connection = this.#connected
+    return connection === undefined
+      ? (this.#published?.takeBack([request], everything) ?? promised(Effect.fail(notMounted())))
+      : promised(connection.takeBack([request], everything))
   }
   readonly close = (id: string): void => {
     if (this.#connection === undefined) this.drop(id)
@@ -203,11 +216,26 @@ export class Office {
     return current?.state === 'open' ? { file, place, version: current.opened.host.view().version } : undefined
   }
 
-  readonly join = (make: (office: Office) => Connection): Connection => {
+  readonly join = (make: (office: Office) => PublishedConnection): PublishedConnection => {
     if (this.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
-    this.#standard ??= make(this)
+    this.#published ??= this.#publish === undefined ? make(this) : this.#publish()
     this.#joined?.()
-    return this.#standard
+    return this.#published
+  }
+  static connected(
+    office: Office,
+    make: (office: Office) => Connection,
+    published: (connection: Connection) => PublishedConnection,
+  ): Connection {
+    if (office.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
+    if (office.#standard === undefined) {
+      const standard = make(office)
+      office.#standard = standard
+      office.#publish = () => published(standard)
+      office.#published = undefined
+    }
+    office.#joined?.()
+    return office.#standard
   }
   static withExtensions(office: Office, make: (office: Office) => Connection<Extension>) {
     if (office.#standard !== undefined) throw new Error('Mount separate Office providers for different editors')
@@ -228,4 +256,14 @@ export class Office {
       this.rest()
     }
   }
+}
+export function wantedFile({ settings, view }: Office): string | undefined {
+  const { screen } = view()
+  return settings.signIn !== undefined
+    ? undefined
+    : screen.at === 'file'
+      ? screen.id
+      : screen.at === 'review'
+        ? screen.file
+        : undefined
 }

@@ -1,6 +1,6 @@
 import { actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -42,14 +42,14 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     ])
     const outline = good(await client.act('fetch', { id, what: 'outline' }))
     record('discover private outline', true, outline.notes?.some((note) => note.includes('document.collapse')) ?? false)
-    const headings = z
-      .array(z.object({ id: z.string().optional(), depth: z.number().optional() }))
-      .parse(outline.outline)
+    const headings = Schema.decodeUnknownSync(
+      Schema.Array(Schema.Struct({ id: Schema.optional(Schema.String), depth: Schema.optional(Schema.Finite) })),
+    )(outline.outline)
       .filter((h) => h.depth !== undefined)
       .map((h) => h.id)
-    const [parent, north, details, right, south] = z
-      .tuple([z.string(), z.string(), z.string(), z.string(), z.string()])
-      .parse(headings)
+    const [parent, north, details, right, south] = Schema.decodeUnknownSync(
+      Schema.Tuple([Schema.String, Schema.String, Schema.String, Schema.String, Schema.String]),
+    )(headings)
     const labels = new Map([
       [parent, 'left'],
       [north, 'north'],
@@ -59,7 +59,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     ])
     const action = 'document.collapse'
     const ask = (command: unknown, who = client, changeId = agent.changeId()) =>
-      who.act('session', actions.session.input.parse({ id, changeId, command }))
+      who.act('session', Schema.decodeUnknownSync(actions.session.input)({ id, changeId, command }))
     const refuse = async (
       operation: string,
       expected: string,
@@ -83,9 +83,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       visible: readonly string[],
       folded: readonly string[],
     ) {
-      const seen = z
-        .object({ revision: z.number(), visible: z.array(z.string()), folded: z.array(z.string()) })
-        .parse(result.screen)
+      const seen = Schema.decodeUnknownSync(
+        Schema.Struct({
+          revision: Schema.Finite,
+          visible: Schema.Array(Schema.String),
+          folded: Schema.Array(Schema.String),
+        }),
+      )(result.screen)
       const names = (ids: readonly string[]) => ids.map((id) => labels.get(id))
       record(
         operation,

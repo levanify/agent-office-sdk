@@ -1,19 +1,27 @@
-import { isRefusal } from '@office/core'
+import { taking, isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { selectablePdf } from './selectable-pdf.cases.ts'
 import { good } from './test-office.ts'
 
-const found = z.object({ match: z.strictObject({ text: z.string(), quads: z.array(z.array(z.number()).length(8)) }) })
-const example = z.strictObject({ what: z.literal('object'), place: z.string().startsWith('pdf.search ') })
+const found = Schema.Struct({
+  match: taking({
+    text: Schema.String,
+    quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))),
+  }),
+})
+const example = taking({
+  what: Schema.Literal('object'),
+  place: Schema.String.check(Schema.isStartingWith('pdf.search ')),
+})
 function compare() {
   return pdfEdits(selectablePdf(), async ({ id, viewer, editor, outsider, restart, record }) => {
     const outline = good(await viewer.act('fetch', { id, what: 'outline' }))
     const note = outline.notes?.find((text) => text.includes('pdf.search'))
     record('search discovery', true, note !== undefined)
-    const instruction = z.string().parse(note)
-    const demo = example.parse(JSON.parse(instruction.slice(instruction.indexOf('{'))))
+    const instruction = Schema.decodeUnknownSync(Schema.String)(note)
+    const demo = Schema.decodeUnknownSync(example)(JSON.parse(instruction.slice(instruction.indexOf('{'))))
     record('search example', 0, good(await viewer.act('fetch', { id, ...demo })).revision)
     const ask = (request: unknown) => ({ id, what: 'object' as const, place: 'pdf.search ' + JSON.stringify(request) })
     const query = ask({ query: 'ab' })
@@ -27,7 +35,7 @@ function compare() {
         pdf?.page,
         pdf?.width,
         pdf?.height,
-        found.parse(pdf).match,
+        Schema.decodeUnknownSync(found)(pdf).match,
       ])
     const one = matches(first)
     record(
@@ -51,16 +59,16 @@ function compare() {
       one,
     )
     record('retry', one, matches(await read()))
-    const second = await read(z.string().parse(first.next))
+    const second = await read(Schema.decodeUnknownSync(Schema.String)(first.next))
     record(
       'second occurrence',
       [
         [56, 76, 56, 88, 36, 88, 36, 76],
         [56, 88, 56, 100, 36, 100, 36, 88],
       ],
-      found.parse(second.objects?.[0]?.pdf).match.quads,
+      Schema.decodeUnknownSync(found)(second.objects?.[0]?.pdf).match.quads,
     )
-    const third = await read(z.string().parse(second.next))
+    const third = await read(Schema.decodeUnknownSync(Schema.String)(second.next))
     record(
       'other page',
       [

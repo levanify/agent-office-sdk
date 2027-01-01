@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { at, child, element, flagAt, type Element } from '@office/ooxml'
 import type { DeckReader } from './deck.ts'
 import { aboutShape, numberOfShape } from './shape-tree.ts'
@@ -8,16 +8,17 @@ import type { SlideEntry } from './slides.ts'
 import { At, shapeAtAddress } from './targets.ts'
 import { aimedAt, holding, waiting } from './timing-parts.ts'
 
-const coordinate = z.number().min(-1).max(1)
-const route = z.strictObject({
-  durationMs: z.int().min(2).max(60_000),
-  points: z
-    .array(z.strictObject({ x: coordinate, y: coordinate }))
-    .min(1)
-    .max(64),
+const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-1), Schema.isLessThanOrEqualTo(1))
+const route = taking({
+  durationMs: Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(60_000)),
+  points: Schema.Array(taking({ x: coordinate, y: coordinate })).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })
-export const PathInput = route.extend({ at: At, trigger: At.describe('Object clicked on this slide') })
-export type PathInput = z.infer<typeof PathInput>
+export const PathInput = taking({
+  ...route.fields,
+  at: At,
+  trigger: At.annotate({ description: 'Object clicked on this slide' }),
+})
+export type PathInput = typeof PathInput.Type
 export interface Point {
   readonly x: number
   readonly y: number
@@ -129,9 +130,9 @@ export function pathFrom(sequence: Element, targets: ReadonlyMap<string, string>
       const [x, y] = point.replace(/^L /, '').split(' ')
       return { x: Number(x), y: Number(y) }
     })
-  const read = route.safeParse({ durationMs: Number(child(behavior, 'p:cTn')?.attributes['dur']), points })
-  if (!read.success || !moving(read.data.points)) return undefined
-  return { id, number, trigger, triggerNumber, ...read.data }
+  const read = readAs(route, { durationMs: Number(child(behavior, 'p:cTn')?.attributes['dur']), points })
+  if (Result.isFailure(read) || !moving(read.success.points)) return undefined
+  return { id, number, trigger, triggerNumber, ...read.success }
 }
 export function offsetAt(path: PathDetail, atMs: number, size: DeckReader['size']): Point {
   const start = { x: 0, y: 0 }

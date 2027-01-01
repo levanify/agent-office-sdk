@@ -8,7 +8,11 @@ export const editPageText = defineEdit<ContentState, ContentState>()({
   name: 'editPageText',
   says: 'Rewrite, restyle, move or delete lines of text on any PDF page. Text may change length; an empty text deletes the line. A paragraph is several lines that wrap again to its width',
   input: EditPageText,
-  example: { revision: 0, page: 1, lines: [{ id: LineId.parse('t_5x0'), text: 'Total: 120', color: '#CC0000' }] },
+  example: {
+    revision: 0,
+    page: 1,
+    lines: [{ id: LineId.make('t_5x0'), text: 'Total: 120', color: '#CC0000' }],
+  },
   resolve: (state, input, context) => {
     const content = contentOf(state, input.revision, context)
     return isRefusal(content) ? content : editedText(content, input)

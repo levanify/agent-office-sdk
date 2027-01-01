@@ -41,7 +41,7 @@ export function readBinaryNames(entries: readonly Biff[], sheets: readonly (Shee
       lost: () => undefined,
     })
     if (means === undefined) return undefined
-    definitions.push({ name: UserText.parse(item.name), means, hidden: false })
+    definitions.push({ name: UserText.make(item.name), means, hidden: false })
     return { text: item.name }
   })
   return { names, definitions }

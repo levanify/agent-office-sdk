@@ -1,4 +1,6 @@
+import { Result } from 'effect'
 import {
+  readAs,
   namesInShort,
   placeFrom,
   type ChangedPlace,
@@ -23,8 +25,8 @@ import { wordsOf } from './shape-words.ts'
 
 const changesIn = (edits: Recorded['edits']): readonly DeckChange[] =>
   edits.flatMap((e) => {
-    const read = DeckChanges.safeParse(e.recorded)
-    return read.success ? read.data.changes : []
+    const read = readAs(DeckChanges, e.recorded)
+    return Result.isSuccess(read) ? read.success.changes : []
   })
 const leftOut: Readonly<Partial<Record<Stayed, string>>> = {
   notes: 'the speaker notes',
@@ -41,8 +43,8 @@ function stayedIn(edits: Recorded['edits']): readonly string[] {
   const all = [
       ...new Set(
         edits.flatMap((e) => {
-          const read = DeckChanges.safeParse(e.recorded)
-          return read.success ? (read.data.stayed ?? []) : []
+          const read = readAs(DeckChanges, e.recorded)
+          return Result.isSuccess(read) ? (read.success.stayed ?? []) : []
         }),
       ),
     ],

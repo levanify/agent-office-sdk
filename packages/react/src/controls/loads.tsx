@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Press } from '@office/draw/editor'
-import type { Failure } from '../connection/failure.ts'
+import { begin } from '@office/draw/editor/effect'
+import type { Problem } from '../connection/failure.ts'
 import type { Resource } from '../connection/resource.ts'
 import { useStore } from '../hooks/use-store.ts'
 
@@ -8,7 +9,7 @@ export function Trouble({
   failure,
   onAgain,
 }: {
-  readonly failure: Failure
+  readonly failure: Problem
   readonly onAgain?: (() => void) | undefined
 }): ReactNode {
   return (
@@ -18,7 +19,7 @@ export function Trouble({
     </div>
   )
 }
-export function Wrong({ failure }: { readonly failure: Failure | undefined }): ReactNode {
+export function Wrong({ failure }: { readonly failure: Problem | undefined }): ReactNode {
   return failure === undefined ? null : (
     <p className="ao-wrong" role="alert">
       {failure.message}
@@ -62,7 +63,7 @@ export function Loads<T>({
         <Trouble
           failure={now.failure}
           onAgain={() => {
-            void from.refresh()
+            begin(from.refresh)
           }}
         />
       )

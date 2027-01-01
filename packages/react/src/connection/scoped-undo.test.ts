@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { expect, it } from 'vitest'
 import { Failure } from './failure.ts'
 import { OwnSteps, type OwnStepsParts } from './own-steps.ts'
@@ -24,7 +25,7 @@ it('E08 reverts a saved refresh once, keeps the next edit and ignores old contro
   const calls: string[] = []
   const { steps, errors } = history((change) => {
     calls.push(change)
-    return Promise.resolve(done('answer-' + calls.length))
+    return Effect.succeed(done('answer-' + calls.length))
   })
   steps.sent('request-1', 'frame')
   expect(steps.undoFor('frame')).toBeUndefined()
@@ -49,8 +50,8 @@ it('E08 retains exactly the intended refresh after a transient undo failure [cap
   const { steps, errors } = history((change) => {
     calls.push(change)
     return calls.length === 1
-      ? Promise.reject(new Failure('offline', 'Disconnected'))
-      : Promise.resolve(done('reverted'))
+      ? Effect.fail(new Failure({ reason: 'offline', message: 'Disconnected' }))
+      : Effect.succeed(done('reverted'))
   })
   steps.sent('request-1', 'frame')
   steps.saved('request-1', 'refresh')

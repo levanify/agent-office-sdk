@@ -1,4 +1,5 @@
-import { KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { KeptXml, UserText, isRefusal, refuse, type Context, type Refusal, ownData } from '@office/core'
 import {
   applyChartStep,
   whyNotChartStep,
@@ -16,8 +17,8 @@ import {
 import { blockOf, chartHeld, chartNow, freshChart, heldChart, sheetHouse } from '../calculator/chart-cells.ts'
 import { drawingWithId } from '../model/drawing-place.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import { SheetId } from '../model/ids.ts'
-import { Drawing, DrawingId } from '../model/sheet-parts.ts'
+import { SheetId, DrawingId } from '../model/ids.ts'
+import { Drawing } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { sizeOfDrawing } from './geometry.ts'
 import { amount, words } from './lasting.ts'
@@ -25,6 +26,7 @@ import { cornerAt, drawingAt, freeName, units, unitsPerPoint } from './placing-d
 import type { Recording } from './recording.ts'
 import { locate } from './where.ts'
 import { whyProtected } from './writing.ts'
+const readDrawingText = ownData(Schema.fromJsonString(Drawing))
 
 const usualWidth = 480,
   usualHeight = 288,
@@ -76,7 +78,7 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
     const { sheet, from } = corner,
       width = wanted.width ?? usualWidth,
       height = wanted.height ?? usualHeight,
-      id = DrawingId.parse(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+      id = DrawingId.make(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       name = wanted.name === undefined ? freeName(sheet, 'Chart') : words(wanted.name)
     return seatFor(
       { id, anchor: { from, width: units(width), height: units(height), follows: 'place' }, kind: 'chart', name },
@@ -93,7 +95,7 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
     return seatFor(drawing, found.sheet.id, size.width / unitsPerPoint, size.height / unitsPerPoint)
   }
   const isRoom = (seat: ChartSeat): boolean => {
-    const sheet = book.sheet(SheetId.parse(seat.within)),
+    const sheet = book.sheet(SheetId.make(seat.within)),
       drawing = drawingIn(seat)
     return (
       sheet !== undefined &&
@@ -107,7 +109,7 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
       part = drawingWithId(book, from)?.drawing.part
     return drawing === undefined || part === undefined
       ? next
-      : { ...next, kept: KeptXml.parse(JSON.stringify({ ...drawing, part })) }
+      : { ...next, kept: KeptXml.make(JSON.stringify({ ...drawing, part })) }
   }
   return { find, files, held, whole, house, fresh, cells, seat, seatOf, copied, isRoom }
 }
@@ -119,10 +121,10 @@ const seatFor = (drawing: Drawing, within: string, width: number, height: number
   y: amount(0),
   width: amount(width),
   height: amount(height),
-  kept: KeptXml.parse(JSON.stringify(drawing)),
+  kept: KeptXml.make(JSON.stringify(drawing)),
 })
 const drawingIn = (seat: ChartSeat): Drawing | undefined =>
-  seat.kept === undefined ? undefined : Drawing.parse(JSON.parse(seat.kept))
+  seat.kept === undefined ? undefined : readDrawingText(seat.kept)
 
 type PutDrawings = (sheet: SheetId, drawings: readonly Drawing[]) => void
 function writtenCharts(book: Workbook, putDrawings: PutDrawings): ChartWriter<string> {
@@ -141,7 +143,7 @@ function writtenCharts(book: Workbook, putDrawings: PutDrawings): ChartWriter<st
       return undefined
     },
     add: (seat, files) => {
-      const sheet = book.sheet(SheetId.parse(seat.within)),
+      const sheet = book.sheet(SheetId.make(seat.within)),
         drawing = drawingIn(seat)
       if (sheet !== undefined && drawing !== undefined)
         putDrawings(sheet.id, [...sheet.parts.drawings, { ...drawing, ...chartHeld(files) }])

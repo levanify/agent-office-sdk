@@ -1,13 +1,13 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 export const documentNote = giving({
   kind: word(['footnote', 'endnote']),
-  placement: word(['section', 'document']).optional(),
-  section: z.int().positive(),
-  reference: z.string().min(1),
-  offset: z.int().nonnegative(),
-  format: z.string(),
-  start: z.int().positive(),
-  restart: z.string(),
-  label: z.string().optional(),
+  placement: Schema.optional(word(['section', 'document'])),
+  section: Schema.Int.check(Schema.isGreaterThan(0)),
+  reference: Schema.String.check(Schema.isMinLength(1)),
+  offset: Schema.Natural,
+  format: Schema.String,
+  start: Schema.Int.check(Schema.isGreaterThan(0)),
+  restart: Schema.String,
+  label: Schema.optional(Schema.String),
 })

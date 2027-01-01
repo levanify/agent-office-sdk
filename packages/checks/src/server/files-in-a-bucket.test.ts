@@ -58,11 +58,11 @@ describe('files in a bucket', () => {
     expect(await files.get('org', path)).toEqual(bytes)
     service.takesAsked()
     service.fails(403)
-    await expect(files.put('org', 'a_1', bytes)).rejects.toMatchObject({ mayPass: false })
+    await expect(files.put('org', 'a_1', bytes)).rejects.toMatchObject({ _tag: 'BucketRefused', status: 403 })
     expect(service.takesAsked()).toHaveLength(1)
     expect(service.has()).toEqual([`files/${path}`])
     await service.stop()
-    await expect(files.get('org', path)).rejects.toMatchObject({ mayPass: true })
+    await expect(files.get('org', path)).rejects.toMatchObject({ _tag: 'BucketRefused' })
   })
   it('P03 keeps the record of what was taken away in order, reads only what is new, and says when a part is missing', async () => {
     const bucket = openBucket(service.at),

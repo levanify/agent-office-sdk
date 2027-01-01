@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { pageId } from '../model/outline.ts'
 import { rows } from '../model/text-flow.ts'
 import { fits, Story, type Stories, type TextReader } from '../model/text-box.ts'
@@ -7,7 +8,7 @@ import { operators, readStory } from './story-stream.ts'
 import type { Sheet } from './page-tree.ts'
 
 type Id = ReturnType<typeof pageId>
-interface Slot {
+export interface Slot {
   readonly width: number
   readonly height: number
   readonly prefix: string
@@ -143,8 +144,9 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
       soft.add(line)
     }
     const flow = wrap === undefined ? {} : { fit: 'wrap' }
-    const story = Story.safeParse({ box: { x, y, width, height }, size, ...flow, ...readStory(body, soft) })
-    if (!story.success || !fits(space, story.data) || operators(page, story.data) !== body) return invalid()
+    const story = readAs(Story, { box: { x, y, width, height }, size, ...flow, ...readStory(body, soft) })
+    if (Result.isFailure(story) || !fits(space, story.success) || operators(page, story.success) !== body)
+      return invalid()
     const resources = page.resources
     if (typeof resources !== 'object' || resources.kind !== 'dictionary') return unsupported()
     const fonts = resources.fields.get('/Font')
@@ -152,7 +154,7 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
     const font = reference(fonts.fields.get('/AO'))
     const heavy = reference(fonts.fields.get('/AOB'))
     if (heavy !== undefined && heavy === font) return invalid()
-    if (heavy === undefined && story.data.styles?.some((item) => item.weight === 'bold')) return invalid()
+    if (heavy === undefined && story.success.styles?.some((item) => item.weight === 'bold')) return invalid()
     for (const resource of [font, heavy]) {
       if (resource === undefined || (resource === font ? resource === courier : resource === bold)) continue
       const resolved = file.resolve(resource)
@@ -168,10 +170,10 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
     }
     if (
       latin(raw) !==
-      `${page.id.slice(0, -1)}obj\n${pageBody(space, story.data, ref, font ?? courierFont(), heavy)}\nendobj`
+      `${page.id.slice(0, -1)}obj\n${pageBody(space, story.success, ref, font ?? courierFont(), heavy)}\nendobj`
     )
       return unsupported()
-    stories.set(id, story.data)
+    stories.set(id, story.success)
   }
   return { slots, stories, targets, courier, bold, imagePages }
 }

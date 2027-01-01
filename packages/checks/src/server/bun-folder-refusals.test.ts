@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { company, idIn, listIn, makePlace, numberIn, openOffice, saying } from './test-office.ts'
 
@@ -44,7 +44,7 @@ it('C02 returns an invalid folder refusal for a slash or duplicate name without 
     }
     const after = await items()
     expect(numberIn(after)).toBe(numberIn(previous))
-    expect(listIn(after, 'items', z.object({ id: z.string(), title: z.string() }))).toEqual([
+    expect(listIn(after, 'items', Schema.Struct({ id: Schema.String, title: Schema.String }))).toEqual([
       { id: folder, title: 'Reports' },
     ])
     expect(errors).toEqual([])

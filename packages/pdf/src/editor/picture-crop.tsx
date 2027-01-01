@@ -1,4 +1,5 @@
-import type { FileHost } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -27,13 +28,14 @@ export function PictureCrop({
     return { x: String(x), y: String(y), width: String(width), height: String(height) }
   })
   function apply(clear: boolean) {
-    const parsed = Frame.nullable().safeParse(
+    const parsed = readAs(
+      Schema.NullOr(Frame),
       clear
         ? null
         : { x: Number(values.x), y: Number(values.y), width: Number(values.width), height: Number(values.height) },
     )
-    if (!parsed.success) return report('Enter a rectangle in whole pixels.')
-    const box = parsed.data
+    if (Result.isFailure(parsed)) return report('Enter a rectangle in whole pixels.')
+    const box = parsed.success
     if (box !== null && (box.x + box.width > pixels.width || box.y + box.height > pixels.height))
       return report('Keep the crop inside the source pixels.')
     const problem = host.edit(

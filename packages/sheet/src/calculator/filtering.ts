@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { filterView, type FilterAsk, type FilterView } from '@office/core'
 import { areaIn } from '../model/boxes.ts'
 import { Filter } from '../model/sheet-parts.ts'
@@ -93,16 +94,16 @@ export function privateRows(
   box: Box,
   options: FilterView,
 ): readonly number[] | Refusal<'invalid'> {
-  const selected = filterView.safeParse(options)
-  if (!selected.success) return refuse('invalid', 'Give the view a name and one or more filters')
+  const selected = readAs(filterView, options)
+  if (Result.isFailure(selected)) return refuse('invalid', 'Give the view a name and one or more filters')
   const count = box.toRow - box.fromRow
-  if (count < 1 || count > 100_000 || count * selected.data.columns.length > 500_000)
+  if (count < 1 || count > 100_000 || count * selected.success.columns.length > 500_000)
     return refuse('invalid', 'Choose a header and up to 100,000 data rows, with at most 500,000 comparisons')
-  const columns = columnsFrom(book, sheet, box, selected.data.columns)
+  const columns = columnsFrom(book, sheet, box, selected.success.columns)
   if (isRefusal(columns)) return columns
-  const filter = Filter.safeParse({ area: areaIn(sheet, box), columns })
-  if (!filter.success) return refuse('invalid', 'Check the filter columns and values')
-  const hidden = hides(book, sheet, { data: { ...box, fromRow: box.fromRow + 1 }, columns: filter.data.columns })
+  const filter = readAs(Filter, { area: areaIn(sheet, box), columns })
+  if (Result.isFailure(filter)) return refuse('invalid', 'Check the filter columns and values')
+  const hidden = hides(book, sheet, { data: { ...box, fromRow: box.fromRow + 1 }, columns: filter.success.columns })
   const visible: number[] = []
   for (let row = box.fromRow + 1; row <= box.toRow; row++) {
     const key = sheet.rows.keyAt(row)

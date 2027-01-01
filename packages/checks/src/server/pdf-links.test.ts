@@ -1,12 +1,12 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { linkedPdf } from './linked-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
 
-const link = z.object({ link: z.object({ target: z.int(), bounds: z.array(z.number()) }) })
+const link = Schema.Struct({ link: Schema.Struct({ target: Schema.Int, bounds: Schema.Array(Schema.Finite) }) })
 const example = { edit: 'setLinkTarget', revision: 0, id: 'l_8g0R', target: 1 }
 const set = { ...example, target: 3 }
 function projected(target: number, source = 1) {
@@ -28,7 +28,7 @@ function compare() {
       good(await who.act('fetch', { ...ask, place: 'pdf.links ' + page }))
     const shown = (reply: Awaited<ReturnType<typeof read>>) =>
       reply.objects?.map(({ id: ref, pdf }) => {
-        const { target, bounds } = link.parse(pdf).link
+        const { target, bounds } = Schema.decodeUnknownSync(link)(pdf).link
         return [ref, pdf?.page, pdf?.width, pdf?.height, target, bounds]
       })
     const based = (reply: Awaited<ReturnType<typeof read>>) => ({
@@ -47,7 +47,7 @@ function compare() {
     record(
       'last region',
       projected(2).slice(1),
-      shown(good(await viewer.act('fetch', { ...ask, after: z.string().parse(first.next) }))),
+      shown(good(await viewer.act('fetch', { ...ask, after: Schema.decodeUnknownSync(Schema.String)(first.next) }))),
     )
     denied('other tenant', 'not_found', await outsider.act('fetch', ask))
     denied('malformed source', 'invalid', await editor.act('fetch', { ...ask, place: 'pdf.links 1x' }))

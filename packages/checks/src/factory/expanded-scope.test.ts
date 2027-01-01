@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { scopeAt, specification, original as originalText } from '../../factory/expanded/catalog.ts'
 import { ourRepository } from './small-repository.ts'
 
@@ -27,7 +28,7 @@ describe('expanded product inventory', () => {
   it('M04 refuses a blank contract, invented route or self-certified completion', async () => {
     const [first] = await scopeAt(ourRepository)
     for (const patch of [{ inputs: ' ' }, { route: 'unknown' }, { acceptance: '' }, { ready: true }])
-      expect(specification.safeParse({ ...first, ...patch }).success).toBe(false)
+      expect(Result.isSuccess(readAs(specification, { ...first, ...patch }))).toBe(false)
   })
 })
 
@@ -36,10 +37,9 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   const live = commands()
   expect(live.filter((one) => one.family === 'Lifecycle')).toHaveLength(14)
   const installed = live.filter((one) => one.family === 'Command')
-  const fixed = z
-    .array(specification)
-    .parse(JSON.parse(await originalText(ourRepository, 'specifications.json')))
-    .filter((row) => row.family === 'Command' && !/^CMD-(BOARD|RECORDS)-/.test(row.id))
+  const fixed = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await originalText(ourRepository, 'specifications.json')),
+  ).filter((row) => row.family === 'Command' && !/^CMD-(BOARD|RECORDS)-/.test(row.id))
   const baseline = new Map(fixed.map((row) => [row.id, row.operation]))
   const edits = installed.filter((row) => baseline.has(row.id))
   expect(new Map(edits.map((row) => [row.id, row.operation]))).toEqual(baseline)
@@ -184,6 +184,6 @@ it('M04 refuses a session contract that claims the edit policy', () => {
     outputs: 'Lease',
     acceptance: 'Refuse expired leases',
   }
-  expect(specification.safeParse({ ...contract, route: 'session' }).success).toBe(true)
-  expect(specification.safeParse({ ...contract, route: 'edit' }).success).toBe(false)
+  expect(Result.isSuccess(readAs(specification, { ...contract, route: 'session' }))).toBe(true)
+  expect(Result.isSuccess(readAs(specification, { ...contract, route: 'edit' }))).toBe(false)
 })

@@ -1,9 +1,7 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import { windowsLetters } from './codes.data.ts'
 
-export const damaged = (): never => {
-  throw new NotAnOfficeFile('This Word 97–2003 file is damaged. A part of it lies outside the file')
-}
+export const damaged = (): never => notOffice('This Word 97–2003 file is damaged. A part of it lies outside the file')
 export class Stream {
   readonly bytes: Uint8Array
   readonly #view: DataView

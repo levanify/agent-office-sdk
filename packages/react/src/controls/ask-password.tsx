@@ -3,13 +3,14 @@ import { Labelled, Press, Question } from '@office/draw/editor'
 import { chooseAll } from '../hooks/page.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Wrong } from './loads.tsx'
+import { type Work } from '../connection/page-runner.ts'
 
 interface Asking {
   readonly title: string
   readonly go: string
   readonly twice?: boolean
   readonly children: ReactNode
-  readonly onPassword: (password: string) => Promise<void>
+  readonly onPassword: (password: string) => Work
   readonly onLeave: () => void
 }
 const longest = 255
@@ -22,7 +23,7 @@ export function AskPassword({ title, go, twice = false, children, onPassword, on
     ready = password !== '' && (!twice || again === password)
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (ready) work.run(() => onPassword(password))
+    if (ready) work.run(onPassword(password))
   }
   return (
     <Question

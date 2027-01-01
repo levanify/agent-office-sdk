@@ -1,5 +1,16 @@
-import { z } from 'zod'
-import { Amount, ArtifactId, CommentId, KeptXml, UserText, listOf, record, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import {
+  oneBy,
+  Amount,
+  ArtifactId,
+  CommentId,
+  KeptXml,
+  UserText,
+  listOf,
+  record,
+  refuse,
+  type Refusal,
+} from '@office/core'
 import { withAttributes, child, elementsOf, withChild, without, type Element } from '@office/ooxml'
 import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, whyNotChartStep } from '@office/draw'
 import { order } from './order.data.ts'
@@ -18,91 +29,91 @@ import { Section, SlideEntry } from './slides.ts'
 import { tableIn } from './table-ids.ts'
 
 const Relations = listOf(
-  record({ id: UserText, type: UserText, target: UserText, external: z.boolean(), referenced: z.boolean() }),
+  record({ id: UserText, type: UserText, target: UserText, external: Schema.Boolean, referenced: Schema.Boolean }),
 )
 const CellAt = record({ row: TableRowId, column: TableColumnId })
 const slideSeat = {
-  after: z.union([SlideId, z.enum(['start', 'end'])]),
-  before: z.union([SlideId, z.literal('end')]).optional(),
+  after: Schema.Union([SlideId, Schema.Literals(['start', 'end'])]),
+  before: Schema.optional(Schema.Union([SlideId, Schema.Literal('end')])),
 } as const
 const seat = {
-  group: ShapeId.optional(),
-  after: ShapeId.optional(),
-  before: z.union([ShapeId, z.literal('end')]).optional(),
+  group: Schema.optional(ShapeId),
+  after: Schema.optional(ShapeId),
+  before: Schema.optional(Schema.Union([ShapeId, Schema.Literal('end')])),
 } as const
-export const DeckChange = z.discriminatedUnion('kind', [
-  record({ kind: z.literal('firstSlideNumber'), value: UserText.optional() }),
-  record({ kind: z.literal('title'), title: UserText }),
+export const DeckChange = oneBy('kind', [
+  record({ kind: Schema.Literal('firstSlideNumber'), value: Schema.optional(UserText) }),
+  record({ kind: Schema.Literal('title'), title: UserText }),
   record({
-    kind: z.literal('shapePiece'),
+    kind: Schema.Literal('shapePiece'),
     slide: SlideId,
     shape: ShapeId,
-    piece: z.enum(shapePieces),
-    cell: CellAt.optional(),
+    piece: Schema.Literals(shapePieces),
+    cell: Schema.optional(CellAt),
     xml: KeptXml,
   }),
-  record({ kind: z.literal('slidePiece'), slide: SlideId, piece: z.enum(slidePieces), xml: KeptXml }),
-  record({ kind: z.literal('addShape'), slide: SlideId, ...seat, xml: KeptXml }),
-  record({ kind: z.literal('removeShape'), slide: SlideId, shape: ShapeId }),
-  record({ kind: z.literal('moveShape'), slide: SlideId, shape: ShapeId, ...seat }),
-  record({ kind: z.literal('addSlide'), entry: SlideEntry, ...slideSeat }),
-  record({ kind: z.literal('removeSlide'), slide: SlideId }),
-  record({ kind: z.literal('moveSlide'), slide: SlideId, ...slideSeat }),
+  record({ kind: Schema.Literal('slidePiece'), slide: SlideId, piece: Schema.Literals(slidePieces), xml: KeptXml }),
+  record({ kind: Schema.Literal('addShape'), slide: SlideId, ...seat, xml: KeptXml }),
+  record({ kind: Schema.Literal('removeShape'), slide: SlideId, shape: ShapeId }),
+  record({ kind: Schema.Literal('moveShape'), slide: SlideId, shape: ShapeId, ...seat }),
+  record({ kind: Schema.Literal('addSlide'), entry: SlideEntry, ...slideSeat }),
+  record({ kind: Schema.Literal('removeSlide'), slide: SlideId }),
+  record({ kind: Schema.Literal('moveSlide'), slide: SlideId, ...slideSeat }),
   record({
-    kind: z.literal('setSections'),
+    kind: Schema.Literal('setSections'),
     sections: listOf(Section),
-    slides: listOf(record({ slide: SlideId, section: UserText.optional() })),
+    slides: listOf(record({ slide: SlideId, section: Schema.optional(UserText) })),
   }),
   record({
-    kind: z.literal('relate'),
+    kind: Schema.Literal('relate'),
     path: UserText,
     relation: UserText,
     type: UserText,
-    target: UserText.optional(),
+    target: Schema.optional(UserText),
   }),
   record({
-    kind: z.literal('addPart'),
+    kind: Schema.Literal('addPart'),
     path: UserText,
     type: UserText,
     relations: Relations,
-    xml: KeptXml.optional(),
-    base64: KeptBytes.optional(),
-    from: ArtifactId.optional(),
+    xml: Schema.optional(KeptXml),
+    base64: Schema.optional(KeptBytes),
+    from: Schema.optional(ArtifactId),
   }),
   record({
-    kind: z.literal('copyPart'),
+    kind: Schema.Literal('copyPart'),
     from: UserText,
     path: UserText,
     renamed: listOf(record({ from: UserText, to: UserText })),
   }),
-  record({ kind: z.literal('dropPart'), path: UserText }),
-  record({ kind: z.literal('link'), id: LinkId, link: Link.optional() }),
-  record({ kind: z.literal('source'), id: SourceId, source: Source.optional() }),
-  record({ kind: z.literal('commentPlace'), id: CommentId, at: UserText }),
+  record({ kind: Schema.Literal('dropPart'), path: UserText }),
+  record({ kind: Schema.Literal('link'), id: LinkId, link: Schema.optional(Link) }),
+  record({ kind: Schema.Literal('source'), id: SourceId, source: Schema.optional(Source) }),
+  record({ kind: Schema.Literal('commentPlace'), id: CommentId, at: UserText }),
   record({
-    kind: z.literal('presentationPiece'),
-    piece: z.enum(['p:sldMasterIdLst', 'p:sldSz', 'p:notesMasterIdLst', 'p:handoutMasterIdLst']),
-    xml: KeptXml.optional(),
+    kind: Schema.Literal('presentationPiece'),
+    piece: Schema.Literals(['p:sldMasterIdLst', 'p:sldSz', 'p:notesMasterIdLst', 'p:handoutMasterIdLst']),
+    xml: Schema.optional(KeptXml),
   }),
-  record({ kind: z.literal('partXml'), path: UserText, xml: KeptXml }),
+  record({ kind: Schema.Literal('partXml'), path: UserText, xml: KeptXml }),
   record({
-    kind: z.literal('noteParagraph'),
+    kind: Schema.Literal('noteParagraph'),
     path: UserText,
     paragraph: UserText,
-    after: UserText.optional(),
-    xml: KeptXml.optional(),
+    after: Schema.optional(UserText),
+    xml: Schema.optional(KeptXml),
   }),
-  record({ kind: z.literal('chart'), step: ChartStep }),
+  record({ kind: Schema.Literal('chart'), step: ChartStep }),
 ])
-export type DeckChange = z.infer<typeof DeckChange>
-export const Stayed = z.enum(['notes', 'books', 'hidden', 'cut off', 'pictures', 'comments'])
-export type Stayed = z.infer<typeof Stayed>
+export type DeckChange = typeof DeckChange.Type
+export const Stayed = Schema.Literals(['notes', 'books', 'hidden', 'cut off', 'pictures', 'comments'])
+export type Stayed = typeof Stayed.Type
 export const DeckChanges = record({
   changes: listOf(DeckChange),
-  count: Amount.optional(),
-  stayed: listOf(Stayed).optional(),
+  count: Schema.optional(Amount),
+  stayed: Schema.optional(listOf(Stayed)),
 })
-export type DeckChanges = z.infer<typeof DeckChanges>
+export type DeckChanges = typeof DeckChanges.Type
 
 const pathOf = (deck: DeckReader, slide: SlideId): string => {
   const entry = deck.slide(slide)
@@ -137,7 +148,7 @@ type OneChange = Exclude<DeckChange, SlideSeating | ShapeSeating | { readonly ki
 function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
   switch (change.kind) {
     case 'title':
-      return [{ kind: 'title', title: UserText.parse(deck.rename(change.title)) }]
+      return [{ kind: 'title', title: UserText.make(deck.rename(change.title)) }]
     case 'shapePiece': {
       const path = pathOf(deck, change.slide),
         tree = slideTree(deck, change.slide),
@@ -182,7 +193,7 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
               ]
             : part.relations.map((r) => (r === before ? { ...r, target: change.target ?? r.target } : r))
       deck.putPart(change.path, { ...part, relations })
-      return [{ ...change, target: before === undefined ? undefined : UserText.parse(before.target) }]
+      return [{ ...change, target: before === undefined ? undefined : UserText.make(before.target) }]
     }
     case 'addPart': {
       if (deck.part(change.path) !== undefined) return []
@@ -225,7 +236,12 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       if (!tree) throw Error('This deck has no presentation')
       const previous = tree.attributes['firstSlideNum']
       deck.putTree(deck.main, withAttributes(tree, { firstSlideNum: change.value }))
-      return [{ kind: 'firstSlideNumber', ...(previous === undefined ? {} : { value: UserText.parse(previous) }) }]
+      return [
+        {
+          kind: 'firstSlideNumber',
+          ...(previous === undefined ? {} : { value: UserText.make(previous) }),
+        },
+      ]
     }
     case 'presentationPiece': {
       const tree = deck.tree(deck.main)
@@ -249,21 +265,21 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
 }
 export function addingPart(path: string, part: Part): DeckChange {
   const relations = part.relations.map((r) => ({
-    id: UserText.parse(r.id),
-    type: UserText.parse(r.type),
-    target: UserText.parse(r.target),
+    id: UserText.make(r.id),
+    type: UserText.make(r.type),
+    target: UserText.make(r.target),
     external: r.external,
     referenced: r.referenced,
   }))
   const common = {
     kind: 'addPart',
-    path: UserText.parse(path),
-    type: UserText.parse(part.type),
+    path: UserText.make(path),
+    type: UserText.make(part.type),
     relations,
     ...(part.from === undefined ? {} : { from: part.from }),
   } as const
   return part.content.kind === 'bytes'
-    ? { ...common, base64: KeptBytes.parse(base64(part.content.bytes)) }
+    ? { ...common, base64: KeptBytes.make(base64(part.content.bytes)) }
     : { ...common, xml: keptXml(part.content.tree) }
 }
 type Run =

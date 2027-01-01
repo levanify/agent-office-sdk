@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, ownData } from '@office/core'
+import { Schema } from 'effect'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { inputRuleWith } from '../../changing/follow-parts.ts'
@@ -19,6 +19,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { InputRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readInputRule = ownData(InputRule)
 
 const styles = { stop: 'stop', warn: 'warning', mention: 'information', nothing: 'stop' } as const
 export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
@@ -26,22 +27,28 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name. Read objects Sheet1!@rules for the numbered rules or Sheet1!@rules:B2 for the bounds and choices of one cell',
-  input: z.strictObject({
-    range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'),
-    rule: Allowed.nullable().describe('null takes the rule away'),
-    blankAllowed: z.boolean().optional().describe('Left out, an empty cell is fine'),
-    help: Help.optional(),
-    whenWrong: WhenWrong.optional(),
-    only: z
-      .strictObject({ sheet: SheetName, rule: z.int().min(1).describe('Its number on the sheet, 1 for the first') })
-      .optional()
-      .describe('Change only this rule'),
+  input: taking({
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells. Left out only with "only", and then the rule keeps its cells',
+    }),
+    rule: Schema.NullOr(Allowed).annotate({ description: 'null takes the rule away' }),
+    blankAllowed: Schema.optional(Schema.Boolean).annotate({ description: 'Left out, an empty cell is fine' }),
+    help: Schema.optional(Help),
+    whenWrong: Schema.optional(WhenWrong),
+    only: Schema.optional(
+      taking({
+        sheet: SheetName,
+        rule: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
+          description: 'Its number on the sheet, 1 for the first',
+        }),
+      }),
+    ).annotate({ description: 'Change only this rule' }),
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
-    rule: InputRule.nullable(),
-    only: record({ id: RuleId, areas: listOf(Area) }).optional(),
+    rule: Schema.NullOr(InputRule),
+    only: Schema.optional(record({ id: RuleId, areas: listOf(Area) })),
   }),
   refuses: ['deleted', 'not_allowed', 'unsupported', 'not_a_line'],
   resolve: (book, { range, rule, blankAllowed = true, help, whenWrong, only }, { ids }) => {
@@ -72,7 +79,7 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
     const parts = rulePartsFrom(book, at, rule),
       { do: act = 'stop', title, text } = whenWrong ?? {}
     if (isRefusal(parts)) return parts
-    const next = InputRule.parse({
+    const next = readInputRule({
       ...parts,
       id: one?.id ?? `e_${seedFrom(ids)}i`,
       areas: same.only?.areas ?? [at.area],

@@ -1,8 +1,9 @@
+import { Result } from 'effect'
 import type { Formula, Reference } from '../model/cell.ts'
 import { cutLists, passesWhole, wholeInputs } from './array-inputs.data.ts'
 import { fitsCount, readsRange, takeAt, takesOne } from './call.ts'
 import { readStored } from './formula-stored.ts'
-import { Unreadable, type SheetWords } from './formula-tokens.ts'
+import { reading, type SheetWords } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
 import { namedIn, type Naming, type NamingSheet } from './named-in.ts'
@@ -175,20 +176,20 @@ class Shape {
     if (found === undefined) return sheet === undefined && this.#table(name, wholeTable, false)
     if (around.names.includes(wanted) || around.names.length > deepestNames) return false
     const parts = readStored(found.means.text)
-    try {
-      return new Shape(
-        this.#book,
-        this.#sheet,
-        parts.filter((p) => typeof p !== 'string'),
-      ).many(treeFrom(tokensOf({ kind: 'dynamic', parts, area: undefined })), {
-        arrays: true,
-        words: new Map(),
-        names: [...around.names, wanted],
-      })
-    } catch (problem) {
-      if (problem instanceof Unreadable) return false
-      throw problem
-    }
+    return Result.getOrElse(
+      reading(() =>
+        new Shape(
+          this.#book,
+          this.#sheet,
+          parts.filter((p) => typeof p !== 'string'),
+        ).many(treeFrom(tokensOf({ kind: 'dynamic', parts, area: undefined })), {
+          arrays: true,
+          words: new Map(),
+          names: [...around.names, wanted],
+        }),
+      ),
+      () => false,
+    )
   }
   #table(name: string, { rows, from, to }: TableWords, unknown = true): boolean {
     const wanted = name.toLowerCase(),
@@ -201,15 +202,15 @@ class Shape {
 }
 const isWhole = (tree: Tree): boolean => tree.kind === 'value' && typeof tree.value === 'number' && tree.value >= 1
 export function spillsIn(formula: Formula, book: Naming, sheet: NamingSheet): boolean {
-  try {
-    return givesBlock(
-      treeFrom(tokensOf(formula)),
-      book,
-      sheet,
-      formula.parts.filter((p) => typeof p !== 'string'),
-    )
-  } catch (problem) {
-    if (problem instanceof Unreadable) return false
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() =>
+      givesBlock(
+        treeFrom(tokensOf(formula)),
+        book,
+        sheet,
+        formula.parts.filter((p) => typeof p !== 'string'),
+      ),
+    ),
+    () => false,
+  )
 }

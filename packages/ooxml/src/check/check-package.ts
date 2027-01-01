@@ -1,8 +1,11 @@
+import { Result } from 'effect'
 import type { OfficePackage } from '../package/office-package.ts'
+import { attempt } from '../xml/attempt.ts'
 import { canonicalXml } from '../xml/canonical.ts'
+import { BrokenXml } from '../xml/damage.ts'
 import { elementEnd } from '../xml/element-end.ts'
 import type { Element } from '../xml/element.ts'
-import { BrokenXml, readXml } from '../xml/read.ts'
+import { readXml } from '../xml/read.ts'
 import { checkChart, checkNewerChart } from './chart-rules.ts'
 import { checkDeck } from './deck-rules.ts'
 import { checkDocument } from './document-rules.ts'
@@ -42,15 +45,13 @@ class ReadParts {
   }
 }
 function readPart(raw: string): ReadPart | string {
-  try {
+  const read = attempt(() => {
     const text = canonicalXml(raw),
       from = text.includes('<worksheet') ? text.search(/<sheetData[\s>]/) : -1,
       to = from < 0 ? -1 : elementEnd(text, from) - '</sheetData>'.length
     return { text, tree: readXml(to < 0 ? text : `${text.slice(0, from)}<sheetData>${text.slice(to)}`) }
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return problem.message
-    throw problem
-  }
+  }, BrokenXml)
+  return Result.isSuccess(read) ? read.success : read.failure.message
 }
 const isXml = (path: string): boolean => /\.(xml|rels)$/.test(path)
 const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean =>

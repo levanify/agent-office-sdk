@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readFileSync } from 'node:fs'
 import { isRefusal, OpenArtifact, Recorded, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
@@ -5,7 +6,7 @@ import { readSheet, sheet } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { Histories, players } from './histories.ts'
 
-const published = Histories.parse(
+const published = Schema.decodeUnknownSync(Histories)(
   JSON.parse(readFileSync(new URL('../../contract/2026-12-19-histories.json', import.meta.url), 'utf8')),
 ).spreadsheet
 const historyDisplay = '2026-12-19'
@@ -19,7 +20,10 @@ function sample(edit: string) {
   const step = published.steps.find((s) => s.edit === edit),
     start = step === undefined ? undefined : published.starts[step.start]
   if (step === undefined || start === undefined) throw new Error('Expected the original workbook')
-  return { file: new OpenArtifact(sheet, Buffer.from(start, 'base64')), change: Recorded.parse(step.recorded) }
+  return {
+    file: new OpenArtifact(sheet, Buffer.from(start, 'base64')),
+    change: Schema.decodeUnknownSync(Recorded)(step.recorded),
+  }
 }
 function both(file: ReturnType<typeof sample>['file'], what: 'content' | 'outline' | 'object', place?: string) {
   const now = apart(readSheet(file.reader, { ...ask, what, place }))

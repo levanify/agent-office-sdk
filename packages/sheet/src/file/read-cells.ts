@@ -1,4 +1,5 @@
-import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
+import { ownData } from '@office/core'
+import { attribute, at, broken, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
 import { shownValue, type Area, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
@@ -11,6 +12,7 @@ import { readFormulaTag, tableText, type FormulaReader } from './read-formulas.t
 import { RepeatedFormulas } from './repeated-formulas.ts'
 import { readText, type FileText } from './rich-text.ts'
 import { TwinRows } from './twin-rows.ts'
+const readLineSize = ownData(LineSize)
 
 export interface CellSource {
   readonly texts: readonly FileText[]
@@ -43,7 +45,7 @@ export function readRowSize(tag: string): LineSize | undefined {
     folded = tagFlag(tag, 'collapsed'),
     style = tagFlag(tag, 'customFormat') ? tagNumber(tag, 's') : undefined
   if (size === undefined && !hidden && level === 0 && !folded && style === undefined) return undefined
-  return LineSize.parse({
+  return readLineSize({
     hidden,
     level,
     folded,
@@ -163,11 +165,11 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
       seen = valueOf(rows, source)
     there++
     if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula))
-      throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
+      broken(`A cell stands outside the sheet, in row ${row} and column ${column}`)
     if (row < lastRow || (row === lastRow && column <= lastColumn)) {
       twins.putBack()
       if (sheet.cell(rowKey(row), columnKey(column)) !== undefined)
-        throw new BrokenXml(`A cell stands twice, in row ${row} and column ${column}`)
+        broken(`A cell stands twice, in row ${row} and column ${column}`)
     } else {
       lastRow = row
       lastColumn = column

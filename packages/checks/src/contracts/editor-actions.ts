@@ -1,6 +1,7 @@
+import { Result } from 'effect'
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { actions } from '@office/core'
+import { readAs, actions } from '@office/core'
 import * as ast from 'typescript/ast'
 import { SourceTrees } from '../../factory/gate/source-tree.ts'
 import type { Decisions } from './editor-actions.data.ts'
@@ -198,13 +199,18 @@ export function problems(
   for (const op of [...Object.values(routes), ...Object.values(controls)].flat()) {
     if (op.startsWith('screen.')) continue
     if (op === 'session') {
-      if (!actions.session.input.safeParse({ id: 'a_1', changeId: 'g1-test', command: { action: 'inspect' } }).success)
+      if (
+        Result.isFailure(
+          readAs(actions.session.input, { id: 'a_1', changeId: 'g1-test', command: { action: 'inspect' } }),
+        )
+      )
         issues.push('Missing presentation session')
     } else if (op === 'undo') {
-      if (!actions.undo.input.safeParse({ of: ['c_1'], changeId: 'g1-test' }).success) issues.push('Missing undo route')
+      if (Result.isFailure(readAs(actions.undo.input, { of: ['c_1'], changeId: 'g1-test' })))
+        issues.push('Missing undo route')
     } else if (op.startsWith('fetch.')) {
       const what = op.slice(6)
-      if (!actions.fetch.input.safeParse({ id: 'a_1', what }).success) issues.push('Missing read ' + what)
+      if (Result.isFailure(readAs(actions.fetch.input, { id: 'a_1', what }))) issues.push('Missing read ' + what)
     } else mapped.add(op)
   }
   for (const name of new Set([...mapped, ...found.made, ...found.called, ...found.hints, ...outside]))

@@ -1,7 +1,7 @@
 import { heldChart, plottedBy, referencesIn } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { isRefusal, placeFrom, record, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, contains, crosses } from '../model/boxes.ts'
 import { Area, type Formula } from '../model/cell.ts'
@@ -16,8 +16,8 @@ import { locate } from './where.ts'
 
 const reasons = ['deleted', 'invalid', 'not_allowed', 'unsupported', 'would_split'] as const
 type No = Refusal<(typeof reasons)[number]>
-const stored = record({ sheet: SheetId, axis: z.enum(['rows', 'columns']), left: Area, right: Area })
-export type Exchange = z.infer<typeof stored>
+const stored = record({ sheet: SheetId, axis: Schema.Literals(['rows', 'columns']), left: Area, right: Area })
+export type Exchange = typeof stored.Type
 const first = (axis: Exchange['axis'], box: Box) => (axis === 'rows' ? box.fromRow : box.fromColumn)
 const last = (axis: Exchange['axis'], box: Box) => (axis === 'rows' ? box.toRow : box.toColumn)
 

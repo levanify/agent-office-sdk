@@ -62,7 +62,7 @@ export function readLink(
       : ''
   const number = calls.EPDFAnnot_GetObjectNumber(annotation)
   const about = {
-    id: LinkId.parse(number === 0 ? `l_p${index + 1}n${at}` : `l_${number}g0R`),
+    id: LinkId.make(number === 0 ? `l_p${index + 1}n${at}` : `l_${number}g0R`),
     page: index + 1,
     region: {
       left: Math.min(left, right),

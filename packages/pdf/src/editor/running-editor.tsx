@@ -1,4 +1,6 @@
-import type { FileHost } from '@office/core'
+import { beginWith } from '@office/draw/editor/effect'
+import { Result } from 'effect'
+import { readAs, type FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
@@ -29,17 +31,18 @@ function Form({
   const [offset, show] = useState(0)
   const number = { start: Number(start), padding: Number(padding) }
   const submit = (clear: boolean) => {
-    const input = Furniture.safeParse(
+    const input = readAs(
+      Furniture,
       clear
         ? { pages: 'all', header: '', footer: '', number: { start: 1, padding: 1 } }
         : { pages: all ? 'all' : [...chosen], header, footer, number },
     )
-    if (!input.success) {
+    if (Result.isFailure(input)) {
       report('Choose up to 1,000 pages and printable ASCII text with valid numbering.')
       return
     }
     const issue = validateTemplate(
-      input.data,
+      input.success,
       pages.map((page) => page.id),
     )
     if (issue !== undefined) {
@@ -47,7 +50,7 @@ function Form({
       return
     }
     const problem = host.edit(
-      [{ edit: 'pageFurniture', ...input.data }],
+      [{ edit: 'pageFurniture', ...input.success }],
       clear ? 'Remove running text' : 'Update headers and footers',
       revision,
     )
@@ -158,31 +161,28 @@ export function RunningEditor(props: Props): ReactNode {
   const [pages, list] = useState<readonly PageEntry[]>()
   const [busy, load] = useState(false)
   const [error, report] = useState<string>()
-  const toggle = async () => {
+  const toggle = () => {
     if (pages !== undefined) {
       list(undefined)
       return
     }
     load(true)
     report(undefined)
-    try {
-      list(await readPages(props))
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot read these pages.')
-    } finally {
-      load(false)
-    }
+    beginWith(
+      readPages(props),
+      (rows) => {
+        list(rows)
+        load(false)
+      },
+      ({ message }) => {
+        report(message)
+        load(false)
+      },
+    )
   }
   return (
     <>
-      <button
-        type="button"
-        aria-expanded={pages !== undefined}
-        disabled={!props.ready || busy}
-        onClick={() => {
-          void toggle()
-        }}
-      >
+      <button type="button" aria-expanded={pages !== undefined} disabled={!props.ready || busy} onClick={toggle}>
         Headers and footers
       </button>
       {pages === undefined ? null : <Form {...props} pages={pages} close={() => list(undefined)} />}

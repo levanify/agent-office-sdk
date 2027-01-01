@@ -1,4 +1,4 @@
-import { refuse } from '@office/core'
+import { taking, readAs, refuse } from '@office/core'
 import {
   child,
   childrenOf,
@@ -11,17 +11,17 @@ import {
   withChildren,
   type Element,
 } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { runOf } from './text-changes.ts'
 import type { Invalid } from './targets.ts'
 import { put, setting, valueOf } from './tree.ts'
 
-export const OptionKey = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/)
-export const option = z.strictObject({
+export const OptionKey = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/))
+export const option = taking({
   value: OptionKey,
-  label: z.string().min(1).max(80),
+  label: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(80)),
 })
-export type Option = z.infer<typeof option>
+export type Option = typeof option.Type
 export interface WordChoice {
   readonly options: readonly Option[]
   readonly selected: string
@@ -33,7 +33,7 @@ export function validChoices(options: readonly Option[]): boolean {
     labels = new Set<string>()
   for (const item of options) {
     if (
-      !option.safeParse(item).success ||
+      Result.isFailure(readAs(option, item)) ||
       item.label.trim() !== item.label ||
       /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\uFFFC]/u.test(item.label)
     )

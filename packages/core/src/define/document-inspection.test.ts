@@ -1,8 +1,10 @@
+import { Result } from 'effect'
 import { expect, it } from 'vitest'
-import { inspectedObjects } from './fields.ts'
+import { readAs } from './read-as.ts'
+import { inspectedObjects } from './content-fields.ts'
 
 const item = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }
-const accepts = (extra: Readonly<Record<string, unknown>>) => inspectedObjects.safeParse([{ ...item, ...extra }])
+const accepts = (extra: Readonly<Record<string, unknown>>) => readAs(inspectedObjects, [{ ...item, ...extra }])
 
 it('T13 carries paragraph settings in an object reply, lets a later word through and refuses a value of the wrong kind [cap:DO-03] [cap:DO-04] [cap:DO-09]', () => {
   const plain = { align: 'left', indent: 0, firstLine: -18, spaceBefore: 0, spaceAfter: 8, lineSpacing: 1.25 }
@@ -13,8 +15,8 @@ it('T13 carries paragraph settings in an object reply, lets a later word through
     lines: { above: { width: 1, colour: '#325784', kind: 'single' } },
     later: 1,
   }
-  expect(accepts({ documentParagraph }).data).toEqual([{ ...item, documentParagraph }])
-  expect(accepts({ documentParagraph: { ...plain, align: 'both' } }).success).toBe(true)
+  expect(Result.getOrUndefined(accepts({ documentParagraph }))).toEqual([{ ...item, documentParagraph }])
+  expect(Result.isSuccess(accepts({ documentParagraph: { ...plain, align: 'both' } }))).toBe(true)
   for (const wrong of [
     { align: 7 },
     { lineSpacing: 0 },
@@ -22,7 +24,7 @@ it('T13 carries paragraph settings in an object reply, lets a later word through
     { tabs: [{ at: 'one inch', align: 'left' }] },
     { fill: 'blue' },
   ])
-    expect(accepts({ documentParagraph: { ...plain, ...wrong } }).success).toBe(false)
+    expect(Result.isSuccess(accepts({ documentParagraph: { ...plain, ...wrong } }))).toBe(false)
 })
 it('T13 carries section settings and counts in an object reply and refuses impossible ones [cap:DO-07] [cap:DO-17] [cap:DO-20]', () => {
   const documentSection = {
@@ -40,8 +42,10 @@ it('T13 carries section settings and counts in an object reply and refuses impos
     runningHeads: [{ kind: 'header', pages: 'others', text: 'Usual', inherited: true }],
   }
   const wordCount = { words: 3, characters: 14, withoutSpaces: 11 }
-  expect(accepts({ documentSection, wordCount }).data).toEqual([{ ...item, documentSection, wordCount }])
+  expect(Result.getOrUndefined(accepts({ documentSection, wordCount }))).toEqual([
+    { ...item, documentSection, wordCount },
+  ])
   for (const wrong of [{ number: 0 }, { columns: [] }, { starts: 2 }, { pageNumbers: { look: 1 } }])
-    expect(accepts({ documentSection: { ...documentSection, ...wrong } }).success).toBe(false)
-  expect(accepts({ wordCount: { ...wordCount, words: -1 } }).success).toBe(false)
+    expect(Result.isSuccess(accepts({ documentSection: { ...documentSection, ...wrong } }))).toBe(false)
+  expect(Result.isSuccess(accepts({ wordCount: { ...wordCount, words: -1 } }))).toBe(false)
 })

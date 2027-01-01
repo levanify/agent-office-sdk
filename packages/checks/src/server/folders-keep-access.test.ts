@@ -1,9 +1,9 @@
-import { isRefusal } from '@office/core'
+import { giving, isRefusal } from '@office/core'
 import { decks, documents, joinedTypes, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { loadFonts } from '@office/draw'
 import { readFile } from 'node:fs/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   agentOf,
   company,
@@ -21,7 +21,7 @@ import {
 } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-  Item = z.looseObject({ id: z.string(), title: z.string(), type: z.string().optional() })
+  Item = giving({ id: Schema.String, title: Schema.String, type: Schema.optional(Schema.String) })
 describe('what a folder holds, and who may see it', () => {
   let place: Place, office: Office, acme: Company, boss: Caller
   beforeAll(async () => {

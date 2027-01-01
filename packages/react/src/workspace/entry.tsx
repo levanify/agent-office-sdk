@@ -3,6 +3,7 @@ import { Connection } from '../connection/connection.ts'
 import { webDoor } from '../connection/door.ts'
 import { ConnectionContext, useOffice } from '../hooks/use-office.ts'
 import { Office } from '../connection/office.ts'
+import { publishedConnection } from '../connection/published-connection.ts'
 import { openersFor, withExtensions } from './openers.ts'
 import { Workspace, type WorkspaceProps } from './workspace.tsx'
 
@@ -16,7 +17,9 @@ export function WorkspaceInside({ pdfPages, ...props }: EntryProps): ReactNode {
     ? Connection.forWorkspace(
         Office.withExtensions(host, (office) => new Connection(office, door(office), withExtensions, ['pdf'])),
       )
-    : Connection.forWorkspace(host.join((office) => new Connection(office, door(office), openersFor)))
+    : Connection.forWorkspace(
+        Office.connected(host, (office) => new Connection(office, door(office), openersFor), publishedConnection),
+      )
   return (
     <ConnectionContext value={connection}>
       <Workspace {...props} />

@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -23,10 +23,10 @@ it('W08 T06 retires deleted folds and enforces private expiry and removal of acc
     const agent = await agentOf(mia)
     const http = overHttp(agent, origin).caller
     const peer = overMcp(await agentOf(mia), origin)
-    const [parent, child] = z.tuple([z.string(), z.string()]).parse(
-      z
-        .array(z.object({ id: z.string().optional(), depth: z.number().optional() }))
-        .parse((await http.read(id, { what: 'outline' }))['outline'])
+    const [parent, child] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String, Schema.String]))(
+      Schema.decodeUnknownSync(
+        Schema.Array(Schema.Struct({ id: Schema.optional(Schema.String), depth: Schema.optional(Schema.Finite) })),
+      )((await http.read(id, { what: 'outline' }))['outline'])
         .filter((h) => h.depth !== undefined)
         .map((h) => h.id),
     )

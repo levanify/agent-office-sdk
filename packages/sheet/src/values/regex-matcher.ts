@@ -1,5 +1,5 @@
 import { exactly, inAnyCase, isLineBreak, isWordPart } from './regex-characters.ts'
-import { BadPattern, type Assertion, type Pattern, type ReadPattern } from './regex-parts.ts'
+import { badPattern, type Assertion, type Pattern, type ReadPattern } from './regex-parts.ts'
 
 type Next = (at: number) => number
 type Step = (at: number, next: Next) => number
@@ -53,7 +53,7 @@ export class Matcher {
     return found
   }
   #inside(run: () => number): number {
-    if (++this.#deep > deepest) throw new BadPattern('The pattern needs too many steps inside each other')
+    if (++this.#deep > deepest) badPattern('The pattern needs too many steps inside each other')
     const at = run()
     this.#deep--
     return at

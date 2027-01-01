@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { open, pause, ready, same, shown, SmallServer, type, until } from './small-server-cases.ts'
+import { pause, until } from './small-answer-cases.ts'
+import { open, ready, same, shown, type } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 describe('what follows a refused edit', () => {
   it('E16 refuses every quick edit that builds on the refused one, keeps the others, and brings none of the refused back with undo or redo', async () => {
-    const server = new SmallServer(() => 10), ana = await open(server, 'ana')
+    const server = new SmallServer(() => 10),
+      ana = await open(server, 'ana')
     await ready(ana)
     server.writeElsewhere('a', 20)
-    for (const [key, value] of [['a', 7], ['a', 8], ['b', 9]] as const) type(ana, key, value)
+    for (const [key, value] of [
+      ['a', 7],
+      ['a', 8],
+      ['b', 9],
+    ] as const)
+      type(ana, key, value)
     expect([shown(ana, 'a'), shown(ana, 'b'), ana.view().waiting]).toEqual([8, 9, 3])
     const back = [ana.undo(), ana.undo()]
     await Promise.all(back)
@@ -26,12 +34,16 @@ describe('what follows a refused edit', () => {
   it('E16 never writes over what somebody else wrote because the edit before it was not refused yet', async () => {
     const overwritten: number[] = []
     for (let late = 0; late <= 40; late += 2) {
-      const server = new SmallServer(() => 10), ana = await open(server, 'ana')
+      const server = new SmallServer(() => 10),
+        ana = await open(server, 'ana')
       await ready(ana)
       server.writeElsewhere('a', 20)
       type(ana, 'a', 7)
       await pause(late)
-      if (shown(ana, 'a') === 7) { type(ana, 'a', 8); type(ana, 'a', 9) }
+      if (shown(ana, 'a') === 7) {
+        type(ana, 'a', 8)
+        type(ana, 'a', 9)
+      }
       await until(() => ana.view().waiting === 0, 'all answered')
       await same(server, ana)
       if (shown(ana, 'a') !== 20) overwritten.push(late)

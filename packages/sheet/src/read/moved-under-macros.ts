@@ -1,5 +1,5 @@
-import { namesInShort, type Recorded } from '@office/core'
-import { z } from 'zod'
+import { giving, readAs, namesInShort, type Recorded } from '@office/core'
+import { Result, Schema } from 'effect'
 import type { Words } from '../file/macro-letters.ts'
 import { macroPart, macrosIn, type MacrosHere } from '../file/macros-in.ts'
 import { readSpot } from '../model/address.ts'
@@ -14,10 +14,10 @@ interface Shift {
   readonly fromRow: number
   readonly fromColumn: number
 }
-const On = z.looseObject({ sheet: SheetId }),
-  NewRows = z.looseObject({ sheet: SheetId, before: RowKey, rows: z.lazy(() => runsOf(RowKey)) }),
-  NewColumns = z.looseObject({ sheet: SheetId, before: ColumnKey, columns: z.lazy(() => runsOf(ColumnKey)) }),
-  Moved = z.looseObject({ from: SheetId, to: SheetId })
+const On = giving({ sheet: SheetId }),
+  NewRows = giving({ sheet: SheetId, before: RowKey, rows: Schema.suspend(() => runsOf(RowKey)) }),
+  NewColumns = giving({ sheet: SheetId, before: ColumnKey, columns: Schema.suspend(() => runsOf(ColumnKey)) }),
+  Moved = giving({ from: SheetId, to: SheetId })
 const counted = (runs: readonly { readonly count: number }[]): number => runs.reduce((n, { count }) => n + count, 0)
 const shifting: ReadonlySet<string> = new Set([
     'deleteRows',
@@ -36,13 +36,13 @@ function shiftsOf(book: WorkbookReader, { edits }: Recorded): readonly Shift[] {
     }
   return edits.flatMap(({ edit, recorded }): readonly Shift[] => {
     if (edit === 'insertRows') {
-      const { data } = NewRows.safeParse(recorded)
+      const data = Result.getOrUndefined(readAs(NewRows, recorded))
       return data === undefined
         ? []
         : on(data.sheet, ({ rows }) => ({ fromRow: (rows.positionOf(data.before) ?? 1) - counted(data.rows) }))
     }
     if (edit === 'insertColumns') {
-      const { data } = NewColumns.safeParse(recorded)
+      const data = Result.getOrUndefined(readAs(NewColumns, recorded))
       return data === undefined
         ? []
         : on(data.sheet, ({ columns }) => ({
@@ -50,10 +50,10 @@ function shiftsOf(book: WorkbookReader, { edits }: Recorded): readonly Shift[] {
           }))
     }
     if (edit === 'moveCells') {
-      const { data } = Moved.safeParse(recorded)
+      const data = Result.getOrUndefined(readAs(Moved, recorded))
       return data === undefined ? [] : [...new Set([data.from, data.to])].map(whole)
     }
-    const { data } = shifting.has(edit) ? On.safeParse(recorded) : {}
+    const data = shifting.has(edit) ? Result.getOrUndefined(readAs(On, recorded)) : undefined
     return data === undefined ? [] : [whole(data.sheet)]
   })
 }

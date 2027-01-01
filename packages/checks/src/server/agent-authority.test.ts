@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, whomOf, good, idIn, joins, numberIn, saying, type Caller } from './test-office.ts'
 
@@ -21,9 +21,9 @@ it('T06 enforces viewer, read-only and removed access across agent operations [c
         expect(await cellsIn(who, id, place)).toEqual([[10]])
         if (account === readOnly && index === 2) {
           const listed = await askMcp(origin, readOnly.key, 'tools/list')
-          const listing = z
-            .object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
-            .parse(listed.json)
+          const listing = Schema.decodeUnknownSync(
+            Schema.Struct({ result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String })) }) }),
+          )(listed.json)
           expect(listing.result.tools.map((tool) => tool.name)).toEqual(['search', 'fetch', 'download', 'open'])
           const denied = await askMcp(origin, readOnly.key, 'tools/call', {
             name: 'edit',

@@ -1,26 +1,27 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, calendarDate } from '@office/core'
 import { numbersOf } from '../release/standing.ts'
 import { original } from './catalog.ts'
 import { isOut, movedOutAt } from './moved-out.ts'
 
-const id = z.string().min(1)
-const baseline = z.strictObject({
-  revision: z.literal('6fc28da9847abec3a84111da06d1ffd12ecc8c0f'),
-  original: z.array(id).length(241).readonly(),
-  active: z.record(id, z.array(id).nonempty().readonly()),
-  deferred: z.array(id).length(196).readonly(),
+const id = Schema.String.check(Schema.isMinLength(1))
+const baseline = taking({
+  revision: Schema.Literal('6fc28da9847abec3a84111da06d1ffd12ecc8c0f'),
+  original: Schema.Array(id).check(Schema.isBetweenLength(241, 241)),
+  active: Schema.Record(id, Schema.Array(id).check(Schema.isMinLength(1))),
+  deferred: Schema.Array(id).check(Schema.isBetweenLength(196, 196)),
 })
-const named = z.array(id).nonempty().readonly()
-const decision = z.strictObject({
-  decided: z.iso.date(),
+const named = Schema.Array(id).check(Schema.isMinLength(1))
+const decision = taking({
+  decided: calendarDate,
   products: named,
-  preview: z.strictObject({ why: id, starts: named, families: named }),
-  leftOut: z.array(z.strictObject({ why: id, ids: named })).readonly(),
+  preview: taking({ why: id, starts: named, families: named }),
+  leftOut: Schema.Array(taking({ why: id, ids: named })),
 })
-type Decision = Omit<z.infer<typeof decision>, 'decided'>
+type Decision = Omit<typeof decision.Type, 'decided'>
 type Place = 'version 1' | 'preview' | 'left out'
 export const firstReleaseAt = async (repository: string): Promise<Decision> =>
-  decision.parse(JSON.parse(await original(repository, 'first-release.json')))
+  Schema.decodeUnknownSync(decision)(JSON.parse(await original(repository, 'first-release.json')))
 interface Placed {
   readonly id: string
   readonly family: string
@@ -69,7 +70,7 @@ export function releaseReport(release: Decision, rows: readonly Proven[]) {
   }
 }
 export async function v1At(repository: string) {
-  const prior = baseline.parse(JSON.parse(await original(repository, 'v1-baseline.json')))
+  const prior = Schema.decodeUnknownSync(baseline)(JSON.parse(await original(repository, 'v1-baseline.json')))
   const active: Record<string, readonly string[]> = { ...prior.active }
   for (const key of prior.deferred) {
     if (Object.hasOwn(active, key)) throw new Error('Duplicate roadmap ID ' + key)
@@ -87,7 +88,7 @@ interface Row {
   readonly implementation: string
   readonly tests: readonly { readonly title: string }[]
 }
-type Scope = Omit<z.infer<typeof baseline>, 'revision'>
+type Scope = Omit<typeof baseline.Type, 'revision'>
 export function v1Report(scope: Scope, originals: readonly string[], rows: readonly Row[]) {
   const errors: string[] = []
   const compare = (name: string, expected: readonly string[], actual: readonly string[]) => {

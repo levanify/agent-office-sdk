@@ -1,35 +1,62 @@
-import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { advanced, type Plot } from './advanced.ts'
 import { identity } from './source.ts'
 import type { Selection } from './selection.ts'
 
-export const bounds = z.strictObject({
-  left: z.number().nonnegative(), top: z.number().nonnegative(), width: z.number().positive(), height: z.number().positive(),
-}).readonly()
-export type Bounds = z.infer<typeof bounds>
-const location = z.strictObject({ chart: identity, request: identity, strategy: z.enum(['image', 'group']), bounds })
-const request = location.extend({
-  expected: z.int().nonnegative(), kind: z.enum(['bridge', 'reverse', 'units', 'percent', 'gantt']), anchor: z.number(),
+export const bounds = taking({
+  left: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  top: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  width: Schema.Finite.check(Schema.isGreaterThan(0)),
+  height: Schema.Finite.check(Schema.isGreaterThan(0)),
 })
-const model = request.extend({
-  sheet: z.string().min(1), cells: z.array(z.array(z.union([z.number(), z.string()])).readonly()).readonly(),
-}).readonly()
-export const projectionId = z.string().min(1)
-export const memberIds = z.array(projectionId).min(2).max(10000).refine((ids) => new Set(ids).size === ids.length).readonly().optional()
-const owned = z.strictObject({ object: projectionId, model, members: memberIds }).readonly()
-const placement = location.extend({ sheet: z.string().min(1) }).readonly()
-const candidate = z.strictObject({ object: projectionId, model: placement, members: memberIds }).readonly()
-export type Placement = z.infer<typeof candidate>
-export const journal = z.strictObject({
-  version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(), retiring: candidate.optional(),
-}).refine(({ current, pending, staged, retiring }) => {
-  if (retiring) return !staged && current !== null && pending === current.model.request && retiring.object !== current.object && retiring.model.request !== pending
-  return staged === undefined || staged.model.request === pending && staged.object !== current?.object
-}).readonly()
-export type Journal = z.infer<typeof journal>
-export type Model = z.infer<typeof model>
-export function placementOf({ object, model, members }: z.infer<typeof owned>): Placement {
+export type Bounds = typeof bounds.Type
+const location = taking({ chart: identity, request: identity, strategy: Schema.Literals(['image', 'group']), bounds })
+const request = taking({
+  ...location.fields,
+  expected: Schema.Natural,
+  kind: Schema.Literals(['bridge', 'reverse', 'units', 'percent', 'gantt']),
+  anchor: Schema.Finite,
+})
+const model = taking({
+  ...request.fields,
+  sheet: Schema.String.check(Schema.isMinLength(1)),
+  cells: Schema.Array(Schema.Array(Schema.Union([Schema.Finite, Schema.String]))),
+})
+export const projectionId = Schema.String.check(Schema.isMinLength(1))
+export const memberIds = Schema.optional(
+  Schema.Array(projectionId).check(
+    Schema.isMinLength(2),
+    Schema.isMaxLength(10000),
+    Schema.makeFilter((ids) => new Set(ids).size === ids.length),
+  ),
+)
+const owned = taking({ object: projectionId, model, members: memberIds })
+const placement = taking({ ...location.fields, sheet: Schema.String.check(Schema.isMinLength(1)) })
+const candidate = taking({ object: projectionId, model: placement, members: memberIds })
+export type Placement = typeof candidate.Type
+export const journal = taking({
+  version: Schema.Literal(1),
+  current: Schema.NullOr(owned),
+  pending: Schema.NullOr(identity),
+  staged: Schema.optional(candidate),
+  retiring: Schema.optional(candidate),
+}).check(
+  Schema.makeFilter(({ current, pending, staged, retiring }) => {
+    if (retiring)
+      return (
+        !staged &&
+        current !== null &&
+        pending === current.model.request &&
+        retiring.object !== current.object &&
+        retiring.model.request !== pending
+      )
+    return staged === undefined || (staged.model.request === pending && staged.object !== current?.object)
+  }),
+)
+export type Journal = typeof journal.Type
+export type Model = typeof model.Type
+export function placementOf({ object, model, members }: typeof owned.Type): Placement {
   const { chart, sheet, strategy, bounds, request } = model
   return { object, members, model: { chart, sheet, strategy, bounds, request } }
 }
@@ -44,13 +71,16 @@ export interface Projection {
 }
 
 export function projectModel(input: unknown, preview: Selection) {
-  const parsed = request.safeParse(input)
-  if (!parsed.success) return refuse('invalid', 'Check the chart ID, revision, bounds and output strategy.')
-  const cells = preview.rows.map((row) => row.map((cell) => cell.kind === 'number' || cell.kind === 'text' ? cell.value : null))
-  const source = model.safeParse({ ...parsed.data, sheet: preview.sheetId, cells })
-  if (!source.success) return refuse('invalid', 'Select labeled numeric rows without blanks or errors.')
-  const definition = source.data
-  if (JSON.stringify(definition).length > 30000) return refuse('unsupported', 'Choose a smaller chart for workbook settings.')
+  const parsed = readAs(request, input)
+  if (Result.isFailure(parsed)) return refuse('invalid', 'Check the chart ID, revision, bounds and output strategy.')
+  const cells = preview.rows.map((row) =>
+    row.map((cell) => (cell.kind === 'number' || cell.kind === 'text' ? cell.value : null)),
+  )
+  const source = readAs(model, { ...parsed.success, sheet: preview.sheetId, cells })
+  if (Result.isFailure(source)) return refuse('invalid', 'Select labeled numeric rows without blanks or errors.')
+  const definition = source.success
+  if (JSON.stringify(definition).length > 30000)
+    return refuse('unsupported', 'Choose a smaller chart for workbook settings.')
   const plot = advanced(definition.kind, definition.cells, definition.anchor)
   return isRefusal(plot) ? plot : { definition, plot }
 }

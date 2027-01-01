@@ -1,8 +1,9 @@
+import { Result, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { passesErrorsOn } from '../calculator/error-flow.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import { SheetId } from '../model/ids.ts'
-import { DrawingId, emptyParts } from '../model/sheet-parts.ts'
+import { SheetId, DrawingId } from '../model/ids.ts'
+import { emptyParts } from '../model/sheet-parts.ts'
 import { Sheet } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
 import { writeCsv } from './csv.ts'
@@ -121,7 +122,7 @@ describe('numbers that are not current', () => {
       undefined,
     ])
     const [sheet] = book.sheets
-    expect(sheet === undefined ? '' : writeCsv(book, sheet.id).split('\r\n').slice(0, 2)).toEqual([
+    expect(sheet === undefined ? '' : Result.getOrThrow(writeCsv(book, sheet.id)).split('\r\n').slice(0, 2)).toEqual([
       "1,2,'=1+1",
       '50 (out of date),#N/A,',
     ])
@@ -220,9 +221,9 @@ describe('a clean copy', () => {
       drawn = sheet?.parts.drawings[0]
     if (sheet === undefined || drawn === undefined) throw new Error('The file has a chart')
     expect(drawn).toMatchObject({ kind: 'chart', name: 'Chart 1', part: 'xl/charts/chart1.xml' })
-    const copy = new Sheet(SheetId.parse('w_copy'), 'Copy', {
+    const copy = new Sheet(Schema.decodeUnknownSync(SheetId)('w_copy'), 'Copy', {
       ...emptyParts(),
-      drawings: [{ ...drawn, id: DrawingId.parse('g_copy') }],
+      drawings: [{ ...drawn, id: Schema.decodeUnknownSync(DrawingId)('g_copy') }],
     })
     book.putSheets([sheet, copy])
     const both = written(book).bytes

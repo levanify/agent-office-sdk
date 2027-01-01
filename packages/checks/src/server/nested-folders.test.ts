@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -15,7 +15,8 @@ it('G01 preserves nested folder identities through moves, name collisions, limit
     const root = acme.shared
     const create = (title: string, inside: string) => web.do('create', { type: 'folder', title, in: inside })
     const read = (id: string) => mcp.do('fetch', { id, what: 'items' })
-    const items = async (id: string) => listIn(await read(id), 'items', z.object({ id: z.string(), title: z.string() }))
+    const items = async (id: string) =>
+      listIn(await read(id), 'items', Schema.Struct({ id: Schema.String, title: Schema.String }))
     const edit = (value: Readonly<Record<string, unknown>>) => agent.tryEdit(root, [value])
     const a = idIn(await create('Café', root))
     const b = idIn(await create('Review', root))

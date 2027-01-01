@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { filterPlace } from '../../changing/filter-place.ts'
 import { OldIsFine, RangeAddress } from '../../changing/inputs.ts'
@@ -16,38 +16,36 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const colour = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .optional()
+const colour = Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)))
 export const sort = defineEdit<WorkbookReader, Workbook>()({
   name: 'sort',
   version: 1,
   role: 'editor',
   says: 'Sort visible rows by value, displayed fill or font colour. Repeat a column for a palette. Matches first unless descending',
-  input: z.strictObject({
-    range: RangeAddress.describe('The name of a table, or a range such as Deals!A1:D20'),
-    by: z
-      .array(
-        z.strictObject({
-          column: z.string().min(1).max(300).describe('A heading or a letter'),
-          descending: z.boolean().optional(),
-          fill: colour,
-          font: colour,
+  input: taking({
+    range: RangeAddress.annotate({ description: 'The name of a table, or a range such as Deals!A1:D20' }),
+    by: Schema.Array(
+      taking({
+        column: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)).annotate({
+          description: 'A heading or a letter',
         }),
-      )
-      .min(1)
-      .max(64),
-    headings: z.boolean().optional().describe('Whether the first row holds headings, which stay. true is the default'),
+        descending: Schema.optional(Schema.Boolean),
+        fill: colour,
+        font: colour,
+      }),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+    headings: Schema.optional(Schema.Boolean).annotate({
+      description: 'Whether the first row holds headings, which stay. true is the default',
+    }),
     oldIsFine: OldIsFine,
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
     order: RowRuns,
-    clipLinks: z.literal(true).optional(),
-    by: listOf(record({ column: ColumnKey, down: z.boolean() })),
-    oldIsFine: z.boolean().optional(),
+    clipLinks: Schema.optional(Schema.Literal(true)),
+    by: listOf(record({ column: ColumnKey, down: Schema.Boolean })),
+    oldIsFine: Schema.optional(Schema.Boolean),
   }),
   refuses: sortReasons,
   resolve: (book, { range, by, headings = true, oldIsFine }) => {

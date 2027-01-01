@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { text } from 'node:stream/consumers'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn } from '../server/changed-in-office.ts'
 import { holderOf, idIn, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
@@ -14,7 +14,7 @@ it('T03 rejects a selection proposal when another cell changes just before HTTP 
     const path = request.url ?? '/',
       body = await text(request)
     if (path === '/v1/edit') {
-      writes.push(z.unknown().parse(JSON.parse(body)))
+      writes.push(Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(body)))
       await beforeSave()
     }
     const headers = new Headers({ 'content-type': 'application/json' })
@@ -37,7 +37,7 @@ it('T03 rejects a selection proposal when another cell changes just before HTTP 
     await new Promise<void>((ready) => {
       gateway.listen(0, '127.0.0.1', ready)
     })
-    const { port } = z.object({ port: z.number() }).parse(gateway.address())
+    const { port } = Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Finite }))(gateway.address())
     const proposed = JSON.stringify({ reply: 'Replace', changes: [{ index: 0, value: 99 }] })
     const address = await site.chat(
       '',
@@ -66,7 +66,11 @@ it('T03 rejects a selection proposal when another cell changes just before HTTP 
     const lines = (await answer.text())
       .trim()
       .split('\n')
-      .map((line) => z.object({ kind: z.string(), text: z.string().optional() }).parse(JSON.parse(line)))
+      .map((line) =>
+        Schema.decodeUnknownSync(Schema.Struct({ kind: Schema.String, text: Schema.optional(Schema.String) }))(
+          JSON.parse(line),
+        ),
+      )
     expect(writes).toHaveLength(1)
     expect(await cellsIn(owner, file, 'Sheet1!A1:B1')).toEqual([[17, 35]])
     expect(writes).toMatchObject([{ baseRevision: revision, exactRevision: true }])

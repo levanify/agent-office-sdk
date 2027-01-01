@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { readXlsb } from './read-xlsb.ts'
 import { readXls } from './read-xls.ts'
@@ -6,6 +7,7 @@ import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
 import { delimitedBytes } from './csv-text.ts'
 import {
+  readAs,
   type DelimitedInput,
   type DelimitedOutput,
   delimitedInput,
@@ -14,12 +16,12 @@ import {
   refuse,
   type Refusal,
 } from '@office/core'
-import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
+import { damageInWords, reading } from '@office/ooxml'
 import { pivotsOn } from '../model/pivot-status.ts'
 import { pictureIn, type Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { readCsv, TooFarApart, writeCsv } from './csv.ts'
+import { readCsv, writeCsv } from './csv.ts'
 import { fileKinds, ordinaryFile } from './part-kinds.data.ts'
 import { readWorkbook } from './read-workbook.ts'
 import { saveSnapshot } from './snapshot.ts'
@@ -50,9 +52,9 @@ const beforeEnding = (name: string): string => name.replace(/\.[^.]+$/, '')
 export function arrive(bytes: Uint8Array, name: string, settings?: DelimitedInput): Arrived | Refusal {
   const title = beforeEnding(name),
     isPlain = /\.(csv|tsv|txt)$/i.test(name)
-  try {
-    if (settings !== undefined && (!isPlain || !delimitedInput.safeParse(settings).success))
-      return refuse('invalid', 'Choose delimited settings only for a text worksheet upload')
+  if (settings !== undefined && (!isPlain || Result.isFailure(readAs(delimitedInput, settings))))
+    return refuse('invalid', 'Choose delimited settings only for a text worksheet upload')
+  const read = reading((): Arrived => {
     if (isPlain)
       return {
         snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined, settings)),
@@ -66,12 +68,8 @@ export function arrive(bytes: Uint8Array, name: string, settings?: DelimitedInpu
           ? readOds(bytes, title)
           : readWorkbook(bytes, { title, zone: 'UTC' })
     return { snapshot: saveSnapshot(book), notes }
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
+  })
+  return Result.getOrElse(read, (problem) => refuse('invalid', damageInWords(problem, name)))
 }
 const plain = (value: Scalar): string | number | boolean | null =>
   value !== null && typeof value === 'object' ? value.error : value
@@ -131,7 +129,10 @@ export function leaveAsCsv(
   format: 'csv' | 'tsv' = 'csv',
   settings?: DelimitedOutput,
 ): Left | Refusal<'too_large' | 'invalid'> {
-  if (!['csv', 'tsv'].includes(format) || (settings !== undefined && !delimitedOutput.safeParse(settings).success))
+  if (
+    !['csv', 'tsv'].includes(format) ||
+    (settings !== undefined && Result.isFailure(readAs(delimitedOutput, settings)))
+  )
     return refuse('invalid', 'Choose CSV or TSV with a supported encoding and number locale')
   const encoding = settings?.encoding ?? 'utf-8'
   const pictures = [...(book.sheet(sheet)?.filledRows.values() ?? [])].some((cells) =>
@@ -139,16 +140,15 @@ export function leaveAsCsv(
   )
   const own = book.sheet(sheet),
     notes = [...(own === undefined ? [] : pivotsLeftAsValues(book, [own])), ...(pictures ? [picturesLeftOut] : [])]
-  try {
-    return {
+  const text = writeCsv(book, sheet, format === 'tsv' ? '\t' : ',', settings)
+  return Result.match(text, {
+    onFailure: (problem) => refuse('too_large', problem.message),
+    onSuccess: (written) => ({
       ...(notes.length === 0 ? {} : { notes }),
-      bytes: delimitedBytes(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',', settings)}`, encoding),
+      bytes: delimitedBytes(`\uFEFF${written}`, encoding),
       type: (format === 'tsv' ? 'text/tab-separated-values' : 'text/csv') + '; charset=' + encoding,
       ending: format,
       notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet),
-    }
-  } catch (problem) {
-    if (problem instanceof TooFarApart) return refuse('too_large', problem.message)
-    throw problem
-  }
+    }),
+  })
 }

@@ -1,13 +1,12 @@
 import { each, isRefusal, type NonEmpty } from '@office/core'
 import {
   attribute,
-  BrokenXml,
   child,
   childrenOf,
   element,
   elementsOf,
   mapElements,
-  readXml,
+  readIfWhole,
   textOf,
   withChild,
   type Element,
@@ -307,12 +306,8 @@ function funnel(newer: Newer): OpenedChart {
 }
 export const savedNumbersOnly = 'It is drawn from the numbers that were saved with it, and it can only be looked at'
 export function openNewerText(text: string): OpenedChart {
-  try {
-    return openNewerChart(readXml(text))
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return kept('Its file is damaged')
-    throw problem
-  }
+  const root = readIfWhole(text)
+  return root === undefined ? kept('Its file is damaged') : openNewerChart(root)
 }
 export function openNewerChart(root: Element): OpenedChart {
   const newer = root.name === 'cx:chartSpace' ? newerIn(root) : 'It is not a chart that we know'

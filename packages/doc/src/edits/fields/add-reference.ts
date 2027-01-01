@@ -1,6 +1,6 @@
 import { bookmarkName, destination } from '../../model/named-bookmarks.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { bookmarkOn, wholeOfParagraph } from '../../model/bookmarks.ts'
 import { captionOf } from '../../model/captions.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -14,11 +14,10 @@ import { lookAt } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 import type { BlockId } from '../../model/ids.ts'
 
-const shows = z
-  .enum(['text', 'number', 'page', 'whole'])
-  .describe(
+const shows = Schema.Literals(['text', 'number', 'page', 'whole']).annotate({
+  description:
     'For a heading: its text, its number or its page. For a caption: "number" is "Figure 3", "text" is what stands after it, "whole" is both',
-  )
+})
 interface Aim {
   readonly name?: string
   readonly id: BlockId
@@ -28,7 +27,7 @@ interface Aim {
   readonly switches: string
   readonly shown: string
 }
-function aimAt(doc: DocReader, to: string, show: z.infer<typeof shows> | undefined): Aim | Invalid {
+function aimAt(doc: DocReader, to: string, show: typeof shows.Type | undefined): Aim | Invalid {
   const named = bookmarkName(to)
   if (named !== undefined) {
     const mark = destination(doc, named)
@@ -92,12 +91,14 @@ export const addReference = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addReference',
   says: 'Writes a reference into the text, such as "Figure 3", or the number of a section or page. It follows its target',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    behind: Behind.optional(),
-    offset: z.int().min(0).optional().describe('Or letters counted from 0'),
-    to: At.describe('A heading, a caption or what it belongs to, a paragraph or a footnote'),
-    show: shows.optional(),
+    behind: Schema.optional(Behind),
+    offset: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))).annotate({
+      description: 'Or letters counted from 0',
+    }),
+    to: At.annotate({ description: 'A heading, a caption or what it belongs to, a paragraph or a footnote' }),
+    show: Schema.optional(shows),
   }),
   resolve: (doc, input, context) => {
     const at = paragraphAt(doc, input.at),

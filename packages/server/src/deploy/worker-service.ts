@@ -3,7 +3,8 @@ import type { EngineChoice } from './rust-engine.ts'
 import { fork } from 'node:child_process'
 import { createServer, type Server } from 'node:net'
 import { workerRuntime } from './worker-runtime.ts'
-import { greeting, receive, request, response, send } from './worker-channel.ts'
+import { receive, report, send } from './worker-channel.ts'
+import { requestIn, responseIn } from './worker-messages.ts'
 
 export function workerService(kills: () => number, megabytes: number, rustEngine?: EngineChoice): Server {
   let occupied = false
@@ -34,20 +35,21 @@ export function workerService(kills: () => number, megabytes: number, rustEngine
         return
       }
       phase = 'working'
-      child.send(request.parse(value))
+      child.send(requestIn(value))
     })
     child.on('message', (value: unknown) => {
       if (phase === 'waiting' || socket.destroyed) {
         socket.destroy()
         return
       }
-      const result = phase === 'opening' ? greeting.safeParse(value) : response.safeParse(value)
-      if (!result.success) {
+      try {
+        const its = responseIn(value, phase)
+        phase = 'waiting'
+        send(socket, its)
+      } catch (error) {
+        report(error)
         socket.destroy()
-        return
       }
-      phase = 'waiting'
-      send(socket, result.data)
     })
     child.send({
       entry: new URL('./file-worker.ts', import.meta.url).href,

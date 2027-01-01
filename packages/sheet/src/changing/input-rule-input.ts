@@ -1,5 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, isRefusal, refuse, type Refusal, ownData } from '@office/core'
+import { Schema } from 'effect'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { Formula, StoredFormula } from '../model/cell.ts'
@@ -10,46 +10,52 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { readSpot } from '../model/address.ts'
 import { comparisons, Limit, limitsFor, plainFormula, ruleFormula } from './rule-input.ts'
 import type { Located } from './where.ts'
+const readCheckboxValues = ownData(CheckboxValues)
 
-const Title = z.string().max(32).optional()
-const CheckboxValue = z.union([z.string().trim().min(1).max(253), z.number(), z.boolean()])
-const limited = { is: z.enum(comparisons), value: Limit, and: Limit.optional() } as const
-export const Allowed = z.discriminatedUnion('allow', [
-  z.strictObject({
-    allow: z.literal('checkbox'),
-    checked: CheckboxValue.describe('A text, a number, or true or false. Stored in the cell when it is checked'),
+const Title = Schema.optional(Schema.String.check(Schema.isMaxLength(32)))
+const CheckboxValue = Schema.Union([
+  Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(253)),
+  Schema.Finite,
+  Schema.Boolean,
+])
+const limited = { is: Schema.Literals(comparisons), value: Limit, and: Schema.optional(Limit) } as const
+export const Allowed = oneBy('allow', [
+  taking({
+    allow: Schema.Literal('checkbox'),
+    checked: CheckboxValue.annotate({
+      description: 'A text, a number, or true or false. Stored in the cell when it is checked',
+    }),
     unchecked: CheckboxValue,
   }),
-  z.strictObject({
-    allow: z.literal('list'),
-    from: z
-      .union([z.array(z.string().min(1)).min(1), z.string().min(1)])
-      .describe(
+  taking({
+    allow: Schema.Literal('list'),
+    from: Schema.Union([
+      Schema.Array(Schema.String.check(Schema.isMinLength(1))).check(Schema.isMinLength(1)),
+      Schema.String.check(Schema.isMinLength(1)),
+    ]).annotate({
+      description:
         'The choices themselves, such as ["Yes","No"], or the cells with them, such as Lists!A2:A9, or a name, or a formula that starts with =',
-      ),
-    dropdown: z.boolean().optional().describe('Say false for no arrow in the cell'),
+    }),
+    dropdown: Schema.optional(Schema.Boolean).annotate({ description: 'Say false for no arrow in the cell' }),
   }),
-  z.strictObject({ allow: z.enum(['wholeNumber', 'number', 'date', 'time', 'textLength']), ...limited }),
-  z.strictObject({
-    allow: z.literal('formula'),
-    formula: z
-      .string()
-      .min(2)
-      .describe('Must be true for the first cell of the range, such as =COUNTIF($A$2:$A$50,A2)=1'),
+  taking({ allow: Schema.Literals(['wholeNumber', 'number', 'date', 'time', 'textLength']), ...limited }),
+  taking({
+    allow: Schema.Literal('formula'),
+    formula: Schema.String.check(Schema.isMinLength(2)).annotate({
+      description: 'Must be true for the first cell of the range, such as =COUNTIF($A$2:$A$50,A2)=1',
+    }),
   }),
-  z.strictObject({ allow: z.literal('anything') }),
+  taking({ allow: Schema.Literal('anything') }),
 ])
-export type Allowed = z.infer<typeof Allowed>
-export const Help = z
-  .strictObject({ title: Title, text: z.string().max(255) })
-  .describe('Shown next to a cell that is chosen')
-export const WhenWrong = z
-  .strictObject({
-    do: z.enum(['stop', 'warn', 'mention', 'nothing']),
-    title: Title,
-    text: z.string().max(255).optional(),
-  })
-  .describe('Stop a wrong input, warn about it, only mention it, or do nothing. And what to say then')
+export type Allowed = typeof Allowed.Type
+export const Help = taking({ title: Title, text: Schema.String.check(Schema.isMaxLength(255)) }).annotate({
+  description: 'Shown next to a cell that is chosen',
+})
+export const WhenWrong = taking({
+  do: Schema.Literals(['stop', 'warn', 'mention', 'nothing']),
+  title: Title,
+  text: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
+}).annotate({ description: 'Stop a wrong input, warn about it, only mention it, or do nothing. And what to say then' })
 type Wrong = Refusal<'invalid' | 'deleted'>
 export type RuleParts = Pick<InputRule, 'kind' | 'compare' | 'dropdown'> & {
   readonly checkbox?: InputRule['checkbox']
@@ -99,7 +105,7 @@ export function rulePartsFrom(book: WorkbookReader, at: Located, rule: Allowed):
       const first = choices(book, at, [checkboxText(checked), checkboxText(unchecked)])
       return isRefusal(first)
         ? first
-        : { ...plain, kind: 'list', first, checkbox: CheckboxValues.parse({ checked, unchecked }) }
+        : { ...plain, kind: 'list', first, checkbox: readCheckboxValues({ checked, unchecked }) }
     }
     case 'anything':
       return { ...plain, kind: 'none' }

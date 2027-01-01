@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, listIn, makePlace, openOffice, type Caller } from './test-office.ts'
 
 const hits = async (who: Caller, query: string) =>
-  listIn(await who.do('search', { query }), 'results', z.object({ id: z.string() })).map((hit) => hit.id)
+  listIn(await who.do('search', { query }), 'results', Schema.Struct({ id: Schema.String })).map((hit) => hit.id)
 
 it('T08 keeps draft text, removed words and deleted files out of agent searches [cap:ACTION-SEARCH]', async () => {
   const place = await makePlace()

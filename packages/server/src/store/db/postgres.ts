@@ -1,19 +1,31 @@
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import type { Connected } from './connected.ts'
+import { codeOf, DatabaseError, wordsOf } from './trouble.ts'
 
-export function databaseError(error: unknown): never {
-  if (error instanceof Bun.SQL.PostgresError && error.errno !== undefined) throw Object.assign(new Error(error.message, { cause: error }), { code: error.errno, constraint: error.constraint })
-  throw error
-}
+export const databaseError = (error: unknown): DatabaseError =>
+  error instanceof Bun.SQL.PostgresError && error.errno !== undefined
+    ? new DatabaseError({ message: error.message, code: error.errno, constraint: error.constraint, cause: error })
+    : new DatabaseError({
+        message: wordsOf(error),
+        code: codeOf(error),
+        cause: error,
+      })
+export const asked = <T>(ask: (signal: AbortSignal) => PromiseLike<T>): Effect.Effect<T, DatabaseError> =>
+  Effect.tryPromise({ try: ask, catch: databaseError })
 
-const rowCount = z.number().int().nonnegative().optional()
-export function queries(client: Bun.SQL): Connected {
-  return {
-    async query(program) {
-      const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
+const readCount = ownData(Schema.optional(Schema.Natural))
+export const queries = (client: Bun.SQL): Connected => ({
+  query(program) {
+    const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
+    return asked(() => {
       const statement = client.unsafe<unknown[]>(text, [...values])
-      const result = await (values.length === 0 ? statement.simple() : statement).catch(databaseError)
-      return { rows: result, rowCount: rowCount.parse(result.count) ?? null }
-    },
-  }
-}
+      return values.length === 0 ? statement.simple() : statement
+    }).pipe(
+      Effect.map((result) => ({
+        rows: result,
+        rowCount: readCount(result.count) ?? null,
+      })),
+    )
+  },
+})

@@ -18,7 +18,7 @@ export const removeLink = defineEdit<DeckReader, Deck>()({
     const ended = endedLinks(deck, input, context)
     if (isRefusal(ended)) return ended
     const notes = ended.unconfirmed.flatMap(({ at }): readonly DeckChange[] => {
-      const source = typedFromOld(context, UserText.parse(at.replace(/\/t_[^/]*$/, '')))
+      const source = typedFromOld(context, UserText.make(at.replace(/\/t_[^/]*$/, '')))
       return source === undefined ? [] : [{ kind: 'source', id: source.id, source }]
     })
     return changes(deck, [

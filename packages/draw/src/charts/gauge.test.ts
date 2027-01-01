@@ -1,4 +1,5 @@
-import { isRefusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal } from '@office/core'
 import { attribute, child, childrenOf, writeXml, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -35,11 +36,15 @@ const dial = (...values: readonly (number | null)[]) => ({
 const banded = (value: number | null) => dial(value, 0, 50, 80, 100)
 function asked(data: unknown) {
   const shelf = new ChartShelf('deck'),
-    input = addChart.input.safeParse({ on: 'page', kind: 'gauge', data, title: 'Customer score' })
-  expect(input.success).toBe(true)
+    input = readAs(addChart.input, { on: 'page', kind: 'gauge', data, title: 'Customer score' })
+  expect(Result.isSuccess(input)).toBe(true)
   return {
     shelf,
-    ready: addChart.prepare(shelf, input.data ?? { on: 'page', kind: 'line', data: {} }, shelfContext()),
+    ready: addChart.prepare(
+      shelf,
+      Result.getOrUndefined(input) ?? { on: 'page', kind: 'line', data: {} },
+      shelfContext(),
+    ),
   }
 }
 function made(data: unknown): ChartShelf {

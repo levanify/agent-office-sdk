@@ -1,26 +1,27 @@
-import { CannotStart, type Letter, type PlanOptions } from '@office/server'
-import { z } from 'zod'
+import { CannotStart, type Letter, type PlanOptions } from '@office/server/effect'
+import { Effect, Result, Schema } from 'effect'
+import { taking, address, issuesIn, readAs } from '@office/core'
 
-const most = z.number().int().min(1).nullable(),
+const most = Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
   secondsForAnAnswer = 10
-const Sender = z.strictObject({
-  address: z.url({ protocol: /^https?$/ }),
-  from: z.string().min(3),
-  secret: z.string().min(1),
+const Sender = taking({
+  address: address('https?'),
+  from: Schema.String.check(Schema.isMinLength(3)),
+  secret: Schema.String.check(Schema.isMinLength(1)),
 })
-const TrialFile = z.strictObject({
-  days: z.number().int().min(1).max(365),
+const TrialFile = taking({
+  days: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(365)),
   files: most,
   agentWork: most,
   requests: most,
-  agentWorkOfAllTrials: z.number().int().min(1),
-  letters: z.union([z.literal('print'), Sender]),
+  agentWorkOfAllTrials: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+  letters: Schema.Union([Schema.Literal('print'), Sender]),
 })
 const example =
   '{ "days": 14, "files": 20, "agentWork": 200, "requests": 600, "agentWorkOfAllTrials": 20000, "letters": "print" }'
 
 const sentBy =
-  ({ address, from, secret }: z.infer<typeof Sender>) =>
+  ({ address, from, secret }: typeof Sender.Type) =>
   async ({ to, subject, text }: Letter): Promise<void> => {
     const { ok, status } = await fetch(address, {
       method: 'POST',
@@ -37,26 +38,30 @@ const printedBy =
     tell(`A letter to ${letter.to.join(', ')}\n${letter.subject}\n\n${letter.text}\n`)
     return Promise.resolve()
   }
-export function trialIn(file: string, tell: (line: string) => void): PlanOptions {
-  const read = TrialFile.safeParse(jsonIn(file))
-  if (!read.success)
-    throw new CannotStart(
-      `The file that OFFICE_TRIAL_FILE names is not right. ${read.error.issues
-        .slice(0, 3)
-        .map((issue) => `${issue.path.length === 0 ? 'All of it' : issue.path.join('.')}: ${issue.message}`)
-        .join('. ')}. It is like ${example}`,
-    )
-  const { letters, agentWorkOfAllTrials, ...trial } = read.data
+const readJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
+const jsonIn = (text: string): Effect.Effect<unknown, CannotStart> =>
+  Effect.mapError(
+    readJson(text),
+    (cause) =>
+      new CannotStart({ message: `The file that OFFICE_TRIAL_FILE names is not JSON. It is like ${example}`, cause }),
+  )
+export const trialIn = Effect.fn('trialIn')(function* (
+  file: string,
+  tell: (line: string) => void,
+): Effect.fn.Return<PlanOptions, CannotStart> {
+  const read = readAs(TrialFile, yield* jsonIn(file))
+  if (Result.isFailure(read)) {
+    const issues = issuesIn(read.failure)
+      .slice(0, 3)
+      .map((issue) => `${issue.path.length === 0 ? 'All of it' : issue.path.join('.')}: ${issue.message}`)
+    return yield* new CannotStart({
+      message: `The file that OFFICE_TRIAL_FILE names is not right. ${issues.join('. ')}. It is like ${example}`,
+    })
+  }
+  const { letters, agentWorkOfAllTrials, ...trial } = read.success
   return {
     trial: { name: 'Trial', ...trial },
     agentWorkOfAllTrials,
     letters: letters === 'print' ? printedBy(tell) : sentBy(letters),
   }
-}
-function jsonIn(text: string): unknown {
-  try {
-    return z.unknown().parse(JSON.parse(text))
-  } catch (error) {
-    throw new CannotStart(`The file that OFFICE_TRIAL_FILE names is not JSON. It is like ${example}`, { cause: error })
-  }
-}
+})

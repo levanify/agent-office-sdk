@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { cp, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -22,7 +23,7 @@ const measured = async (folder: string): Promise<Measured> => {
   for (const product of products)
     Object.assign(
       all,
-      Measured.parse(
+      Schema.decodeUnknownSync(Measured)(
         JSON.parse(await must(process.execPath, ['--no-env-file', '--no-install', worker, product], { in: folder })),
       ),
     )

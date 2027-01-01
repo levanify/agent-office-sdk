@@ -1,12 +1,12 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, some } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, some } from '@office/core'
+import { Schema } from 'effect'
 import { withoutShapes } from '../../changing/sheet-shapes.ts'
 import { drawingAt, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { whyProtected } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { drawingWithId } from '../../model/drawing-place.ts'
-import { DrawingId } from '../../model/sheet-parts.ts'
+import { DrawingId } from '../../model/ids.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
@@ -15,14 +15,18 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Deletes charts, pictures and shapes from a sheet',
-  input: z.strictObject({
-    shapes: z.array(z.string().min(1).max(2_000)).min(1).max(1_000).describe('Names such as "Revenue!Chart 1", or IDs'),
-    sheet: z.string().min(1).optional().describe('The sheet, when the names do not say it'),
+  input: taking({
+    shapes: Schema.Array(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(1_000))
+      .annotate({ description: 'Names such as "Revenue!Chart 1", or IDs' }),
+    sheet: Schema.optional(Schema.String.check(Schema.isMinLength(1))).annotate({
+      description: 'The sheet, when the names do not say it',
+    }),
   }),
   stored: record({ shapes: listOf(DrawingId) }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { shapes, sheet }) => {
-    const found = new Set<z.infer<typeof DrawingId>>()
+    const found = new Set<typeof DrawingId.Type>()
     for (const name of shapes) {
       const own = drawingAt(book, name, () => true, 'drawing'),
         on =

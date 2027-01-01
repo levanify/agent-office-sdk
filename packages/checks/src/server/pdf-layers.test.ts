@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf, pdfRender } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { layeredPdf } from './layered-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
@@ -15,8 +15,14 @@ const after = [
   { ...proof, view: false, print: true, order: 2 },
   stamp,
 ]
-const observed = z.object({
-  pdfLayer: z.object({ name: z.string(), view: z.boolean(), print: z.boolean(), order: z.int(), locked: z.boolean() }),
+const observed = Schema.Struct({
+  pdfLayer: Schema.Struct({
+    name: Schema.String,
+    view: Schema.Boolean,
+    print: Schema.Boolean,
+    order: Schema.Int,
+    locked: Schema.Boolean,
+  }),
 })
 function compare() {
   return pdfEdits(layeredPdf(), async ({ id, editor, viewer, outsider, peer, next, record, download, restart }) => {
@@ -35,7 +41,7 @@ function compare() {
     const read = async (who: OfficeActionClient) => good(await who.act('fetch', ask))
     const snapshot = await read(editor)
     const shown = (reply: typeof snapshot) =>
-      reply.objects?.map((item) => ({ id: item.id, ...observed.parse(item).pdfLayer }))
+      reply.objects?.map((item) => ({ id: item.id, ...Schema.decodeUnknownSync(observed)(item).pdfLayer }))
     const based = (reply: typeof snapshot) => ({
       id,
       baseRevision: reply.revision,

@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { notesOf, read, readDeck, saveSnapshot, writeDeck, type DeckReader } from '@office/deck'
 import { at, child, checkPackage, everyElement, OfficePackage, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, filled, TryDeck } from './try-deck.ts'
 
 const target = 'Slide 3/Oval 2'
@@ -16,13 +16,13 @@ function fixture() {
   )
   return new TryDeck(saveSnapshot(readDeck(asFile(deck.deck)).deck))
 }
-const correction = z.object({
-  language: z.string(),
-  was: z.string(),
-  from: z.number(),
-  to: z.number(),
-  original: z.string(),
-  replacement: z.string(),
+const correction = Schema.Struct({
+  language: Schema.String,
+  was: Schema.String,
+  from: Schema.Finite,
+  to: Schema.Finite,
+  original: Schema.String,
+  replacement: Schema.String,
 })
 function inspect(deck: DeckReader, place: string, after?: string) {
   const answer = read(deck, { what: 'object', role: 'editor', limit: 1, after, place })
@@ -34,7 +34,7 @@ function inspect(deck: DeckReader, place: string, after?: string) {
     id: item?.id,
     place: item?.place,
     next: answer.next,
-    fix: correction.parse(JSON.parse(item?.text ?? 'null')),
+    fix: Schema.decodeUnknownSync(correction)(JSON.parse(item?.text ?? 'null')),
   }
 }
 it('D07 pages through English spelling proposals in table cells and grouped text without exposing private notes [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]', () => {

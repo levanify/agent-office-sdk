@@ -1,18 +1,25 @@
 import { scheduler } from 'node:timers/promises'
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
 import { announcedExcept } from './announced-except.ts'
 import { cellsOf, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Paragraph = z.object({ objects: z.tuple([z.object({ id: z.string(), text: z.string() })]).rest(z.unknown()) })
+const Paragraph = Schema.Struct({
+  objects: Schema.TupleWithRest(Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String })]), [
+    Schema.Unknown,
+  ]),
+})
 const paragraph = async (agent: Caller, id: string, place: string) =>
-  Paragraph.parse(await agent.read(id, { what: 'object', place })).objects[0]
+  Schema.decodeUnknownSync(Paragraph)(await agent.read(id, { what: 'object', place })).objects[0]
 const objectsOf = async (agent: Caller, id: string, place: string) =>
-  z.object({ objects: z.array(z.unknown()) }).parse(await agent.read(id, { what: 'object', place })).objects
+  Schema.decodeUnknownSync(Schema.Struct({ objects: Schema.Array(Schema.Unknown) }))(
+    await agent.read(id, { what: 'object', place }),
+  ).objects
 async function heardLate(page: Page): Promise<(by: number) => void> {
   let late = 0
   await page.routeWebSocket(/.*/, (socket) => {
@@ -131,10 +138,9 @@ it('D03 L05 keeps the whole word that a person types on a slide over a word that
     await question.waitFor()
     expect(await question.locator('.ao-kept-text').textContent()).toBe('mine')
     expect(
-      z
-        .object({ text: z.string() })
-        .loose()
-        .parse((await objectsOf(agent, id, 'Slide 1/One'))[0]).text,
+      Schema.decodeUnknownSync(giving(Schema.Struct({ text: Schema.String }).fields))(
+        (await objectsOf(agent, id, 'Slide 1/One'))[0],
+      ).text,
     ).toBe('three two')
   } finally {
     await site.close()

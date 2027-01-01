@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { actions, atLeast, isRefusal, type Role } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overMcp } from '../server/over-mcp.ts'
 import { principalOf, Caller, good, idIn, listIn } from '../server/test-office.ts'
 import { reading, writing } from './door-cases.ts'
@@ -10,7 +10,7 @@ import { realOffice, type RealOffice } from './office-with-real-files.ts'
 import { crowd, type Crowd } from './people-at-the-door.ts'
 import { wordsInBytes } from './words-in-bytes.ts'
 
-const ActionNames = z.enum([
+const ActionNames = Schema.Literals([
   'search',
   'fetch',
   'download',
@@ -145,16 +145,18 @@ describe('every byte that leaves the server', () => {
             its.clock.passes(1_000)
             const keeps = { request: own.request, seen: [own.seen] },
               whole = {
-                ...('changeId' in actions[ActionNames.parse(action)].input.shape ? { changeId: agent.changeId() } : {}),
+                ...('changeId' in actions[Schema.decodeUnknownSync(ActionNames)(action)].input.fields
+                  ? { changeId: agent.changeId() }
+                  : {}),
                 ...input,
               }
             const text = JSON.stringify({ ...whole, request: undefined, seen: undefined }).replaceAll(own.file, 'OWN'),
-              fake: Readonly<Record<string, unknown>> = z
-                .record(z.string(), z.unknown())
-                .parse(JSON.parse(guessed(text).replaceAll('OWN', own.file)))
-            const there = await saidBy(agent.send(ActionNames.parse(action), whole)),
+              fake: Readonly<Record<string, unknown>> = Schema.decodeUnknownSync(
+                Schema.Record(Schema.String, Schema.Unknown),
+              )(JSON.parse(guessed(text).replaceAll('OWN', own.file)))
+            const there = await saidBy(agent.send(Schema.decodeUnknownSync(ActionNames)(action), whole)),
               not = await saidBy(
-                agent.send(ActionNames.parse(action), {
+                agent.send(Schema.decodeUnknownSync(ActionNames)(action), {
                   ...fake,
                   ...('request' in whole ? keeps : {}),
                   ...('changeId' in whole ? { changeId: agent.changeId() } : {}),
@@ -176,7 +178,7 @@ describe('every byte that leaves the server', () => {
         people: { otto },
         files: { book },
       } = all,
-      ids = listIn(await acme.boss.do('search', {}), 'results', z.object({ id: z.string() }))
+      ids = listIn(await acme.boss.do('search', {}), 'results', Schema.Struct({ id: Schema.String }))
     expect(ids.length).toBeGreaterThan(0)
     await sharesWith(acme.boss, book, await principalOf(otto), 'viewer')
     const link = idIn(good(await otto.send('download', { id: book, format: 'office' })), 'url'),

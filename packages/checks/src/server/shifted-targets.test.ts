@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Reply } from '@office/server'
 import { agentOf, good, idIn, joins, listIn, numberIn, saying, type Caller, type Company } from './test-office.ts'
 import { bytesAt } from './reading-artifacts.ts'
@@ -8,7 +8,9 @@ import { agentsOffice, type AgentsOffice } from './working-agent.ts'
 const front = { edit: 'addSlide', layout: 'Title Only', where: 'start', title: 'Cover' }
 const set = (n: number, text: string) => ({ edit: 'setText', at: 'Slide ' + n + '/Title 1', text })
 function titleId(read: Reply, title: string): string {
-  const entry = listIn(read, 'text', z.object({ text: z.string(), id: z.string() })).find((t) => t.text === title)
+  const entry = listIn(read, 'text', Schema.Struct({ text: Schema.String, id: Schema.String })).find(
+    (t) => t.text === title,
+  )
   if (entry === undefined) throw new Error('Missing title ' + title)
   return entry.id
 }
@@ -101,7 +103,9 @@ describe('numbered edits after somebody else changes the order', () => {
       l = await agent.read(id),
       r = good(await send(id, l, [front]))
     expect(await send(id, r, [set(3, 'Costs updated')])).toMatchObject({ status: 'done' })
-    expect(listIn(await titles(id), 'outline', z.object({ title: z.string() }))[2]?.title).toContain('Costs updated')
+    expect(listIn(await titles(id), 'outline', Schema.Struct({ title: Schema.String }))[2]?.title).toContain(
+      'Costs updated',
+    )
     expect(r).toMatchObject({ notes: [saying('Slides 1–3 are now 2–4')] })
   })
   it('E03 does not acknowledge a foreign insertion when adding another slide [cap:ACTION-EDIT]', async () => {
@@ -189,7 +193,7 @@ describe('numbered edits after somebody else changes the order', () => {
     await mia.edit(id, [front])
     const read = await agent.read(id, { draft: idIn(a, 'draft'), request: idIn(a, 'request'), seen: [idIn(a, 'seen')] })
     expect(await send(id, read, [set(3, 'Draft costs')], { draft: idIn(a, 'draft') })).toMatchObject({ status: 'done' })
-    expect(listIn(await titles(id), 'outline', z.object({ title: z.string() }))[2]?.title).toContain('Costs')
+    expect(listIn(await titles(id), 'outline', Schema.Struct({ title: Schema.String }))[2]?.title).toContain('Costs')
   })
   it('E03 does not let two parallel reads of different orders decide the same number [cap:ACTION-EDIT]', async () => {
     const id = await made(),
@@ -209,7 +213,9 @@ describe('numbered edits after somebody else changes the order', () => {
     const wrong = await send(id, r, [set(2, 'Costs 2027')])
     expect(wrong).toMatchObject({ refused: 'changed_since' })
     expect(wrong).toMatchObject({ message: saying('Costs') })
-    const second = listIn(await titles(id), 'outline', z.object({ title: z.string() }))[1]?.title.split(' (layout ')[0]
+    const second = listIn(await titles(id), 'outline', Schema.Struct({ title: Schema.String }))[1]?.title.split(
+      ' (layout ',
+    )[0]
     expect(['Preface', 'Cover']).toContain(second)
     expect(wrong).toMatchObject({ message: saying('Slide 2 now means ' + second) })
   })

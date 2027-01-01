@@ -1,9 +1,10 @@
 export * from './xml/element.ts'
-export { readIfWhole, readXml, BrokenXml } from './xml/read.ts'
+export { attempt, attemptOr } from './xml/attempt.ts'
+export { broken, BrokenXml, damageInWords, NotAnOfficeFile, notOffice, reading, type Damage } from './xml/damage.ts'
+export { readIfWhole, readXml, xmlFrom } from './xml/read.ts'
 export { writeXml, escapeText, escapeValue } from './xml/write.ts'
 export {
   OfficePackage,
-  NotAnOfficeFile,
   readTypes,
   relationsPath,
   resolvePath,
@@ -62,8 +63,8 @@ export {
   type HashName,
   type WebCryptography,
 } from './protection/file-cipher.ts'
-export { isCompound, readCompound } from './protection/compound-file.ts'
+export { compoundFrom, isCompound, readCompound } from './protection/compound-file.ts'
 export { writeCompound } from './protection/compound-writer.ts'
 export { LockedFile } from './protection/password-key.ts'
-export { lockFile, needsPassword, openLocked } from './protection/locked-file.ts'
+export { lockFile, needsPassword, openLocked, unlockedFrom } from './protection/locked-file.ts'
 export { base64, fromBase64 } from './xml/base64.ts'

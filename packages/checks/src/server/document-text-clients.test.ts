@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { connections, travel, type Journey, type Look } from './document-journey.ts'
 import { withInstalledClient } from './installed-client.ts'
 
@@ -14,19 +15,21 @@ const styled = (find: string, style: Readonly<Record<string, unknown>>) => ({
   part: { find },
   style,
 })
-const Runs = z.array(z.looseObject({ from: z.number(), to: z.number() }))
-const Words = z.looseObject({ text: z.string(), runs: Runs })
+const Runs = Schema.Array(giving({ from: Schema.Finite, to: Schema.Finite }))
+const Words = giving({ text: Schema.String, runs: Runs })
 const looks =
   (...names: readonly string[]): Journey['look'] =>
   async (at) => {
-    const { text, runs } = Words.parse(await at('paragraph 1'))
+    const { text, runs } = Schema.decodeUnknownSync(Words)(await at('paragraph 1'))
     return runs.map((run) => [text.slice(run.from, run.to), ...names.map((name) => run[name] ?? null)])
   }
 const words = async (at: Look) => (await at('paragraph 1'))['text']
-const Correction = z.object({ original: z.string(), replacement: z.string() })
+const Correction = Schema.Struct({ original: Schema.String, replacement: Schema.String })
 const corrections = async (at: Look, place: string) => {
-  const { id, text } = z.object({ id: z.string(), text: z.string() }).parse(await at(`Proofing en-GB of ${place}`))
-  return { id, ...Correction.parse(JSON.parse(text)) }
+  const { id, text } = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String, text: Schema.String }))(
+    await at(`Proofing en-GB of ${place}`),
+  )
+  return { id, ...Schema.decodeUnknownSync(Correction)(JSON.parse(text)) }
 }
 const fonts = { font: 'Liberation Serif', size: 14, bold: true, italic: false, colour: '#325784' }
 const plain = ['Liberation Sans', 11, false, false, null]
@@ -128,7 +131,7 @@ const journeys: readonly Journey[] = [
     look: async (at) => {
       const seen: unknown[] = []
       for (const place of ['paragraph 1', 'paragraph 2']) {
-        const { runs } = Words.parse(await at(place))
+        const { runs } = Schema.decodeUnknownSync(Words)(await at(place))
         seen.push(runs.map((r) => [r['size'], r['colour'], r['bold']]))
       }
       return seen

@@ -1,7 +1,15 @@
+import { Effect } from 'effect'
 import { resolve } from 'node:path'
-import { CannotBackUp, CannotRestore, CannotStart, forgetBefore, restoreBackup, type Restored } from '@office/server'
+import {
+  CannotBackUp,
+  CannotRestore,
+  CannotStart,
+  forgetBefore,
+  restoreBackup,
+  type Restored,
+} from '@office/server/effect'
 import { placeHere } from './place-here.ts'
-import { report, tell } from './run.ts'
+import { command, report, tell } from './run.ts'
 
 const openAnyway = '--open-without-knowing',
   asItWas = '--as-it-was',
@@ -24,19 +32,19 @@ const whatCameOfAccess = ({ accessSince, takenAgain, filesDeletedAgain, notKnown
     `Access was taken away again (${takenAgain} changes), and files were deleted for good again (${filesDeletedAgain}). If somebody got access back since the backup, give it to them once more.`,
   ]
 }
-async function restore(asked: readonly string[]): Promise<void> {
+const restore = Effect.fn('restore')(function* (asked: readonly string[]) {
   const [folder] = asked.filter((a) => !a.startsWith('--')),
     options = asked.filter((a) => a.startsWith('--')),
     wrong = options.find((a) => ![openAnyway, asItWas, forget].includes(a))
   if (wrong !== undefined || (folder === undefined) !== options.includes(forget))
-    throw new CannotRestore('no_folder', how)
-  const { owner, password, files, outside, generationFile, tools } = await placeHere()
+    return yield* new CannotRestore({ reason: 'no_folder', message: how })
+  const { owner, password, files, outside, generationFile, tools } = yield* placeHere
   if (folder === undefined) {
-    const { databases, folders } = await forgetBefore(owner, files)
+    const { databases, folders } = yield* forgetBefore(owner, files)
     tell(`Deleted ${databases.length} databases and ${folders.length} folders of earlier restores.`)
     return
   }
-  const done = await restoreBackup({
+  const done = yield* restoreBackup({
     owner,
     password,
     files,
@@ -55,12 +63,11 @@ async function restore(asked: readonly string[]): Promise<void> {
     tell(
       `What was here before is kept as the database ${done.before.database} and the folder ${done.before.files}. When you are sure, delete both with ${forget}.`,
     )
-}
-await restore(process.argv.slice(2)).catch((error: unknown) => {
+})
+command(restore(process.argv.slice(2)), (error) => {
   if (error instanceof CannotRestore || error instanceof CannotBackUp || error instanceof CannotStart)
     process.stderr.write(
       `${error.message}${error instanceof CannotRestore && error.reason === 'not_known' ? `. If you want that, write ${openAnyway} behind the command` : ''}\n`,
     )
   else report(error)
-  process.exitCode = 1
 })

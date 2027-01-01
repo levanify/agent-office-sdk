@@ -113,8 +113,8 @@ export function fitsNoMore(after: DeckReader, recorded: Recorded, fonts: FontBoo
     return now
       .filter((f) => !had.has(f.key))
       .flatMap((f): readonly Misfit[] => {
-        const place = after.addressOf(UserText.parse(f.at)),
-          other = typeof f.error === 'string' ? undefined : after.addressOf(UserText.parse(f.error.covers))
+        const place = after.addressOf(UserText.make(f.at)),
+          other = typeof f.error === 'string' ? undefined : after.addressOf(UserText.make(f.error.covers))
         if (place === undefined || (typeof f.error !== 'string' && other === undefined)) return []
         return [
           {

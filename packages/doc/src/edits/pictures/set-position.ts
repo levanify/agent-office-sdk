@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { drawingSeat, turnedBy, withoutOldCopy, withPlace, withSize, withTurn } from '../../model/drawing-place.ts'
 import { Making } from '../../model/making.ts'
@@ -9,26 +9,36 @@ import { Wrap, withWrap } from '../../model/picture-wrap.ts'
 import { At, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const point = z.number().min(-10_000).max(10_000).optional(),
-  size = z.number().min(1).max(1_584).optional()
+const point = Schema.optional(
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-10_000), Schema.isLessThanOrEqualTo(10_000)),
+  ),
+  size = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_584)))
 export const setPosition = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setPosition',
   refuses: ['deleted', 'changed_since', 'not_allowed', 'unsupported'],
   says: 'Sets the size, turn, place and description of pictures, charts and shapes. With only one size, they keep their proportions',
-  input: z.strictObject({
-    shapes: z.array(At).min(1).max(100).describe('Such as "picture 1"'),
-    width: size.describe('Points'),
-    height: size.describe('Points'),
-    rotation: z.number().min(-3_600).max(3_600).optional().describe('Degrees, to the right'),
-    flipH: z.boolean().optional(),
-    flipV: z.boolean().optional(),
-    wrap: Wrap.optional(),
-    x: point.describe('Points from the left edge of the page. Only for a drawing that floats'),
-    y: point.describe('Points from the top edge of the page'),
+  input: taking({
+    shapes: Schema.Array(At)
+      .check(Schema.isMinLength(1), Schema.isMaxLength(100))
+      .annotate({ description: 'Such as "picture 1"' }),
+    width: size.annotate({ description: 'Points' }),
+    height: size.annotate({ description: 'Points' }),
+    rotation: Schema.optional(
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-3_600), Schema.isLessThanOrEqualTo(3_600)),
+    ).annotate({
+      description: 'Degrees, to the right',
+    }),
+    flipH: Schema.optional(Schema.Boolean),
+    flipV: Schema.optional(Schema.Boolean),
+    wrap: Schema.optional(Wrap),
+    x: point.annotate({ description: 'Points from the left edge of the page. Only for a drawing that floats' }),
+    y: point.annotate({ description: 'Points from the top edge of the page' }),
     moveX: point,
     moveY: point,
-    description: z.string().max(2_000).optional().describe('What it shows, for people who cannot see it'),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+      description: 'What it shows, for people who cannot see it',
+    }),
   }),
   resolve: (doc, input, context) => {
     const { width, height, rotation, flipH, flipV, x, y, moveX, moveY, description, wrap } = input,

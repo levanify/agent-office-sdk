@@ -1,10 +1,14 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { onceConnected } from '../store/db/connected.ts'
 import type { Bucket } from '../store/db/bucket.ts'
 import { Announced, lackingIn } from '../contract/announced.ts'
+import { ifThere } from '../store/db/if-there.ts'
+import { onDisk, type DatabaseTrouble } from '../store/db/trouble.ts'
 import { CannotStart } from './cannot-start.ts'
+import { ours } from './ours.ts'
 
 const mostNamed = 5
 const lacksSaid = (lacks: readonly string[]): string =>
@@ -15,68 +19,83 @@ export interface PromisePlace {
   readonly beside: string
   readonly bucket?: Bucket | undefined
 }
-const Row = z.object({ name: z.string(), announced_on: z.string() })
-const orNothing = (error: unknown): string => {
-  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return ''
-  throw error
-}
+const readRows = ownData(Schema.Array(Schema.Struct({ name: Schema.String, announced_on: Schema.String }))),
+  readAnnounced = Schema.decodeUnknownEffect(Schema.fromJsonString(Announced))
 const inLine = (line: string): readonly (readonly [string, string])[] => {
   const [on = '', name = ''] = line.split('\t')
   return name === '' ? [] : [[name, on]]
 }
 
-export const ownList = async (): Promise<Announced> =>
-  Announced.parse(JSON.parse(await readFile(new URL('../contract/announced.json', import.meta.url), 'utf8')))
-const inDatabase = (owner: string): Promise<Promises> =>
-  onceConnected(
-    owner,
-    async (client) =>
-      new Map(
-        z
-          .array(Row)
-          .parse((await client.query('select name, announced_on from announced')).rows)
-          .map((r) => [r.name, r.announced_on]),
-      ),
+export const ownList = Effect.fn('ownList')(function* () {
+  return yield* ours(
+    readAnnounced(yield* onDisk(() => readFile(new URL('../contract/announced.json', import.meta.url), 'utf8'))),
   )
-const textAt = async ({ beside, bucket }: PromisePlace): Promise<string> =>
-  bucket === undefined
-    ? readFile(beside, 'utf8').catch(orNothing)
-    : Buffer.from((await bucket.read(beside)) ?? '').toString('utf8')
-async function append({ beside, bucket }: PromisePlace, before: string, text: string): Promise<void> {
+})
+const inDatabase = (owner: string): Effect.Effect<Promises, DatabaseTrouble> =>
+  onceConnected(owner, (client) =>
+    Effect.gen(function* () {
+      return new Map(
+        readRows((yield* client.query('select name, announced_on from announced')).rows).map((r) => [
+          r.name,
+          r.announced_on,
+        ]),
+      )
+    }),
+  )
+const textAt = Effect.fn('textAt')(function* ({
+  beside,
+  bucket,
+}: PromisePlace): Effect.fn.Return<string, DatabaseTrouble> {
+  return bucket === undefined
+    ? ((yield* ifThere(() => readFile(beside, 'utf8'))) ?? '')
+    : Buffer.from((yield* bucket.read(beside)) ?? '').toString('utf8')
+})
+const append = Effect.fn('append')(function* (
+  { beside, bucket }: PromisePlace,
+  before: string,
+  text: string,
+): Effect.fn.Return<void, DatabaseTrouble> {
   if (bucket !== undefined) {
-    await bucket.write(beside, before + text)
+    yield* bucket.write(beside, before + text)
     return
   }
-  await mkdir(dirname(beside), { recursive: true })
-  await appendFile(beside, text, { flush: true })
-}
-export async function promisesAt(place: PromisePlace, { announced }: Announced): Promise<Promises> {
+  yield* onDisk(() => mkdir(dirname(beside), { recursive: true }))
+  yield* onDisk(() => appendFile(beside, text, { flush: true }))
+})
+export const promisesAt = Effect.fn('promisesAt')(function* (
+  place: PromisePlace,
+  { announced }: Announced,
+): Effect.fn.Return<Promises, DatabaseTrouble> {
   return new Map([
     ...Object.entries(announced),
-    ...(await textAt(place)).split('\n').flatMap(inLine),
-    ...(await inDatabase(place.owner)),
+    ...(yield* textAt(place)).split('\n').flatMap(inLine),
+    ...(yield* inDatabase(place.owner)),
   ])
-}
+})
 
-export function mustKeep(promises: Promises, able: readonly string[]): void {
-  const lacking = lackingIn(promises.keys(), able)
-  if (lacking.length > 0) throw new CannotStart(lacksSaid(lacking), { cause: lacking })
-}
-export async function writeDown(place: PromisePlace, promises: Promises): Promise<void> {
+export const mustKeep = (promises: Promises, able: readonly string[]): Effect.Effect<void, CannotStart> =>
+  Effect.suspend(() => {
+    const lacking = lackingIn(promises.keys(), able)
+    return lacking.length > 0 ? new CannotStart({ message: lacksSaid(lacking), cause: lacking }) : Effect.void
+  })
+export const writeDown = Effect.fn('writeDown')(function* (
+  place: PromisePlace,
+  promises: Promises,
+): Effect.fn.Return<void, DatabaseTrouble> {
   if (promises.size === 0) return
-  const before = await textAt(place),
+  const before = yield* textAt(place),
     known = new Map(before.split('\n').flatMap(inLine)),
     fresh = [...promises].filter(([name]) => !known.has(name))
   if (fresh.length > 0)
-    await append(
+    yield* append(
       place,
       before,
       `${before === '' || before.endsWith('\n') ? '' : '\n'}${fresh.map(([name, on]) => `${on}\t${name}`).join('\n')}\n`,
     )
-  await onceConnected(place.owner, (client) =>
+  yield* onceConnected(place.owner, (client) =>
     client.query({
       text: 'insert into announced (name, announced_on) select * from unnest($1::text[], $2::text[]) on conflict do nothing',
       values: [[...promises.keys()], [...promises.values()]],
     }),
   )
-}
+})

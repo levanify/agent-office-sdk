@@ -1,16 +1,21 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const info = z.object({
-  objects: z.tuple([
-    z.object({
-      id: z.string(),
-      lineNumbers: z
-        .object({ step: z.number(), start: z.number(), restart: z.string(), suppressed: z.boolean() })
-        .optional(),
+const info = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      id: Schema.String,
+      lineNumbers: Schema.optional(
+        Schema.Struct({
+          step: Schema.Finite,
+          start: Schema.Finite,
+          restart: Schema.String,
+          suppressed: Schema.Boolean,
+        }),
+      ),
     }),
   ]),
 })
@@ -24,7 +29,8 @@ it('W04 enables line numbering in the annex only and excludes a paragraph after 
       { edit: 'insertBreak', kind: 'section', where: { before: 'paragraph 2' } },
     ])
     const agent = await agentOf(boss)
-    const read = async (place: string) => info.parse(await agent.read(id, { what: 'object', place })).objects[0]
+    const read = async (place: string) =>
+      Schema.decodeUnknownSync(info)(await agent.read(id, { what: 'object', place })).objects[0]
     const target = (await read('paragraph 3')).id
     const current = async () => (await read(target)).lineNumbers
     const { page } = await site.as(boss, '/files/' + id + '?place=' + target, { width: 1600, height: 900 })

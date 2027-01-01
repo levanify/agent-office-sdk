@@ -1,11 +1,14 @@
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect } from 'effect'
 import {
   actions,
-  type DelimitedInput,
-  type ArtifactKind,
   ArtifactId,
+  type ArtifactKind,
+  type DelimitedInput,
   isRefusal,
-  refuse,
+  ownData,
   type Refusal,
+  refuse,
 } from '@office/core'
 import { reserveBates } from '../artifacts/pdf-bates.ts'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
@@ -48,20 +51,26 @@ const shortened = (notes: readonly string[]): readonly string[] =>
     ? notes
     : [...notes.slice(0, mostNotes - 1), `And ${notes.length - mostNotes + 1} more like these`]
 
-async function contentOf(work: Work, type: Served, input: Input, workspace: string): Promise<Content | Refusal> {
+const contentOf = Effect.fn('contentOf')(function* (
+  work: Work,
+  type: Served,
+  input: Input,
+  workspace: string,
+): Effect.fn.Return<Content | Refusal, Trouble> {
   const { from } = input,
-    start = (which: string, its: () => Promise<Beginning | Refusal>) => startOf(work, workspace, type.name, which, its)
+    start = (which: string, its: () => Effect.Effect<Beginning | Refusal, Trouble>) =>
+      startOf(work, workspace, type.name, which, its)
   if (input.comparedWith !== undefined && from !== undefined) {
-    const made = await comparedContent(work, start, { from, comparedWith: input.comparedWith, title: input.title })
+    const made = yield* comparedContent(work, start, { from, comparedWith: input.comparedWith, title: input.title })
     return isRefusal(made) ? made : { ...made, original: undefined }
   }
   if (from === undefined) {
     if (type.name === 'pdf') return refuse('invalid', 'Upload a PDF or copy an existing PDF')
-    const made = await start('empty', () => Promise.resolve({ kind: 'empty', title: input.title }))
+    const made = yield* start('empty', () => Effect.succeed({ kind: 'empty', title: input.title }))
     return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
   }
   if (from.startsWith('a_')) {
-    const source = await work.about(from)
+    const source = yield* work.about(from)
     if (isRefusal(source)) return source
     const { role, row } = source
     if (role === undefined || row.gone) return notThere()
@@ -71,13 +80,17 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
       const no = needs(role, 'editor')
       if (no !== undefined) return no
     }
-    const made = await start(`copy for ${role}`, async () => ({
-        kind: 'copy',
-        of: await paperOf(work, source),
-        role,
-        from: ArtifactId.parse(row.id),
-        title: input.title,
-      })),
+    const made = yield* start(`copy for ${role}`, () =>
+        Effect.gen(function* () {
+          return {
+            kind: 'copy',
+            of: yield* paperOf(work, source),
+            role,
+            from: ownData(ArtifactId)(row.id),
+            title: input.title,
+          }
+        }),
+      ),
       isWhole = role === 'editor' || role === 'owner'
     return isRefusal(made)
       ? made
@@ -96,44 +109,53 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
       'invalid',
       '"from" takes an uploadId or the ID of a file here. For a file on a computer, call upload first',
     )
-  const its = await work.tx.one(upload.one, { id: from })
+  const its = yield* work.tx.one(upload.one, { id: from })
   if (its === undefined) return notThere()
   const { path, name, arrived } = its
   if (!arrived || path === null)
     return refuse('invalid', 'This file has not arrived yet. Send it to the address from upload first')
   if (input.delimited !== undefined && !/\.(csv|tsv|txt)$/i.test(name))
     return refuse('invalid', 'Use delimited settings with CSV or TSV uploads')
-  const made = await start('upload', async () => ({
-    kind: 'office',
-    delimited: input.delimited,
-    bytes: await work.world.files.get(work.asking.organisation, path),
-    name,
-  }))
+  const made = yield* start('upload', () =>
+    Effect.gen(function* () {
+      return {
+        kind: 'office',
+        delimited: input.delimited,
+        bytes: yield* work.world.files.get(work.asking.organisation, path),
+        name,
+      }
+    }),
+  )
   return isRefusal(made) ? made : { ...made, also: [], origin: null, original: { path, name } }
-}
-async function cameBack(
+})
+const cameBack = Effect.fn('cameBack')(function* (
   work: Work,
   call: Call,
   type: Served,
   { from, cameFrom, asNew }: Input,
-): Promise<Answer | AsNew | Refusal> {
+): Effect.fn.Return<Answer | AsNew | Refusal, Trouble> {
   const its =
     from?.startsWith('up_') === true && asNew !== true && type.cameBack !== undefined
-      ? await work.tx.one(upload.one, { id: from })
+      ? yield* work.tx.one(upload.one, { id: from })
       : undefined
   return its?.arrived === true && its.path !== null
-    ? comeBack(work, call, type.name, { id: its.id, path: its.path, name: its.name }, cameFrom)
+    ? yield* comeBack(work, call, type.name, { id: its.id, path: its.path, name: its.name }, cameFrom)
     : { becomesNew: [] }
-}
-async function makeFolder(work: Work, call: Call, input: Input, at: Location): Promise<Answer | Refusal> {
-  const found = await movingThings(() => folderNamed(work.tx, at, input.title, call.request))
+})
+const makeFolder = Effect.fn('makeFolder')(function* (
+  work: Work,
+  call: Call,
+  input: Input,
+  at: Location,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
+  const found = yield* movingThings(() => folderNamed(work.tx, at, input.title, call.request))
   if (isRefusal(found)) return found
   const { id, made } = found
   if (made !== undefined)
     work.later(() => {
       call.desk.folderChanged(call.who.organisation_id, at.workspace)
     })
-  const its = await work.tx.one(folder.one, { id })
+  const its = yield* work.tx.one(folder.one, { id })
   const body = {
     status: 'done',
     change: made ?? nothingChanged,
@@ -145,14 +167,20 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
     existed: made === undefined,
   }
   return answered(body, [{ id: at.workspace, role: 'editor' }])
-}
+})
 export const create = (): Carried =>
   carry(actions.create, {
-    again: (_work, _call, _input, did) => Promise.resolve(doneBefore(did)),
-    run: async (work, call, input: Input) =>
-      orAsksPassword(await make(work, call, input), call.desk.origin, input.from),
+    again: (_work, _call, _input, did) => Effect.succeed(doneBefore(did)),
+    run: (work, call, input: Input) =>
+      Effect.gen(function* () {
+        return orAsksPassword(yield* make(work, call, input), call.desk.origin, input.from)
+      }),
   })
-async function make(work: Work, call: Call, input: Input): Promise<Answer | Refusal> {
+const make = Effect.fn('make')(function* (
+  work: Work,
+  call: Call,
+  input: Input,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
   if (input.type === 'pdf' && !work.world.types.has(input.type))
     return refuse('invalid', 'Choose an installed artifact kind')
   if (
@@ -170,25 +198,27 @@ async function make(work: Work, call: Call, input: Input): Promise<Answer | Refu
     return refuse('invalid', 'Compare two documents, the first in "from" and the second in "comparedWith"')
   const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
     back =
-      type === undefined || input.delimited !== undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)
+      type === undefined || input.delimited !== undefined
+        ? { becomesNew: [] }
+        : yield* cameBack(work, call, type, input)
   if (!('becomesNew' in back)) return back
-  const at = await movingThings(() =>
+  const at = yield* movingThings(() =>
     locate(work.tx, call.who, input.in, input.type === 'folder' ? call.request : undefined),
   )
   if (isRefusal(at)) return at
-  const no = needs(roleFrom((await work.tx.one(workspace.one, { id: at.workspace }))?.role), 'editor')
+  const no = needs(roleFrom((yield* work.tx.one(workspace.one, { id: at.workspace }))?.role), 'editor')
   if (no !== undefined) return no
   if (input.type === 'folder')
     return input.from === undefined
-      ? makeFolder(work, call, input, at)
+      ? yield* makeFolder(work, call, input, at)
       : refuse('invalid', 'A folder cannot be made from a file')
   if (type === undefined) return refuse('unsupported', `This server cannot make a ${input.type} yet`)
-  const content = await contentOf(work, type, input, at.workspace)
+  const content = yield* contentOf(work, type, input, at.workspace)
   if (isRefusal(content)) return content
   const id = freshId('a'),
     change = freshId('h'),
     notes = shortened([...back.becomesNew, ...content.notes, ...content.also])
-  const made = await movingThings(() =>
+  const made = yield* movingThings(() =>
     work.tx.one(folders.addFile, {
       workspace: at.workspace,
       id,
@@ -203,10 +233,10 @@ async function make(work: Work, call: Call, input: Input): Promise<Answer | Refu
   )
   if (isRefusal(made)) return made
   if (input.type === 'pdf' && content.pdfBates !== undefined) {
-    const issue = await reserveBates(work, id, content.pdfBates)
+    const issue = yield* reserveBates(work, id, content.pdfBates)
     if (issue !== undefined) return issue
   }
-  await begin(work, id, content, content.original)
+  yield* begin(work, id, content, content.original)
   work.later(() => {
     call.desk.folderChanged(call.who.organisation_id, at.workspace)
   })
@@ -222,4 +252,4 @@ async function make(work: Work, call: Call, input: Input): Promise<Answer | Refu
     ...(notes.length === 0 ? {} : { notes }),
   }
   return answered(body, [{ id, role: 'editor' }])
-}
+})

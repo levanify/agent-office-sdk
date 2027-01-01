@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { record } from './expanded/assess.ts'
 import { fingerprint, original, scopeAt } from './expanded/catalog.ts'
 import { exemptions, readExempt, refreshed } from './expanded/exempt.ts'
@@ -37,7 +37,7 @@ async function renew(): Promise<void> {
     { files, before, changed } = await filesAgainst(repository, await baselineAt(repository), exempt.moved, out)
   const claimsPath = join(records, 'claims.json'),
     { text, was } = renewedClaims(await readFile(claimsPath, 'utf8'), files),
-    claims = z.array(record).parse(JSON.parse(text)),
+    claims = Schema.decodeUnknownSync(Schema.Array(record))(JSON.parse(text)),
     older = await doubted({ repository, claims, corrected: await correctionsAt(repository), out, files, was })
 
   const open = older.paths.filter((path) => !holds.has(path)),

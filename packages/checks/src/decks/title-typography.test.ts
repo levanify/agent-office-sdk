@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { notesOf, read, readDeck, saveSnapshot, type DeckReader } from '@office/deck'
 import { child, childrenOf, everyElement, readXml, textOf } from '@office/ooxml'
@@ -76,7 +76,11 @@ it('D07 pages through the direct text styles of a returned title without reveali
   const last = read(file.deck, { ...ask, after: first.next })
   if (isRefusal(last)) throw Error(last.message)
   expect(last.next).toBeUndefined()
-  expect(z.record(z.string(), z.unknown()).parse(JSON.parse(first.objects?.[0]?.text ?? 'null'))).toMatchObject({
+  expect(
+    Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+      JSON.parse(first.objects?.[0]?.text ?? 'null'),
+    ),
+  ).toMatchObject({
     text: 'Q1',
     from: 0,
     to: 2,
@@ -84,7 +88,11 @@ it('D07 pages through the direct text styles of a returned title without reveali
     style: { bold: true, size: 28, font: 'heading', colour: { theme: 'accent3' } },
     paragraphStyle: { align: 'centre', spaceAfter: 8, indent: 24, hanging: 6 },
   })
-  expect(z.record(z.string(), z.unknown()).parse(JSON.parse(last.objects?.[0]?.text ?? 'null'))).toMatchObject({
+  expect(
+    Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+      JSON.parse(last.objects?.[0]?.text ?? 'null'),
+    ),
+  ).toMatchObject({
     text: ' East',
     from: 2,
     to: 7,

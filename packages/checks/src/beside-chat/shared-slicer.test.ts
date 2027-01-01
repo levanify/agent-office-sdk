@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -69,7 +69,7 @@ it('S11 S13 connects two summaries and a chart, selects one member, undoes, redo
       const drawing = listIn(
         await mcp.read(id, { what: 'outline', place: chart }),
         'outline',
-        z.object({ title: z.string() }),
+        Schema.Struct({ title: Schema.String }),
       )[0]?.title
       expect(drawing).toContain('West | 8 | 5')
       expect(drawing?.includes('East | 7 | 9')).toBe(!filtered)

@@ -74,7 +74,7 @@ export const feeding = (links: readonly Link[], numbers: readonly number[], labe
         feeds: {
           ...feeds,
           part: feeds.part === 'table' && !labels ? ('columns' as const) : feeds.part,
-          series: feeds.series.map((i) => Amount.parse(numbers[i] ?? -1)),
+          series: feeds.series.map((i) => Amount.make(numbers[i] ?? -1)),
         },
       },
     ]
@@ -110,7 +110,7 @@ function read(
       said !== undefined && said !== '' && before !== undefined && name?.text === before ? { text: said } : name
   const named = (said: readonly (string | undefined)[]): Link => ({
     ...link,
-    feeds: { ...feeds, names: said.map((s) => UserText.parse(s ?? '')) },
+    feeds: { ...feeds, names: said.map((s) => UserText.make(s ?? '')) },
   })
   if (feeds.part === 'table' || feeds.part === 'columns') {
     const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data

@@ -1,11 +1,12 @@
-import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { NeedMore } from '../artifacts/signals.ts'
+import { readAs, isRefusal, refuse, type actions, type Refusal } from '@office/core'
+import { Clock, DateTime, Effect, Result, Schema } from 'effect'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import { answered, type Answer, type Call } from './handler.ts'
 
-type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'document.collapse' }>
+type Command = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'document.collapse' }>
 interface Change {
   readonly id: string
   readonly folded: boolean
@@ -54,16 +55,21 @@ function advance(
     ? { ...next, past: past.slice(0, -1), future: [...future, change] }
     : { ...next, future: future.slice(0, -1), past: [...past, change] }
 }
-const heading = z.object({ id: z.string(), depth: z.number(), parent: z.string().optional() })
+const heading = Schema.Struct({ id: Schema.String, depth: Schema.Finite, parent: Schema.optional(Schema.String) })
 export function foldSessions() {
   const sessions = new Leases<State>()
-  return (work: Work, call: Call, id: string, command: Command): Answer | Refusal => {
-    const file = work.file(id, 'main', 'save')
+  return Effect.fn('foldSession')(function* (
+    work: Work,
+    call: Call,
+    id: string,
+    command: Command,
+  ): Effect.fn.Return<Answer | Refusal, NeedMore> {
+    const file = yield* work.file(id, 'main', 'save')
     if (isRefusal(file)) return file
     if (file.type.name !== 'document') return refuse('unsupported', 'Select a document to fold headings')
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
-    const now = Date.now()
+    const now = yield* Clock.currentTimeMillis
     const prior = sessions.at(key, now),
       revision = file.row.revision
     if (command.step !== 'start' && command.session !== prior?.session) return unavailable()
@@ -75,8 +81,8 @@ export function foldSessions() {
     if (isRefusal(outline)) return outline
     if (outline.next !== undefined) return refuse('unsupported', 'This outline has more than 5,000 entries')
     const headings = (outline.outline ?? []).flatMap((entry) => {
-      const parsed = heading.safeParse(entry)
-      return parsed.success ? [parsed.data] : []
+      const parsed = readAs(heading, entry)
+      return Result.isSuccess(parsed) ? [parsed.success] : []
     })
     const ids = new Set(headings.map((h) => h.id))
     const next: State | Refusal =
@@ -112,10 +118,10 @@ export function foldSessions() {
         session: next.session,
         sequence: next.sequence,
         status: closing ? 'closed' : 'active',
-        expires: new Date(next.until).toISOString(),
+        expires: DateTime.formatIso(DateTime.makeUnsafe(next.until)),
         screen: { revision, visible, folded, canUndo: next.past.length > 0, canRedo: next.future.length > 0 },
       },
       [{ id, role: 'editor' }],
     )
-  }
+  })
 }

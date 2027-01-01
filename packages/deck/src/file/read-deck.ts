@@ -1,3 +1,4 @@
+import { type Result } from 'effect'
 import { Amount, UserText } from '@office/core'
 import {
   at,
@@ -5,10 +6,12 @@ import {
   childrenOf,
   elementsOf,
   isElement,
-  NotAnOfficeFile,
+  notOffice,
   OfficePackage,
+  reading,
   relationsPath,
   textOf,
+  type Damage,
   type Element,
 } from '@office/ooxml'
 import { Margin } from '@office/draw'
@@ -110,8 +113,8 @@ function sectionsIn(
       attribute(section, 'id') ?? `{${String(sections.length + 1).padStart(8, '0')}-0000-4000-8000-000000000000}`
     sections.push({
       ...(folded.has(id) ? { collapsed: true } : {}),
-      id: UserText.parse(id),
-      name: UserText.parse(attribute(section, 'name') ?? ''),
+      id: UserText.make(id),
+      name: UserText.make(attribute(section, 'name') ?? ''),
     })
     for (const slide of childrenOf(at(section, 'p14:sldIdLst'), 'p14:sldId'))
       slides.set(attribute(slide, 'id') ?? '', id)
@@ -138,15 +141,17 @@ function slidesIn(
     used.add(id)
     const section = sections.get(number)
     entries.push({
-      id: SlideId.parse(id),
-      path: UserText.parse(path),
-      number: Amount.parse(Number(number)),
-      ...(section === undefined ? {} : { section: UserText.parse(section) }),
+      id: SlideId.make(id),
+      path: UserText.make(path),
+      number: Amount.make(Number(number)),
+      ...(section === undefined ? {} : { section: UserText.make(section) }),
     })
   }
   return entries
 }
 
+export const deckFrom = (bytes: Uint8Array, title?: string): Result.Result<OpenedDeck, Damage> =>
+  reading(() => readDeck(bytes, title))
 export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
   const file = OfficePackage.open(bytes),
     parts = new Map(partsIn(file)),
@@ -154,15 +159,15 @@ export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
   const main = related(parts, rootPart, 'officeDocument'),
     mainPart = main === undefined ? undefined : parts.get(main)
   if (main === undefined || mainPart === undefined || formOf(mainPart.type) === undefined)
-    throw new NotAnOfficeFile('This is not a PowerPoint file')
+    notOffice('This is not a PowerPoint file')
   const own = readOwn(parts, main)
   if (own.broken) notes.push('Our comments and links in this file could not be read, and were left out')
   const base = new Deck({ title: '', savedTitle: '', main, slides: [], sections: [], parts, margin: new Margin() }),
     tree = base.tree(main)
-  if (tree === undefined || tree.name !== 'p:presentation') throw new NotAnOfficeFile('This is not a PowerPoint file')
+  if (tree === undefined || tree.name !== 'p:presentation') notOffice('This is not a PowerPoint file')
   for (const [path, part] of parts)
     if (part.loose !== true && part.type.endsWith('+xml') && base.tree(path) === undefined)
-      throw new NotAnOfficeFile('A part of this file is empty, so we cannot read it')
+      notOffice('A part of this file is empty, so we cannot read it')
   const { sections, slides: inSections } = sectionsIn(tree, own.folded),
     slides = slidesIn(tree, inSections, parts, own)
   if (slides.length < childrenOf(at(tree, 'p:sldIdLst'), 'p:sldId').length)
@@ -174,7 +179,7 @@ export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
     const saved = own.slides.get(String(entry.number)),
       part = parts.get(entry.path),
       slide = base.tree(entry.path)
-    if (slide === undefined || slide.name !== 'p:sld') throw new NotAnOfficeFile('A slide in this file cannot be read')
+    if (slide === undefined || slide.name !== 'p:sld') notOffice('A slide in this file cannot be read')
     if (saved !== undefined && saved.shapes.size + saved.tables.size + saved.floors.size > 0 && part !== undefined)
       parts.set(
         entry.path,

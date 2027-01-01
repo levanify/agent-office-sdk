@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, type Refusal } from '@office/core'
 import { elementsOf, mapElements, withAttributes } from '@office/ooxml'
 import type { DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
@@ -12,12 +12,14 @@ import { shapesOn } from './shapes.ts'
 import type { SlideEntry } from './slides.ts'
 import { At, shapeAtAddress } from './targets.ts'
 
-export const MorphMatch = z.strictObject({
-  from: At.describe('Object on the preceding slide'),
-  to: At.describe('Object on this slide'),
-  renameBoth: ShapeName.min(3).regex(/^!!\S/).describe('Rename both objects to this unique !! name'),
+export const MorphMatch = taking({
+  from: At.annotate({ description: 'Object on the preceding slide' }),
+  to: At.annotate({ description: 'Object on this slide' }),
+  renameBoth: ShapeName.check(Schema.isMinLength(3), Schema.isPattern(/^!!\S/)).annotate({
+    description: 'Rename both objects to this unique !! name',
+  }),
 })
-export type MorphMatch = z.infer<typeof MorphMatch>
+export type MorphMatch = typeof MorphMatch.Type
 export function pairShapes(
   deck: DeckReader,
   slide: SlideEntry,

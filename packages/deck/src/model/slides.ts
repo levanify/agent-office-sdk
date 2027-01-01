@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Amount, ArtifactId, UserText, record } from '@office/core'
 import { SlideId } from './ids.ts'
 import { spotBetween } from './spot-between.ts'
@@ -6,13 +6,13 @@ import { spotBetween } from './spot-between.ts'
 export const SlideEntry = record({
   id: SlideId,
   path: UserText,
-  number: Amount.optional(),
-  section: UserText.optional(),
-  notesFrom: ArtifactId.optional(),
+  number: Schema.optional(Amount),
+  section: Schema.optional(UserText),
+  notesFrom: Schema.optional(ArtifactId),
 })
-export type SlideEntry = z.infer<typeof SlideEntry>
-export const Section = record({ id: UserText, name: UserText, collapsed: z.literal(true).optional() })
-export type Section = z.infer<typeof Section>
+export type SlideEntry = typeof SlideEntry.Type
+export const Section = record({ id: UserText, name: UserText, collapsed: Schema.optional(Schema.Literal(true)) })
+export type Section = typeof Section.Type
 
 export interface SlideSeat {
   readonly after: SlideId | 'start' | 'end'

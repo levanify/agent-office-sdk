@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Office } from '@office/server'
 import { overHttp } from './over-http.ts'
 import {
@@ -54,7 +55,7 @@ describe('the actions over HTTP', () => {
     for (const { item, choices } of listIn(
       await who.do('fetch', { id, what: 'draft', draft }),
       'clashes',
-      z.looseObject({ item: z.string(), choices: z.array(z.string()) }),
+      giving({ item: Schema.String, choices: Schema.Array(Schema.String) }),
     ))
       await who.do('decide', {
         id: draft,

@@ -1,12 +1,15 @@
-import { refuse, type Refusal } from '@office/core'
+import { taking, readAs, refuse, type Refusal } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { dimensions, transform, type PageSpace } from '../model/page-space.ts'
 
-const point = z.strictObject({ x: z.number(), y: z.number() })
-const location = z.strictObject({ page: z.int().positive(), zoom: z.number().positive().max(16) })
-const Navigation = z.union([location, location.extend({ position: point, anchor: point })])
-export type Navigation = z.infer<typeof Navigation>
+const point = taking({ x: Schema.Finite, y: Schema.Finite })
+const location = taking({
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  zoom: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(16)),
+})
+const Navigation = Schema.Union([location, taking({ ...location.fields, position: point, anchor: point })])
+export type Navigation = typeof Navigation.Type
 export interface Viewport {
   readonly id: string
   readonly frame: Frame
@@ -18,18 +21,18 @@ export function navigate(
   pages: readonly (PageSpace & { readonly id: string })[],
   request: Navigation,
 ): Viewport | Refusal {
-  const parsed = Navigation.safeParse(request)
-  if (!parsed.success)
+  const parsed = readAs(Navigation, request)
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Choose a page, zoom through 16 and either both anchor points or neither')
-  const { page, zoom } = parsed.data,
+  const { page, zoom } = parsed.success,
     sheet = pages[page - 1]
   if (sheet === undefined) return refuse('invalid', `Choose a page from 1 to ${pages.length}`)
   const { width, height } = dimensions(sheet)
   const [a, b, c, d, e, f] = transform(sheet, zoom, 0, 0)
   let x = 0,
     y = 0
-  if ('position' in parsed.data) {
-    const { position, anchor } = parsed.data
+  if ('position' in parsed.success) {
+    const { position, anchor } = parsed.success
     if (position.x < sheet.left || position.x > sheet.right || position.y < sheet.bottom || position.y > sheet.top)
       return refuse('invalid', 'Select a point within the cropped page')
     x = anchor.x - (a * position.x + c * position.y + e)

@@ -3,7 +3,7 @@ import { actionClient, type OfficeActionClient } from '@office/core'
 import { pdfPages, picturePainter, type Office } from '@office/server'
 import type { Pdfium } from '@office/pdf'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -108,7 +108,7 @@ async function compare(
       record,
       download: async (client, format) => {
         const result = good(await client.act('download', { id, format }))
-        const file = await fetch(z.string().parse(result.url))
+        const file = await fetch(Schema.decodeUnknownSync(Schema.String)(result.url))
         expect(file.status).toBe(200)
         return Buffer.from(await file.arrayBuffer())
       },

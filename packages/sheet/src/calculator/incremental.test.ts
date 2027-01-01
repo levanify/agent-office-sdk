@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { catchUp, putResults, settleWorkbook } from './settle.ts'
 import { worked, type WorkedWorkbook } from './worked-workbook.ts'
@@ -60,7 +60,7 @@ function lookAt(made: WorkedWorkbook): Look {
     places.map(({ row, column }) => (row === undefined || column === undefined ? undefined : sheet.cell(row, column)))
 }
 const isSame = (value: unknown, was: unknown): boolean => {
-  const [before, state] = z.tuple([z.unknown(), z.unknown()]).parse(was)
+  const [before, state] = Schema.decodeUnknownSync(Schema.Tuple([Schema.Unknown, Schema.Unknown]))(was)
   return state !== 'calculated' || JSON.stringify(before) === JSON.stringify(value)
 }
 const answers = (look: Look): readonly unknown[] => look().map((cell) => [shownValue(cell), cell?.result?.state])

@@ -1,4 +1,6 @@
-import { z } from 'zod'
+import type { DatabaseTrouble } from './trouble.ts'
+import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { onceConnected, type Connected } from './connected.ts'
 import {
   Last,
@@ -10,16 +12,23 @@ import {
   type OutsidePlace,
 } from './outside-list.ts'
 
-const Handed = z.object({ known: Last, taken: z.array(Taken).readonly() }).readonly(),
-  Known = z.object({ known: Last }).readonly()
-const handed = async (client: Connected): Promise<z.infer<typeof Handed>> =>
-  z.object({ handed: Handed }).parse((await client.query('select door.hand_outside() as handed')).rows[0]).handed
-const keep = (client: Connected, { number, print }: Last): Promise<unknown> =>
+const Handed = Schema.Struct({ known: Last, taken: Schema.Array(Taken) }),
+  readHanded = ownData(Schema.Struct({ handed: Handed })),
+  readKnown = ownData(Schema.Struct({ known: Last }))
+const handed = Effect.fn('handed')(function* (
+  client: Connected,
+): Effect.fn.Return<typeof Handed.Type, DatabaseTrouble> {
+  return readHanded((yield* client.query('select door.hand_outside() as handed')).rows[0]).handed
+})
+const keep = (client: Connected, { number, print }: Last): Effect.Effect<unknown, DatabaseTrouble> =>
   client.query({ text: 'select door.known_outside($1, $2)', values: [number, print] })
-export async function writeOutside(client: Connected, list: OutsideList): Promise<void> {
-  const { known, taken } = await handed(client)
-  await keep(client, await list.add(taken, known))
-}
+export const writeOutside = Effect.fn('writeOutside')(function* (
+  client: Connected,
+  list: OutsideList,
+): Effect.fn.Return<void, DatabaseTrouble> {
+  const { known, taken } = yield* handed(client)
+  yield* keep(client, yield* list.add(taken, known))
+})
 
 const x =
   'jsonb_to_recordset($1::jsonb) x (number bigint, what text, organisation text, about text, whose text, role integer, at timestamptz)'
@@ -38,39 +47,42 @@ export interface Again {
   readonly access: number
   readonly files: number
 }
-export async function takeAwayAgain(client: Connected, entries: readonly Entry[]): Promise<Again> {
+export const takeAwayAgain = Effect.fn('takeAwayAgain')(function* (
+  client: Connected,
+  entries: readonly Entry[],
+): Effect.fn.Return<Again, DatabaseTrouble> {
   const values = [entries]
   let access = 0
-  for (const text of again) access += (await client.query({ text, values })).rowCount ?? 0
+  for (const text of again) access += (yield* client.query({ text, values })).rowCount ?? 0
   for (const table of ['snapshot', 'review_item', 'draft_file', 'change'] as const)
-    await client.query({ text: forget(table), values })
+    yield* client.query({ text: forget(table), values })
   const deleted =
-    (await client.query({ text: `delete from artifact a where (a.organisation_id, a.id) in ${files}`, values }))
+    (yield* client.query({ text: `delete from artifact a where (a.organisation_id, a.id) in ${files}`, values }))
       .rowCount ?? 0
-  await client.query('delete from taken_away')
+  yield* client.query('delete from taken_away')
   return { access, files: deleted }
-}
-export const knownIn = (owner: string): Promise<Last> =>
-  onceConnected(
-    owner,
-    async (client) =>
-      Known.parse(
-        (
-          await client.query(
-            "select jsonb_build_object('number', outside_number, 'print', outside_print) as known from installation",
-          )
-        ).rows[0],
-      ).known,
+})
+export const knownIn = (owner: string): Effect.Effect<Last, DatabaseTrouble> =>
+  onceConnected(owner, (client) =>
+    Effect.gen(function* () {
+      return readKnown(
+        (yield* client.query(
+          "select jsonb_build_object('number', outside_number, 'print', outside_print) as known from installation",
+        )).rows[0],
+      ).known
+    }),
   )
 export const catchUp = (
   owner: string,
   place: OutsidePlace,
-): Promise<{ readonly again: Again; readonly doubts: readonly Doubt[] }> =>
-  onceConnected(owner, async (client) => {
-    const { known, taken } = await handed(client),
-      list = outsideListIn(place),
-      { entries, last, doubts } = await list.since(known)
-    const done = entries.length === 0 ? { access: 0, files: 0 } : await takeAwayAgain(client, entries)
-    await keep(client, await list.add(taken, last !== undefined && last.number > known.number ? last : known))
-    return { again: done, doubts: known.number === 0 ? [] : doubts }
-  })
+): Effect.Effect<{ readonly again: Again; readonly doubts: readonly Doubt[] }, DatabaseTrouble> =>
+  onceConnected(owner, (client) =>
+    Effect.gen(function* () {
+      const { known, taken } = yield* handed(client),
+        list = outsideListIn(place),
+        { entries, last, doubts } = yield* list.since(known)
+      const done = entries.length === 0 ? { access: 0, files: 0 } : yield* takeAwayAgain(client, entries)
+      yield* keep(client, yield* list.add(taken, last !== undefined && last.number > known.number ? last : known))
+      return { again: done, doubts: known.number === 0 ? [] : doubts }
+    }),
+  )

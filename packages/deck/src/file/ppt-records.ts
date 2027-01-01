@@ -1,14 +1,15 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 
-export const damaged = (why: string): NotAnOfficeFile =>
-  new NotAnOfficeFile(`This PowerPoint 97–2003 file is damaged, so we cannot read it. ${why}`)
+export function damaged(why: string): never {
+  notOffice(`This PowerPoint 97–2003 file is damaged, so we cannot read it. ${why}`)
+}
 
 const mostPieces = 500_000
 export class Room {
   #left = mostPieces
   readonly take = (pieces: number): void => {
     this.#left -= pieces
-    if (this.#left < 0) throw new NotAnOfficeFile('This PowerPoint file has too many shapes and words to open')
+    if (this.#left < 0) notOffice('This PowerPoint file has too many shapes and words to open')
   }
 }
 export interface OldRecord {
@@ -85,10 +86,10 @@ const head = 8,
   mostRecords = 200_000
 
 export function recordAt(data: DataView, at: number): OldRecord {
-  if (at < 0 || at + head > data.byteLength) throw damaged('A record lies outside the file')
+  if (at < 0 || at + head > data.byteLength) damaged('A record lies outside the file')
   const first = data.getUint16(at, true),
     length = data.getUint32(at + 4, true)
-  if (length > data.byteLength - at - head) throw damaged('A record is longer than the file')
+  if (length > data.byteLength - at - head) damaged('A record is longer than the file')
   return {
     type: data.getUint16(at + 2, true),
     version: first & 0xf,
@@ -101,7 +102,7 @@ export function recordsIn({ data }: Pick<OldRecord, 'data'>): readonly OldRecord
   for (let at = 0; at + head <= data.byteLength;) {
     const record = recordAt(data, at)
     all.push(record)
-    if (all.length > mostRecords) throw damaged('It has too many records')
+    if (all.length > mostRecords) damaged('It has too many records')
     at += head + record.data.byteLength
   }
   return all
@@ -128,7 +129,7 @@ export class Cursor {
   }
   #take(size: number): number {
     const at = this.#at
-    if (at + size > this.#data.byteLength) throw damaged('A record ends too early')
+    if (at + size > this.#data.byteLength) damaged('A record ends too early')
     this.#at += size
     return at
   }

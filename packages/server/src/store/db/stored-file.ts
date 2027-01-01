@@ -1,94 +1,113 @@
+import { toTheEnd } from './to-the-end.ts'
+import { Effect, Stream } from 'effect'
+import { diskRefused, onDisk, type DatabaseTrouble } from './trouble.ts'
 import { mkdir, opendir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Bucket } from './bucket.ts'
 
 export interface FileStore {
-  readonly put: (organisation: string, name: string, bytes: Uint8Array) => Promise<string>
-  readonly putAt: (organisation: string, path: string, bytes: Uint8Array) => Promise<void>
-  readonly get: (organisation: string, path: string) => Promise<Uint8Array>
-  readonly writtenBefore: (organisation: string, moment: Date) => AsyncIterable<string>
-  readonly remove: (organisation: string, path: string) => Promise<void>
-  readonly removeAll: (organisation: string) => Promise<void>
+  readonly put: (organisation: string, name: string, bytes: Uint8Array) => Effect.Effect<string, DatabaseTrouble>
+  readonly putAt: (organisation: string, path: string, bytes: Uint8Array) => Effect.Effect<void, DatabaseTrouble>
+  readonly get: (organisation: string, path: string) => Effect.Effect<Uint8Array, DatabaseTrouble>
+  readonly writtenBefore: (organisation: string, moment: Date) => Stream.Stream<string, DatabaseTrouble>
+  readonly remove: (organisation: string, path: string) => Effect.Effect<void, DatabaseTrouble>
+  readonly removeAll: (organisation: string) => Effect.Effect<void, DatabaseTrouble>
 }
 const part = /^(?!\.{1,2}$)[\w.@|:-]+$/
+const notOurs = (): Effect.Effect<never> => Effect.die(new Error('This file belongs to another organisation'))
 
 export function filesOnDisk(root: string): FileStore {
-  const within = (organisation: string, path: string): string => {
+  const within = (organisation: string, path: string): Effect.Effect<string> => {
     const home = resolve(root, organisation),
       at = resolve(root, path)
-    if (!part.test(organisation) || !at.startsWith(home + sep))
-      throw new Error('This file belongs to another organisation')
-    return at
+    return part.test(organisation) && at.startsWith(home + sep) ? Effect.succeed(at) : notOurs()
   }
-  const putAt = async (organisation: string, path: string, bytes: Uint8Array): Promise<void> => {
-    const at = within(organisation, path),
-      half = `${at}.part`
-    await mkdir(dirname(at), { recursive: true })
-    await writeFile(half, bytes, { flush: true })
-    await rename(half, at)
-  }
+  const homeOf = (organisation: string): Effect.Effect<string> =>
+    Effect.map(within(organisation, join(organisation, 'any')), dirname)
+  const putAt = (organisation: string, path: string, bytes: Uint8Array): Effect.Effect<void, DatabaseTrouble> =>
+    Effect.gen(function* () {
+      const at = yield* within(organisation, path),
+        half = `${at}.part`
+      yield* onDisk(() => mkdir(dirname(at), { recursive: true }))
+      yield* onDisk(() => writeFile(half, bytes, { flush: true }))
+      yield* onDisk(() => rename(half, at))
+    })
   return {
-    put: async (organisation, name, bytes) => {
-      const path = join(organisation, name, randomUUID())
-      await putAt(organisation, path, bytes)
-      return path
-    },
+    put: (organisation, name, bytes) =>
+      Effect.gen(function* () {
+        const path = join(organisation, name, randomUUID())
+        yield* putAt(organisation, path, bytes)
+        return path
+      }),
     putAt,
-    get: async (organisation, path) => new Uint8Array(await readFile(within(organisation, path))),
-    writtenBefore: async function* (organisation, moment) {
-      const home = dirname(within(organisation, join(organisation, 'any')))
-      await mkdir(home, { recursive: true })
-      for await (const entry of await opendir(home, { recursive: true })) {
-        const at = join(entry.parentPath, entry.name)
-        if (entry.isFile() && (await stat(at)).mtime < moment) yield relative(resolve(root), at)
-      }
-    },
-    remove: (organisation, path) => rm(within(organisation, path), { force: true }),
+    get: (organisation, path) =>
+      Effect.gen(function* () {
+        const at = yield* within(organisation, path)
+        return new Uint8Array(yield* onDisk(() => readFile(at)))
+      }),
+    writtenBefore: (organisation, moment) =>
+      Stream.unwrap(
+        Effect.gen(function* () {
+          const home = yield* homeOf(organisation)
+          yield* onDisk(() => mkdir(home, { recursive: true }))
+          return Stream.fromAsyncIterable(yield* onDisk(() => opendir(home, { recursive: true })), diskRefused)
+        }),
+      ).pipe(
+        Stream.filter((entry) => entry.isFile()),
+        Stream.map((entry) => join(entry.parentPath, entry.name)),
+        Stream.filterEffect((at) =>
+          Effect.map(
+            onDisk(() => stat(at)),
+            ({ mtime }) => mtime < moment,
+          ),
+        ),
+        Stream.map((at) => relative(resolve(root), at)),
+      ),
+    remove: (organisation, path) =>
+      Effect.flatMap(within(organisation, path), (at) => onDisk(() => rm(at, { force: true }))),
     removeAll: (organisation) =>
-      rm(dirname(within(organisation, join(organisation, 'any'))), { recursive: true, force: true }),
+      Effect.flatMap(homeOf(organisation), (home) => onDisk(() => rm(home, { recursive: true, force: true }))),
   }
 }
 
 const atOnce = 20
 export function filesInBucket(bucket: Bucket): FileStore {
-  const home = (organisation: string): string => {
-    if (!part.test(organisation)) throw new Error('This file belongs to another organisation')
-    return `files/${organisation}/`
-  }
-  const within = (organisation: string, path: string): string => {
-    const at = `files/${path}`
-    if (!at.startsWith(home(organisation)) || !path.split('/').every((one) => part.test(one)))
-      throw new Error('This file belongs to another organisation')
-    return at
-  }
-  const putAt = (organisation: string, path: string, bytes: Uint8Array): Promise<void> =>
-    bucket.write(within(organisation, path), bytes)
+  const homeOf = (organisation: string): Effect.Effect<string> =>
+    part.test(organisation) ? Effect.succeed(`files/${organisation}/`) : notOurs()
+  const within = (organisation: string, path: string): Effect.Effect<string> =>
+    Effect.flatMap(homeOf(organisation), (home) => {
+      const at = `files/${path}`
+      return at.startsWith(home) && path.split('/').every((one) => part.test(one)) ? Effect.succeed(at) : notOurs()
+    })
+  const putAt = (organisation: string, path: string, bytes: Uint8Array): Effect.Effect<void, DatabaseTrouble> =>
+    Effect.flatMap(within(organisation, path), (at) => bucket.write(at, bytes))
   return {
-    put: async (organisation, name, bytes) => {
-      const path = `${organisation}/${name}/${randomUUID()}`
-      await putAt(organisation, path, bytes)
-      return path
-    },
+    put: (organisation, name, bytes) =>
+      Effect.gen(function* () {
+        const path = `${organisation}/${name}/${randomUUID()}`
+        yield* putAt(organisation, path, bytes)
+        return path
+      }),
     putAt,
-    get: async (organisation, path) => {
-      const bytes = await bucket.read(within(organisation, path))
-      if (bytes === undefined) throw new Error(`The bucket ${bucket.name} does not have files/${path}`)
-      return bytes
-    },
-    writtenBefore: async function* (organisation, moment) {
-      for await (const { key, at } of bucket.list(home(organisation))) if (at < moment) yield key.slice('files/'.length)
-    },
-    remove: (organisation, path) => bucket.remove(within(organisation, path)),
-    removeAll: async (organisation) => {
-      let some: Promise<void>[] = []
-      for await (const { key } of bucket.list(home(organisation))) {
-        some.push(bucket.remove(key))
-        if (some.length < atOnce) continue
-        await Promise.all(some)
-        some = []
-      }
-      await Promise.all(some)
-    },
+    get: (organisation, path) =>
+      Effect.gen(function* () {
+        const bytes = yield* bucket.read(yield* within(organisation, path))
+        if (bytes === undefined)
+          return yield* Effect.die(new Error(`The bucket ${bucket.name} does not have files/${path}`))
+        return bytes
+      }),
+    writtenBefore: (organisation, moment) =>
+      Stream.unwrap(Effect.map(homeOf(organisation), (home) => bucket.list(home))).pipe(
+        Stream.filter(({ at }) => at < moment),
+        Stream.map(({ key }) => key.slice('files/'.length)),
+      ),
+    remove: (organisation, path) => Effect.flatMap(within(organisation, path), bucket.remove),
+    removeAll: (organisation) =>
+      Effect.flatMap(homeOf(organisation), (home) =>
+        Stream.runForEachArray(Stream.rechunk(bucket.list(home), atOnce), (some) =>
+          toTheEnd(some.map(({ key }) => bucket.remove(key))),
+        ),
+      ),
   }
 }

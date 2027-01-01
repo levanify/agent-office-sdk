@@ -10,22 +10,20 @@ import { PageCommand, type PageUpdate } from '../model/page-insertion.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 import { RotationCommand, type ImageTurn, type RotationState } from '../model/image-turn.ts'
 import type { ImageId } from '../model/placed-image.ts'
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, readAs, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
 import { setBookmarks } from '../edits/outline/set-bookmarks.ts'
 import { LinkCommand, type LinkId, type LinkWriter, type Retarget } from '../model/links.ts'
 import { Bookmarks, same, type OutlineWriter, type Replacement } from '../model/outline.ts'
 
-const command = z
-  .discriminatedUnion('edit', [
-    z.strictObject({ edit: z.literal('setBookmarks'), entries: Bookmarks }),
-    LinkCommand,
-    PageCommand,
-    RotationCommand,
-  ])
-  .readonly()
-const mixed = z.union([
+const command = oneBy('edit', [
+  taking({ edit: Schema.Literal('setBookmarks'), entries: Bookmarks }),
+  LinkCommand,
+  PageCommand,
+  RotationCommand,
+])
+const mixed = Schema.Union([
   command,
   ArrangementCommand,
   FurnitureCommand,
@@ -34,9 +32,9 @@ const mixed = z.union([
   FillCommand,
   WidgetCommand,
 ])
-export type PdfEdit = Readonly<z.input<typeof mixed>>
-export const pdfBatch = z.array(mixed).min(1).max(1000)
-const commands = z.array(command).min(1).max(1000)
+export type PdfEdit = Readonly<typeof mixed.Encoded>
+export const pdfBatch = Schema.Array(mixed).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+const commands = Schema.Array(command).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
 type Navigation = { readonly pageOrder: PlannedPages } & LinkWriter & OutlineWriter & RotationState
 
 export interface NavigationBatch {
@@ -78,9 +76,11 @@ export function navigationBatch(
   previous: string | undefined,
 ): NavigationBatch | Refusal {
   if (!Number.isSafeInteger(base) || base < 0) return refuse('invalid', 'Supply a nonnegative revision number')
-  const parsed = commands.safeParse(edits)
-  if (!parsed.success) return refuse('invalid', 'Supply one through 1,000 valid PDF edits')
-  const insertion = parsed.data.some((item) => item.edit === 'insertPage') ? JSON.stringify(parsed.data) : undefined
+  const parsed = readAs(commands, edits)
+  if (Result.isFailure(parsed)) return refuse('invalid', 'Supply one through 1,000 valid PDF edits')
+  const insertion = parsed.success.some((item) => item.edit === 'insertPage')
+    ? JSON.stringify(parsed.success)
+    : undefined
   if (insertion !== undefined && previous === insertion) return exchange(undefined, [], [], [])
   const links = new Map(state.links),
     touched = new Set<LinkId>()
@@ -115,7 +115,7 @@ export function navigationBatch(
       links.set(id, target)
     },
   }
-  for (const change of parsed.data) {
+  for (const change of parsed.success) {
     const ready =
       change.edit === 'setBookmarks'
         ? setBookmarks.prepare(staged, change.entries, context)

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -12,7 +12,11 @@ import { styleNamed } from '../../model/table-styles.ts'
 import { At, changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const sizes = z.array(z.number().min(0.1).max(100_000).nullable()).min(1).max(500).optional()
+const sizes = Schema.optional(
+  Schema.Array(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(100_000))),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+)
 const flags = [
   ['headingRow', 'firstRow'],
   ['totalRow', 'lastRow'],
@@ -27,19 +31,23 @@ export const setTableLayout = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Set table widths, heights and style.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    columnWidths: sizes.describe('In points. null leaves one as it is'),
-    rowHeights: sizes.describe('In points. A row still grows with its text'),
-    style: z.string().min(1).max(200).optional().describe('Such as "Light Style 1 - Accent 1"'),
-    repeatHeading: z.boolean().optional().describe('Only for documents'),
-    headingRow: z.boolean().optional(),
-    totalRow: z.boolean().optional(),
-    firstColumn: z.boolean().optional(),
-    lastColumn: z.boolean().optional(),
-    bandedRows: z.boolean().optional(),
-    bandedColumns: z.boolean().optional(),
-    mayBeWider: z.boolean().optional().describe('Yes if the table may reach over the edge of the slide'),
+    columnWidths: sizes.annotate({ description: 'In points. null leaves one as it is' }),
+    rowHeights: sizes.annotate({ description: 'In points. A row still grows with its text' }),
+    style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Such as "Light Style 1 - Accent 1"',
+    }),
+    repeatHeading: Schema.optional(Schema.Boolean).annotate({ description: 'Only for documents' }),
+    headingRow: Schema.optional(Schema.Boolean),
+    totalRow: Schema.optional(Schema.Boolean),
+    firstColumn: Schema.optional(Schema.Boolean),
+    lastColumn: Schema.optional(Schema.Boolean),
+    bandedRows: Schema.optional(Schema.Boolean),
+    bandedColumns: Schema.optional(Schema.Boolean),
+    mayBeWider: Schema.optional(Schema.Boolean).annotate({
+      description: 'Yes if the table may reach over the edge of the slide',
+    }),
   }),
   resolve: (deck, input) => {
     if (input.repeatHeading !== undefined)

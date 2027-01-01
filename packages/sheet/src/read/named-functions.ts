@@ -1,10 +1,11 @@
+import { Result } from 'effect'
 import { inspectRegistration } from '../calculator/registered-expression.ts'
 import { calledIn } from '../calculator/error-flow.ts'
 import { movingReads } from '../file/excel-functions.data.ts'
 import { refuse } from '@office/core'
 import { lower } from '@office/draw'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
-import { Unreadable } from '../calculator/formula-tokens.ts'
+import { reading } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom } from '../calculator/formula-tree.ts'
 import { writeReference } from '../calculator/formula-reference.ts'
 import { versionedFunction } from '../calculator/named-in.ts'
@@ -37,7 +38,7 @@ export function registrationOf(entry: DefinedName) {
 export function portableFunction(book: WorkbookReader, entry: DefinedName): PortableFunction | null | undefined {
   if (entry.hidden || versionedFunction(entry.name)) return null
   const formula = loadFormula(entry.means)
-  try {
+  const given = reading(() => {
     const tokens = tokensOf(formula),
       tree = treeFrom(tokens)
     if (tree.kind !== 'call' || tree.name !== 'LAMBDA')
@@ -86,10 +87,8 @@ export function portableFunction(book: WorkbookReader, entry: DefinedName): Port
     }
     if (size > 8000) return null
     return { name: entry.name, parameters, parts, ...(entry.sheet === undefined ? {} : { sheet: home.name }) }
-  } catch (error) {
-    if (error instanceof Unreadable) return null
-    throw error
-  }
+  })
+  return Result.getOrElse(given, () => null)
 }
 export function namedFunctions(book: WorkbookReader): readonly NamedFunction[] {
   return book.names.flatMap((entry) => {

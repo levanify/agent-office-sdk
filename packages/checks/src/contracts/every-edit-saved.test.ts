@@ -1,4 +1,6 @@
 import {
+  giving,
+  readAs,
   isRefusal,
   OpenArtifact,
   Recorded,
@@ -12,7 +14,7 @@ import { read as showDocument, readDocument, writeDocument, type DocReader } fro
 import { checkPackage, OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
 import { leaveAsOffice, readSheet, readWorkbook, type WorkbookReader } from '@office/sheet'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
 
@@ -25,18 +27,18 @@ interface InOffice<Reader, Writer extends Reader> {
 }
 const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const,
   whats = ['outline', 'content', 'comments'] as const
-const Remarks = z.array(
-    z.looseObject({
-      place: z.string(),
-      text: z.string(),
-      at: z.string(),
-      id: z.string().optional(),
-      replyTo: z.string().optional(),
+const Remarks = Schema.Array(
+    giving({
+      place: Schema.String,
+      text: Schema.String,
+      at: Schema.String,
+      id: Schema.optional(Schema.String),
+      replyTo: Schema.optional(Schema.String),
     }),
   ),
   notFromOffice = new Set(['marks', 'id'])
 const remarks = (value: unknown): readonly string[] => {
-  const all = Remarks.parse(value),
+  const all = Schema.decodeUnknownSync(Remarks)(value),
     textOf = new Map(all.map((c) => [c.id, c.text]))
   return all
     .filter((c) => c.place !== 'A place that was deleted')
@@ -91,11 +93,11 @@ const inOrder = (_: string, value: unknown): unknown =>
   typeof value !== 'object' || value === null || Array.isArray(value)
     ? value
     : Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
-const WithStyles = z.looseObject({ styles: z.array(z.unknown()) }),
-  read = (bytes: Uint8Array) => z.json().parse(JSON.parse(textOfBytes(bytes)))
+const WithStyles = giving({ styles: Schema.Array(Schema.Unknown) }),
+  read = (bytes: Uint8Array) => Schema.decodeUnknownSync(Schema.Json)(JSON.parse(textOfBytes(bytes)))
 const stylesIn = (bytes: Uint8Array): number => {
   const book = unpackFiles(bytes).get('book.json')
-  return book === undefined ? 0 : WithStyles.parse(read(book)).styles.length
+  return book === undefined ? 0 : Schema.decodeUnknownSync(WithStyles)(read(book)).styles.length
 }
 function inside(bytes: Uint8Array, styles = stylesIn(bytes)): string {
   return JSON.stringify(
@@ -104,10 +106,12 @@ function inside(bytes: Uint8Array, styles = stylesIn(bytes)): string {
       .map(([path, part]) => {
         if (!path.endsWith('.json')) return [path, textOfBytes(part)]
         const all = read(part),
-          book = WithStyles.safeParse(all)
+          book = readAs(WithStyles, all)
         return [
           path,
-          book.success && path === 'book.json' ? { ...book.data, styles: book.data.styles.slice(0, styles) } : all,
+          Result.isSuccess(book) && path === 'book.json'
+            ? { ...book.success, styles: book.success.styles.slice(0, styles) }
+            : all,
         ]
       }),
     inOrder,
@@ -195,7 +199,7 @@ function problems<Reader, Writer extends Reader>(
     if (inside(type.save(new OpenArtifact(type, after).reader)) !== inside(after))
       saved.push(`${name} is something else when our own file is opened again`)
     const copy = new OpenArtifact(type, new Uint8Array(was)),
-      recorded = Recorded.parse(JSON.parse(JSON.stringify(done)))
+      recorded = Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(done)))
     copy.replay(recorded)
     if (inside(copy.save()) !== inside(after)) repeated.push(`${name} gives another file when it is replayed`)
     copy.takeBack(recorded)

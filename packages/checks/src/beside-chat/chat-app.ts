@@ -9,7 +9,8 @@ import {
 } from '@modelcontextprotocol/client'
 import { AppBridge, type McpUiHostCapabilities, type McpUiHostContext } from '@modelcontextprotocol/ext-apps/app-bridge'
 import type { FrameLocator, Page } from 'playwright-core'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Caller } from '../server/test-office.ts'
 import { hostPage, sandboxPage, strictest } from './chat-pages.ts'
 import type { Site, Size, Window } from './site.ts'
@@ -48,26 +49,27 @@ export const everything: McpUiHostCapabilities = {
   updateModelContext: { text: {} },
   logging: {},
 }
-const asWire = z.custom<Wire>((given) => typeof given === 'object' && given !== null && 'jsonrpc' in given),
-  Resource = z.object({
-    contents: z
-      .array(
-        z.object({
-          text: z.string(),
-          mimeType: z.literal('text/html;profile=mcp-app'),
-          _meta: z.looseObject({ ui: z.looseObject({}) }),
-        }),
-      )
-      .length(1),
+const asWire = Schema.declare(
+    (given): given is Wire => typeof given === 'object' && given !== null && 'jsonrpc' in given,
+  ),
+  Resource = Schema.Struct({
+    contents: Schema.Array(
+      Schema.Struct({
+        text: Schema.String,
+        mimeType: Schema.Literal('text/html;profile=mcp-app'),
+        _meta: giving({ ui: giving({}) }),
+      }),
+    ).check(Schema.isBetweenLength(1, 1)),
   })
-const Meta = z.looseObject({ ui: z.looseObject({ resourceUri: z.string().startsWith('ui://') }) })
-const Styles = z.custom<NonNullable<McpUiHostContext['styles']>>(
-  (given) => typeof given === 'object' && given !== null && 'variables' in given,
+const Meta = giving({ ui: giving({ resourceUri: Schema.String.check(Schema.isStartingWith('ui://')) }) })
+const Styles = Schema.declare(
+  (given): given is NonNullable<McpUiHostContext['styles']> =>
+    typeof given === 'object' && given !== null && 'variables' in given,
 )
 export const styled = (variables: Readonly<Record<string, string>>): NonNullable<McpUiHostContext['styles']> =>
-  Styles.parse({ variables })
+  Schema.decodeUnknownSync(Styles)({ variables })
 export const said = (result: CallToolResult): Readonly<Record<string, unknown>> =>
-  z.record(z.string(), z.unknown()).parse(result.structuredContent)
+  Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(result.structuredContent)
 
 interface Serving {
   readonly server: Server
@@ -86,7 +88,10 @@ async function serving(page: () => string, rules: string | undefined): Promise<S
   await new Promise<void>((go) => {
     server.listen(0, '127.0.0.1', go)
   })
-  return { server, address: `http://localhost:${z.object({ port: z.number() }).parse(server.address()).port}` }
+  return {
+    server,
+    address: `http://localhost:${Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Finite }))(server.address()).port}`,
+  }
 }
 
 export interface Shown extends Window {
@@ -125,7 +130,9 @@ export class ChatApp {
     const open = (await client.listTools()).tools.find(({ name }) => name === 'open'),
       {
         contents: [page],
-      } = Resource.parse(await client.readResource({ uri: Meta.parse(open?._meta).ui.resourceUri }))
+      } = Schema.decodeUnknownSync(Resource)(
+        await client.readResource({ uri: Schema.decodeUnknownSync(Meta)(open?._meta).ui.resourceUri }),
+      )
     return new ChatApp(site, client, [host.server, sandbox.server], host.address, page?.text ?? '')
   }
   readonly call = async (name: string, args: Readonly<Record<string, unknown>>): Promise<CallToolResult> =>
@@ -275,7 +282,7 @@ async function wired(page: Page, twice: boolean): Promise<Transport> {
     close: () => Promise.resolve(),
   }
   await page.exposeFunction('hears', (message: string) => {
-    transport.onmessage?.(asWire.parse(JSON.parse(message)))
+    transport.onmessage?.(Schema.decodeUnknownSync(asWire)(JSON.parse(message)))
   })
   return transport
 }

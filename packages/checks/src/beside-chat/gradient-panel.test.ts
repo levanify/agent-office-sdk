@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -39,12 +39,12 @@ it('D08 A07 edits gradient stops and line dashes in Format and resolves theme co
     const start = page.getByRole('button', { name: 'Use linear gradient', exact: true })
     expect(await start.count()).toBe(1)
     const read = { id, what: 'object', place }
-    const stop = z.object({ colour: z.string(), opacity: z.number(), at: z.number() })
-    const shapePaint = z.object({
-      fill: z.object({ angle: z.number().optional(), stops: z.array(stop).optional() }),
-      line: z.object({ dash: z.string() }),
+    const stop = Schema.Struct({ colour: Schema.String, opacity: Schema.Finite, at: Schema.Finite })
+    const shapePaint = Schema.Struct({
+      fill: Schema.Struct({ angle: Schema.optional(Schema.Finite), stops: Schema.optional(Schema.Array(stop)) }),
+      line: Schema.Struct({ dash: Schema.String }),
     })
-    const see = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ shapePaint }))[0]?.shapePaint
+    const see = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ shapePaint }))[0]?.shapePaint
     await start.click()
     const count = async () => (await see())?.fill.stops?.length
     await until(count, 2, 10)

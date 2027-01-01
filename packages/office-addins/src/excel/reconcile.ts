@@ -1,5 +1,7 @@
+import { atOnce, inHost, type Asked } from '../model/host-call.ts'
+import { Effect, Result } from 'effect'
 import type { ApprovalLog } from '../model/activity.ts'
-import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import { readAs, frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { approvedReads, type HostProvider } from '../model/read-lease.ts'
 import { definition, type Mapped } from '../model/source.ts'
 import { connected, type Connected } from './events.ts'
@@ -32,14 +34,13 @@ export function reconciliation(log: ApprovalLog, runtime: ExcelRuntime, supporte
     canReconcile: supported,
     approveReconcile(provider, source) {
       if (!supported) return refuse('unsupported', 'Calculation checks require ExcelApi 1.9.')
-      const parsed = definition.safeParse(source)
-      if (!parsed.success) return refuse('invalid', 'Review the saved source.')
-      const saved = parsed.data
+      const parsed = readAs(definition, source)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Review the saved source.')
+      const saved = parsed.success
       let previous: string | undefined
       let sequence = 0
-      let pending: Promise<Comparison | Refusal> | undefined
-      const compare = async (): Promise<Comparison | Refusal> => {
-        const current = await runtime.run((context) => settled(context, saved))
+      const compared: Asked<Comparison | Refusal> = Effect.gen(function* () {
+        const current = yield* inHost(runtime, (context) => settled(context, saved))
         if (current === 'stale') return frozen({ mode: 'manual', state: 'stale', sequence, affected: [] })
         if (isRefusal(current)) return current
         const next = roles(current)
@@ -48,12 +49,9 @@ export function reconciliation(log: ApprovalLog, runtime: ExcelRuntime, supporte
         sequence++
         previous = next
         return frozen({ mode: 'manual', state, sequence, affected: [saved.chart] })
-      }
-      const read = () => {
-        pending ??= compare().finally(() => { pending = undefined })
-        return pending
-      }
-      const lease = approvedReads(log, provider, new Map([['excel.reconcile', read]]), saved.instance)
+      })
+      const read = atOnce(compared)
+      const lease = approvedReads(log, provider, new Map([['excel.reconcile', () => read]]), saved.instance)
       return isRefusal(lease) ? lease : connected(log, runtime, saved, lease)
     },
   }

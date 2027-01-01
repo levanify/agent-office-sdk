@@ -1,5 +1,5 @@
-import { Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse, ownData } from '@office/core'
+import { Schema } from 'effect'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { colourRows, maskTouches, refreshColours } from '../../changing/filtered-colours.ts'
 import { RowRuns } from '../../changing/runs.ts'
@@ -23,6 +23,7 @@ import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 import { smallest } from '../../model/extremes.ts'
+const readFormatRule = ownData(FormatRule)
 
 const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] =>
   rules.toSorted((a, b) => a.priority - b.priority)
@@ -33,38 +34,44 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name. Read objects Sheet1!@formats for rules or Sheet1!@formats:B2 for the resulting style',
-  input: z.strictObject({
-    range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'),
-    also: z.array(RangeAddress).min(1).max(200).optional().describe('More ranges of this sheet for the same rules'),
-    rules: z
-      .array(RuleInput)
-      .max(100)
-      .nullable()
-      .optional()
-      .describe('In order, the most important first. null takes all rules away'),
-    keepOthers: z
-      .boolean()
-      .optional()
-      .describe('Say true to put these above the rules that are there already, and to keep those'),
-    only: z
-      .strictObject({
+  input: taking({
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells. Left out only with "only", and then the rule keeps its cells',
+    }),
+    also: Schema.optional(Schema.Array(RangeAddress).check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'More ranges of this sheet for the same rules',
+    }),
+    rules: Schema.optional(Schema.NullOr(Schema.Array(RuleInput).check(Schema.isMaxLength(100)))).annotate({
+      description: 'In order, the most important first. null takes all rules away',
+    }),
+    keepOthers: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true to put these above the rules that are there already, and to keep those',
+    }),
+    only: Schema.optional(
+      taking({
         sheet: SheetName,
-        rule: z.int().min(1).describe('Its number on the sheet, 1 for the most important'),
-      })
-      .optional()
-      .describe(
+        rule: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
+          description: 'Its number on the sheet, 1 for the most important',
+        }),
+      }),
+    ).annotate({
+      description:
         'Change only this rule. With "rules", one rule takes its place, and null deletes it. A rule without a "look" keeps the look it had. Without "rules", the rule stays as it is',
-      ),
-    place: z.int().min(1).optional().describe('With "only": its new number on the sheet, 1 for the most important'),
+    }),
+    place: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))).annotate({
+      description: 'With "only": its new number on the sheet, 1 for the most important',
+    }),
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
-    also: listOf(Area).optional(),
+    also: Schema.optional(listOf(Area)),
     rules: listOf(FormatRule),
-    keepOthers: z.boolean(),
-    refresh: RowRuns.optional(),
-    only: record({ id: RuleId, areas: listOf(Area), gone: z.boolean(), place: Amount.optional() }).optional(),
+    keepOthers: Schema.Boolean,
+    refresh: Schema.optional(RowRuns),
+    only: Schema.optional(
+      record({ id: RuleId, areas: listOf(Area), gone: Schema.Boolean, place: Schema.optional(Amount) }),
+    ),
   }),
   refuses: ['deleted', 'not_allowed', 'unsupported'],
   resolve: (book, { range, also, rules, keepOthers = false, only, place }, { ids }) => {
@@ -109,13 +116,24 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
       made: FormatRule[] = []
     for (const [i, rule] of (rules ?? []).entries()) {
       const next = ruleFrom(
-        { book, at, id: one?.id ?? RuleId.parse(`e_${seed}f${i}`), priority: one?.priority ?? first + i },
+        {
+          book,
+          at,
+          id: one?.id ?? RuleId.make(`e_${seed}f${i}`),
+          priority: one?.priority ?? first + i,
+        },
         rule,
       )
       if (isRefusal(next)) return next
       const bare = next.style !== undefined || hasNoLook.has(next.kind)
       if (!bare && one === undefined) return lookMissing()
-      made.push(FormatRule.parse({ ...next, areas, ...(bare || one?.style === undefined ? {} : { style: one.style }) }))
+      made.push(
+        readFormatRule({
+          ...next,
+          areas,
+          ...(bare || one?.style === undefined ? {} : { style: one.style }),
+        }),
+      )
     }
     const refresh = colourRows(at.sheet, [
       at.box,

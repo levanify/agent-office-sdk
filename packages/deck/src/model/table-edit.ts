@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { LinkedNumber } from '@office/draw'
 import { child, element, numberAt, without, withAttributes, withChild, type Element } from '@office/ooxml'
 import { anchorOf, columnLetters, type Anchor } from './address.ts'
@@ -39,37 +39,37 @@ export function tableAt(deck: DeckReader, address: string): TablePlace | Refusal
     ? refuse('invalid', `${address} is a ${place.shape.kind} and not a table`)
     : { ...place, table }
 }
-const CellContent = z.union([
-  z.string().max(100_000),
-  z.strictObject({ linked: LinkedNumber }),
-  z.strictObject({ text: Words }),
-  z.null(),
+const CellContent = Schema.Union([
+  Schema.String.check(Schema.isMaxLength(100_000)),
+  taking({ linked: LinkedNumber }),
+  taking({ text: Words }),
+  Schema.Null,
 ])
-export type CellContent = z.infer<typeof CellContent>
-export const Texts = z
-  .array(z.array(CellContent).max(200))
-  .max(1_000)
-  .describe(
-    'Cell rows. null keeps a cell. {"linked":{"artifact":"a_1","address":"Model!C12"}} tracks a sheet number. Mix with text via {"text":[{"text":"EUR "},{"linked":...}]}',
-  )
-const inset = z.number().min(0).max(1000).optional()
-export const CellStyleInput = z.strictObject({
-  fill: FillInput.optional(),
-  text: TextStyleInput.optional(),
-  paragraph: ParagraphStyleInput.optional(),
-  anchor: z.enum(['top', 'middle', 'bottom']).optional(),
-  borders: z
-    .strictObject({
-      left: LineInput.optional(),
-      right: LineInput.optional(),
-      top: LineInput.optional(),
-      bottom: LineInput.optional(),
-      all: LineInput.optional(),
-    })
-    .optional(),
-  margins: z.strictObject({ left: inset, right: inset, top: inset, bottom: inset }).optional(),
+export type CellContent = typeof CellContent.Type
+export const Texts = Schema.Array(Schema.Array(CellContent).check(Schema.isMaxLength(200)))
+  .check(Schema.isMaxLength(1_000))
+  .annotate({
+    description:
+      'Cell rows. null keeps a cell. {"linked":{"artifact":"a_1","address":"Model!C12"}} tracks a sheet number. Mix with text via {"text":[{"text":"EUR "},{"linked":...}]}',
+  })
+const inset = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000)))
+export const CellStyleInput = taking({
+  fill: Schema.optional(FillInput),
+  text: Schema.optional(TextStyleInput),
+  paragraph: Schema.optional(ParagraphStyleInput),
+  anchor: Schema.optional(Schema.Literals(['top', 'middle', 'bottom'])),
+  borders: Schema.optional(
+    taking({
+      left: Schema.optional(LineInput),
+      right: Schema.optional(LineInput),
+      top: Schema.optional(LineInput),
+      bottom: Schema.optional(LineInput),
+      all: Schema.optional(LineInput),
+    }),
+  ),
+  margins: Schema.optional(taking({ left: inset, right: inset, top: inset, bottom: inset })),
 })
-export type CellStyleInput = z.infer<typeof CellStyleInput>
+export type CellStyleInput = typeof CellStyleInput.Type
 
 const withCellBody = (cell: Element, change: (body: Element) => Element): Element =>
   replaced(cell, ['a:txBody'], [change(child(cell, 'a:txBody') ?? emptyBody('a:txBody'))], order.cell)

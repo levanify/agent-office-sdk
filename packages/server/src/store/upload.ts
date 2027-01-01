@@ -1,17 +1,15 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { count, defineTable, given, sql } from './db/table.ts'
 
-export const UploadRow = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    size: count,
-    usable: z.boolean(),
-    arrived: z.boolean(),
-    path: z.string().nullable(),
-  })
-  .readonly()
-export type UploadRow = z.infer<typeof UploadRow>
+export const UploadRow = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  size: count,
+  usable: Schema.Boolean,
+  arrived: Schema.Boolean,
+  path: Schema.NullOr(Schema.String),
+})
+export type UploadRow = typeof UploadRow.Type
 export const upload = defineTable('upload', {
   add: {
     run: sql`insert into upload (id, name, size, key_print) values (${given('id')}, ${given('name')}, ${given('size')}, ${given('print')})`,
@@ -28,7 +26,7 @@ export const upload = defineTable('upload', {
     run: sql`update upload set key_print = ${given('print')}, session_id = my_session(), ends_at = now() + interval '10 minutes' where id = ${given('id')} and arrived_at is null`,
   },
   forget: {
-    gives: z.object({ path: z.string().nullable() }),
+    gives: Schema.Struct({ path: Schema.NullOr(Schema.String) }),
     run: sql`delete from upload where coalesce(arrived_at + interval '1 day', ends_at + interval '1 hour') < now() returning path`,
   },
   opened: {

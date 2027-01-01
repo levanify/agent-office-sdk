@@ -1,21 +1,21 @@
-import { type Context, lastingId, lastingText, record, refuse } from '@office/core'
+import { taking, type Context, lastingId, lastingText, record, refuse } from '@office/core'
 import type { Matrix } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 export const RunId = lastingId('PdfRun', 'r_')
-export type RunId = z.infer<typeof RunId>
+export type RunId = typeof RunId.Type
 export const Literal = lastingText('PdfLiteral', 4096, /^[ -~]+$/)
-export type Literal = z.infer<typeof Literal>
-const edit = z.strictObject({
+export type Literal = typeof Literal.Type
+const edit = taking({
   runId: RunId,
-  start: z.int().min(0).max(4095),
-  end: z.int().min(1).max(4096),
+  start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4095)),
+  end: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4096)),
   replacement: Literal,
 })
-export const EditText = edit.extend({ revision: z.int().nonnegative() }).readonly()
-export type EditText = z.input<typeof EditText>
+export const EditText = record({ ...edit.fields, revision: Schema.Natural })
+export type EditText = typeof EditText.Encoded
 export const RunUpdate = record({ runId: RunId, before: Literal, after: Literal })
-export type RunUpdate = z.infer<typeof RunUpdate>
+export type RunUpdate = typeof RunUpdate.Type
 export interface ImportedRun {
   readonly runId: RunId
   readonly page: number

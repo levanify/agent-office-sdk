@@ -39,7 +39,7 @@ export const withoutNote = (p: Element, number: string, kind: NoteKind): Element
         ? []
         : [withChildren(run, left)]
   }).element
-const own = (kind: NoteKind, name: string): BlockId => BlockId.parse(`k_${sharedName(`${kind}s ${name}`)}`)
+const own = (kind: NoteKind, name: string): BlockId => BlockId.make(`k_${sharedName(`${kind}s ${name}`)}`)
 const line = (kind: NoteKind, id: string, type: string, sign: string): Element =>
   withId(
     element('w:' + kind, { 'w:type': type, 'w:id': id }, [

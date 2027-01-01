@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, type Touch } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, type Touch, ownData } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf } from '../../changing/edit-parts.ts'
 import { filterPlace, spansOf, whyNotFilter } from '../../changing/filter-place.ts'
 import { hides } from '../../calculator/filtered-rows.ts'
@@ -21,12 +21,13 @@ import { placeOfArea, placeOfRows, placeOfTable } from '../../model/place.ts'
 import { Filter, type LineSize } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readFilter = ownData(Filter)
 
 function othersJudge(
   book: WorkbookReader,
   id: SheetId,
   table: TableId | undefined,
-  show: z.infer<typeof RowRuns>,
+  show: typeof RowRuns.Type,
 ): readonly Touch[] {
   const sheet = book.sheet(id),
     at = rowsIn(show).flatMap((row) => sheet?.rows.positionOf(row) ?? [])
@@ -39,24 +40,26 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Filter rows by value or displayed fill or font colour, or clear the filter. One per table and one for the rest of a sheet',
-  input: z.strictObject({
-    range: RangeAddress.describe('The name of a table, or a range with its headings, such as Deals!A1:D20'),
-    columns: z
-      .array(FilterAsk)
-      .max(100)
-      .nullable()
-      .describe('[] shows all rows and keeps the buttons. null takes the filter away'),
-    replace: z.boolean().optional().describe('Say true when the filter of the sheet may move here from somewhere else'),
+  input: taking({
+    range: RangeAddress.annotate({
+      description: 'The name of a table, or a range with its headings, such as Deals!A1:D20',
+    }),
+    columns: Schema.NullOr(Schema.Array(FilterAsk).check(Schema.isMaxLength(100))).annotate({
+      description: '[] shows all rows and keeps the buttons. null takes the filter away',
+    }),
+    replace: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true when the filter of the sheet may move here from somewhere else',
+    }),
   }),
   stored: record({
     sheet: SheetId,
-    table: TableId.optional(),
+    table: Schema.optional(TableId),
     area: Area,
-    filter: Filter.nullable(),
+    filter: Schema.NullOr(Filter),
     hide: RowRuns,
     show: RowRuns,
-    independent: z.literal(true).optional(),
-    replace: z.boolean().optional(),
+    independent: Schema.optional(Schema.Literal(true)),
+    replace: Schema.optional(Schema.Boolean),
   }),
   refuses: ['deleted', 'not_allowed', 'elsewhere', 'in_the_way'],
   resolve: (book, { range, columns, replace }) => {
@@ -65,7 +68,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     const { sheet, box, table, area, data } = found,
       asked = columns === null ? [] : columnsFrom(book, sheet, box, columns)
     if (isRefusal(asked)) return asked
-    const filter = columns === null ? null : Filter.parse({ area, columns: asked }),
+    const filter = columns === null ? null : readFilter({ area, columns: asked }),
       hidden = hides(book, sheet, { data, columns: filter?.columns ?? [] }),
       rows = Array.from({ length: data.toRow - data.fromRow + 1 }, (_, i) => data.fromRow + i)
     const other =

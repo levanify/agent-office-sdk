@@ -3,7 +3,8 @@ import { firstReleaseAt, placeOf, releaseReport, v1At, v1Report } from './v1.ts'
 import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { workbooks } from '@office/sheet'
 import { successfulRun } from '../runtime/junit.ts'
 import { titlesIn } from '../release/all-tests.ts'
@@ -29,20 +30,18 @@ import {
   verifyProofs,
 } from './proof.ts'
 
-const told = z.object({
-  success: z.literal(true),
-  testResults: z
-    .array(
-      z.object({
-        name: z.string(),
-        assertionResults: z.array(z.object({ title: z.string(), status: z.string() })),
-      }),
-    )
-    .nonempty(),
+const told = Schema.Struct({
+  success: Schema.Literal(true),
+  testResults: Schema.Array(
+    Schema.Struct({
+      name: Schema.String,
+      assertionResults: Schema.Array(Schema.Struct({ title: Schema.String, status: Schema.String })),
+    }),
+  ).check(Schema.isMinLength(1)),
 })
 export function readRun(repository: string, raw: string): readonly Ran[] {
   if (raw.trimStart().startsWith('<')) return successfulRun(raw).tests
-  return told.parse(JSON.parse(raw)).testResults.flatMap(({ name, assertionResults }) =>
+  return Schema.decodeUnknownSync(told)(JSON.parse(raw)).testResults.flatMap(({ name, assertionResults }) =>
     assertionResults.map(({ title, status }): Ran => ({
       file: relative(repository, name),
       title,
@@ -50,13 +49,20 @@ export function readRun(repository: string, raw: string): readonly Ran[] {
     })),
   )
 }
-const history = z.array(
-  z.strictObject({ id: z.string(), file: z.string(), title: z.string(), covers: z.array(z.string()).nonempty() }),
+const history = Schema.Array(
+  taking({
+    id: Schema.String,
+    file: Schema.String,
+    title: Schema.String,
+    covers: Schema.Array(Schema.String).check(Schema.isMinLength(1)),
+  }),
 )
-const hashes = z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/))
+const hashes = Schema.Record(Schema.String, Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)))
 const exclude = (name: string): boolean => /(^|\/)(node_modules|dist|dist-chat|\.vite)(\/|$)/.test(name)
 export const baselineAt = async (repository: string): Promise<ReadonlyMap<string, string>> =>
-  new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
+  new Map(
+    Object.entries(Schema.decodeUnknownSync(hashes)(JSON.parse(await original(repository, 'source-baseline.json')))),
+  )
 export async function snapshot(repository: string) {
   const { moved } = readExempt(await original(repository, 'exempt-from-proof.json'))
   return filesAgainst(repository, await baselineAt(repository), moved, await movedOutAt(repository))
@@ -108,7 +114,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     linesIn(legacy).map((line) => line.id),
     specs.map((spec) => spec.id),
   )
-  const claims = z.array(record).parse(JSON.parse(raw)),
+  const claims = Schema.decodeUnknownSync(Schema.Array(record))(JSON.parse(raw)),
     { files, changed } = snapshotNow
   const bySpec = new Map(specs.map((spec) => [spec.id, spec]))
   const templates = new Map<string, string>(),
@@ -152,14 +158,14 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     ...linesIn(legacy).map(({ id }) => id),
     ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id),
   ])
-  const retained = history
-    .parse(JSON.parse(await original(repository, 'case-history.json')))
-    .filter(({ id, file, title }) => !isOut(out, id) && !isCaseGone(out, file, title))
+  const retained = Schema.decodeUnknownSync(history)(
+    JSON.parse(await original(repository, 'case-history.json')),
+  ).filter(({ id, file, title }) => !isOut(out, id) && !isCaseGone(out, file, title))
   const before = beforeMove(out)
   const failures = corrections(readCorrections(await original(repository, 'corrected-failures.json')), {
-    kept: retainedFailures
-      .parse(JSON.parse(await original(repository, 'first-failures.json')))
-      .filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path)),
+    kept: Schema.decodeUnknownSync(retainedFailures)(
+      JSON.parse(await original(repository, 'first-failures.json')),
+    ).filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path)),
     claims,
     files: new Map([...files].map(([path, now]) => [path, before(path, now)])),
   })
@@ -179,11 +185,14 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   )
   for (const one of ran ?? [])
     if (!/^[A-Z]\d{2} /.test(one.title)) errors.push(one.file + ' missing capability on ' + one.title)
-  const native = z.record(z.string(), z.array(z.string().regex(/^[a-f0-9]{64}$/)).nonempty())
+  const native = Schema.Record(
+    Schema.String,
+    Schema.Array(Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))).check(Schema.isMinLength(1)),
+  )
   const comparisons = Object.fromEntries(
-    Object.entries(native.parse(JSON.parse(await original(repository, 'native-history.json')))).filter(
-      ([id]) => !isOut(out, id),
-    ),
+    Object.entries(
+      Schema.decodeUnknownSync(native)(JSON.parse(await original(repository, 'native-history.json'))),
+    ).filter(([id]) => !isOut(out, id)),
   )
   for (const id of Object.keys(comparisons))
     if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
@@ -230,7 +239,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     v1,
     withoutRow: unregistered.missing,
     movedOut: { products: out.products, measuredBefore: out.shared.map(({ path }) => path) },
-    exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
+    exempt: { firstFailure: [...spared.firstFailure], sameTests: [...spared.sameTests], paths: [...spared.paths] },
     replaced: failures.replaced,
     firstRelease: {
       ...firstRelease,

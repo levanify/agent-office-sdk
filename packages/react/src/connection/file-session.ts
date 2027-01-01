@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { unsavedWork } from './unsaved-work.ts'
 import {
   atLeast,
@@ -12,15 +13,17 @@ import {
   type Role,
 } from '@office/core'
 import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { EditJournal, changeMessage } from './edit-journal.ts'
 import { CatchUp } from './catch-up.ts'
-import { endedBy, isPassing, report, type Failure } from './failure.ts'
+import { endedBy, isPassing, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
 import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
 import { checkedTicket } from './recovery-policy.ts'
 import { OwnSteps } from './own-steps.ts'
+import { settled } from './page-runner.ts'
 import { ServerWork } from './server-work.ts'
 import type { Snapshot, Wire } from './wire.ts'
 import type { Activity, Ended, FileParts } from './work-host.ts'
@@ -64,16 +67,16 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     const guard = localGuard(parts.me.id, () => this.may)
     this.copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision, guard)
     this.catchUp = new CatchUp(
-      () => this.#wire.snapshot(parts.id),
+      this.#wire.snapshot(parts.id),
       (failure) => this.#failed(failure),
       (snapshot, saved, later) => this.#reload(snapshot, saved, later),
     )
     this.steps = new OwnSteps({
-      undo: async (change) => {
-        const reply = await this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection)
-        if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
-        return reply
-      },
+      undo: (change) =>
+        Effect.map(this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection), (reply) => {
+          if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
+          return reply
+        }),
       tell: activity.tell,
       toReview: parts.toReview,
       toApprove: parts.toApprove,
@@ -326,29 +329,26 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
             this.#activity.changed()
           }
         }
-      this.life.after(longestDoubt, () => {
-        still(() => {
-          this.#hide()
-        })
-      })
-      this.#wire
-        .ticket()
-        .then(() => {
-          still(() => {
-            this.#hide()
-            this.#end(why)
-          })
-        })
-        .catch((error: unknown) => {
-          report(error, (failure) => {
+      const hides = Effect.sync(() => still(this.#hide))
+      begin(Effect.delay(hides, longestDoubt), this.life)
+      begin(
+        Effect.match(settled(this.#wire.ticket), {
+          onSuccess: () => {
+            still(() => {
+              this.#hide()
+              this.#end(why)
+            })
+          },
+          onFailure: (failure) => {
             still(() => {
               this.#failed(failure)
             })
-          })
-        })
+          },
+        }),
+      )
     }
   }
-  #hide(): void {
+  readonly #hide = (): void => {
     if (!this.isOpen) return
     this.drafts.finish()
     this.#kept = [...this.#kept, ...this.drafts.giveBack()]

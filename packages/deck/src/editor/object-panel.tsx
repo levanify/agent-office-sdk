@@ -1,5 +1,7 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { ChooseFiles, Part, Press, saveFile, usePart, useRead } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import { embeddedObject, objectFile } from '../model/embedded-object.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { DeckView } from './deck-view.ts'
@@ -10,17 +12,21 @@ const largest = 50 * 1024 * 1024
 const says = { spreadsheet: 'Excel workbook', document: 'Word document', deck: 'PowerPoint deck' } as const
 const previews = { picture: 'Shown by a picture', icon: 'Shown by an icon', none: 'Shown without a picture' } as const
 
-async function uploaded(view: DeckView, file: File, embeds: boolean): Promise<string | undefined> {
-  const bytes = file.size > largest ? undefined : new Uint8Array(await file.arrayBuffer())
-  if (bytes === undefined || (embeds && objectFile(bytes) === undefined)) {
-    view.say(
-      embeds
-        ? 'Choose a DOCX, XLSX or PPTX file of up to 50 MB without macros or a password'
-        : 'Choose a picture of up to 50 MB',
+function uploaded(view: DeckView, file: File, embeds: boolean): Asked<string | undefined> {
+  return Effect.gen(function* () {
+    const bytes = file.size > largest ? undefined : new Uint8Array(yield* asked(() => file.arrayBuffer()))
+    if (bytes === undefined || (embeds && objectFile(bytes) === undefined)) {
+      view.say(
+        embeds
+          ? 'Choose a DOCX, XLSX or PPTX file of up to 50 MB without macros or a password'
+          : 'Choose a picture of up to 50 MB',
+      )
+      return undefined
+    }
+    return yield* asked(() =>
+      view.host.sendFile({ name: file.name, size: bytes.length, bytes: () => Promise.resolve(bytes) }),
     )
-    return undefined
-  }
-  return view.host.sendFile({ name: file.name, size: bytes.length, bytes: () => Promise.resolve(bytes) })
+  })
 }
 const nameOf = (file: string): string =>
   file
@@ -47,14 +53,16 @@ export function ObjectPanel({ view }: Open): ReactNode {
     const report = () => {
       view.say('The upload failed. Try again')
     }
-    uploaded(view, file, embeds)
-      .then((upload) => {
-        if (upload !== undefined && view.canEdit && view.choice.slide === look.slide) use(upload)
-      })
-      .catch(report)
-      .finally(() => {
-        setSending(false)
-      })
+    const put = Effect.map(uploaded(view, file, embeds), (upload) => {
+      if (upload !== undefined && view.canEdit && view.choice.slide === look.slide) use(upload)
+    })
+    const done = (): void => {
+      setSending(false)
+    }
+    beginWith(put, done, () => {
+      report()
+      done()
+    })
   }
   const files = '.docx,.xlsx,.pptx'
   if (only === undefined || shape === undefined || object === undefined)

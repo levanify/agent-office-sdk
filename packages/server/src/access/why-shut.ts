@@ -1,4 +1,6 @@
+import { DateTime, Effect } from 'effect'
 import { refuse, type Refusal } from '@office/core'
+import { answersFor } from './answers-for.ts'
 import { closedFrom } from './why-closed.ts'
 import { DoorShut } from '../store/together/transaction.ts'
 
@@ -43,12 +45,5 @@ export function whyShut(error: unknown, now: Date): Refusal | undefined {
       return undefined
   }
 }
-export async function unlessShut<T>(go: () => Promise<T>): Promise<T | Refusal> {
-  try {
-    return await go()
-  } catch (error) {
-    const shut = whyShut(error, new Date())
-    if (shut === undefined) throw error
-    return shut
-  }
-}
+export const unlessShut = <T, E>(go: () => Effect.Effect<T, E>): Effect.Effect<T | Refusal, E> =>
+  Effect.suspend(go).pipe(answersFor((error) => whyShut(error, DateTime.toDateUtc(DateTime.nowUnsafe()))))

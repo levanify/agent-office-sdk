@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { rowsOf } from '../../model/table-cells.ts'
 import { withoutRows } from '../../model/table-shape.ts'
@@ -13,7 +13,12 @@ export const deleteTableRows = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Delete table rows.',
-  input: z.strictObject({ table: At, rows: z.array(z.int().min(1)).min(1).max(500).describe('Their numbers, from 1') }),
+  input: taking({
+    table: At,
+    rows: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(500))
+      .annotate({ description: 'Their numbers, from 1' }),
+  }),
   resolve: (deck, input) => {
     const place = tableAt(deck, input.table),
       gone = new Set(input.rows.map((n) => n - 1))

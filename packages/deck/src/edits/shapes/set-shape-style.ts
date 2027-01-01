@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { child } from '@office/ooxml'
 import {
   PictureEffects,
@@ -6,7 +6,7 @@ import {
   withPictureEffects,
   withPictureFilter,
 } from '../../model/picture-effects.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { GradientEdit, changeGradient } from '../../model/shape-gradient.ts'
@@ -21,9 +21,9 @@ export const setShapeStyle = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Style fill, line, shadow, glow, reflection, image colour, text fit and alt text.',
-  input: z.strictObject({
-    shapes: z.array(At).min(1).max(1_000),
-    look: LookInput.extend({ ...PictureEffects.shape, gradientEdit: GradientEdit.optional() }),
+  input: taking({
+    shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
+    look: taking({ ...LookInput.fields, ...PictureEffects.fields, gradientEdit: Schema.optional(GradientEdit) }),
   }),
   resolve: (deck, { shapes: addresses, look }) => {
     const shapes = shapesAt(deck, addresses),

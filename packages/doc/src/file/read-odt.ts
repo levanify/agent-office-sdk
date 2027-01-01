@@ -222,7 +222,7 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   const doc = new Doc({
     title,
     savedTitle: properties?.isTitled === true ? title : '',
-    main: PartPath.parse(main),
+    main: PartPath.make(main),
     parts,
     originals: new Map(),
     margin: new Margin(),

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, type Context } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, type Context } from '@office/core'
 import { uploadedPicture, withoutMetadata } from '@office/draw'
 import { findPlace } from '../../model/address.ts'
 import { placeMedia } from '../../model/carry.ts'
@@ -27,7 +27,7 @@ import { asChanges } from '../undo/put-back.ts'
 
 const aside = 14,
   largest = 50 * 1024 * 1024
-const Upload = z.string().min(1).max(200)
+const Upload = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))
 
 const cardOf = (deck: DeckReader, name: string, { kind }: ObjectFile) =>
   placeMedia(deck, objectCard(name, kind), 'image/x-emf')
@@ -73,12 +73,12 @@ export const setObject = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Embed an uploaded DOCX, XLSX or PPTX on a slide, or replace the file or preview picture of an embedded object',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    upload: Upload.optional(),
-    preview: Upload.optional().describe('A picture upload. An icon is shown without one'),
-    name: ShapeName.optional(),
-    position: PlaceInput.optional(),
+    upload: Schema.optional(Upload),
+    preview: Schema.optional(Upload).annotate({ description: 'A picture upload. An icon is shown without one' }),
+    name: Schema.optional(ShapeName),
+    position: Schema.optional(PlaceInput),
   }),
   resolve: (deck, edit, context) => {
     const place = findPlace(deck, edit.at)

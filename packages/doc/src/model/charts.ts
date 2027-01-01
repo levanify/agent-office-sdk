@@ -67,7 +67,7 @@ const beside = {
 } as const
 const widest = 468
 type Beside = (typeof beside)[keyof typeof beside]
-const amount = (n: number): Amount => Amount.parse(n)
+const amount = (n: number): Amount => Amount.make(n)
 const pointing = (chart: Element, what: Beside, id: string): Element =>
   what === beside.workbook
     ? withWorkbookPointer(chart, id)
@@ -179,8 +179,8 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     height: number,
   ): ChartSeat => ({
     at: writeSpot({ block, drawing: number }),
-    within: UserText.parse(doc.placeOf(standing.seat.after ?? standing.seat.inside)),
-    name: UserText.parse(name),
+    within: UserText.make(doc.placeOf(standing.seat.after ?? standing.seat.inside)),
+    name: UserText.make(name),
     x: amount(0),
     y: amount(0),
     width: amount(width),

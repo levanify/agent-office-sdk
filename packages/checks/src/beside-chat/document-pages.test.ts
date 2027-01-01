@@ -1,35 +1,37 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { textsOf } from '../server/changed-in-office.ts'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Head = z.object({ kind: z.string(), pages: z.string(), text: z.string() })
-const Setup = z.object({
-  objects: z.tuple([
-    z.object({
-      documentSection: z.object({
-        direction: z.string(),
-        starts: z.string(),
-        margins: z.looseObject({ left: z.number() }),
-        pageNumbers: z.object({ look: z.string(), start: z.number().optional() }),
-        runningHeads: z.array(Head),
+const Head = Schema.Struct({ kind: Schema.String, pages: Schema.String, text: Schema.String })
+const Setup = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      documentSection: Schema.Struct({
+        direction: Schema.String,
+        starts: Schema.String,
+        margins: giving({ left: Schema.Finite }),
+        pageNumbers: Schema.Struct({ look: Schema.String, start: Schema.optional(Schema.Finite) }),
+        runningHeads: Schema.Array(Head),
       }),
     }),
   ]),
 })
 const setupOf = (agent: Caller, id: string) => async (section: number) =>
-  Setup.parse(await agent.read(id, { what: 'object', place: `Page setup of section ${section}` })).objects[0]
-    .documentSection
+  Schema.decodeUnknownSync(Setup)(await agent.read(id, { what: 'object', place: `Page setup of section ${section}` }))
+    .objects[0].documentSection
 const menu = async (page: Page, name: string, item: string) => {
   await page.getByRole('button', { name, exact: true }).click()
   await page.getByRole('menuitem', { name: item }).click()
 }
 const placeOf = async (who: Caller, id: string, place: string) =>
-  z.object({ objects: z.tuple([z.object({ id: z.string() })]) }).parse(await who.read(id, { what: 'object', place }))
-    .objects[0].id
+  Schema.decodeUnknownSync(Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }))(
+    await who.read(id, { what: 'object', place }),
+  ).objects[0].id
 
 it('W04 W05 starts an annex section, turns it, sets its margin, opening header and page numbers in the editor [cap:DO-17] [cap:DO-18] [cap:DO-19] [cap:DO-21] [cap:DO-24]', async () => {
   const site = await Site.open()
@@ -133,10 +135,9 @@ it('W06 adds a table of contents, follows an entry to its heading and keeps the 
     await until(entries, [])
     await history.getByRole('button', { name: /^Redo/ }).click()
     await until(entries, first)
-    const method = z
-      .object({ text: z.array(z.object({ place: z.string(), text: z.string() })) })
-      .parse(await boss.read(id, {}))
-      .text.find((line) => line.text === 'Method\t2')
+    const method = Schema.decodeUnknownSync(
+      Schema.Struct({ text: Schema.Array(Schema.Struct({ place: Schema.String, text: Schema.String })) }),
+    )(await boss.read(id, {})).text.find((line) => line.text === 'Method\t2')
     await page.goto(new URL(`/files/${id}?place=${await placeOf(boss, id, method?.place ?? '')}`, page.url()).href)
     await page.locator('textarea:focus').waitFor()
     await page.keyboard.press('Home')

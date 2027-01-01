@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto'
 import { pdf } from '@office/pdf'
-import { actions } from '@office/core'
+import { jsonSchema, actions } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { z } from 'zod'
+import type { Schema } from 'effect'
 
-const shape = (value: z.ZodType): string =>
+const shape = (value: Schema.Codec<unknown, unknown>): string =>
   createHash('sha256')
-    .update(JSON.stringify(z.toJSONSchema(value, { io: 'input' })))
+    .update(JSON.stringify(jsonSchema(value, 'input')))
     .digest('hex')
 interface Command {
   readonly id: string

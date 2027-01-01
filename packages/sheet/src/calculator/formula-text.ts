@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import { refuse, type Refusal } from '@office/core'
 import type { Area, Formula, FormulaPart, Reference, StoredFormula } from '../model/cell.ts'
 import { LastingFormula } from '../model/cell.ts'
@@ -12,7 +13,15 @@ import {
   writeReference,
   writeSheetWords,
 } from './formula-reference.ts'
-import { Unreadable, bindSheet, tokensIn, withoutBound, type SheetWords, type Token } from './formula-tokens.ts'
+import {
+  unreadable,
+  reading,
+  bindSheet,
+  tokensIn,
+  withoutBound,
+  type SheetWords,
+  type Token,
+} from './formula-tokens.ts'
 import { tokensOf, treeFrom } from './formula-tree.ts'
 import { readStored, writeStored } from './formula-stored.ts'
 import { givesBlock } from './formula-shape.ts'
@@ -40,16 +49,14 @@ function readingOf<T>(text: string, where: Where, take: (tokens: readonly Token[
   const inside = text.startsWith('=') ? text.slice(1) : text
   if (inside.trim() === '') return refuse('invalid', 'The formula is empty')
   if (inside.length > longest) return refuse('invalid', `Excel allows ${longest} characters in a formula`)
-  try {
+  const given = reading(() => {
     const typed = tokensIn(inside),
       local = localWords(typed)
     return take(
       typed.map((t, i) => (t.kind === 'table' && t.table === '' && local[i]?.isLocal === true ? t : settled(t, where))),
     )
-  } catch (problem) {
-    if (problem instanceof Unreadable) return refuse('invalid', problem.message)
-    throw problem
-  }
+  })
+  return Result.getOrElse(given, (problem) => refuse('invalid', problem.message))
 }
 const patternOf = (parts: readonly FormulaPart[]): string =>
   parts.map((part) => (typeof part === 'string' ? part : `\u0002${part.shape}`)).join('\u0003')
@@ -107,7 +114,7 @@ function settled(token: Token, where: Where): Token {
   if (reference !== undefined) return { kind: 'reference', reference }
   if (/^[A-Za-z]{1,3}\d+$/.test(token.text))
     return withOwnSheet({ kind: 'word', text: token.text, sheet: token.sheet, called: false }, where.book)
-  throw new Unreadable(`${token.text} is outside the sheet`)
+  unreadable(`${token.text} is outside the sheet`)
 }
 const inTable = (token: { readonly text: string }): string =>
   writeTableWords(readTableWords(token.text), 'shown').slice(1, -1)
@@ -122,7 +129,7 @@ export function tableAt({ sheet, row, column }: Where): string | undefined {
 }
 function ownTable(where: Where): string {
   const name = tableAt(where)
-  if (name === undefined) throw new Unreadable('Name the table. Only a formula inside a table can leave its name out')
+  if (name === undefined) unreadable('Name the table. Only a formula inside a table can leave its name out')
   return name
 }
 function textOf(token: Token): string {
@@ -207,7 +214,7 @@ export class FileFormulas {
   }
 }
 export function storeFormula(formula: Formula): StoredFormula {
-  const stored = { kind: formula.kind, text: LastingFormula.parse(writeStored(formula.parts)) }
+  const stored = { kind: formula.kind, text: LastingFormula.make(writeStored(formula.parts)) }
   return formula.area === undefined ? stored : { ...stored, area: formula.area }
 }
 export const loadFormula = ({ kind, text, area }: StoredFormula): Formula => ({ kind, parts: readStored(text), area })

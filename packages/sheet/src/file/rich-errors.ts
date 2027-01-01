@@ -33,7 +33,10 @@ export function richCells(file: OpenedFile, metadata: Element | undefined): Read
       ? undefined
       : {
           error: '#VALUE!',
-          picture: { part: UserText.parse(part), about: UserText.parse(readEscaped(said('Text') ?? '')) },
+          picture: {
+            part: UserText.make(part),
+            about: UserText.make(readEscaped(said('Text') ?? '')),
+          },
         }
   })
   for (const [mark, index] of indices) {

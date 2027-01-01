@@ -12,13 +12,15 @@ import {
 } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 function accepted<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw Error(result.message)
   return result
 }
-const bar = z.object({ bar: z.object({ from: z.number(), to: z.number(), axis: z.number().optional() }) })
+const bar = Schema.Struct({
+  bar: Schema.Struct({ from: Schema.Finite, to: Schema.Finite, axis: Schema.optional(Schema.Finite) }),
+})
 it('S14 pairs newly authored data bars with native signed limits and preserves imported legacy behavior [cap:SH-17] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]', () => {
   const context = shelfContext(),
     host = { context: () => context },
@@ -26,7 +28,7 @@ it('S14 pairs newly authored data bars with native signed limits and preserves i
   const path = 'xl/worksheets/sheet1.xml'
   const get = (current: typeof book, address: string) => {
     const item = accepted(current.objects('Sheet1!@formats:' + address)).objects[0]
-    return bar.parse(JSON.parse(item?.text ?? '{}')).bar
+    return Schema.decodeUnknownSync(bar)(JSON.parse(item?.text ?? '{}')).bar
   }
   try {
     accepted(

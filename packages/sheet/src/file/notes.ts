@@ -1,17 +1,17 @@
+import { Result } from 'effect'
 import {
   attribute,
   child,
   childrenOf,
   element,
   elementsOf,
-  readXml,
-  BrokenXml,
   textOf,
   withAttributes,
   writeXml,
+  xmlFrom,
   type Element,
 } from '@office/ooxml'
-import { refuse, type Refusal } from '@office/core'
+import { refuse, type Refusal, ownData } from '@office/core'
 import { columnLetters } from '../model/address.ts'
 import { Note } from '../model/sheet-parts.ts'
 import type { Theme } from '../model/workbook.ts'
@@ -19,6 +19,7 @@ import { writeEscaped } from './escaped-text.ts'
 import { areaIn, type View } from './places.ts'
 import { readText, writtenText } from './rich-text.ts'
 import { guidFor, threadRef, type Thread } from './threaded-comments.ts'
+const readNote = ownData(Note)
 
 export const ourName = 'Agent Office'
 const explained =
@@ -49,7 +50,13 @@ export function readNotes(tree: Element, theme: Theme, threads: Element | undefi
     const text = said === undefined ? '' : readText(said, theme).text
     if (threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
     return [
-      Note.parse({ row: area.fromRow, column: area.fromColumn, text, by, ...(by === ourName ? { ours: true } : {}) }),
+      readNote({
+        row: area.fromRow,
+        column: area.fromColumn,
+        text,
+        by,
+        ...(by === ourName ? { ours: true } : {}),
+      }),
     ]
   })
 }
@@ -165,12 +172,7 @@ const dataOf = (shape: Element): Element | undefined => {
   return attribute(data, 'ObjectType') === 'Note' ? data : undefined
 }
 export function readShapes(text: string): Element | Refusal<'invalid'> {
-  try {
-    return readXml(text)
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return refuse('invalid', problem.message)
-    throw problem
-  }
+  return Result.getOrElse(xmlFrom(text), (problem) => refuse('invalid', problem.message))
 }
 export const holdsControls = (tree: Element): boolean =>
   elementsOf(tree).some(

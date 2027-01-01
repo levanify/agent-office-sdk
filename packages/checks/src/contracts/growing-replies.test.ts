@@ -1,4 +1,5 @@
-import { actionClient, sessionFor } from '@office/core'
+import { Result } from 'effect'
+import { readAs, actionClient, sessionFor } from '@office/core'
 import { Contract } from '@office/server'
 import { expect, it } from 'vitest'
 
@@ -214,7 +215,7 @@ it('C09 gives one reply that can grow for every set of installed session control
   const filters = { action: 'spreadsheet.filterView', revision: 1, views: [], canUndo: false, canRedo: false }
   const folds = { revision: 1, visible: [], folded: [], canUndo: false, canRedo: false }
   const accepts = (installed: readonly string[], fields: Fields): boolean =>
-    sessionFor(new Set(installed)).reply.safeParse({ ...opened, ...fields }).success
+    Result.isSuccess(readAs(sessionFor(new Set(installed)).reply, { ...opened, ...fields }))
   for (const installed of [['spreadsheet'], ['spreadsheet', 'document'], ['spreadsheet', 'deck', 'document']]) {
     expect(accepts(installed, { status: 'active', screen: filters, later: 1 })).toBe(true)
     expect(accepts(installed, { status: 'selecting', revision, people })).toBe(true)

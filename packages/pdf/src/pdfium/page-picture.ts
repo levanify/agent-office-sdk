@@ -1,4 +1,5 @@
-import { refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, refuse, type Refusal } from '@office/core'
 import type { Media } from '@office/draw'
 import type { Rendition } from '../layout/render-page.ts'
 import { Request, type PageRequest } from '../model/page-request.ts'
@@ -59,10 +60,10 @@ export function pagePicture(
   request: PageRequest,
   density: number,
 ): Rendition | Refusal {
-  const parsed = Request.safeParse(request)
-  if (!parsed.success)
+  const parsed = readAs(Request, request)
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Provide a page number, scale up to 16 and a positive region inside the page')
-  const { page, scale, region, intent } = parsed.data
+  const { page, scale, region, intent } = parsed.success
   const sheet = pages[page - 1]
   if (sheet === undefined) return refuse('invalid', `Choose a page from 1 to ${pages.length}`)
   const size = dimensions(sheet)

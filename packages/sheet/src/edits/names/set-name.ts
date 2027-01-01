@@ -1,7 +1,7 @@
 import { versionedFunction } from '../../calculator/named-in.ts'
 import { registeredFormula, signatureOf } from '../../changing/registered-formula.ts'
-import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { storeFormula } from '../../calculator/formula-text.ts'
 import { SheetName } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -44,26 +44,25 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Give cells, a number or a formula a name, or register a typed workbook function',
-  input: z.strictObject({
-    onConflict: z.enum(['refuse', 'replace']).optional(),
-    signature: signatureOf.optional(),
-    name: z.string().min(1).max(300),
-    means: z
-      .string()
-      .min(1)
-      .max(8_000)
-      .describe(
+  input: taking({
+    onConflict: Schema.optional(Schema.Literals(['refuse', 'replace'])),
+    signature: Schema.optional(signatureOf),
+    name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)),
+    means: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(8_000)).annotate({
+      description:
         'Cells such as Revenue!B3:B6, or a formula such as =0.05. With =, parts without $ move with the cell, as seen from A1',
-      ),
-    sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'),
-    note: z.string().max(255).optional(),
+    }),
+    sheet: Schema.optional(SheetName).annotate({
+      description: 'Only for this sheet. Left out, the name works everywhere',
+    }),
+    note: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
   }),
   stored: record({
-    createOnly: z.literal(true).optional(),
+    createOnly: Schema.optional(Schema.Literal(true)),
     name: UserText,
-    sheet: SheetId.optional(),
+    sheet: Schema.optional(SheetId),
     means: StoredFormula,
-    note: UserText.optional(),
+    note: Schema.optional(UserText),
   }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
   resolve: (book, { name, means: source, sheet, note, signature, onConflict }, { later }) => {

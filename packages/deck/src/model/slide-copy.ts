@@ -25,7 +25,7 @@ export const addingSlide = (
   kind: 'addSlide',
   entry: {
     id,
-    path: UserText.parse(pathForSlide(id)),
+    path: UserText.make(pathForSlide(id)),
     section: sectionAfter(deck, after),
     ...(notesFrom === undefined ? {} : { notesFrom }),
   },
@@ -45,17 +45,17 @@ export function marginCopies(
       .slice(from.length + 1)
       .split('/')
       .filter((p) => p !== '')
-    return parts[0] === 'notes' ? undefined : UserText.parse([to, ...parts.map((p) => named.get(p) ?? p)].join('/'))
+    return parts[0] === 'notes' ? undefined : UserText.make([to, ...parts.map((p) => named.get(p) ?? p)].join('/'))
   }
   return [
     ...source.margin.links.flatMap((link): readonly DeckChange[] => {
       const at = moved(link.at),
-        id = LinkId.parse(`l_${newName(context)}`)
+        id = LinkId.make(`l_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'link', id, link: { ...link, id, at } }]
     }),
     ...source.margin.sources.flatMap((entry): readonly DeckChange[] => {
       const at = moved(entry.at),
-        id = SourceId.parse(`o_${newName(context)}`)
+        id = SourceId.make(`o_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'source', id, source: { ...entry, id, at } }]
     }),
   ]
@@ -121,8 +121,7 @@ export function copiedSlide(
       target: r.external ? r.target : (carried.renamed.get(r.target) ?? r.target),
     })),
   ]
-  const notesCopy =
-    notesPath === undefined ? undefined : UserText.parse(`ppt/notesSlides/notes-${newName(context)}.xml`)
+  const notesCopy = notesPath === undefined ? undefined : UserText.make(`ppt/notesSlides/notes-${newName(context)}.xml`)
   const withNotes =
     notesCopy === undefined
       ? relations
@@ -140,9 +139,9 @@ export function copiedSlide(
       : [
           {
             kind: 'copyPart' as const,
-            from: UserText.parse(notesPath),
+            from: UserText.make(notesPath),
             path: notesCopy,
-            renamed: [{ from: slide.path, to: UserText.parse(path) }, ...renamedTargets(insideNotes, carried.renamed)],
+            renamed: [{ from: slide.path, to: UserText.make(path) }, ...renamedTargets(insideNotes, carried.renamed)],
           },
         ]),
     ...(origin?.notes === undefined ? [] : newNotes(deck, path, notesId, withoutJumps(origin.notes.body), context)),

@@ -1,8 +1,19 @@
-import { StoredEdit, type FromBrowser, type ArtifactKind, type Lost, type Role, type Waiting } from '@office/core'
-import { z } from 'zod'
+import {
+  taking,
+  readAs,
+  StoredEdit,
+  type FromBrowser,
+  type ArtifactKind,
+  type Lost,
+  type Role,
+  type Waiting,
+} from '@office/core'
+import { Effect, Result, Schema } from 'effect'
+import { begin } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'
+import { fromPromise, type Work } from './page-runner.ts'
 
 export interface Recovery {
   readonly service: string
@@ -10,7 +21,7 @@ export interface Recovery {
   readonly session: string
   readonly generation: string
   readonly current: () => boolean
-  readonly recheck?: () => Promise<void>
+  readonly recheck?: Work
   readonly read: () => string | undefined
   readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Promise<boolean>
 }
@@ -19,15 +30,15 @@ interface File {
   readonly kind: ArtifactKind
   readonly me: { readonly id: string }
 }
-const batch = z.strictObject({
-  changeId: z.string().min(1),
-  base: z.number().int().nonnegative(),
-  edits: z.array(StoredEdit).min(1),
-  says: z.string(),
-  review: z.strictObject({ reason: z.string(), message: z.string() }).optional(),
+const batch = taking({
+  changeId: Schema.String.check(Schema.isMinLength(1)),
+  base: Schema.Natural,
+  edits: Schema.Array(StoredEdit).check(Schema.isMinLength(1)),
+  says: Schema.String,
+  review: Schema.optional(taking({ reason: Schema.String, message: Schema.String })),
 })
-const checkpoint = z.strictObject({ version: z.literal(1), scope: z.string(), batches: z.array(batch) })
-type Batch = z.infer<typeof batch>
+const checkpoint = taking({ version: Schema.Literal(1), scope: Schema.String, batches: Schema.Array(batch) })
+type Batch = typeof batch.Type
 const pending = ({ changeId, says, base, recorded }: Waiting): Batch => ({
   changeId,
   says,
@@ -162,9 +173,9 @@ export class EditJournal {
         this.#scope = key
         this.#text = this.#store.read()
         if (this.#text !== undefined) {
-          const parsed = checkpoint.safeParse(JSON.parse(this.#text))
-          if (!parsed.success || parsed.data.scope !== key) return this.#stop()
-          const { batches } = parsed.data
+          const parsed = readAs(checkpoint, JSON.parse(this.#text))
+          if (Result.isFailure(parsed) || parsed.success.scope !== key) return this.#stop()
+          const { batches } = parsed.success
           if (
             batches.some((b) => !b.changeId.startsWith(this.#store.generation + '-')) ||
             new Set(batches.map((b) => b.changeId)).size !== batches.length
@@ -197,23 +208,24 @@ export class EditJournal {
       const next = batches.length === 0 ? undefined : JSON.stringify({ version: 1, scope: key, batches })
       if (this.#text !== next) {
         this.#dismissed = false
-        const saving = this.#store.replace(this.#text, next)
+        const before = this.#text
+        this.#text = next
+        const saving = this.#store.replace(before, next)
         if (saving === false) return this.#stop()
         if (saving !== true) {
           this.#writing++
-          const done = (ok: boolean) => {
-            this.#writing--
-            if (!ok) this.#failed = true
-            if (live.life.open) changed()
-          }
-          void saving.then(done, (error: unknown) => {
-            report(error, () => {
-              done(false)
-            })
-          })
+          begin(
+            fromPromise(() => saving).pipe(
+              Effect.catchTag('Failure', () => Effect.succeed(false)),
+              Effect.map((isKept) => {
+                this.#writing--
+                if (!isKept) this.#failed = true
+                if (live.life.open) changed()
+              }),
+            ),
+          )
         }
       }
-      this.#text = next
       return undefined
     } catch (error) {
       return report(error, () => this.#stop())

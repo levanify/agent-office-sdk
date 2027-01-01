@@ -1,4 +1,6 @@
+import { Result } from 'effect'
 import {
+  readAs,
   namesInShort,
   type CellReply,
   type ChangedPlace,
@@ -13,7 +15,7 @@ import { rulesBroken } from '../calculator/input-rules.ts'
 import { readBack, RecordedResults, type RecordedCell } from '../calculator/settle.ts'
 import type { Box } from '../model/address.ts'
 import { cellsIn, compact, contains } from '../model/boxes.ts'
-import { isError, shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
+import { isError, shownValue, type Cell, type Result as Worth, type Scalar } from '../model/cell.ts'
 import { placeOfCell } from '../model/place.ts'
 import { westernWords, type Words } from '../file/macro-letters.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -30,16 +32,16 @@ interface Moved {
   readonly column: number
   readonly place: Place
   readonly cell: Cell
-  readonly was: Result | undefined
+  readonly was: Worth | undefined
   readonly rank: number
   readonly size: number
   readonly isWritten: boolean
 }
 const oneByOne = 10,
   mostRanges = 12
-const valueOf = (result: Result | undefined): Scalar =>
+const valueOf = (result: Worth | undefined): Scalar =>
   result === undefined || result.state === 'missing' ? null : 'value' in result ? result.value : result.lastKnown
-const inWords = (result: Result | undefined): string =>
+const inWords = (result: Worth | undefined): string =>
   JSON.stringify([result?.state === 'saved' ? 'calculated' : result?.state, withoutNoise(valueOf(result))])
 const sizeOfMove = (a: Scalar, b: Scalar): number =>
   typeof a === 'number' && typeof b === 'number'
@@ -50,8 +52,10 @@ const withoutFormula = ({ formula: _formula, ...reply }: CellReply): CellReply =
 const bySheet = (spots: readonly Spotted[]): ReadonlyMap<SheetReader, readonly Spotted[]> =>
   Map.groupBy(spots, (s) => s.sheet)
 const cellsOf = (results: unknown): readonly (readonly [string, RecordedCell])[] => {
-  const read = RecordedResults.safeParse(results)
-  return read.success ? read.data.sheets.flatMap(({ sheet, cells }) => cells.map((c) => [sheet, c] as const)) : []
+  const read = readAs(RecordedResults, results)
+  return Result.isSuccess(read)
+    ? read.success.sheets.flatMap(({ sheet, cells }) => cells.map((c) => [sheet, c] as const))
+    : []
 }
 const rangesOf = (cells: readonly Cellish[]): readonly Spotted[] =>
   [...Map.groupBy(cells, (c) => c.sheet)].flatMap(([sheet, its]) =>

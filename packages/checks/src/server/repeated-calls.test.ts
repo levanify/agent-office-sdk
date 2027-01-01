@@ -3,7 +3,7 @@ import { actions, isRefusal, type ActionName } from '@office/core'
 import { joinedTypes, type Office, type Reply } from '@office/server'
 import { fontFolder } from '../access/office-with-real-files.ts'
 import { notes } from './notes-served.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   agentOf,
   comesBack,
@@ -182,7 +182,7 @@ describe('a call that arrives again', () => {
     upload: { 'a file': () => Promise.resolve({ name: 'a.notes', size: 1 }) },
   }
 
-  const Writes = z.enum([
+  const Writes = Schema.Literals([
       'create',
       'edit',
       'undo',
@@ -195,7 +195,7 @@ describe('a call that arrives again', () => {
       'session',
     ]),
     all = Object.keys(tries)
-      .map((name) => Writes.parse(name))
+      .map((name) => Schema.decodeUnknownSync(Writes)(name))
       .flatMap((name) => Object.entries(tries[name]).map(([what, input]) => ({ name, what, input })))
   it.each(all)('T21 gives the same answer when asked twice: $name $what', async ({ name, input }) => {
     const { first, second } = await twice(acme.boss, name, await input()),
@@ -234,7 +234,7 @@ describe('a call that arrives again', () => {
       items: listIn(
         await again.do('fetch', { id: acme.shared, what: 'items', limit: 500 }),
         'items',
-        z.object({ title: z.string() }),
+        Schema.Struct({ title: Schema.String }),
       ),
     }
     expect(items.filter((i) => i.title === 'A year ago')).toHaveLength(1)

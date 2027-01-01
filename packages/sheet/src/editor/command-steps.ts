@@ -1,3 +1,4 @@
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { typedIsHidden, wordsSeen } from './cell-words.ts'
 import { clearCells, mergeCells, setReferences } from './raw-edits.ts'
 import { addressesOf, quickTotals, sumHere, restyle } from './command-edits.ts'
@@ -76,7 +77,11 @@ export const undoRedo = (view: SheetView, way: 'undo' | 'redo'): void => {
   const report = (): void => {
     view.say(way === 'undo' ? 'That could not be undone' : 'That could not be done again')
   }
-  view.host[way]().catch(report)
+  beginWith(
+    asked(() => view.host[way]()),
+    () => undefined,
+    report,
+  )
 }
 
 export function alignAcross(view: SheetView, across: 'left' | 'centre' | 'right'): void {

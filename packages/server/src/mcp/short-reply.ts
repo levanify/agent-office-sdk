@@ -1,9 +1,10 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 
-const Cell = z.record(z.string(), z.unknown()),
-  Cells = z.array(z.array(Cell)),
-  Pictures = z.array(z.looseObject({ picture: z.string() }))
-type CellTold = z.output<typeof Cell>
+const Cell = Schema.Record(Schema.String, Schema.Unknown),
+  Cells = Schema.Array(Schema.Array(Cell)),
+  Pictures = Schema.Array(giving({ picture: Schema.String }))
+type CellTold = typeof Cell.Type
 export interface ShortReply {
   readonly pictures: readonly string[]
   readonly told: Readonly<Record<string, unknown>>
@@ -18,8 +19,8 @@ function shortRow(row: readonly CellTold[]): readonly Readonly<Record<string, un
 }
 export function shortReply(reply: Readonly<Record<string, unknown>>): ShortReply {
   const { picture, ...rest } = reply,
-    cells = Cells.safeParse(reply['cells']).data,
-    several = Pictures.safeParse(reply['pictures']).data
+    cells = Result.getOrUndefined(readAs(Cells, reply['cells'])),
+    several = Result.getOrUndefined(readAs(Pictures, reply['pictures']))
   return {
     pictures: typeof picture === 'string' ? [picture] : (several ?? []).map((one) => one.picture),
     told: {

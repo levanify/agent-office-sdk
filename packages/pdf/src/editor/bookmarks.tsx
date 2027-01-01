@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
-import type { FileHost } from '@office/core'
+import { Effect, Result, Schema } from 'effect'
+import { readAs, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { Bookmarks as Entries, type Bookmark } from '../model/outline.ts'
 
@@ -11,31 +12,38 @@ interface Props {
   readonly revision: number
   readonly turn: (page: number) => void
 }
-const result = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z.array(
-    z.object({
-      pdf: z.object({ page: z.int().positive(), bookmark: z.object({ title: z.string(), depth: z.int() }) }),
+const result = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      pdf: Schema.Struct({
+        page: Schema.Int.check(Schema.isGreaterThan(0)),
+        bookmark: Schema.Struct({ title: Schema.String, depth: Schema.Int }),
+      }),
     }),
   ),
 })
-async function entriesFor({ host, revision }: Props) {
-  let after: string | undefined
-  const entries: Bookmark[] = []
-  do {
-    const page = await host.ask(
-      'fetch',
-      { id: host.view().id, what: 'object', place: 'pdf.bookmarks', ...(after === undefined ? {} : { after }) },
-      result,
-    )
-    if (page.revision !== revision) throw Error('This PDF has changed. Open bookmarks again.')
-    for (const { pdf } of page.objects) entries.push({ ...pdf.bookmark, page: pdf.page })
-    after = page.next
-    if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
-      throw Error('Cannot read all bookmarks.')
-  } while (after !== undefined)
-  return Entries.parse(entries)
+function entriesFor({ host, revision }: Props) {
+  return Effect.gen(function* () {
+    let after: string | undefined
+    const entries: Bookmark[] = []
+    do {
+      const page = yield* asked(() =>
+        host.ask(
+          'fetch',
+          { id: host.view().id, what: 'object', place: 'pdf.bookmarks', ...(after === undefined ? {} : { after }) },
+          result,
+        ),
+      )
+      if (page.revision !== revision) return yield* notDone('This PDF has changed. Open bookmarks again.')
+      for (const { pdf } of page.objects) entries.push({ ...pdf.bookmark, page: pdf.page })
+      after = page.next
+      if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
+        return yield* notDone('Cannot read all bookmarks.')
+    } while (after !== undefined)
+    return Schema.decodeUnknownSync(Entries)(entries)
+  })
 }
 function endOf(items: readonly Bookmark[], index: number) {
   const level = items[index]?.depth ?? 0
@@ -134,18 +142,7 @@ function Panel(props: Props): ReactNode {
   const [entries, show] = useState<readonly Bookmark[]>()
   const [items, change] = useState<readonly Bookmark[]>()
   const [error, setError] = useState<string>()
-  const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) setError(reason instanceof Error ? reason.message : 'Cannot read bookmarks.')
-    }
-    void entriesFor(props).then((data) => {
-      if (current) show(data)
-    }, report)
-    return () => {
-      current = false
-    }
-  })
+  const [load] = useState(() => () => beginWith(entriesFor(props), show, ({ message }) => setError(message)))
   const { ready, role } = useRead(host, (v) => ({
     ready: v.connected && v.waiting === 0 && v.revision === revision,
     role: v.role,
@@ -184,7 +181,7 @@ function Panel(props: Props): ReactNode {
           aria-label="Edit PDF bookmarks"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!Entries.safeParse(items).success) {
+            if (Result.isFailure(readAs(Entries, items))) {
               setError('Enter a title and a valid destination for every bookmark.')
               return
             }

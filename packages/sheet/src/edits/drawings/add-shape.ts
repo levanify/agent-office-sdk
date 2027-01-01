@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
 import { presetShape } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { CellAddress } from '../../changing/inputs.ts'
 import { cornerAt, drawingAt, freeName, units } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
@@ -8,55 +8,61 @@ import { ShapeLook, tooThin } from '../../changing/shape-look.ts'
 import { routes, sides } from '../../changing/shape-routes.ts'
 import { connector, ownShape, shapeXml } from '../../changing/sheet-shapes.ts'
 import { whyProtected } from '../../changing/writing.ts'
-import { SheetId } from '../../model/ids.ts'
+import { SheetId, DrawingId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { Drawing, DrawingId } from '../../model/sheet-parts.ts'
+import { Drawing } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const size = z.number().min(0).max(20_000).optional().describe('Points'),
-  name = z.string().trim().min(1).max(200).optional()
-const offset = z.number().min(0).max(5_000).optional()
-const Preset = z
-  .string()
-  .regex(/^[a-z][A-Za-z0-9]{1,40}$/)
-  .refine((kind) => kind !== 'connector' && presetShape(kind) !== undefined, 'There is no shape of that kind')
-  .describe(
+const size = Schema.optional(
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20_000)),
+  ).annotate({
+    description: 'Points',
+  }),
+  name = Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(200)))
+const offset = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(5_000)))
+const Preset = Schema.String.check(
+  Schema.isPattern(/^[a-z][A-Za-z0-9]{1,40}$/),
+  Schema.makeFilter((kind) => kind !== 'connector' && presetShape(kind) !== undefined, {
+    message: 'There is no shape of that kind',
+  }),
+).annotate({
+  description:
     'rect, roundRect, ellipse, diamond, line or another preset of Excel, such as rightArrow, chevron or flowChartDecision',
-  )
-const endpoint = z.string().min(1).max(2_000)
+})
+const endpoint = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))
 export const addShape = defineEdit<WorkbookReader, Workbook>()({
   name: 'addShape',
   version: 1,
   role: 'editor',
   says: 'Add a shape with text over a cell, or connect the right of one shape to the left of another on the same sheet',
-  input: z.union([
-    z.strictObject({
-      kind: z.literal('connector'),
+  input: Schema.Union([
+    taking({
+      kind: Schema.Literal('connector'),
       from: endpoint,
       to: endpoint,
-      fromSide: z.enum(sides).optional(),
-      toSide: z.enum(sides).optional(),
-      route: z.enum(routes).optional(),
+      fromSide: Schema.optional(Schema.Literals(sides)),
+      toSide: Schema.optional(Schema.Literals(sides)),
+      route: Schema.optional(Schema.Literals(routes)),
       name,
-      look: ShapeLook.optional(),
+      look: Schema.optional(ShapeLook),
     }),
-    z.strictObject({
+    taking({
       kind: Preset,
       at: CellAddress,
-      right: offset.describe('Points from the left of the cell'),
+      right: offset.annotate({ description: 'Points from the left of the cell' }),
       down: offset,
       width: size,
       height: size,
-      text: z.string().max(10_000).optional(),
+      text: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))),
       name,
-      look: ShapeLook.optional(),
+      look: Schema.optional(ShapeLook),
     }),
   ]),
-  stored: record({ sheet: SheetId, drawing: Drawing, automatic: z.boolean(), ends: listOf(DrawingId) }),
+  stored: record({ sheet: SheetId, drawing: Drawing, automatic: Schema.Boolean, ends: listOf(DrawingId) }),
   refuses: ['deleted', 'not_allowed', 'exists'],
   resolve: (book, input, context) => {
-    const id = DrawingId.parse(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+    const id = DrawingId.make(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       kind = 'kept' as const
     if ('from' in input) {
       const start = drawingAt(book, input.from, (d) => d.kind === 'kept', 'shape')
@@ -65,7 +71,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
       if (isRefusal(end)) return end
       const { sheet } = start
       if (sheet.id !== end.sheet.id) return refuse('invalid', 'Connect shapes on the same sheet')
-      const title = input.name === undefined ? freeName(sheet, 'Connector') : UserText.parse(input.name)
+      const title = input.name === undefined ? freeName(sheet, 'Connector') : UserText.make(input.name)
       const line = connector(book, sheet, title, {
         start: start.drawing,
         end: end.drawing,
@@ -91,7 +97,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
     const corner = cornerAt(book, input.at, input.right, input.down)
     if (isRefusal(corner)) return corner
     const { from, sheet } = corner,
-      title = input.name === undefined ? freeName(sheet, 'Shape') : UserText.parse(input.name)
+      title = input.name === undefined ? freeName(sheet, 'Shape') : UserText.make(input.name)
     const anchor = {
       from,
       width: units(input.width ?? 120),

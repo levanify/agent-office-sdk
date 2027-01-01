@@ -1,4 +1,4 @@
-import { defineEdit } from '@office/core'
+import { taking, defineEdit } from '@office/core'
 import {
   addedChart,
   asNewChart,
@@ -8,7 +8,6 @@ import {
   type HasCharts,
   type WritesCharts,
 } from '@office/draw'
-import { z } from 'zod'
 import { Where } from '../../model/targets.ts'
 
 export const addChart = defineEdit<HasCharts<Where>, WritesCharts<Where>>()({
@@ -16,10 +15,10 @@ export const addChart = defineEdit<HasCharts<Where>, WritesCharts<Where>>()({
   name: 'addChart',
   refuses: chartReasons,
   says: 'Adds a chart that needs no further styling. Finance charts are: bridge, football_field, stacked_with_totals, growth_line, combo, and scatter with a text for each point',
-  input: z.strictObject({
+  input: taking({
     where: Where,
-    ...ChartMade.shape,
-    ...ChartSize.shape,
+    ...ChartMade.fields,
+    ...ChartSize.fields,
   }),
   resolve: (file, { where, width, height, ...made }, context) =>
     addedChart(file, file.charts.seat({ on: where, name: made.name, width, height }, context), made, context),

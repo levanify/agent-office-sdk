@@ -30,13 +30,13 @@ jobs:
       - run: bun run check:static
 
   tests:
-    name: Tests ${{ matrix.share }} of 6
+    name: Tests ${{ matrix.share }} of 9
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4, 5, 6]
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,7 +55,7 @@ jobs:
           restore-keys: pages-
       - run: sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
       - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
-      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/6
+      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/9
 
   build:
     name: Engine, app and packages
@@ -77,6 +77,11 @@ jobs:
         run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs
+      - name: Build the image, start it with its workers, stop it and start it again
+        run: |
+          docker pull postgres:16
+          bun --no-env-file --no-install packaging/image.mjs --tag ci
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-image.mjs --tag ci
       - name: Use a deck without the server, as the guide says
         run: bun --no-env-file --no-install packaging/deck-consumer.mjs
       - name: Check that a fresh server describes its API

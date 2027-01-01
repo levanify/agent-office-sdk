@@ -1,7 +1,7 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 
 export function badXls(reason: string): never {
-  throw new NotAnOfficeFile('Cannot import this XLS file. ' + reason)
+  notOffice('Cannot import this XLS file. ' + reason)
 }
 const end = 0xfffffffe,
   free = 0xffffffff

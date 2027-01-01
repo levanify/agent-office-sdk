@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type EditPrincipal, type ProposedChange, type Refusal } from '@office/core'
+import { readAs, isRefusal, refuse, type EditPrincipal, type ProposedChange, type Refusal } from '@office/core'
 import { child, childrenOf, elementsOf, element, mapElements, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { DocReader } from './doc.ts'
 import { SlotKey, PartPath, type BlockId } from './ids.ts'
 import type { Making } from './making.ts'
@@ -9,7 +9,7 @@ import { paragraphAt } from './targets.ts'
 import { drop, isOn, put, setting, valueOf } from './tree.ts'
 import { choiceOf, withChoice, type WordChoice } from './word-choices.ts'
 
-export const Binding = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/)
+export const Binding = Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9_]{0,31}$/))
 const tagPrefix = 'ao-form:'
 const lock = 'w:documentProtection'
 const settings = (doc: DocReader) => childrenOf(doc.tree(doc.related('settings') ?? ''), lock)
@@ -56,9 +56,9 @@ export function restrictedForm(doc: DocReader): Form | undefined {
     const tag = choiceTag(b.element)
     if (!tag?.startsWith(tagPrefix)) continue
     const choice = choiceOf(b.element),
-      binding = Binding.safeParse(tag.slice(tagPrefix.length))
-    if (!choice || !binding.success || fields.length >= 100) return foreign
-    fields.push({ block: b.id, binding: binding.data, choice })
+      binding = readAs(Binding, tag.slice(tagPrefix.length))
+    if (!choice || Result.isFailure(binding) || fields.length >= 100) return foreign
+    fields.push({ block: b.id, binding: binding.success, choice })
   }
   return fields.length > 0 && compatible(fields, 'values') ? { mode: 'forms', fields } : foreign
 }
@@ -98,7 +98,12 @@ export function setForm(
     const path = doc.related('settings')
     if (!form || path === undefined) return refuse('invalid', 'There is no editable form to unlock')
     for (const field of form.fields) bind(making, field.block)
-    making.before({ kind: 'slot', path: PartPath.parse(path), key: SlotKey.parse(lock), xml: null })
+    making.before({
+      kind: 'slot',
+      path: PartPath.make(path),
+      key: SlotKey.make(lock),
+      xml: null,
+    })
     return making.steps([])
   }
   if (settings(doc).length > 0) return refuse('invalid', 'This file already has Word protection settings')
@@ -187,6 +192,6 @@ export function authorizeForms(
     (change.edit !== 'control' && change.edit !== 'putBack')
   )
     return denied(form)
-  const steps = Steps.safeParse(change.recorded)
-  return steps.success && validResponse(doc, form, steps.data, change.edit) ? undefined : denied(form)
+  const steps = readAs(Steps, change.recorded)
+  return Result.isSuccess(steps) && validResponse(doc, form, steps.success, change.edit) ? undefined : denied(form)
 }

@@ -1,12 +1,13 @@
+import { Clock, DateTime, Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import type { z } from 'zod'
 import { needs, notThere } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { sheetFilterView, type FilterState } from '../store/sheet-filter-view.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import type { Answer, Did } from './handler.ts'
 
-type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'spreadsheet.filterView' }>
+type Command = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'spreadsheet.filterView' }>
 const lifetime = 20 * 60 * 1000
 const stale = () => refuse('changed_since', 'Inspect the current filter views and workbook revision')
 const unavailable = () => refuse('not_allowed', 'Inspect your own saved filter views in this workbook')
@@ -49,14 +50,19 @@ function change(
   return { ...next, views: restore, ...(undo ? { redo: views } : { undo: views }) }
 }
 
-export async function sheetFilters(work: Work, id: string, command: Command, did?: Did): Promise<Answer | Refusal> {
-  const file = work.file(id, 'main', 'save')
+export const sheetFilters = Effect.fn('sheetFilters')(function* (
+  work: Work,
+  id: string,
+  command: Command,
+  did?: Did,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
+  const file = yield* work.file(id, 'main', 'save')
   if (isRefusal(file)) return file
   const no = needs(file.role, 'editor')
   if (no !== undefined) return no
   if (file.row.gone || file.role === undefined) return notThere()
   if (file.type.name !== 'spreadsheet') return refuse('unsupported', 'Choose a spreadsheet for personal filters')
-  const now = Date.now()
+  const now = yield* Clock.currentTimeMillis
   const fresh = (views: FilterState['views']): FilterState => ({
     session: freshKey('filters'),
     sequence: 1,
@@ -64,8 +70,8 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     views,
   })
   if (did === undefined && command.step === 'inspect')
-    await work.tx.tell(sheetFilterView.start, { id, state: JSON.stringify(fresh([])) })
-  const existing = await work.tx.one(sheetFilterView.lock, { id })
+    yield* work.tx.tell(sheetFilterView.start, { id, state: JSON.stringify(fresh([])) })
+  const existing = yield* work.tx.one(sheetFilterView.lock, { id })
   if (existing === undefined) return unavailable()
   const prior = existing.state
   let state = prior
@@ -79,7 +85,7 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     if (isRefusal(changed)) return changed
     state = changed
   }
-  if (state !== prior) await work.tx.tell(sheetFilterView.change, { id, state: JSON.stringify(state) })
+  if (state !== prior) yield* work.tx.tell(sheetFilterView.change, { id, state: JSON.stringify(state) })
   const { session, sequence, until, undo, redo } = state
   const views = state.views.map(({ target, view }) => {
     const place = file.held.file.selectionAddress(target)
@@ -90,7 +96,7 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
       id,
       session,
       sequence,
-      expires: new Date(until).toISOString(),
+      expires: DateTime.formatIso(DateTime.makeUnsafe(until)),
       status: 'active',
       screen: {
         action: command.action,
@@ -102,4 +108,4 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     },
     did: { session, sequence, rests: [{ id, role: 'editor' }] },
   }
-}
+})

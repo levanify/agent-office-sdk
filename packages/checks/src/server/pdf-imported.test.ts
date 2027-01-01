@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { importedPdf } from './imported-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
@@ -10,19 +10,19 @@ const runId = 'r_6g0R'
 const direct = { edit: 'editText', revision: 0, runId, start: 0, end: 2, replacement: 'XY' }
 const options = { query: 'AB', replacement: 'CD', policy: 'next', from: { runId, offset: 2 } } as const
 const all = { query: 'AB', replacement: 'EF', policy: 'all' } as const
-const run = z.object({ text: z.string(), font: z.string(), size: z.number() })
-const hit = z.object({
-  runId: z.string(),
-  page: z.number(),
-  start: z.number(),
-  end: z.number(),
-  text: z.string(),
-  font: z.string(),
-  size: z.number(),
-  advance: z.number(),
-  quads: z.array(z.array(z.number())),
+const run = Schema.Struct({ text: Schema.String, font: Schema.String, size: Schema.Finite })
+const hit = Schema.Struct({
+  runId: Schema.String,
+  page: Schema.Finite,
+  start: Schema.Finite,
+  end: Schema.Finite,
+  text: Schema.String,
+  font: Schema.String,
+  size: Schema.Finite,
+  advance: Schema.Finite,
+  quads: Schema.Array(Schema.Array(Schema.Finite)),
 })
-const entry = z.object({ run: run.optional(), hit: hit.optional() })
+const entry = Schema.Struct({ run: Schema.optional(run), hit: Schema.optional(hit) })
 const preview = (input: object) => 'pdf.replace ' + JSON.stringify(input)
 function compare() {
   return pdfEdits(importedPdf(), async ({ id, editor, peer, viewer, outsider, next, record, download, restart }) => {
@@ -48,8 +48,9 @@ function compare() {
       request: reply.request,
       changeId: next(),
     })
-    const text = (reply: typeof current) => entry.parse(reply.objects?.[0]?.pdf).run?.text
-    const hits = (reply: typeof current) => reply.objects?.map((item) => hit.parse(entry.parse(item.pdf).hit)) ?? []
+    const text = (reply: typeof current) => Schema.decodeUnknownSync(entry)(reply.objects?.[0]?.pdf).run?.text
+    const hits = (reply: typeof current) =>
+      reply.objects?.map((item) => Schema.decodeUnknownSync(hit)(Schema.decodeUnknownSync(entry)(item.pdf).hit)) ?? []
     const denied = (op: string, reason: string, result: unknown) =>
       record(op, reason, isRefusal(result) ? result.refused : 'accepted')
     const outline = good(await viewer.act('fetch', { id, what: 'outline' }))
@@ -63,7 +64,7 @@ function compare() {
     record(
       'source segments',
       [runId, { text: 'AB AB ab', font: 'Courier', size: 10 }],
-      [current.objects?.[0]?.id, entry.parse(current.objects?.[0]?.pdf).run],
+      [current.objects?.[0]?.id, Schema.decodeUnknownSync(entry)(current.objects?.[0]?.pdf).run],
     )
     record('clipped run hidden', [], (await read(viewer, page(3))).objects ?? [])
     denied('tenant', 'not_found', await outsider.act('fetch', { id, what: 'object', place: page(1) }))

@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { at, attribute, child, childrenOf, elementsOf, flagAt, numberAt, type Element } from '@office/ooxml'
 import { CellStyle, Borders, Fill, plainStyle } from '../model/style.ts'
 import { RuleStyle } from '../model/sheet-parts.ts'
@@ -5,6 +6,10 @@ import type { Theme } from '../model/workbook.ts'
 import { plainColour } from '../model/plain-colour.ts'
 import { readColour } from './colours.ts'
 import { builtInFormats } from './number-formats.data.ts'
+const ownRuleStyle = ownData(RuleStyle)
+const ownBorders = ownData(Borders)
+const ownFill = ownData(Fill)
+const readCellStyle = ownData(CellStyle)
 const codeOr = (code: string | undefined, usual: string): string => (code === undefined || code === '' ? usual : code)
 
 export interface FileStyles {
@@ -13,7 +18,7 @@ export interface FileStyles {
   readonly fonts: number
   readonly empty?: boolean
 }
-export type RuleLook = ReturnType<typeof RuleStyle.parse>
+export type RuleLook = typeof RuleStyle.Type
 
 export function flagIn(parent: Element | undefined, name: string): boolean {
   const e = child(parent, name)
@@ -45,7 +50,7 @@ export function readFill(e: Element | undefined, forRule = false): Fill {
   const gradient = child(e, 'gradientFill')
   if (gradient !== undefined) {
     const stops = childrenOf(gradient, 'stop')
-    return Fill.parse({
+    return ownFill({
       pattern: 'gradient',
       ...optional('colour', readColour(child(stops[0], 'color'))),
       ...optional('back', readColour(child(stops.at(-1), 'color'))),
@@ -55,8 +60,8 @@ export function readFill(e: Element | undefined, forRule = false): Fill {
     pattern = attribute(plain, 'patternType') ?? (forRule && plain !== undefined ? 'solid' : 'none'),
     front = readColour(child(plain, 'fgColor')),
     back = readColour(child(plain, 'bgColor'))
-  if (forRule && pattern === 'solid') return Fill.parse({ pattern, ...optional('colour', back ?? front) })
-  return Fill.parse({
+  if (forRule && pattern === 'solid') return ownFill({ pattern, ...optional('colour', back ?? front) })
+  return ownFill({
     pattern,
     ...optional('colour', front),
     ...optional('back', pattern === 'solid' && back !== undefined && 'auto' in back ? undefined : back),
@@ -71,7 +76,7 @@ export function readBorders(e: Element | undefined): Borders {
       : { kind, ...optional('colour', readColour(child(side, 'color'))) }
   }
   const diagonal = line('diagonal')
-  return Borders.parse({
+  return ownBorders({
     ...optional('left', line('left', 'start')),
     ...optional('right', line('right', 'end')),
     ...optional('top', line('top')),
@@ -118,7 +123,7 @@ export function readRuleStyle(dxf: Element, theme: Theme): RuleLook {
       : { underline: under.startsWith('double') ? 'double' : under === 'none' ? 'none' : 'single' }),
     ...optional('colour', plainColour(colour, theme)),
   }
-  return RuleStyle.parse({
+  return ownRuleStyle({
     ...(Object.keys(change).length === 0 ? {} : { font: change }),
     ...optional('fontColour', colour),
     ...optional('fill', fill === undefined ? undefined : readFill(fill, true)),
@@ -141,7 +146,7 @@ export function readStyles(tree: Element | undefined, theme: Theme): FileStyles 
   const styles = childrenOf(child(tree, 'cellXfs'), 'xf').map((xf, fromFile) => {
     const guard = child(xf, 'protection'),
       named = names.get(numberAt(xf, 'xfId') ?? 0)
-    return CellStyle.parse({
+    return readCellStyle({
       numberFormat: formats.get(numberAt(xf, 'numFmtId') ?? 0) ?? 'General',
       font: fonts[numberAt(xf, 'fontId') ?? 0] ?? fonts[0] ?? plainStyle().font,
       fill: fills[numberAt(xf, 'fillId') ?? 0] ?? { pattern: 'none' },

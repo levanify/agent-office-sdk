@@ -1,6 +1,6 @@
 # What does strict TypeScript stop, and what does it miss?
 
-A small test, run on 18 December 2026 with TypeScript 7.1.2. It is evidence for [the decisions on types](../../docs/research/typescript.md), not product code.
+A small test, run on 18 December 2026 with TypeScript 7.1.2, and again on 1 January 2027, when the core types moved from Zod to Effect 4.2.3. Every result is the same. It is evidence for [the decisions on types](../../docs/research/typescript.md), not product code.
 
 ```bash
 node experiments/typescript/run.mjs
@@ -27,4 +27,4 @@ Once: `npm ci` in `experiments/`. Each takes a few seconds.
 
 - **Oxlint has not run.** It is not installed on this Mac. Its 11 rules are named from its documentation, and unit 0.1 runs them on the same programs.
 - **There are more than 24 ways to go wrong.** These are the ones that others have written down, and those that our reviewers found.
-- The customer's project is a few lines long.
+- The customer's project is a few lines long. It needs `effect` as well now, to read an ID with `Schema.decodeUnknownSync`.

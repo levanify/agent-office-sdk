@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { goesLive } from './live-person.ts'
 import { leaves, company, joins, makePlace, openOffice } from './test-office.ts'
 
@@ -13,7 +13,9 @@ it('P03 reconnects the work listener and still closes a viewer on another server
     await expect.poll(() => first.rooms.isDeaf(), { timeout: 10_000 }).toBe(false)
     const before = await ask('select pid ' + listener)
     expect(before).toHaveLength(1)
-    const { pid } = z.object({ pid: z.number().int().positive() }).parse(before[0])
+    const { pid } = Schema.decodeUnknownSync(Schema.Struct({ pid: Schema.Int.check(Schema.isGreaterThan(0)) }))(
+      before[0],
+    )
     expect(await ask('select pg_terminate_backend(pid) as stopped ' + listener + ' and pid = $1', [pid])).toEqual([
       { stopped: true },
     ])

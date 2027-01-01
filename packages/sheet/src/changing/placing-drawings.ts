@@ -88,5 +88,5 @@ export function freeName(sheet: SheetReader, word: string): UserText {
   const taken = new Set(sheet.parts.drawings.map((d) => d.name.toLowerCase()))
   let n = 1
   while (taken.has(`${word} ${n}`.toLowerCase())) n++
-  return UserText.parse(`${word} ${n}`)
+  return UserText.make(`${word} ${n}`)
 }

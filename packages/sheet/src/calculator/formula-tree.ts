@@ -1,8 +1,9 @@
+import { Result } from 'effect'
 import { some, type NonEmpty } from '@office/core'
 import type { ErrorCode, Formula, Scalar } from '../model/cell.ts'
 import { errorCodes } from '../model/cell.ts'
 import { failures } from '../values/value.ts'
-import { Unreadable, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
+import { unreadable, reading, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
 import { readTableWords, type TableWords } from './table-words.ts'
 
 export type Comparing = '=' | '<>' | '<' | '>' | '<=' | '>='
@@ -36,22 +37,17 @@ export const tokensOf = (formula: Formula): readonly Token[] =>
     typeof p === 'string' ? tokensIn(p) : [{ kind: 'reference', reference: p }],
   )
 export const isReadable = (formula: Formula): boolean => {
-  try {
+  const given = reading(() => {
     tokensOf(formula)
     return true
-  } catch (problem) {
-    if (problem instanceof Unreadable) return false
-    throw problem
-  }
+  })
+  return Result.getOrElse(given, () => false)
 }
 export const tokensRead = (formula: Formula): readonly Token[] => {
-  try {
-    return tokensOf(formula)
-  } catch (problem) {
-    if (problem instanceof Unreadable)
-      return formula.parts.flatMap((p) => (typeof p === 'string' ? [] : [{ kind: 'reference', reference: p }]))
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() => tokensOf(formula)),
+    () => formula.parts.flatMap((p) => (typeof p === 'string' ? [] : [{ kind: 'reference', reference: p }])),
+  )
 }
 const endsOperand = (t: Token | undefined): boolean =>
   t !== undefined &&
@@ -76,7 +72,7 @@ const signs = [
 ] as const
 function joinedBy(kind: 'range' | 'intersection' | 'union', all: readonly Tree[]): Tree {
   const of = some(all)
-  if (of === undefined) throw new Unreadable('Something is missing')
+  if (of === undefined) unreadable('Something is missing')
   return of.length === 1 ? of[0] : { kind, of }
 }
 
@@ -93,7 +89,7 @@ class TreeReader {
   }
   whole(): Tree {
     const tree = this.#expression(true)
-    if (this.#at < this.#tokens.length) throw new Unreadable(`This is not expected here: ${this.#shown()}`)
+    if (this.#at < this.#tokens.length) unreadable(`This is not expected here: ${this.#shown()}`)
     return tree
   }
   #shown(): string {
@@ -110,7 +106,7 @@ class TreeReader {
     return found
   }
   #must(text: string): void {
-    if (!this.#take(text)) throw new Unreadable(`${text} is missing before ${this.#shown()}`)
+    if (!this.#take(text)) unreadable(`${text} is missing before ${this.#shown()}`)
   }
   #expression(unions: boolean): Tree {
     const all = [this.#level(0)]
@@ -152,7 +148,7 @@ class TreeReader {
     return joinedBy('intersection', all)
   }
   #notTooDeep(signs: number): void {
-    if (signs > deepestSigns) throw new Unreadable(`There can be ${deepestSigns} brackets and signs inside each other`)
+    if (signs > deepestSigns) unreadable(`There can be ${deepestSigns} brackets and signs inside each other`)
   }
   #inside(read: () => Tree): Tree {
     this.#notTooDeep(++this.#signs)
@@ -174,7 +170,7 @@ class TreeReader {
     }
   }
   #inputs(): readonly Tree[] {
-    if (++this.#deep > deepest) throw new Unreadable(`Excel allows ${deepest} functions inside each other`)
+    if (++this.#deep > deepest) unreadable(`Excel allows ${deepest} functions inside each other`)
     const inputs: Tree[] = []
     if (!this.#take(')')) {
       do inputs.push(this.#is(',') || this.#is(')') ? { kind: 'omitted' } : this.#expression(false))
@@ -182,7 +178,7 @@ class TreeReader {
       this.#must(')')
     }
     this.#deep--
-    if (inputs.length > mostInputs) throw new Unreadable(`Excel allows ${mostInputs} inputs in a function`)
+    if (inputs.length > mostInputs) unreadable(`Excel allows ${mostInputs} inputs in a function`)
     return inputs
   }
   #operand(): Tree {
@@ -224,7 +220,7 @@ class TreeReader {
       case undefined:
     }
     this.#at--
-    throw new Unreadable(`Something is missing before ${this.#shown()}`)
+    unreadable(`Something is missing before ${this.#shown()}`)
   }
   #array(): Tree {
     const rows: Scalar[][] = [[]]
@@ -235,7 +231,7 @@ class TreeReader {
       else this.#must(',')
     }
     if (rows.some((r) => r.length !== rows[0]?.length))
-      throw new Unreadable('Every row between { and } needs the same number of values')
+      unreadable('Every row between { and } needs the same number of values')
     return { kind: 'array', rows }
   }
   #constant(): Scalar {
@@ -246,7 +242,7 @@ class TreeReader {
     if (!signed && t?.kind === 'string') return textIn(t.text)
     if (!signed && t?.kind === 'error') return { error: errorNamed(t.text) }
     if (!signed && t?.kind === 'word' && (t.text === 'TRUE' || t.text === 'FALSE')) return t.text === 'TRUE'
-    throw new Unreadable('Only numbers, text, TRUE, FALSE and errors can stand between { and }')
+    unreadable('Only numbers, text, TRUE, FALSE and errors can stand between { and }')
   }
 }
 const parameter = (tree: Tree): Tree =>

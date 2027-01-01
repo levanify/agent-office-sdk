@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, ownData } from '@office/core'
 import { isInsideSign } from '@office/draw'
-import { z } from 'zod'
+import { Schema, Struct } from 'effect'
 import { hereOf, spotsIn, within, type Here } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -13,20 +13,24 @@ import { Index, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readFontChange = ownData(FontChange)
 
-const font = z
-  .strictObject({
-    name: z.string().min(1).max(31),
-    size: z.number().min(1).max(409),
-    bold: z.boolean(),
-    italic: z.boolean(),
-    strike: z.boolean(),
-    underline: z.enum(['none', 'single', 'double']),
-    colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    raised: z.enum(['none', 'superscript', 'subscript']),
-  })
-  .partial()
-const offset = z.int().min(0).max(32767)
+const font = taking(
+  Struct.map(
+    taking({
+      name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(31)),
+      size: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(409)),
+      bold: Schema.Boolean,
+      italic: Schema.Boolean,
+      strike: Schema.Boolean,
+      underline: Schema.Literals(['none', 'single', 'double']),
+      colour: Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)),
+      raised: Schema.Literals(['none', 'superscript', 'subscript']),
+    }).fields,
+    Schema.optional,
+  ),
+)
+const offset = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32767))
 const target = (here: Here) => {
   const [spot] = spotsIn(here.sheet, here.box)
   if (spot === undefined) return undefined
@@ -56,7 +60,7 @@ function styled(
     const first = Math.max(0, from - at),
       end = Math.max(0, to - at)
     add(run.text.slice(0, first), run.font)
-    add(run.text.slice(first, end), change === null ? undefined : FontChange.parse({ ...run.font, ...change }))
+    add(run.text.slice(first, end), change === null ? undefined : readFontChange({ ...run.font, ...change }))
     add(run.text.slice(end), run.font)
     at += run.text.length
   }
@@ -69,8 +73,8 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   refuses: ['deleted', 'not_allowed', 'invalid'],
   says: 'Style part of a text cell. Select zero-based UTF-16 offsets from inclusive to exclusive. Omitted font properties stay. Null clears the selected run formatting.',
-  input: z.strictObject({ at: RangeAddress, from: offset, to: offset, font: font.nullable() }),
-  stored: record({ sheet: SheetId, area: Area, from: Index, to: Index, font: FontChange.nullable() }),
+  input: taking({ at: RangeAddress, from: offset, to: offset, font: Schema.NullOr(font) }),
+  stored: record({ sheet: SheetId, area: Area, from: Index, to: Index, font: Schema.NullOr(FontChange) }),
   resolve: (book, { at, from, to, font: face }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
@@ -78,12 +82,15 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
     return {
       sheet: found.sheet.id,
       area: found.area,
-      from: Index.parse(from),
-      to: Index.parse(to),
+      from: Index.make(from),
+      to: Index.make(to),
       font:
         face === null
           ? null
-          : FontChange.parse({ ...face, ...(face.colour === undefined ? {} : { colour: face.colour.toUpperCase() }) }),
+          : readFontChange({
+              ...face,
+              ...(face.colour === undefined ? {} : { colour: face.colour.toUpperCase() }),
+            }),
     }
   },
   check: (book, { sheet, area, from, to }) =>

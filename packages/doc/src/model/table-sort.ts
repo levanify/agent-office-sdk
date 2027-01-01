@@ -1,7 +1,7 @@
-import { isRefusal, refuse } from '@office/core'
+import { taking, isRefusal, refuse } from '@office/core'
 import { compareText } from '@office/draw'
 import { child, childrenOf, elementsOf, everyElement, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn, rowsOf } from './flow.ts'
 import { mapRows } from './table-changes.ts'
@@ -9,32 +9,32 @@ import { columnCount, seatsOf, type Seat } from './table-grid.ts'
 import type { Invalid } from './targets.ts'
 import { switchOf, isOn } from './tree.ts'
 
-export const TableSort = z
-  .strictObject({
-    columns: z
-      .array(
-        z.strictObject({
-          column: z.int().min(1).max(63).describe('One-based column number'),
-          direction: z.enum(['ascending', 'descending']),
-          type: z
-            .enum(['auto', 'number', 'text'])
-            .optional()
-            .describe('Auto orders numbers before words. Blank keys always come last. Number refuses words.'),
-        }),
-      )
-      .min(1)
-      .max(63)
-      .describe('Order by these columns in priority order. Preserve ties and move vertically merged rows together.'),
-    locale: z.enum(['en-US', 'de-DE', 'fr-FR']).optional().describe('Numeric punctuation, default en-US'),
-    header: z
-      .int()
-      .min(0)
-      .max(32767)
-      .optional()
-      .describe('Protect this many leading rows, including repeated and styled headings. Marked totals stay last.'),
-  })
-  .describe('Sort complete rows without other layout options. Use the first row in each merged group.')
-export type TableSort = z.infer<typeof TableSort>
+export const TableSort = taking({
+  columns: Schema.Array(
+    taking({
+      column: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(63)).annotate({
+        description: 'One-based column number',
+      }),
+      direction: Schema.Literals(['ascending', 'descending']),
+      type: Schema.optional(Schema.Literals(['auto', 'number', 'text'])).annotate({
+        description: 'Auto orders numbers before words. Blank keys always come last. Number refuses words.',
+      }),
+    }),
+  )
+    .check(Schema.isMinLength(1), Schema.isMaxLength(63))
+    .annotate({
+      description: 'Order by these columns in priority order. Preserve ties and move vertically merged rows together.',
+    }),
+  locale: Schema.optional(Schema.Literals(['en-US', 'de-DE', 'fr-FR'])).annotate({
+    description: 'Numeric punctuation, default en-US',
+  }),
+  header: Schema.optional(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32767)),
+  ).annotate({
+    description: 'Protect this many leading rows, including repeated and styled headings. Marked totals stay last.',
+  }),
+}).annotate({ description: 'Sort complete rows without other layout options. Use the first row in each merged group.' })
+export type TableSort = typeof TableSort.Type
 type Order = TableSort['columns'][number]
 interface Decimal {
   readonly sign: number

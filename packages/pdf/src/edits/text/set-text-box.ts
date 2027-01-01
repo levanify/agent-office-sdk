@@ -1,5 +1,4 @@
 import { Amount, isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
 import {
   SetTextBox,
   BoxUpdate,
@@ -11,7 +10,7 @@ import {
   type StoryState,
 } from '../../model/text-box.ts'
 
-export const setTextBox: Edit<StoryState, StoryState, 'setTextBox', z.infer<typeof SetTextBox>, BoxUpdate> = defineEdit<
+export const setTextBox: Edit<StoryState, StoryState, 'setTextBox', typeof SetTextBox.Type, BoxUpdate> = defineEdit<
   StoryState,
   StoryState
 >()({
@@ -61,8 +60,13 @@ export const setTextBox: Edit<StoryState, StoryState, 'setTextBox', z.infer<type
   example: {
     revision: 0,
     page: 1,
-    box: { x: Amount.parse(12), y: Amount.parse(10), width: Amount.parse(30), height: Amount.parse(22) },
-    size: Amount.parse(10),
-    text: StoryText.parse('Alpha\nBeta'),
+    box: {
+      x: Amount.make(12),
+      y: Amount.make(10),
+      width: Amount.make(30),
+      height: Amount.make(22),
+    },
+    size: Amount.make(10),
+    text: StoryText.make('Alpha\nBeta'),
   },
 })

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 describe('the small parts of an editor, in a page of their own', () => {
   let did: Readonly<Record<string, unknown>>, folder: string
@@ -24,7 +24,7 @@ describe('the small parts of an editor, in a page of their own', () => {
     await page.setContent('<main></main>')
     await page.addScriptTag({ type: 'module', content: await readFile(script, 'utf8') })
     await page.waitForFunction(() => document.title !== '')
-    did = z.record(z.string(), z.unknown()).parse(JSON.parse(await page.title()))
+    did = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(await page.title()))
     await browser.close()
   }, 60_000)
   afterAll(() => rm(folder, { recursive: true, force: true }))

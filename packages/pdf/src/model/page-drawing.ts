@@ -1,58 +1,83 @@
-import { Amount, lastingId, lastingText, placeOf, record, refuse, type Context } from '@office/core'
-import { z } from 'zod'
+import {
+  listOf,
+  oneBy,
+  isCalendarDate,
+  readAs,
+  Amount,
+  lastingId,
+  lastingText,
+  placeOf,
+  record,
+  refuse,
+  type Context,
+} from '@office/core'
+import { Result, Schema } from 'effect'
 import { Target } from './outline.ts'
 import { dimensions, type PageSpace } from './page-space.ts'
 
-const key = z.string().regex(/^a_[1-9][0-9]{0,8}$/)
-const id = z.pipe(key, lastingId('PdfDrawing', 'a_'))
-const coordinate = z.number().min(0).max(1000000)
+const key = Schema.String.check(Schema.isPattern(/^a_[1-9][0-9]{0,8}$/))
+const id = key.pipe(Schema.decodeTo(lastingId('PdfDrawing', 'a_')))
+const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000000))
 const origin = Object.freeze({ x: coordinate, y: coordinate })
 const address = Object.freeze({
-  revision: z.int().nonnegative(),
-  page: z.int().positive().max(10000),
-  id: key.optional(),
+  revision: Schema.Natural,
+  page: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(10000)),
+  id: Schema.optional(key),
 })
-const pressure = z.number().min(0).max(1)
-const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
-const width = z.number().min(0.25).max(12)
-export const template = z.enum(['DRAFT', 'PAID', 'RECEIVED'])
+const pressure = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
+const color = Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))
+const width = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(12))
+export const template = Schema.Literals(['DRAFT', 'PAID', 'RECEIVED'])
 const point = record({ ...origin, pressure })
 export const stroke = record({ color, width })
-export const box = record({ ...origin, width: coordinate.min(48), height: coordinate.min(18) })
-export const penPaths = z.array(z.array(point).min(2).max(512).readonly()).min(1).max(16).readonly()
+export const box = record({
+  ...origin,
+  width: coordinate.check(Schema.isGreaterThanOrEqualTo(48)),
+  height: coordinate.check(Schema.isGreaterThanOrEqualTo(18)),
+})
+export const penPaths = listOf(listOf(point).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(16),
+)
 export const Ink = record({
   ...address,
   paths: penPaths,
   stroke,
 })
-export type Ink = z.input<typeof Ink>
-export const Stamp = record({ ...address, template, date: z.string().date(), box })
-export type Stamp = z.input<typeof Stamp>
-const distance = z.pipe(coordinate, Amount)
-const sample = record({ x: distance, y: distance, pressure: z.pipe(pressure, Amount) })
+export type Ink = typeof Ink.Encoded
+export const Stamp = record({ ...address, template, date: Schema.String.check(isCalendarDate), box })
+export type Stamp = typeof Stamp.Encoded
+const distance = coordinate.pipe(Schema.decodeTo(Amount))
+const sample = record({ x: distance, y: distance, pressure: pressure.pipe(Schema.decodeTo(Amount)) })
 const frame = record({
   x: distance,
   y: distance,
-  width: z.pipe(coordinate.min(48), Amount),
-  height: z.pipe(coordinate.min(18), Amount),
+  width: coordinate.check(Schema.isGreaterThanOrEqualTo(48)).pipe(Schema.decodeTo(Amount)),
+  height: coordinate.check(Schema.isGreaterThanOrEqualTo(18)).pipe(Schema.decodeTo(Amount)),
 })
-const pen = record({ color: z.pipe(color, lastingText('PdfInkColor', 7)), width: z.pipe(width, Amount) })
-const paths = z.array(z.array(sample).min(2).max(512).readonly()).min(1).max(16).readonly()
+const pen = record({
+  color: color.pipe(Schema.decodeTo(lastingText('PdfInkColor', 7))),
+  width: width.pipe(Schema.decodeTo(Amount)),
+})
+const paths = listOf(listOf(sample).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(16),
+)
 const sheet = record({ left: Amount, bottom: Amount, right: Amount, top: Amount, unit: Amount, angle: Amount })
 const saved = Object.freeze({ id, target: Target, sheet })
-export const Figure = z.discriminatedUnion('kind', [
-  record({ ...saved, kind: z.literal('ink'), paths, stroke: pen }),
+export const Figure = oneBy('kind', [
+  record({ ...saved, kind: Schema.Literal('ink'), paths, stroke: pen }),
   record({
     ...saved,
-    kind: z.literal('stamp'),
+    kind: Schema.Literal('stamp'),
     template,
-    date: z.pipe(z.string().date(), lastingText('StampDate', 10)),
+    date: Schema.String.check(isCalendarDate).pipe(Schema.decodeTo(lastingText('StampDate', 10))),
     box: frame,
   }),
 ])
-export type Figure = z.infer<typeof Figure>
-export const FigureEdit = record({ id, target: Target, before: Figure.nullable(), after: Figure.nullable() })
-export type FigureEdit = z.infer<typeof FigureEdit>
+export type Figure = typeof Figure.Type
+export const FigureEdit = record({ id, target: Target, before: Schema.NullOr(Figure), after: Schema.NullOr(Figure) })
+export type FigureEdit = typeof FigureEdit.Type
 export interface DrawingEntry {
   readonly figure: Figure
   readonly annotation?: string
@@ -109,16 +134,16 @@ export function resolveFigure({ drawings }: DrawingState, input: Ink | Stamp, co
   let index = 1
   while (drawings.entries.has('a_' + index)) index++
   const { left, bottom, right, top, angle, unit } = space
-  const after = Figure.safeParse({
+  const after = readAs(Figure, {
     ...properties,
     kind,
     id: id ?? 'a_' + index,
     target,
     sheet: { left, bottom, right, top, angle, unit },
   })
-  if (!after.success || !fits(after.data))
+  if (Result.isFailure(after) || !fits(after.success))
     return refuse('invalid', 'Keep each pen stroke and stamp within the page and sample limits')
-  return { id: after.data.id, target, before, after: after.data }
+  return { id: after.success.id, target, before, after: after.success }
 }
 export function updatedFigures(entries: Figures, update: FigureEdit) {
   const result = new Map(entries)

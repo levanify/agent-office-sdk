@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import { isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { giving, isRefusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import { openFiles, textsOf, type Files } from './changed-in-office.ts'
 import {
@@ -72,7 +72,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     const folder = listIn(
       await boss.edit(space, [{ edit: 'addFolder', name: 'Inside' }]),
       'made',
-      z.looseObject({ id: z.string() }),
+      giving({ id: Schema.String }),
     )[0]?.id
     if (folder === undefined) throw new Error('No folder was made')
     await boss.edit(space, [{ edit: 'moveItems', ids: [open], in: folder }])
@@ -155,19 +155,17 @@ describe('what comes back with a file after the question', () => {
     const folder = listIn(
       await boss.edit(space, [{ edit: 'addFolder', name: 'Inside' }]),
       'made',
-      z.looseObject({ id: z.string() }),
+      giving({ id: Schema.String }),
     )[0]?.id
     await boss.edit(space, [{ edit: 'moveItems', ids: [deck], in: folder }])
     const parts = async () => ({
-      listed: listIn(
-        await boss.do('fetch', { id: folder, what: 'items' }),
-        'items',
-        z.looseObject({ id: z.string() }),
-      ).map((item) => item.id),
+      listed: listIn(await boss.do('fetch', { id: folder, what: 'items' }), 'items', giving({ id: Schema.String })).map(
+        (item) => item.id,
+      ),
       comments: (await boss.do('fetch', { id: deck, what: 'comments' }))['comments'],
       changes: (await boss.do('fetch', { id: deck, what: 'history' }))['changes'],
       text: await textsOf(boss, deck),
-      links: listIn(await boss.do('fetch', { id: deck, what: 'trace', only: 'linked' }), 'sources', z.unknown()),
+      links: listIn(await boss.do('fetch', { id: deck, what: 'trace', only: 'linked' }), 'sources', Schema.Unknown),
     })
     const before = await parts()
     expect(before.listed).toEqual([deck])

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -45,6 +45,13 @@ it('V01 installs only the server dependency graph from offline Office archives [
     await pack('unrelated', 'export const other=true', {})
     const built = stage()
     expect(built.stderr).toContain('without it the server cannot draw pictures')
+    const programs = (await readdir(join(image, 'server'))).filter((name) => name.endsWith('.js')),
+      wanted = new Set<string>()
+    for (const name of programs)
+      for (const [, next = ''] of (await readFile(join(image, 'server', name), 'utf8')).matchAll(/from "\.\/([^"]+)"/g))
+        wanted.add(next)
+    expect(wanted.size).toBeGreaterThan(5)
+    expect([...wanted].filter((name) => !programs.includes(name))).toEqual([])
     expect(built.status).not.toBe(0)
     const installed = spawnSync(
       process.execPath,

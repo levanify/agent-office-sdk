@@ -3,7 +3,7 @@ import { isRefusal } from '@office/core'
 import { loadFonts, type FontBook } from '@office/draw'
 import { fitsNoMore, read, readDeck, saveSnapshot } from '@office/deck'
 import { beforeAll, it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 let fonts: FontBook
 beforeAll(async () => {
@@ -48,8 +48,8 @@ it('D08 identifies only the part outside an imported horizontal clip [cap:SL-17]
     fonts,
   )
   if (isRefusal(answer)) throw Error(answer.message)
-  const item = z.object({ clipped: z.boolean(), overflow: z.array(z.string()) })
-  const ranges = answer.objects?.map((o) => item.parse(JSON.parse(o.text))) ?? []
+  const item = Schema.Struct({ clipped: Schema.Boolean, overflow: Schema.Array(Schema.String) })
+  const ranges = answer.objects?.map((o) => Schema.decodeUnknownSync(item)(JSON.parse(o.text))) ?? []
   expect(ranges.some((x) => !x.clipped && x.overflow.length === 0)).toBe(true)
   expect(ranges.some((x) => x.clipped && x.overflow.includes('width'))).toBe(true)
 })

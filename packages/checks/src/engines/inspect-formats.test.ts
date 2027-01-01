@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { workbooks } from '@office/sheet'
@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 
 function details(text: string | undefined): unknown {
   if (text === undefined) throw Error('Missing format')
-  return z.record(z.string(), z.unknown()).parse(JSON.parse(text))
+  return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(text))
 }
 
 function accepted<T>(result: T | Refusal): T {

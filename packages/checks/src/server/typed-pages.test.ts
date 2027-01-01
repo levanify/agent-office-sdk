@@ -1,12 +1,14 @@
 import { actionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, good, type Caller } from './test-office.ts'
 
-const cells = z.array(z.object({ id: z.string(), place: z.string(), cell: z.object({ value: z.number() }) }))
+const cells = Schema.Array(
+  Schema.Struct({ id: Schema.String, place: Schema.String, cell: Schema.Struct({ value: Schema.Finite }) }),
+)
 
 it('T13 pages an oversized reply across typed transports and rejects stale or foreign cursors [cap:WORK-K1]', async () => {
   const files = await openFiles()
@@ -37,7 +39,7 @@ it('T13 pages an oversized reply across typed transports and rejects stale or fo
     ]) {
       expect(await first.act('fetch', { ...query, what, limit: 501 })).toMatchObject({ refused: 'invalid' })
       const page = good(await first.act('fetch', { ...query, what }))
-      const before = cells.parse(page.objects)
+      const before = Schema.decodeUnknownSync(cells)(page.objects)
       expect(before).toHaveLength(500)
       const after = page.next
       if (after === undefined) throw Error('Missing continuation')
@@ -47,7 +49,7 @@ it('T13 pages an oversized reply across typed transports and rejects stale or fo
       const last = good(await second.act('fetch', { ...more, what }))
       expect(last.revision).toBe(page.revision)
       expect(last.next).toBeUndefined()
-      const rows = before.concat(cells.parse(last.objects))
+      const rows = before.concat(Schema.decodeUnknownSync(cells)(last.objects))
       expect(rows.map((row) => row.cell.value)).toEqual(expected)
       expect(rows.map((row) => row.place)).toEqual(expected.map((n) => 'Sheet1!A' + n))
       const ids = rows.map((row) => row.id)
@@ -60,7 +62,7 @@ it('T13 pages an oversized reply across typed transports and rejects stale or fo
     for (const after of cursors)
       expect(await direct.act('fetch', { ...query, what, after })).toMatchObject({ refused: 'changed_since' })
     const saved = good(await mcp.act('fetch', { id, what, place: 'Sheet1!A501' }))
-    expect(cells.parse(saved.objects).map((row) => row.cell.value)).toEqual([999])
+    expect(Schema.decodeUnknownSync(cells)(saved.objects).map((row) => row.cell.value)).toEqual([999])
   } finally {
     await files.close()
   }

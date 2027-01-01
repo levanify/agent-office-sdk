@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Lifetime } from '@office/draw/editor'
 import { SmallOffice } from './small-office-cases.ts'
-import { SmallServer, pause, until } from './small-server-cases.ts'
+import { pause, until } from './small-answer-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
+import { promised } from './page-runner.ts'
 
 const idle = (): void => undefined
 afterEach(() => {
@@ -18,6 +20,27 @@ describe('the workspace behind its screens', () => {
     expect(it.office.view().tabs).toEqual(['a_1'])
     await until(() => it.office.view().tabs.length === 0, 'it is closed')
     expect(it.server.changes.length).toBe(1)
+    it.office.rest()
+  })
+  it('R02 finishes the words in every file before it signs out, also behind a file that cannot be finished', async () => {
+    const it = new SmallOffice()
+    it.office.wake()
+    it.connection.file('a_1')
+    await it.opened('a_2')
+    const file = it.fileOf('a_2').view()
+    if (file.state !== 'open') throw new Error('It is not open')
+    const draft = file.opened.host.begin({
+      place: 'a',
+      was: '1',
+      finish: () => {
+        draft.send([{ edit: 'write', key: 'a', value: 7 }], 'Wrote 7')
+      },
+      refused: idle,
+    })
+    draft.typed('7')
+    it.connection.kept.put(new Map([['a_1', [{ place: 'b', text: 'My words', message: undefined }]]]))
+    await expect(promised(it.connection.signOut)).rejects.toMatchObject({ reason: 'unsaved' })
+    await until(() => it.server.changes.length === 1, 'the words in the other file are saved')
     it.office.rest()
   })
   it('R02 asks before it closes a file that cannot be saved, and goes on trying', async () => {
@@ -143,7 +166,7 @@ describe('the workspace behind its screens', () => {
       expect.stringContaining('was not saved'),
     ])
     it.connection.stay('a_1')
-    await expect(it.connection.signOut()).rejects.toMatchObject({ reason: 'unsaved' })
+    await expect(promised(it.connection.signOut)).rejects.toMatchObject({ reason: 'unsaved' })
     it.server.answerOnly(undefined)
     it.connection.again('a_1')
     expect(words()).toEqual(['My words'])
@@ -157,11 +180,11 @@ describe('the workspace behind its screens', () => {
     await it.opened('a_1')
     it.server.goAway('away')
     it.type('a_1', 'a', 7)
-    await expect(it.connection.signOut()).rejects.toMatchObject({ reason: 'unsaved' })
+    await expect(promised(it.connection.signOut)).rejects.toMatchObject({ reason: 'unsaved' })
     expect([it.office.view().tabs, it.connection.session.view().state]).toEqual([['a_1'], 'in'])
     it.server.comeBack()
     await until(() => it.server.changes.length === 1, 'saved')
-    await it.connection.signOut()
+    await promised(it.connection.signOut)
     expect([it.office.view().tabs, it.connection.session.view()]).toEqual([[], { state: 'out', was: undefined }])
     it.office.rest()
   })
@@ -201,9 +224,9 @@ describe('the workspace behind its screens', () => {
     it.office.wake()
     await it.opened('a_1')
     it.closes(says)
-    await session.look()
+    await promised(session.look)
     expect(session.view()).toMatchObject({ state: 'out', was: { organisation: { id: 'o_1' } }, why: says })
-    await session.again()
+    await promised(session.again)
     expect(session.view()).toMatchObject({ state: 'out', why: says })
     await until(() => {
       const now = session.view()
@@ -214,7 +237,7 @@ describe('the workspace behind its screens', () => {
       was: { organisation: { id: 'o_1' } },
     })
     it.closes(undefined)
-    await session.workIn('o_1')
+    await promised(session.workIn('o_1'))
     expect(session.view()).toMatchObject({ state: 'in', me: { organisation: { id: 'o_1' } } })
     expect(it.office.view().tabs).toEqual(['a_1'])
     it.office.rest()
@@ -226,13 +249,13 @@ describe('the workspace behind its screens', () => {
     const view = await it.opened('a_1')
     expect([view().role, view().hasRole]).toEqual(['editor', 'editor'])
     it.onlyReads(true)
-    await session.look()
+    await promised(session.look)
     await until(() => view().role === 'viewer' && view().connected, 'it only shows')
     expect(view().hasRole).toBe('editor')
     it.type('a_1', 'a', 7)
     expect(view().waiting).toBe(0)
     it.onlyReads(false)
-    await session.look()
+    await promised(session.look)
     await until(() => view().role === 'editor' && view().connected, 'it can be changed')
     it.type('a_1', 'a', 8)
     await until(() => it.server.changes.length === 1 && view().waiting === 0, 'it is saved')
@@ -248,7 +271,7 @@ describe('the workspace behind its screens', () => {
     for (const list of lists) life.follow(list.subscribe, idle)
     await until(() => lists.every((one) => one.view().state === 'ready'), 'Ana sees them')
     life.close()
-    const late = it.connection.calls.act('search', { limit: 1 })
+    const late = promised(it.connection.calls.act('search', { limit: 1 }))
     it.becomes('ben')
     it.connection.signedInAgain()
     await until(() => it.connection.session.me?.person.id === 'ben', 'Ben is here')
@@ -261,7 +284,7 @@ describe('the workspace behind its screens', () => {
     const it = new SmallOffice()
     it.office.wake()
     await until(() => it.connection.session.me !== undefined, 'Ana is here')
-    const late = it.connection.calls.act('fetch', { id: 'a_1', what: 'outline', limit: 1 })
+    const late = promised(it.connection.calls.act('fetch', { id: 'a_1', what: 'outline', limit: 1 }))
     it.connection.calls.forgetPerson()
     await expect(late).rejects.toMatchObject({ reason: 'someone_else' })
     it.office.rest()
@@ -284,17 +307,17 @@ describe('the workspace behind its screens', () => {
     const it = new SmallOffice(),
       { session } = it.connection
     it.holdMe()
-    const first = session.who(),
-      second = session.again()
+    const first = promised(session.who),
+      second = promised(session.again)
     await until(() => it.asked === 2, 'both were asked')
     it.answerMe(1, 'ben')
     await second
     it.answerMe(0, 'ana')
     await first
     expect(session.me?.person.id).toBe('ben')
-    const third = session.again()
+    const third = promised(session.again)
     await until(() => it.asked === 3, 'asked again')
-    await session.signOut()
+    await promised(session.signOut)
     it.answerMe(2, 'ben')
     await third
     expect(session.view()).toEqual({ state: 'out', was: undefined })

@@ -1,17 +1,16 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
-const coordinate = z.number().min(-100000).max(100000)
-export const shapePath = giving({
-  contours: z
-    .array(
+const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100000), Schema.isLessThanOrEqualTo(100000))
+export const shapePath = Schema.optional(
+  giving({
+    contours: Schema.Array(
       giving({
-        hole: z.boolean(),
-        vertices: z
-          .array(giving({ x: coordinate, y: coordinate }))
-          .min(3)
-          .max(256),
+        hole: Schema.Boolean,
+        vertices: Schema.Array(giving({ x: coordinate, y: coordinate })).check(
+          Schema.isMinLength(3),
+          Schema.isMaxLength(256),
+        ),
       }),
-    )
-    .min(1)
-    .max(85),
-}).optional()
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(85)),
+  }),
+)

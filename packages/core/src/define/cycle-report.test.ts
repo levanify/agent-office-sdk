@@ -1,18 +1,22 @@
+import { Result } from 'effect'
+import { readAs } from './read-as.ts'
 import { actions } from '../public.ts'
 import { expect, it } from 'vitest'
 it('N10 T16 accepts only bounded iteration reports with a nonnegative last-round residual [cap:SH-45]', () => {
   const accepts = (iteration: unknown) =>
-    actions.fetch.reply.safeParse({
-      id: 'file',
-      type: 'spreadsheet',
-      what: 'content',
-      revision: 1,
-      request: 'req',
-      seen: 's',
-      generation: 'g',
-      range: 'Sheet1!A1',
-      cells: [[{ state: 'calculated', formula: '=A1+1', value: 4, iteration }]],
-    }).success
+    Result.isSuccess(
+      readAs(actions.fetch.reply, {
+        id: 'file',
+        type: 'spreadsheet',
+        what: 'content',
+        revision: 1,
+        request: 'req',
+        seen: 's',
+        generation: 'g',
+        range: 'Sheet1!A1',
+        cells: [[{ state: 'calculated', formula: '=A1+1', value: 4, iteration }]],
+      }),
+    )
   const valid = { state: 'limit', rounds: 4, residual: 1 }
   expect(accepts(valid)).toBe(true)
   expect(accepts({ state: 'converged', rounds: 1, residual: 0 })).toBe(true)

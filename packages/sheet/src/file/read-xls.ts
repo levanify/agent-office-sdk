@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { SheetId } from '../model/ids.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
 import { emptyParts } from '../model/sheet-parts.ts'
@@ -12,6 +13,7 @@ import { xlsCalculation } from './xls-calculation.ts'
 import { Biff, records, texts, type Texts } from './xls-records.ts'
 import { readLegacySheet } from './xls-sheet.ts'
 import { LegacyStyles } from './xls-styles.ts'
+const readCalculation = ownData(Calculation)
 
 const mostLetters = 31,
   mostListed = 20
@@ -53,7 +55,7 @@ function directory(data: Biff) {
       if (!name.isWellFormed() || sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
         badXls('Invalid or duplicate sheet name.')
       used.add(name.toLowerCase())
-      const sheet = new Sheet(SheetId.parse('w_' + (tabs.length + 1)), name, emptyParts())
+      const sheet = new Sheet(SheetId.make('w_' + (tabs.length + 1)), name, emptyParts())
       sheet.show(visibilities[body.byte(4)] ?? badXls('Invalid visibility.'))
       tabs.push({ sheet, start: body.long(0) })
     } else if (type === 0x22) date1904 = body.word(0) !== 0
@@ -105,7 +107,7 @@ export function readXls(bytes: Uint8Array, title: string) {
   if (country !== undefined && currencyRegion === undefined)
     note('DOLLAR uses US formatting because this workbook has an unsupported currency region.')
   book.putCalculation(
-    Calculation.parse({
+    readCalculation({
       ...book.calculation,
       date1904,
       precisionAsShown,

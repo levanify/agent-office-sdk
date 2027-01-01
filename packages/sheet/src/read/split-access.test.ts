@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal, PersonId } from '@office/core'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
@@ -20,7 +21,7 @@ it('S01 shows in the preview of a split which fields land on cells that the call
       after: undefined,
       split: { delimiter: ',', destination: 'D1' },
       limit: 10,
-      editingAs: PersonId.parse(caller),
+      editingAs: Schema.decodeUnknownSync(PersonId)(caller),
     })
     return isRefusal(found)
       ? found.message

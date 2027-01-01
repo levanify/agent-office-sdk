@@ -1,5 +1,4 @@
-import { defineStates } from '@office/core'
-import type { RawEdit } from '@office/core'
+import { defineStates, type RawEdit } from '@office/core'
 import type { Choice, ChoiceKeys, Spot, SpotKeys } from './choosing.ts'
 
 export interface Sent {

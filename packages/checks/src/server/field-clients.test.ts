@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -35,9 +35,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     await boss.edit(id, [{ edit: 'addTable', where: 'end', content, headingRows: 1, totalRow: true }])
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setTableCells' }))
       .operations?.[0]
-    const expression = z
-      .object({ properties: z.object({ expression: z.object({ description: z.string() }) }) })
-      .parse(info?.schema).properties.expression
+    const expression = Schema.decodeUnknownSync(
+      Schema.Struct({ properties: Schema.Struct({ expression: Schema.Struct({ description: Schema.String }) }) }),
+    )(info?.schema).properties.expression
     record('discover expression', ['allowed', true], [info?.permission, expression.description.includes('=SUM(ABOVE)')])
     const inspect = async (place: string) => {
       const item = good(await client.act('fetch', { id, what: 'object', place })).objects?.[0]

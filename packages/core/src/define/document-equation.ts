@@ -1,10 +1,10 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
-export const equations = z.array(
+export const equations = Schema.Array(
   giving({
-    index: z.int().positive(),
-    offset: z.int().nonnegative(),
-    expression: z.string().min(1).max(2000),
+    index: Schema.Int.check(Schema.isGreaterThan(0)),
+    offset: Schema.Natural,
+    expression: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)),
     mathStyle: word(['inline', 'display']),
   }),
 )

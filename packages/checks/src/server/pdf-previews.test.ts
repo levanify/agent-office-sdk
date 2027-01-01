@@ -1,15 +1,18 @@
 import { pdfPages } from '@office/server'
 import { mixedPdf } from './mixed-pdf.cases.ts'
-import { isRefusal } from '@office/core'
+import { taking, isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { good } from './test-office.ts'
 import { installedPdf, pdfHttp, pdfMcp, type Trial } from './pdf-service.ts'
 
-const example = z.strictObject({ what: z.literal('picture'), place: z.string().startsWith('pdf.thumbnails ') })
+const example = taking({
+  what: Schema.Literal('picture'),
+  place: Schema.String.check(Schema.isStartingWith('pdf.thumbnails ')),
+})
 const preview = (page: number, size: number) => 'pdf.thumbnails ' + JSON.stringify({ page, size })
 function size(picture: string | undefined) {
-  const bytes = Buffer.from(z.string().parse(picture), 'base64')
+  const bytes = Buffer.from(Schema.decodeUnknownSync(Schema.String)(picture), 'base64')
   expect(bytes.subarray(1, 4).toString()).toBe('PNG')
   return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
 }
@@ -18,8 +21,8 @@ async function compare({ id, reader, outsider, restart, record }: Trial) {
   const outline = good(await reader.act('fetch', { id, what: 'outline' }))
   const note = outline.notes?.find((text) => text.includes('pdf.thumbnails'))
   expect(typeof note).toBe('string')
-  const text = z.string().parse(note)
-  const demo = example.parse(JSON.parse(text.slice(text.indexOf('{'))))
+  const text = Schema.decodeUnknownSync(Schema.String)(note)
+  const demo = Schema.decodeUnknownSync(example)(JSON.parse(text.slice(text.indexOf('{'))))
   const image = good(await reader.act('fetch', { id, ...demo }))
   record('execute discovered preview', [35, 90], size(image.picture))
   const second = { id, what: 'picture', place: preview(2, 81) } as const
@@ -61,7 +64,7 @@ async function compare({ id, reader, outsider, restart, record }: Trial) {
   const again = good(await back.act('fetch', second))
   record('preview after restart', [0, true], [again.revision, again.picture === scan])
   const link = good(await back.act('download', { id, format: 'png', place: second.place }))
-  const download = await fetch(z.string().parse(link.url))
+  const download = await fetch(Schema.decodeUnknownSync(Schema.String)(link.url))
   record('viewer downloaded same preview', true, Buffer.from(await download.arrayBuffer()).toString('base64') === scan)
 }
 

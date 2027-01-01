@@ -1,4 +1,4 @@
-import { refuse, type Context, type Refusal } from '@office/core'
+import { taking, refuse, type Context, type Refusal } from '@office/core'
 import {
   child,
   element,
@@ -9,7 +9,7 @@ import {
   without,
   type Element,
 } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { placeholdersOn } from './design-layouts.ts'
 import { isLocked } from './locks.ts'
 import { positioned } from './moving.ts'
@@ -18,16 +18,16 @@ import { mapTree, shapeNumbers } from './shape-tree.ts'
 import { At, newName } from './targets.ts'
 import { emptyBody } from './text-body.ts'
 
-export const DesignId = z.int().min(1).max(4294967295)
-const offset = z.number().min(-100000).max(100000)
-const size = z.number().min(0.01).max(100000)
-const box = z.strictObject({ x: offset, y: offset, width: size, height: size })
-export const PlaceholderEdit = z.union([
-  z.strictObject({ id: DesignId, position: box.nullable() }),
-  z.strictObject({ add: z.enum(['title', 'body', 'obj', 'pic', 'chart', 'tbl', 'subTitle']), position: box }),
-  z.strictObject({ id: DesignId, shape: At }),
+export const DesignId = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4294967295))
+const offset = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100000), Schema.isLessThanOrEqualTo(100000))
+const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(100000))
+const box = taking({ x: offset, y: offset, width: size, height: size })
+export const PlaceholderEdit = Schema.Union([
+  taking({ id: DesignId, position: Schema.NullOr(box) }),
+  taking({ add: Schema.Literals(['title', 'body', 'obj', 'pic', 'chart', 'tbl', 'subTitle']), position: box }),
+  taking({ id: DesignId, shape: At }),
 ])
-export type PlaceholderEdit = z.infer<typeof PlaceholderEdit>
+export type PlaceholderEdit = typeof PlaceholderEdit.Type
 
 export function designTree(
   tree: Element,

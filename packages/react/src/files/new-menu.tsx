@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { DelimitedInput } from '@office/core'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Menu } from '@office/draw/editor'
@@ -10,6 +11,7 @@ import { laterQuestion } from '../controls/later-question.tsx'
 import { Soon } from '../controls/soon.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { type Work } from '../connection/page-runner.ts'
 
 const WorksheetText = lazy(() => laterQuestion(() => import('./other-questions.ts').then((its) => its.WorksheetText)))
 type Making = EditorKind | 'folder'
@@ -34,10 +36,10 @@ export function NewMenu({
     setMaking(what)
     if (what !== 'folder') prepare(what)
   }
-  const make = async (what: Making, name: string): Promise<void> => {
-    const id = await library.create(what, name, into)
-    if (id !== undefined && what !== 'folder') office.open(id)
-  }
+  const make = (what: Making, name: string): Work =>
+    Effect.map(library.create(what, name, into), (id) => {
+      if (id !== undefined && what !== 'folder') office.open(id)
+    })
   return (
     <>
       <Menu

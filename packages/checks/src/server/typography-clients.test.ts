@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -60,7 +60,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of [firstWord, replace]) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -77,19 +79,19 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     }
 
     const formats = { id, what: 'object', place: 'Text format of ' + at } as const
-    const info = z.object({
-      text: z.string(),
-      from: z.number(),
-      to: z.number(),
-      paragraph: z.number(),
-      style: z.object({
-        bold: z.boolean().optional(),
-        size: z.number().optional(),
-        font: z.string().optional(),
-        italic: z.boolean().optional(),
-        highlight: z.string().optional(),
+    const info = Schema.Struct({
+      text: Schema.String,
+      from: Schema.Finite,
+      to: Schema.Finite,
+      paragraph: Schema.Finite,
+      style: Schema.Struct({
+        bold: Schema.optional(Schema.Boolean),
+        size: Schema.optional(Schema.Finite),
+        font: Schema.optional(Schema.String),
+        italic: Schema.optional(Schema.Boolean),
+        highlight: Schema.optional(Schema.String),
       }),
-      paragraphStyle: z.object({ align: z.string(), spaceAfter: z.number() }),
+      paragraphStyle: Schema.Struct({ align: Schema.String, spaceAfter: Schema.Finite }),
     })
     const inspect = async (connection: OfficeActionClient, operation: string, expected: readonly unknown[]) => {
       const answer = good(await connection.act('fetch', formats))
@@ -99,7 +101,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
         expected,
         (answer.objects ?? []).map((item) => {
           if (item.kind !== 'textRun' || item.text === undefined) throw Error('Missing text run')
-          const state = info.parse(JSON.parse(item.text))
+          const state = Schema.decodeUnknownSync(info)(JSON.parse(item.text))
           return [
             state.paragraph,
             state.from,

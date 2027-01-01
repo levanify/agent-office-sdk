@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, listIn, numberIn, type Caller } from '../server/test-office.ts'
 import { ChatApp, type Wishes } from './chat-app.ts'
 import { model } from './chat-files.ts'
@@ -125,7 +125,7 @@ describe('working through a chat host with no direct connection', () => {
       const changes = listIn(
         await owner.do('fetch', { id, what: 'history' }),
         'changes',
-        z.object({ by: z.string(), via: z.string() }),
+        Schema.Struct({ by: Schema.String, via: Schema.String }),
       )
       expect(changes[0]).toEqual({ by: 'boss', via: 'agent' })
       expect(shown.asked).toEqual([])

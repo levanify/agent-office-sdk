@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { addingPart } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { layoutNamed } from '../../model/inherit.ts'
@@ -17,12 +17,14 @@ export const addSlide = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Fill a new slide in layout order. Leading tabs indent.',
-  input: z.strictObject({
-    layout: z.string().min(1).max(500).describe('The name of a layout of this deck, such as "Title and Content"'),
-    where: Where.default('end'),
-    title: Words.optional(),
-    texts: z.array(Words).max(50).optional(),
-    notes: z.string().max(100_000).optional(),
+  input: taking({
+    layout: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500)).annotate({
+      description: 'The name of a layout of this deck, such as "Title and Content"',
+    }),
+    where: byDefault(Where, 'end'),
+    title: Schema.optional(Words),
+    texts: Schema.optional(Schema.Array(Words).check(Schema.isMaxLength(50))),
+    notes: Schema.optional(Schema.String.check(Schema.isMaxLength(100_000))),
   }),
   resolve: (deck, input, context) => {
     const layout = layoutNamed(deck, input.layout)

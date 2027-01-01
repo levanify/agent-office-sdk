@@ -1,6 +1,9 @@
+import { Effect } from 'effect'
+import { begin } from '@office/draw/editor/effect'
 import type { RawEdit } from '@office/core'
 import type { Calls, ReplyOf } from './calls.ts'
-import { isUnreached, report, type Failure } from './failure.ts'
+import { isUnreached, type Failure } from './failure.ts'
+import { settled } from './page-runner.ts'
 
 export interface ServerWorkParts {
   readonly calls: Calls
@@ -62,7 +65,7 @@ export class ServerWork {
       this.lost(job.changeId)
       return
     }
-    if (this.#parts.online()) void this.#ask(job)
+    if (this.#parts.online()) begin(this.#ask(job))
   }
   stop(): void {
     this.#jobs = []
@@ -79,30 +82,39 @@ export class ServerWork {
     )
     this.look()
   }
-  async #ask(job: Job): Promise<void> {
-    const { calls, id, connection, done, failed } = this.#parts,
-      { changeId, edits, base, says } = job
+  #ask(job: Job): Effect.Effect<void> {
+    const { calls, id, connection } = this.#parts,
+      { changeId, edits, base } = job
     this.#asking = changeId
-    const answer = await calls
-      .act('fetch', { id, what: 'outline', limit: 1 })
-      .then(({ request, seen }) =>
+    return settled(
+      Effect.flatMap(calls.basis(id), ({ request, seen }) =>
         calls.act('edit', { id, changeId, request, seen: [seen], baseRevision: base, edits: [...edits] }, connection()),
-      )
-      .catch((error: unknown) => report(error, (failure) => failure))
-    this.#asking = undefined
-    if (!this.#jobs.includes(job)) return
-    if (answer instanceof Error) {
-      const again = isUnreached(answer) || ['maintenance', 'again'].includes(answer.reason)
-      if (again) this.look()
-      if (again || answer.reason === 'signed_out') return
-      this.#drop(job)
-      failed(changeId, says, answer)
-      this.lost(changeId)
-      return
-    }
+      ),
+    ).pipe(
+      Effect.match({
+        onFailure: (failure) => {
+          this.#asking = undefined
+          if (this.#jobs.includes(job)) this.#failed(job, failure)
+        },
+        onSuccess: (reply) => {
+          this.#asking = undefined
+          if (this.#jobs.includes(job)) this.#done(job, reply)
+        },
+      }),
+    )
+  }
+  #failed(job: Job, failure: Failure): void {
+    const isAgain = isUnreached(failure) || ['maintenance', 'again'].includes(failure.reason)
+    if (isAgain) this.look()
+    if (isAgain || failure.reason === 'signed_out') return
     this.#drop(job)
-    done(changeId, answer)
-    if (answer.revision === undefined) this.lost(changeId)
-    else this.saved(changeId, answer.revision)
+    this.#parts.failed(job.changeId, job.says, failure)
+    this.lost(job.changeId)
+  }
+  #done(job: Job, reply: ReplyOf<'edit'>): void {
+    this.#drop(job)
+    this.#parts.done(job.changeId, reply)
+    if (reply.revision === undefined) this.lost(job.changeId)
+    else this.saved(job.changeId, reply.revision)
   }
 }

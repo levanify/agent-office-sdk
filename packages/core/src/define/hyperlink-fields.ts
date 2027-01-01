@@ -1,24 +1,27 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 
-export const hyperlinks = z
-  .array(
+export const hyperlinks = Schema.optional(
+  Schema.Array(
     giving({
-      to: z.string().describe('A permitted address or the current slide destination, such as Slide 3'),
-      tip: z.string().optional(),
-      part: giving({ from: z.int().nonnegative(), to: z.int().nonnegative() })
-        .optional()
-        .describe('Text offsets from zero, excluding the end. Omitted for a whole shape'),
+      to: Schema.String.annotate({
+        description: 'A permitted address or the current slide destination, such as Slide 3',
+      }),
+      tip: Schema.optional(Schema.String),
+      part: Schema.optional(giving({ from: Schema.Natural, to: Schema.Natural })).annotate({
+        description: 'Text offsets from zero, excluding the end. Omitted for a whole shape',
+      }),
     }),
-  )
-  .optional()
-  .describe('Links on the requested slide shape or table cell')
+  ),
+).annotate({ description: 'Links on the requested slide shape or table cell' })
 
-const navigationAction = z.union([
-  giving({ slide: z.string() }),
-  giving({ return: z.literal(true) }),
-  giving({ sequence: z.array(z.string()) }),
+const navigationAction = Schema.Union([
+  giving({ slide: Schema.String }),
+  giving({ return: Schema.Literal(true) }),
+  giving({ sequence: Schema.Array(Schema.String) }),
 ])
-export const navigation = giving({ click: navigationAction.optional(), hover: navigationAction.optional() })
-  .optional()
-  .describe('Internal slide actions on this shape')
+export const navigation = Schema.optional(
+  giving({ click: Schema.optional(navigationAction), hover: Schema.optional(navigationAction) }),
+).annotate({
+  description: 'Internal slide actions on this shape',
+})

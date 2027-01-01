@@ -1,14 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { inOffice, sent } from './changed-in-office.ts'
 import { good, idIn, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
-const Doubt = z.looseObject({
-  place: z.string(),
-  state: z.string(),
-  lastKnown: z.unknown().optional(),
-  formulaRemoved: z.boolean().optional(),
+const Doubt = giving({
+  place: Schema.String,
+  state: Schema.String,
+  lastKnown: Schema.optional(Schema.Unknown),
+  formulaRemoved: Schema.optional(Schema.Boolean),
 })
 const textIn = (bytes: Uint8Array): string => new TextDecoder().decode(bytes),
   names = Array.from({ length: 12 }, (_, i) => `Sheet1!C${i + 1}`)

@@ -1,18 +1,19 @@
-import { z } from 'zod'
-export const feature = z.strictObject({
-  id: z.string(),
-  name: z.string(),
-  product: z.string(),
-  family: z.string(),
-  scope: z.string(),
-  status: z.string(),
-  tested: z.string(),
-  evidence: z.array(z.string()).readonly(),
-  gaps: z.array(z.string()).readonly(),
-  related: z.array(z.string()).readonly(),
-  criterion: z.string(),
-  owner: z.string(),
-  gate: z.string(),
-  published: z.string(),
+import { Schema } from 'effect'
+import { taking } from '@office/core'
+export const feature = taking({
+  id: Schema.String,
+  name: Schema.String,
+  product: Schema.String,
+  family: Schema.String,
+  scope: Schema.String,
+  status: Schema.String,
+  tested: Schema.String,
+  evidence: Schema.Array(Schema.String),
+  gaps: Schema.Array(Schema.String),
+  related: Schema.Array(Schema.String),
+  criterion: Schema.String,
+  owner: Schema.String,
+  gate: Schema.String,
+  published: Schema.String,
 })
-export type Feature = z.infer<typeof feature>
+export type Feature = typeof feature.Type

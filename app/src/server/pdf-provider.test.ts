@@ -1,23 +1,28 @@
 import { CannotStart } from '@office/server'
 import { it, expect } from 'vitest'
-import { readSettings, type Environment } from './settings.ts'
+import { Effect } from 'effect'
+import type { Environment } from './environment.ts'
+import { readSettings } from './settings.ts'
 
 it('V01 installs PDF pages independently and rejects ambiguous choices before any file access [cap:WORK-H4]', async () => {
   const files: string[] = []
   const run = (options: Environment) =>
-    readSettings(
-      {
-        OFFICE_DATABASE: 'postgres://office_owner@database:5432/office',
-        OFFICE_DATABASE_PASSWORD_FILE: '/test',
-        OFFICE_ADDRESS: 'http://localhost:4100',
-        OFFICE_FILES: '/data/files',
-        ...options,
-      },
-      async (path) => {
-        files.push(path)
-        return Promise.resolve('fixture')
-      },
-      undefined,
+    Effect.runPromise(
+      readSettings(
+        {
+          OFFICE_DATABASE: 'postgres://office_owner@database:5432/office',
+          OFFICE_DATABASE_PASSWORD_FILE: '/test',
+          OFFICE_ADDRESS: 'http://localhost:4100',
+          OFFICE_FILES: '/data/files',
+          ...options,
+        },
+        (path) =>
+          Effect.sync(() => {
+            files.push(path)
+            return 'fixture'
+          }),
+        undefined,
+      ),
     )
   const original = await run({})
   expect('pdfPages' in original).toBe(false)

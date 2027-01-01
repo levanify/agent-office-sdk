@@ -1,8 +1,9 @@
 import { childrenOf, element, type Element } from '../xml/element.ts'
+import { notOffice } from '../xml/damage.ts'
 import { bytesOfText, packFiles, strictUtf8 } from '../xml/encoding.ts'
 import { readXml } from '../xml/read.ts'
 import { writeXml } from '../xml/write.ts'
-import { NotAnOfficeFile, OfficePackage } from './office-package.ts'
+import { OfficePackage } from './office-package.ts'
 
 export const openDocumentSpace = (name: string, version = '1.0'): string =>
   `urn:oasis:names:tc:opendocument:xmlns:${name}:${version}`
@@ -24,9 +25,7 @@ export interface OpenDocumentFiles {
 }
 
 export function openDocumentFiles(bytes: Uint8Array, kind: OpenDocumentKind): OpenDocumentFiles {
-  const bad = (why: string): never => {
-    throw new NotAnOfficeFile(`${kind.name}: ${why}`)
-  }
+  const bad = (why: string): never => notOffice(`${kind.name}: ${why}`)
   const files = OfficePackage.entries(bytes)
   const aliases = new Map(Object.entries({ ...kind.spaces, manifest: manifestSpace }).map(([name, uri]) => [uri, name]))
   const qualified = (tree: Element, inherited: ReadonlyMap<string, string>, depth: number): Element => {

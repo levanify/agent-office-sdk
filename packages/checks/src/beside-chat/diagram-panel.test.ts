@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -39,11 +39,13 @@ it('D08 A07 creates and reorganizes an announced hierarchy in Format before agen
     await label.press('Enter')
     const place = 'Slide 1/Diagram 1'
     const read = { id, what: 'object', place }
-    const diagram = z.object({
-      layout: z.string(),
-      nodes: z.array(z.object({ id: z.number(), parent: z.number().nullable(), text: z.string() })),
+    const diagram = Schema.Struct({
+      layout: Schema.String,
+      nodes: Schema.Array(
+        Schema.Struct({ id: Schema.Finite, parent: Schema.NullOr(Schema.Finite), text: Schema.String }),
+      ),
     })
-    const see = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ diagram }))[0]?.diagram
+    const see = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ diagram }))[0]?.diagram
     const node = async (id: number) => (await see())?.nodes.find((n) => n.id === id)
     await until(async () => (await node(2))?.text, 'Advisory', 10)
     await button('Demote item 3').click()

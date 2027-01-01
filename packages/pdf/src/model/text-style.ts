@@ -1,24 +1,26 @@
-import { Amount, lastingText, record } from '@office/core'
-import { z } from 'zod'
+import { listOf, taking, Amount, lastingText, record } from '@office/core'
+import { Schema, SchemaTransformation } from 'effect'
 import { rows, type Flow } from './text-flow.ts'
 import { Target } from './outline.ts'
 
-const boundary = z.pipe(z.int().min(0).max(4096), Amount)
-const weight = z.enum(['normal', 'bold'])
+const boundary = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4096)).pipe(
+  Schema.decodeTo(Amount),
+)
+const weight = Schema.Literals(['normal', 'bold'])
 export const Ink = lastingText('PdfInk', 7, /^#[a-f0-9]{6}$/)
-const style = record({ start: boundary, end: boundary, font: z.literal('Courier'), weight, color: Ink })
-export const Styles = z.array(style).min(1).max(128).readonly()
-export type Style = z.infer<typeof style>
-const change = z.strictObject({
+const style = record({ start: boundary, end: boundary, font: Schema.Literal('Courier'), weight, color: Ink })
+export const Styles = listOf(style).check(Schema.isMinLength(1), Schema.isMaxLength(128))
+export type Style = typeof style.Type
+const change = taking({
   id: Target,
   start: boundary,
   end: boundary,
-  font: z.string().max(80),
+  font: Schema.String.check(Schema.isMaxLength(80)),
   weight,
-  color: z.string().toLowerCase().pipe(Ink),
+  color: Schema.String.pipe(Schema.decodeTo(Ink, SchemaTransformation.toLowerCase())),
 })
-export const SetTextStyle = change.extend({ revision: z.int().nonnegative() }).readonly()
-export type SetTextStyle = z.input<typeof SetTextStyle>
+export const SetTextStyle = record({ ...change.fields, revision: Schema.Natural })
+export type SetTextStyle = typeof SetTextStyle.Encoded
 interface StyledText {
   readonly text: string
   readonly styles?: readonly Style[] | undefined

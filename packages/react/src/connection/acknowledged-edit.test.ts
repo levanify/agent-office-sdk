@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, it, expect, vi } from 'vitest'
-import { open, shown, SmallServer } from './small-server-cases.ts'
+import { open, shown } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 beforeEach(() => {
   vi.useFakeTimers()

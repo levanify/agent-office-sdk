@@ -6,7 +6,7 @@ import { readDocument } from '@office/doc'
 import { loadFonts } from '@office/draw'
 import { documents, picturePainter, spreadsheets, type Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { documentWith, trackedBody } from '../documents/tracked-document.ts'
 import {
   agentOf,
@@ -88,7 +88,9 @@ describe('a document on the real server', () => {
         { edit: 'setTableLayout', table: 'table 1', columnWidths: [400, 400], mayBeWider: true },
       ])
     expect(
-      [fits, wide].map((reply) => listIn(reply, 'errors', z.object({ place: z.string(), error: z.string() }))),
+      [fits, wide].map((reply) =>
+        listIn(reply, 'errors', Schema.Struct({ place: Schema.String, error: Schema.String })),
+      ),
     ).toEqual([[], [{ place: 'table 1', error: 'Wider than the page' }]])
   })
   it('W01 makes a document, reads its headings with their pages, and edits the text under one of them', async () => {

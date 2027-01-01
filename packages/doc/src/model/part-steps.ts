@@ -7,20 +7,20 @@ import { KeptBytes, keptXml } from './steps.ts'
 import { add } from './tree.ts'
 
 export const sharing = (before: unknown, next: unknown, users: number) =>
-  before === undefined ? { shared: Amount.parse(users) } : next === undefined ? { shared: Amount.parse(0) } : {}
+  before === undefined ? { shared: Amount.make(users) } : next === undefined ? { shared: Amount.make(0) } : {}
 export const stays = (before: unknown, next: unknown, users: number, shared: number | undefined): boolean =>
   shared !== undefined && before !== undefined && (next !== undefined || users > shared)
 export const storedRelation = (r: Relation) => ({
-  id: SlotKey.parse(r.id),
-  type: UserText.parse(r.type),
-  target: UserText.parse(r.target),
+  id: SlotKey.make(r.id),
+  type: UserText.make(r.type),
+  target: UserText.make(r.target),
   external: r.external,
 })
 export const storedPart = (before: Part, tree: Element | undefined) => ({
-  type: UserText.parse(before.type),
+  type: UserText.make(before.type),
   relations: before.relations.map(storedRelation),
   ...(before.content.kind === 'bytes'
-    ? { base64: KeptBytes.parse(base64(before.content.bytes)) }
+    ? { base64: KeptBytes.make(base64(before.content.bytes)) }
     : { xml: keptXml(tree ?? before.content.tree) }),
 })
 export const withRelation = (

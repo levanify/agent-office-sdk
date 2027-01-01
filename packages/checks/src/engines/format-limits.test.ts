@@ -2,7 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { openSnapshot, readSheet, workbooks, type WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 function accepted<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw Error(result.message)
@@ -40,7 +40,9 @@ it('S14 S18 reads only the chosen sheet and respects protected formats during ta
     )
     const details = () => {
       const item = accepted(book.objects(all)).objects[0]
-      return z.object({ priority: z.number(), areas: z.array(z.string()) }).parse(JSON.parse(item?.text ?? '{}'))
+      return Schema.decodeUnknownSync(Schema.Struct({ priority: Schema.Finite, areas: Schema.Array(Schema.String) }))(
+        JSON.parse(item?.text ?? '{}'),
+      )
     }
     expect(details()).toEqual({ priority: 1, areas: [on + 'B2:B3'] })
     expect(accepted(book.objects('Sheet1!@formats')).objects).toEqual([])
@@ -97,9 +99,9 @@ it('S14 uses the observed percentile, skips blanks and treats a flat scale consi
     )
     const inspect = (n: number) => {
       const object = accepted(book.objects('Sheet1!@formats:A' + n)).objects[0]
-      return z
-        .object({ fill: z.string().nullable(), matched: z.array(z.string()) })
-        .parse(JSON.parse(object?.text ?? '{}'))
+      return Schema.decodeUnknownSync(
+        Schema.Struct({ fill: Schema.NullOr(Schema.String), matched: Schema.Array(Schema.String) }),
+      )(JSON.parse(object?.text ?? '{}'))
     }
     expect(inspect(2).fill).toBe('#BB2233')
     expect(inspect(2)).toEqual(inspect(3))

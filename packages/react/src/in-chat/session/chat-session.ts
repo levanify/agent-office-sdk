@@ -1,5 +1,8 @@
+import { Deferred, Effect, Result } from 'effect'
+import { readAs } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import { report } from '../../connection/failure.ts'
+import { begin, OneAtATime, startedInto } from '@office/draw/editor/effect'
+import { settled } from '../../connection/page-runner.ts'
 import { Store } from '../../connection/store.ts'
 import { dress, tellSize } from '../host/dress.ts'
 import {
@@ -20,7 +23,8 @@ import { waitFor } from './pace.ts'
 import { Sending } from './sending.ts'
 import { standing } from './edits-typed.ts'
 
-type OpenInput = ReturnType<typeof ToolInput.parse>['arguments']
+type OpenInput = (typeof ToolInput.Type)['arguments']
+type Why = 'turn' | 'fresh' | 'calm'
 
 export interface ChatView {
   readonly viewing: Viewing
@@ -63,9 +67,9 @@ export class ChatSession {
   #place: string | undefined
   #round = 0
   #asking = false
-  #newest = Promise.resolve(false)
+  #newest = Effect.succeed(false)
   #quiet = 0
-  #stop: () => void = () => undefined
+  readonly #pause = new OneAtATime(this.#life)
   constructor(page: Window) {
     this.#page = page
     this.now = new Store<ChatView>({
@@ -92,19 +96,18 @@ export class ChatSession {
       this.#line.tell('ui/notifications/size-changed', size)
     })
     if (page.parent === page) this.#say(words.alone, false)
-    else void this.#greet()
+    else begin(this.#greet)
   }
   readonly does = (event: ViewingEvent): void => {
     const before = this.now.view()
     this.now.put({ ...before, viewing: viewing.step(before.viewing, event) })
   }
   readonly tryAgain = (): void => {
-    if (this.#calls === undefined) void this.#greet()
-    else void this.#look(this.#place, 'turn')
+    begin(this.#calls === undefined ? this.#greet : this.#look(this.#place, 'turn'))
   }
   readonly turnTo = (place: string): void => {
     this.does({ kind: 'turning', on: true })
-    void this.#look(place, 'turn')
+    begin(this.#look(place, 'turn'))
   }
   readonly send = (): void => {
     this.#sending?.send()
@@ -113,24 +116,32 @@ export class ChatSession {
     this.#sending?.answer(number, yes)
   }
   readonly undo = (): void => {
-    void this.#sending?.undo()
+    this.#sending?.undo()
   }
-  readonly openAt = async (address: string): Promise<void> => {
-    const answer = await this.#line.ask('ui/open-link', { url: address }, secondsToAnswer)
-    if (answer.kind !== 'answered' || isError(answer.result))
-      this.does({ kind: 'tell', says: { text: words.notOpened, link: address, isBad: true } })
+  readonly openAt = (address: string): Promise<void> => {
+    return Effect.runPromise(
+      Effect.map(this.#line.ask('ui/open-link', { url: address }, secondsToAnswer), (answer) => {
+        if (answer.kind !== 'answered' || isError(answer.result))
+          this.does({ kind: 'tell', says: { text: words.notOpened, link: address, isBad: true } })
+      }),
+    )
   }
   readonly open = (): void => {
     const address = this.#addressHere()
     if (address !== undefined) void this.openAt(address)
   }
-  readonly fill = async (): Promise<void> => {
-    const wanted = this.now.view().mode === 'fullscreen' ? 'inline' : 'fullscreen',
-      answer = await this.#line.ask('ui/request-display-mode', { mode: wanted }, secondsToAnswer),
-      given = answer.kind === 'answered' ? HostContext.safeParse({ displayMode: modeIn(answer.result) }) : undefined
-    if (given?.success === true && given.data.displayMode !== undefined) this.#dressed(given.data)
+  readonly fill = (): Promise<void> => {
+    const wanted = this.now.view().mode === 'fullscreen' ? 'inline' : 'fullscreen'
+    return Effect.runPromise(
+      Effect.map(this.#line.ask('ui/request-display-mode', { mode: wanted }, secondsToAnswer), (answer) => {
+        const given =
+          answer.kind === 'answered' ? readAs(HostContext, { displayMode: modeIn(answer.result) }) : undefined
+        if (given !== undefined && Result.isSuccess(given) && given.success.displayMode !== undefined)
+          this.#dressed(given.success)
+      }),
+    )
   }
-  readonly ask = async (question: string): Promise<void> => {
+  readonly ask = (question: string): Promise<void> => {
     const { stage, chosen } = this.now.view().viewing,
       part = stage.kind === 'shown' ? stage.look.part : undefined,
       place =
@@ -139,27 +150,19 @@ export class ChatSession {
           : (chosen === undefined ? part.place : (standing(part, chosen)?.place ?? part.place))
               .replace(/\s+/g, ' ')
               .slice(0, longestPlace)
-    const answer = await this.#line.ask(
-      'ui/message',
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: `${question}\n\n(File ${this.#calls?.file ?? ''}, place ${JSON.stringify(place)})` },
-        ],
-      },
-      secondsToAnswer,
+    const text = `${question}\n\n(File ${this.#calls?.file ?? ''}, place ${JSON.stringify(place)})`,
+      message = { role: 'user', content: [{ type: 'text', text }] }
+    return Effect.runPromise(
+      Effect.map(this.#line.ask('ui/message', message, secondsToAnswer), (answer) => {
+        const isAsked = answer.kind === 'answered' && !isError(answer.result)
+        this.does({ kind: 'tell', says: isAsked ? { text: words.asked } : { text: words.notAsked, isBad: true } })
+      }),
     )
-    this.does({
-      kind: 'tell',
-      says:
-        answer.kind === 'answered' && !isError(answer.result)
-          ? { text: words.asked }
-          : { text: words.notAsked, isBad: true },
-    })
   }
 
-  async #greet(): Promise<void> {
-    const answer = await this.#line.ask(
+  readonly #greet = Effect.suspend(() =>
+    Effect.map(
+      this.#line.ask(
         'ui/initialize',
         {
           protocolVersion: '2026-01-26',
@@ -168,12 +171,14 @@ export class ChatSession {
         },
         secondsToGreet,
       ),
-      greeting = answer.kind === 'answered' ? Greeting.safeParse(answer.result) : undefined
-    if (greeting?.success !== true) {
-      this.#say(words.silent, true)
-      return
-    }
-    const { hostCapabilities = {}, hostContext = {} } = greeting.data
+      (answer) => {
+        const greeting = answer.kind === 'answered' ? readAs(Greeting, answer.result) : undefined
+        if (greeting === undefined || Result.isFailure(greeting)) this.#say(words.silent, true)
+        else this.#greeted(greeting.success)
+      },
+    ),
+  )
+  #greeted({ hostCapabilities = {}, hostContext = {} }: typeof Greeting.Type): void {
     this.#can = hostCapabilities
     this.#dressed(hostContext)
     this.now.put({
@@ -185,50 +190,51 @@ export class ChatSession {
   }
   #stopOpening(message: string): void {
     if (this.#calls !== undefined) return
-    this.#stop()
+    this.#pause.stop()
     this.#input = 'stopped'
     this.#say(message, false)
   }
   #told(method: string, params: unknown): void {
     if (method === 'ui/notifications/host-context-changed') {
-      const changed = HostContext.safeParse(params)
-      if (changed.success) this.#dressed(changed.data)
+      const changed = readAs(HostContext, params)
+      if (Result.isSuccess(changed)) this.#dressed(changed.success)
       return
     }
     if (this.#input === 'stopped') return
     if (method === 'ui/notifications/tool-cancelled') {
-      this.#stopOpening(Cancelled.safeParse(params).data?.reason ?? words.stopped)
+      this.#stopOpening(Result.getOrUndefined(readAs(Cancelled, params))?.reason ?? words.stopped)
       return
     }
     if (method === 'ui/notifications/tool-input') {
-      const input = ToolInput.safeParse(params)
-      if (!input.success || this.#input !== undefined) return
-      this.#input = input.data.arguments
-      this.now.put({ ...this.now.view(), isDraft: input.data.arguments.draft !== undefined })
-      this.#stop = this.#life.after(waitForResult, () => {
+      const input = readAs(ToolInput, params)
+      if (Result.isFailure(input) || this.#input !== undefined) return
+      this.#input = input.success.arguments
+      this.now.put({ ...this.now.view(), isDraft: input.success.arguments.draft !== undefined })
+      const begins = Effect.sync(() => {
         this.#begin(undefined)
       })
+      this.#pause.start(Effect.delay(begins, waitForResult))
       return
     }
     if (method === 'ui/notifications/tool-result') {
-      const result = ToolResult.safeParse(params),
-        opened = OpenReply.safeParse(result.data?.structuredContent)
-      if (result.data?.isError === true) {
-        this.#stopOpening(wordsOf(result.data).replace(/^[a-z_]+: /, ''))
+      const result = readAs(ToolResult, params),
+        opened = readAs(OpenReply, Result.getOrUndefined(result)?.structuredContent)
+      if (Result.isSuccess(result) && result.success.isError === true) {
+        this.#stopOpening(wordsOf(result.success).replace(/^[a-z_]+: /, ''))
         return
       }
       if (this.now.view().address === undefined) {
-        if (opened.success) this.now.put({ ...this.now.view(), address: opened.data.url })
+        if (Result.isSuccess(opened)) this.now.put({ ...this.now.view(), address: opened.success.url })
         else if (
           this.#input !== undefined &&
-          result.data !== undefined &&
-          result.data.structuredContent === undefined
+          Result.isSuccess(result) &&
+          result.success.structuredContent === undefined
         ) {
-          const address = copyAddress(wordsOf(result.data), this.#input)
+          const address = copyAddress(wordsOf(result.success), this.#input)
           if (address !== undefined) this.now.put({ ...this.now.view(), address, canOpen: false })
         }
       }
-      this.#begin(opened.data?.place)
+      this.#begin(Result.getOrUndefined(opened)?.place)
     }
   }
   #begin(place: string | undefined): void {
@@ -243,60 +249,64 @@ export class ChatSession {
       calls,
       view: () => this.now.view().viewing,
       does: this.does,
-      look: () => this.#look(this.#place, 'fresh'),
+      look: Effect.suspend(() => this.#look(this.#place, 'fresh')),
     })
     this.#place = this.#input.place ?? place
-    void this.#look(this.#place, 'turn')
+    begin(this.#look(this.#place, 'turn'))
   }
-  #look(place: string | undefined, why: 'turn' | 'fresh' | 'calm'): Promise<boolean> {
-    if (why === 'calm' && this.#asking) return this.#newest
-    const look = this.#lookNow(place, why)
-    this.#newest = look
-    return look
-  }
-  async #lookNow(place: string | undefined, why: 'turn' | 'fresh' | 'calm'): Promise<boolean> {
-    const calls = this.#calls,
-      { stage } = this.now.view().viewing,
-      since = why === 'calm' && stage.kind === 'shown' ? stage.look.revision : undefined
-    if (calls === undefined) return false
-    const round = ++this.#round
-    this.#asking = true
-    this.#stop()
-    const told = await calls.look(place, since),
-      look =
-        told.kind === 'done'
-          ? await lookFrom(told.reply).catch((error: unknown) => report(error, () => undefined))
-          : undefined
-    if (!this.#life.open) return false
-    if (round !== this.#round) return this.#newest
-    this.#asking = false
-    if (told.kind === 'refused' && closed.includes(told.code)) {
-      this.#round++
-      this.#say(this.now.view().viewing.stage.kind === 'shown' ? words.gone : told.message, false)
-      return false
-    }
-    if (told.kind === 'refused' && told.code === 'request_closed') return this.#lookNow(place, 'fresh')
-    if (
-      told.kind === 'done' &&
-      told.reply.view === undefined &&
-      stage.kind === 'shown' &&
-      !isAsOld(stage.look.old, oldIn(told.reply))
-    )
-      return this.#lookNow(place, 'fresh')
-    const isSame = told.kind === 'done' && told.reply.view === undefined
-    if (look !== undefined) {
-      this.#place = look.part.place
-      this.#quiet = why === 'calm' ? 0 : this.#quiet
-      this.does({ kind: 'shown', look })
-    } else if (isSame) {
-      this.#quiet++
-      if (this.now.view().viewing.isBehind) this.does({ kind: 'behind', on: false })
-    } else this.#missed(told.kind === 'refused' ? told.message : words.unreached)
-    this.#stop = this.#life.after(waitFor(this.#quiet), () => {
-      if (this.#sight.isSeen) void this.#look(this.#place, 'calm')
+  #look(place: string | undefined, why: Why): Effect.Effect<boolean> {
+    return Effect.suspend(() => {
+      if (why === 'calm' && this.#asking) return this.#newest
+      const end = Deferred.makeUnsafe<boolean>()
+      this.#newest = Deferred.await(end)
+      return startedInto(end, this.#lookNow(place, why))
     })
-    return look !== undefined || isSame
   }
+  readonly #lookNow = (place: string | undefined, why: Why): Effect.Effect<boolean> =>
+    Effect.gen({ self: this }, function* () {
+      const calls = this.#calls,
+        { stage } = this.now.view().viewing,
+        since = why === 'calm' && stage.kind === 'shown' ? stage.look.revision : undefined
+      if (calls === undefined) return false
+      const round = ++this.#round
+      this.#asking = true
+      this.#pause.stop()
+      const told = yield* calls.look(place, since),
+        look =
+          told.kind === 'done'
+            ? yield* Effect.catchTag(settled(lookFrom(told.reply)), 'Failure', () => Effect.undefined)
+            : undefined
+      if (!this.#life.open) return false
+      if (round !== this.#round) return yield* this.#newest
+      this.#asking = false
+      if (told.kind === 'refused' && closed.includes(told.code)) {
+        this.#round++
+        this.#say(this.now.view().viewing.stage.kind === 'shown' ? words.gone : told.message, false)
+        return false
+      }
+      if (told.kind === 'refused' && told.code === 'request_closed') return yield* this.#lookNow(place, 'fresh')
+      if (
+        told.kind === 'done' &&
+        told.reply.view === undefined &&
+        stage.kind === 'shown' &&
+        !isAsOld(stage.look.old, oldIn(told.reply))
+      )
+        return yield* this.#lookNow(place, 'fresh')
+      const isSame = told.kind === 'done' && told.reply.view === undefined
+      if (look !== undefined) {
+        this.#place = look.part.place
+        this.#quiet = why === 'calm' ? 0 : this.#quiet
+        this.does({ kind: 'shown', look })
+      } else if (isSame) {
+        this.#quiet++
+        if (this.now.view().viewing.isBehind) this.does({ kind: 'behind', on: false })
+      } else this.#missed(told.kind === 'refused' ? told.message : words.unreached)
+      const looksAgain = Effect.sync(() => {
+        if (this.#sight.isSeen) begin(this.#look(this.#place, 'calm'))
+      })
+      this.#pause.start(Effect.delay(looksAgain, waitFor(this.#quiet)))
+      return look !== undefined || isSame
+    })
   #missed(message: string): void {
     this.#quiet += 4
     if (this.now.view().viewing.stage.kind === 'shown') this.does({ kind: 'behind', on: true })
@@ -304,7 +314,7 @@ export class ChatSession {
   }
   #again(): void {
     this.#quiet = 0
-    void this.#look(this.#place, 'calm')
+    begin(this.#look(this.#place, 'calm'))
   }
   #say(says: string, mayTry: boolean): void {
     this.does({ kind: 'said', says, mayTry })
@@ -342,7 +352,7 @@ export class ChatSession {
 function copyAddress(text: string, input: OpenInput): string | undefined {
   if (input.draft !== undefined || !input.id.startsWith('a_')) return undefined
   try {
-    const reply = OpenReply.safeParse(JSON.parse(text)).data
+    const reply = Result.getOrUndefined(readAs(OpenReply, JSON.parse(text)))
     if (reply === undefined || reply.draft !== undefined) return undefined
     const url = new URL(reply.url)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
@@ -355,7 +365,7 @@ function copyAddress(text: string, input: OpenInput): string | undefined {
     throw error
   }
 }
-const isError = (result: unknown): boolean => ToolResult.safeParse(result).data?.isError === true
+const isError = (result: unknown): boolean => Result.getOrUndefined(readAs(ToolResult, result))?.isError === true
 const modeIn = (result: unknown): unknown =>
   typeof result === 'object' && result !== null && 'mode' in result ? result.mode : undefined
 export const openInChat = (page: Window): ChatSession => new ChatSession(page)

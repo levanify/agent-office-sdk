@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal, type UserText } from '@office/core'
+import { Schema } from 'effect'
+import { byDefault, isRefusal, refuse, type Refusal, type UserText, ownData } from '@office/core'
 import { floorKey } from '../model/font-floor.ts'
 import { at, numberAt, element, elementsOf, textOf, type Element } from '@office/ooxml'
 import { StoredMargin, type MarginReader } from '@office/draw'
@@ -13,32 +13,39 @@ import { numberOfShape, everyShape, withShapeIds } from '../model/shape-tree.ts'
 export const ownType = 'urn:agent-office:deck:1'
 const settingsName = 'http://schemas.openxmlformats.org/officeDocument/2006/customXml'
 const guid = '{6F1E2B54-0D3A-4C57-9B7E-2A5D8C3F4E10}'
-const Pairs = z.array(z.tuple([z.string(), z.string()])).readonly()
-const Own = z.object({
-  folded: z.array(z.string()).default([]),
-  slides: z
-    .array(
-      z.object({
-        number: z.string(),
-        id: z.string(),
-        shapes: Pairs,
-        floors: z.array(z.tuple([z.string(), z.number().min(1).max(4000)])).default([]),
-        tables: z
-          .array(
-            z.object({
-              shape: z.string(),
-              rows: z.array(z.string()).readonly(),
-              columns: z.array(z.string()).readonly(),
-            }),
-          )
-          .readonly()
-          .default([]),
-      }),
-    )
-    .readonly(),
+const Pairs = Schema.Array(Schema.Tuple([Schema.String, Schema.String]))
+const Own = Schema.Struct({
+  folded: byDefault(Schema.Array(Schema.String), []),
+  slides: Schema.Array(
+    Schema.Struct({
+      number: Schema.String,
+      id: Schema.String,
+      shapes: Pairs,
+      floors: byDefault(
+        Schema.Array(
+          Schema.Tuple([
+            Schema.String,
+            Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000)),
+          ]),
+        ),
+        [],
+      ),
+      tables: byDefault(
+        Schema.Array(
+          Schema.Struct({
+            shape: Schema.String,
+            rows: Schema.Array(Schema.String),
+            columns: Schema.Array(Schema.String),
+          }),
+        ),
+        [],
+      ),
+    }),
+  ),
   margin: StoredMargin,
 })
 
+const readOwnText = ownData(Schema.fromJsonString(Own))
 export interface OwnData {
   readonly folded: ReadonlySet<string>
   readonly slides: ReadonlyMap<
@@ -80,7 +87,7 @@ export function readOwn(parts: ReadonlyMap<string, Part>, main: string): OwnData
 }
 function read(text: string): Pick<OwnData, 'folded' | 'slides' | 'margin'> | Refusal {
   try {
-    const own = Own.parse(JSON.parse(text))
+    const own = readOwnText(text)
     return {
       folded: new Set(own.folded),
       slides: new Map(

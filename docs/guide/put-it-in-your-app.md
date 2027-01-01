@@ -4,13 +4,15 @@ Spreadsheets, documents and slide decks work and are tested here, but not every 
 
 The workspace is a React component. It shows files with tabs, editors, comments, history and sharing, next to whatever your app has, such as a chat. It talks to our server, which you run yourself. See [run-it.md](run-it.md).
 
+The links on this page lead to files beside it in the source. If you only got this page and the archives, you can follow it without them. Ask us for the folder `docs` when you need more.
+
 The example starts an Office server, a local sign-in service and a React app that shows a spreadsheet beside a chat. Install Bun 1.5.0 and Docker before you start.
 
 Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for the sign-in service and 55433 for the database.
 
 ## Get the packages
 
-If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the eleven `.tgz` files there, and go on with `package.json` below.
+If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the twelve `.tgz` files there, and go on with `package.json` below. This page uses eleven of them. The twelfth, `office-office-addins`, is for a task pane inside Excel or PowerPoint. It is a preview, and you can leave it where it is.
 
 If you have the source, build them from the root of the repository:
 
@@ -30,8 +32,8 @@ Save this as `package.json`:
   "name": "customer",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
-    "@agent-kit/product": "file:archives/agent-kit-product-0.1.0.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
+    "@agent-kit/product": "file:archives/agent-kit-product-0.2.0.tgz",
     "@office/core": "file:archives/office-core-0.4.0.tgz",
     "@office/ooxml": "file:archives/office-ooxml-0.4.0.tgz",
     "@office/draw": "file:archives/office-draw-0.4.0.tgz",
@@ -43,7 +45,7 @@ Save this as `package.json`:
   "private": true,
   "type": "module",
   "dependencies": {
-    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
     "@office/react": "file:archives/office-react-0.4.0.tgz",
     "@office/server": "file:archives/office-server-0.4.0.tgz",
     "react": "19.3.1",
@@ -111,7 +113,7 @@ const { office, address } = await startServer({
   port: 4200,
   files: './files',
   database: { owner: `postgres://office_owner:${password}@localhost:55433/office`, password },
-  people: (project) => hostApp({ ...project, project: 'office', secret, signInUrl: 'http://localhost:4310/' }),
+  people: (project) => hostApp({ ...project, project: 'office', secret, signInUrl: 'http://localhost:4310/open-office' }),
   alsoFrom: ['http://localhost:4310'],
 })
 console.log(address)
@@ -127,7 +129,7 @@ Start it in a terminal window of its own, and leave it running:
 bun --env-file=.env office.ts
 ```
 
-`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. It serves our own app too, at its address.
+`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. It serves our own app too, at its address. Who opens that without being signed in gets a button **Sign in**, which leads to `signInUrl`, a page of yours.
 
 `people` says who people are. Here your own app does. With [Agent Access](run-it.md#who-your-people-are) in its place, people sign in there, and get its groups and its window for sharing.
 
@@ -148,34 +150,48 @@ Your users do not need another password. Your own server says who they are. It s
 import { signHostPerson } from '@agent-access/client'
 
 export const office = 'http://localhost:4200'
-export interface Person { id: string; name: string; email?: string }
+export interface Person { id: string; name: string; email?: string; administrator?: boolean }
 interface Agent { id: string; name: string; onlyReads: boolean }
 const secret = process.env['HOST_APP_SECRET'] ?? ''
 const customer = { id: 'customer', name: 'Customer' }
 
-export const officeToken = (person: Person, agent?: Agent): Promise<string> =>
+export const officeToken = ({ administrator = false, ...person }: Person, agent?: Agent): Promise<string> =>
   signHostPerson(secret, office, {
     ...person,
-    organizations: [{ ...customer, role: 'member' }],
+    organizations: [{ ...customer, role: administrator ? 'admin' : 'member' }],
     ...(agent === undefined ? {} : { agent: { id: agent.id, name: agent.name, scopes: agent.onlyReads ? ['read'] : ['read', 'write'], organization: customer.id } }),
   }, { seconds: 3600 })
 ```
 
 Whoever has the secret can sign in as anybody. Keep it on your server. Keep `.env`, `files`, `files-record`, `node_modules` and `dist` out of your repository.
 
-A person who comes for the first time gets a space for own files in the organisation that you name. `id` is your own ID of the person and must never change. A token is good for at most an hour, and only for this Office server. If your app has several customers, name the one of this person, and an ID of your own for each. The role `admin` makes a person an administrator.
+A person who comes for the first time gets a space for own files in the organisation that you name. `id` is your own ID of the person and must never change. A token is good for at most an hour, and only for this Office server. If your app has several customers, name the one of this person, and an ID of your own for each. The role `admin` makes a person an administrator of the organisation, here with `administrator: true`.
 
 The page asks your server for that token. In your app, take the person from your own session. Here it is always Nia. Save this as `app-server.ts`:
 
 ```ts
+import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
-import { officeToken } from './office-token.ts'
+import { office, officeToken } from './office-token.ts'
 
 createServer((request, response) => {
   const signedIn = { id: 'user-7', name: 'Nia' }
-  if (request.method !== 'POST' || request.url !== '/office-token') { response.writeHead(404).end(); return }
+  const asked = URL.parse(request.url ?? '/', 'http://localhost:4311'), does = `${request.method} ${asked?.pathname}`
+  if (does !== 'POST /office-token' && does !== 'GET /open-office') { response.writeHead(404).end(); return }
   officeToken(signedIn).then(
-    (token) => { response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(token) },
+    (token) => {
+      if (does === 'POST /office-token') { response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(token); return }
+      const wished = URL.parse(asked?.searchParams.get('return') ?? '/', office)
+      const place = wished?.origin === new URL(office).origin ? wished.pathname + wished.search + wished.hash : '/'
+      const safe = place.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`), nonce = randomUUID()
+      response.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'origin',
+        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; form-action ${office}; frame-ancestors 'none'`,
+      }).end(`<!doctype html><title>Office</title>
+<form method="post" action="${office}/access/enter">
+<input type="hidden" name="token" value="${token}"><input type="hidden" name="return" value="${safe}"><button>Open Office</button>
+</form><script nonce="${nonce}">document.forms[0].submit()</script>`)
+    },
     (error: unknown) => { console.error(error); response.writeHead(500).end() },
   )
 }).listen(4311, '127.0.0.1')
@@ -186,6 +202,12 @@ Start it in a terminal window of its own, and leave it running:
 ```sh
 bun --env-file=.env app-server.ts
 ```
+
+`/open-office` is for people who open the site of the Office server itself, here `http://localhost:4200`. The button **Sign in** sends them there with `return`, the address that they wanted. Your server knows who they are and answers with a small page. Its form sends a `token` and the path of that address to `/access/enter` of the Office server at once, and the person sees Office. The button is for browsers without scripts. Anybody can write a link with a `return` of their own, so the example sends the token only to the address in `office`, and takes nothing from a `return` that names another site.
+
+The token is good for one hour, as `office-token.ts` says with `seconds: 3600`, and until then it works more than once: whoever gets it can come in as that person. So never put it in an address, where the history of the browser and the logs of web servers keep it. Keep the headers of this answer, too. `no-store` keeps the page out of caches. `referrer-policy: origin` tells Office where the form comes from, and Office takes it only from an address in `alsoFrom`. The person stays signed in to the site for as long as the token is good. A smaller number of seconds makes both shorter.
+
+To see what somebody else sees, put another person in place of Nia, such as `{ id: 'user-8', name: 'Omar' }`, start `app-server.ts` again and reload the page. `{ id: 'user-9', name: 'Ada', administrator: true }` is an administrator, who finds the settings of the organisation in the site of the Office server. Who is an administrator is for your own server to say, from its own records. Never take the person or `administrator` from what the browser sends.
 
 ## Make the first spreadsheet
 
@@ -300,7 +322,7 @@ While you develop, the page has to reach your server. Save this as `vite.config.
 ```ts
 import { defineConfig } from 'vite'
 
-export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4311' } } })
+export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4311', '/open-office': 'http://127.0.0.1:4311' } } })
 ```
 
 See that the types fit. It ends with "No type errors":
@@ -315,19 +337,20 @@ Start the page in a terminal window of its own, and leave it running:
 bun --bun run vite
 ```
 
-Now open the address that `first-file.ts` has printed. Until a file is open, the workspace shows the files of the person. Click the card "Budget". The spreadsheet opens beside the chat, and you can type in it. **Ask about the selection** writes the chosen place to the console of the browser, where your own chat would get it. **Files** goes back to the files.
+Now open the address that `first-file.ts` has printed. Until a file is open, the workspace shows the files of the person. Click the card "Budget". The spreadsheet opens beside the chat, and you can type in it. **Ask about the selection** writes the chosen place to the console of the browser, where your own chat would get it. **Files** goes back to the files. The first file after each start of the server takes a few seconds to open, because the server loads what it needs then.
 
-- `signIn` is called when there is no token yet and when the old one has ended. The workspace then works as the person it names, even if somebody else is signed in to the Office server in the same browser. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
+- `signIn` is called when there is no token yet and when the old one has ended. The workspace then works as the person it names, even if somebody else is signed in to the Office server in the same browser. You can also give a first `token`. Without `token` the browser notes one refused request at the start, and maybe one for `/favicon.ico` as long as your page has none. Both are normal.
 - The workspace fills the element around it. Give that element a height.
 - **Share** lists the people who have been in Office before, and everybody in the organisation. Your app knows the others.
 - `files={false}` leaves out the list of files at the side. Files open as tabs. `office.show({ at: 'files' })` shows the files in the workspace itself.
 - `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or the preview [`pdf`](#pdf-editing), and `place` goes to a range, a slide or a heading.
 - Your page stays small. The editors load when a file is opened.
 - `office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
+- After a reload no file is open, even if the address of your page names one. Click the card again, or let your page call `office.open(id)`.
 
 ### Put it online
 
-`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal.
+`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal. To try them here, stop the page and start `bun --bun run vite preview --port 4310 --strictPort` in its place. It serves `dist` and passes `/office-token` on as before. The address stays the same, because the Office server only talks to pages that `alsoFrom` names.
 
 The files above name `localhost`. Before you build, change these:
 
@@ -336,9 +359,10 @@ The files above name `localhost`. Before you build, change these:
 | `page.tsx` | `server` | The public address of the Office server |
 | `office.ts` | `address` | The same address |
 | `office.ts` | `alsoFrom` | The public address of your page |
-| `office-token.ts` | `office` | An address at which your own server reaches the Office server |
+| `office.ts` | `signInUrl` | The public address of your page, with `/open-office` |
+| `office-token.ts` | `office` | The public address of the Office server. A token for another one is refused |
 
-Serve `dist` with your own server, which also has to answer `/office-token` for the person who is signed in. Both addresses need `https`. [run-it.md](run-it.md) says how to put a web server with a certificate in front of ours.
+Serve `dist` with your own server, which also has to answer `/office-token` and `/open-office` for the person who is signed in. Both addresses need `https`. [run-it.md](run-it.md) says how to put a web server with a certificate in front of ours.
 
 To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` too.
 
@@ -366,7 +390,7 @@ const agentToken = (person: Person): Promise<string> => officeToken(person, { id
 
 It is good for an hour. Sign a new one whenever the agent begins to work. Only your server can: the token of a person cannot make one, so nobody in a browser can give themselves more time than you allowed.
 
-The agent then works with the rights of that person, its changes carry its own name, and the person sees each of them as it happens. Do not give it the token of the person: its work would look like the person's own. An agent never shares anything and never deletes for good. [agents.md](agents.md) has the actions.
+The agent then works with the rights of that person, and the person sees each change as it happens. The history says "An agent for Nia" beside them. Do not give it the token of the person: its work would look like the person's own. An agent never shares anything and never deletes for good. [agents.md](agents.md) has the actions.
 
 Answers of the server to the agent carry a `request`. Send it along with the next changes of the same request. Then one button takes back everything the agent did for it, over several files:
 

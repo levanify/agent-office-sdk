@@ -61,7 +61,7 @@ function shapeOf(record: OldRecord, { outline, room }: Around, members: readonly
   room.take(1)
   const all = recordsIn(record),
     atom = ofKind(all, kinds.shapeAtom)
-  if (atom === undefined || atom.data.byteLength < 8) throw damaged('A shape has no number')
+  if (atom === undefined || atom.data.byteLength < 8) damaged('A shape has no number')
   const client = ofKind(all, kinds.clientData),
     data = client === undefined || client.version !== 0xf ? [] : recordsIn(client),
     box = ofKind(all, kinds.textBox),
@@ -100,7 +100,7 @@ function shapeOf(record: OldRecord, { outline, room }: Around, members: readonly
   }
 }
 function within(group: OldRecord, around: Around, depth: number): readonly Seen[] {
-  if (depth > mostDeep) throw damaged('Its groups are nested too deeply')
+  if (depth > mostDeep) damaged('Its groups are nested too deeply')
   return recordsIn(group).flatMap((record): readonly Seen[] => {
     if (record.type === kinds.shape) return [shapeOf(record, around)]
     if (record.type !== kinds.shapeGroup) return []

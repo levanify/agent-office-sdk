@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, elementsOf, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { paragraphSettings } from '../../model/content-blocks.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
@@ -14,22 +14,20 @@ export const setParagraphStyle = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setParagraphStyle',
   says: 'Changes the alignment, spacing, indents, bullets, level, named style and page rules of paragraphs. A table, a cell or a footnote means every paragraph in it',
-  input: z.strictObject({
-    at: z.union([At, z.array(At).min(1).max(5_000)]),
-    named: z
-      .string()
-      .min(1)
-      .max(200)
-      .optional()
-      .describe('Such as "Heading 1". What was set by hand on the paragraph stays, unless "clear" is true'),
-    clear: z.boolean().optional(),
-    style: ParagraphStyleInput.extend({
-      suppressLineNumbers: z
-        .boolean()
-        .nullable()
-        .optional()
-        .describe('Exclude these paragraphs from the section line count. Use null to inherit the style.'),
-    }).optional(),
+  input: taking({
+    at: Schema.Union([At, Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000))]),
+    named: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Such as "Heading 1". What was set by hand on the paragraph stays, unless "clear" is true',
+    }),
+    clear: Schema.optional(Schema.Boolean),
+    style: Schema.optional(
+      taking({
+        ...ParagraphStyleInput.fields,
+        suppressLineNumbers: Schema.optional(Schema.NullOr(Schema.Boolean)).annotate({
+          description: 'Exclude these paragraphs from the section line count. Use null to inherit the style.',
+        }),
+      }),
+    ),
   }),
   resolve: (doc, input, context) => {
     const making = new Making(doc, context),

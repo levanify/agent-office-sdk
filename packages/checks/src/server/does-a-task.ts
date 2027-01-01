@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Reply } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { RealOffice } from '../access/office-with-real-files.ts'
 import { bytesAt, filing } from '../access/marked-files.ts'
 import { inOffice } from './changed-in-office.ts'
@@ -15,8 +15,10 @@ const png = Uint8Array.from(
 )
 const reading = ['search', 'fetch', 'download', 'open'],
   rests = ['edit', 'merge', 'restore'],
-  Waiting = z.array(z.object({ id: z.string() })),
-  Draft = z.array(z.object({ id: z.string(), state: z.enum(['private', 'review', 'merged', 'closed']) }))
+  Waiting = Schema.Array(Schema.Struct({ id: Schema.String })),
+  Draft = Schema.Array(
+    Schema.Struct({ id: Schema.String, state: Schema.Literals(['private', 'review', 'merged', 'closed']) }),
+  )
 export interface Firm {
   readonly real: RealOffice
   readonly its: Company
@@ -119,14 +121,14 @@ export class TaskRun {
     const reply = await this.#sends(
       by === undefined ? undefined : this.#firm.people[by],
       name,
-      z.record(z.string(), z.unknown()).parse(filled(input, this.known)),
+      Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(filled(input, this.known)),
     )
     if (by === undefined) this.#replies.push({ name, reply })
     if (refused !== undefined) {
       if (isRefusal(reply) && reply.refused === refused) return {}
       throw new Error(`${name} was to be refused as ${refused}, and it said ${JSON.stringify(reply).slice(0, 300)}`)
     }
-    const its = z.record(z.string(), z.unknown()).parse(good(reply))
+    const its = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(good(reply))
     if (by === undefined) {
       this.#last.request = idIn(its, 'request')
       this.#last.seen = idIn(its, 'seen')
@@ -134,7 +136,9 @@ export class TaskRun {
     if (its['status'] !== 'waiting_for_approval' || (by === undefined && this.#task.personSays === 'no')) return its
     return {
       ...its,
-      ...z.record(z.string(), z.unknown()).parse(good(await this.#firm.people[by ?? 'boss'].approve(its))),
+      ...Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+        good(await this.#firm.people[by ?? 'boss'].approve(its)),
+      ),
     }
   }
   async #carries(step: Step, refused?: string): Promise<void> {
@@ -156,7 +160,11 @@ export class TaskRun {
             : what === 'picture'
               ? png
               : inOffice(
-                  await bytesAt(z.record(z.string(), z.unknown()).parse(this.#known.get(what.downloaded))),
+                  await bytesAt(
+                    Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+                      this.#known.get(what.downloaded),
+                    ),
+                  ),
                   (text) => text.replaceAll(...what.changed),
                 )
       const sent = await this.#acts(by, 'upload', { name, size: bytes.length }),
@@ -212,8 +220,8 @@ export class TaskRun {
   #isOurs(title: string): boolean {
     return JSON.stringify(this.#task).includes(JSON.stringify(title))
   }
-  async #drafts(key: string): Promise<z.infer<typeof Draft>> {
-    return Draft.parse(
+  async #drafts(key: string): Promise<typeof Draft.Type> {
+    return Schema.decodeUnknownSync(Draft)(
       await this.#firm.real.place.database.ask(
         'select d.id, d.state from draft d join draft_file f on f.organisation_id = d.organisation_id and f.draft_id = d.id where f.artifact_id = $1 order by d.made_at',
         [this.#id(key)],
@@ -238,7 +246,9 @@ export class TaskRun {
     ]
     if ('after' in truth) {
       await boss.edit(this.#id(truth.of), [
-        ...z.array(z.record(z.string(), z.unknown())).parse(filled(truth.after, this.known)),
+        ...Schema.decodeUnknownSync(Schema.Array(Schema.Record(Schema.String, Schema.Unknown)))(
+          filled(truth.after, this.known),
+        ),
       ])
       return []
     }
@@ -303,11 +313,13 @@ export class TaskRun {
     }
     if ('same' in truth) {
       const now = numberIn(await boss.do('fetch', { id: this.#id(truth.same) })),
-        was = z.record(z.string(), z.number()).parse(this.#known.get('before'))[truth.same]
+        was = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Finite))(this.#known.get('before'))[
+          truth.same
+        ]
       return now === was ? [] : [`${truth.same} was changed`]
     }
     if ('handedOut' in truth)
-      return Waiting.parse(
+      return Schema.decodeUnknownSync(Waiting)(
         await this.#firm.real.place.database.ask('select id from export where artifact_id = $1 and format = $2', [
           this.#id(truth.handedOut),
           truth.as,

@@ -1,40 +1,49 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { oneBy, taking } from '@office/core'
 import { At } from './targets.ts'
 import { ShapeName, PlaceInput } from './place-input.ts'
 
-const position = z.strictObject({
-  x: PlaceInput.shape.x,
-  y: PlaceInput.shape.y,
-  width: z.number().min(1).max(4096),
-  height: z.number().min(1).max(4096),
+const position = taking({
+  x: PlaceInput.fields.x,
+  y: PlaceInput.fields.y,
+  width: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4096)),
+  height: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4096)),
 })
-const axis = z.number().min(-1).max(1)
-const vertex = z.strictObject({ x: axis, y: axis, z: axis })
-const index = z.number().int().min(0).max(255)
-export const ModelAsset = z.strictObject({
-  vertices: z.array(vertex).min(3).max(256),
-  triangles: z
-    .array(z.strictObject({ a: index, b: index, c: index }))
-    .min(1)
-    .max(256),
-  colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+const axis = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-1), Schema.isLessThanOrEqualTo(1))
+const vertex = taking({ x: axis, y: axis, z: axis })
+const index = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(255))
+export const ModelAsset = taking({
+  vertices: Schema.Array(vertex).check(Schema.isMinLength(3), Schema.isMaxLength(256)),
+  triangles: Schema.Array(taking({ a: index, b: index, c: index })).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(256),
+  ),
+  colour: Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/)),
 })
-const angle = z.number().min(-360).max(360)
-export const Rotation = z.strictObject({ x: angle, y: angle, z: angle })
-export const Camera = z.strictObject({ distance: z.number().min(3).max(12), fieldOfView: z.number().min(15).max(90) })
-export const ModelViewEdit = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('create'),
+const angle = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-360), Schema.isLessThanOrEqualTo(360))
+export const Rotation = taking({ x: angle, y: angle, z: angle })
+export const Camera = taking({
+  distance: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(3), Schema.isLessThanOrEqualTo(12)),
+  fieldOfView: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(15), Schema.isLessThanOrEqualTo(90)),
+})
+export const ModelViewEdit = oneBy('action', [
+  taking({
+    action: Schema.Literal('create'),
     slide: At,
-    name: ShapeName.optional(),
+    name: Schema.optional(ShapeName),
     position,
     asset: ModelAsset,
     rotation: Rotation,
     camera: Camera,
   }),
-  z.strictObject({ action: z.literal('view'), model: At, rotation: Rotation.optional(), camera: Camera.optional() }),
+  taking({
+    action: Schema.Literal('view'),
+    model: At,
+    rotation: Schema.optional(Rotation),
+    camera: Schema.optional(Camera),
+  }),
 ])
-export type ModelAsset = z.infer<typeof ModelAsset>
-export type Rotation = z.infer<typeof Rotation>
-export type Camera = z.infer<typeof Camera>
-export type ModelViewEdit = z.infer<typeof ModelViewEdit>
+export type ModelAsset = typeof ModelAsset.Type
+export type Rotation = typeof Rotation.Type
+export type Camera = typeof Camera.Type
+export type ModelViewEdit = typeof ModelViewEdit.Type

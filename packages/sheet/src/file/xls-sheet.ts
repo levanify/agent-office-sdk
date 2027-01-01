@@ -1,10 +1,11 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { Result } from 'effect'
+import { attempt, NotAnOfficeFile } from '@office/ooxml'
 import { RepeatedFormulas, type Where } from '../calculator/formula-text.ts'
 import { RichText, type Cell, type Formula, type Scalar } from '../model/cell.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Sheet, WorkbookReader } from '../model/workbook.ts'
 import { columnLetters } from '../model/address.ts'
-import { isRefusal } from '@office/core'
+import { isRefusal, ownData } from '@office/core'
 import { mostCellsRead } from './most-read.data.ts'
 import { areaOf } from './places.ts'
 import { markSpilled, mostFollowers, type Master } from './read-cells.ts'
@@ -19,6 +20,7 @@ import { compact, formulaRecords, records, strings, type Biff, type Texts } from
 import { LegacyRemarks } from './xls-remarks.ts'
 import { LegacyRules } from './xls-rules.ts'
 import type { LegacyStyles } from './xls-styles.ts'
+const readRichText = ownData(RichText)
 
 export interface SheetSource {
   readonly data: Biff
@@ -47,12 +49,8 @@ const readable: ReadonlySet<number> = new Set([0x203, 0x204, 0x205, 0x27e, 0xbd,
   viewEnds = 0x1ab,
   afterText: ReadonlySet<number> = new Set([0x221, 0x4bc, 0x236])
 function optionally(note: (text: string) => void, read: () => void): void {
-  try {
-    read()
-  } catch (problem) {
-    if (!(problem instanceof NotAnOfficeFile)) throw problem
+  if (Result.isFailure(attempt(read, NotAnOfficeFile)))
     note('Some page settings, comments, links or rules of a sheet could not be read and were left out.')
-  }
 }
 export function readLegacySheet(
   {
@@ -116,7 +114,7 @@ export function readLegacySheet(
     const marks = runs.filter((run, i) => run.from < whole.length && (i === 0 || run.from > (runs[i - 1]?.from ?? 0))),
       [first] = marks
     if (first === undefined) return undefined
-    return RichText.parse([
+    return readRichText([
       ...(first.from === 0 ? [] : [{ text: whole.slice(0, first.from) }]),
       ...marks.map(({ from, font }, i) => {
         const change = styles.change(font)

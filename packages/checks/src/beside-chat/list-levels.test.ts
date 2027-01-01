@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, numberIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -10,7 +10,9 @@ async function show(page: Page) {
   await page.getByRole('menuitem', { name: 'Paragraph', exact: true }).click()
   await page.getByRole('region', { name: 'Where the text stands' }).waitFor()
 }
-const item = z.object({ objects: z.tuple([z.object({ id: z.string(), text: z.string(), kind: z.string() })]) })
+const item = Schema.Struct({
+  objects: Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String, kind: Schema.String })]),
+})
 it('W02 indents a numbered item, resumes from its parent across a break and undoes a custom restart [cap:DO-12]', async () => {
   const site = await Site.open()
   try {
@@ -26,7 +28,8 @@ it('W02 indents a numbered item, resumes from its parent across a break and undo
       { edit: 'setParagraphStyle', at: 'paragraph 4', style: { startOnNewPage: true } },
     ])
     const agent = await agentOf(boss)
-    const read = async (place: string) => item.parse(await agent.read(id, { what: 'object', place })).objects[0]
+    const read = async (place: string) =>
+      Schema.decodeUnknownSync(item)(await agent.read(id, { what: 'object', place })).objects[0]
     const start = await read('paragraph 1'),
       nested = await read('paragraph 2'),
       aside = await read('paragraph 3'),

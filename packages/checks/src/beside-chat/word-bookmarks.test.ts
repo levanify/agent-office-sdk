@@ -1,14 +1,18 @@
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const marks = z.object({
-  objects: z.array(
-    z.object({
-      bookmark: z.object({ name: z.string(), missing: z.boolean(), links: z.array(z.object({ block: z.string() })) }),
+const marks = Schema.Struct({
+  objects: Schema.Array(
+    Schema.Struct({
+      bookmark: Schema.Struct({
+        name: Schema.String,
+        missing: Schema.Boolean,
+        links: Schema.Array(Schema.Struct({ block: Schema.String })),
+      }),
     }),
   ),
 })
@@ -25,9 +29,9 @@ it('W09 creates, renames and follows a bookmark after moving its target, then re
     ])
     const agent = await agentOf(boss)
     const read = async () =>
-      marks
-        .parse(await agent.send('fetch', { id, what: 'object', place: 'bookmarks' }))
-        .objects.map(({ bookmark: m }) => [m.name, m.missing, m.links.length])
+      Schema.decodeUnknownSync(marks)(
+        await agent.send('fetch', { id, what: 'object', place: 'bookmarks' }),
+      ).objects.map(({ bookmark: m }) => [m.name, m.missing, m.links.length])
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })
     const limit = { timeout: 8000 }
     const button = (name: string) => page.getByRole('button', { name, exact: true })

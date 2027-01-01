@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { isRefusal, OpenArtifact, type RawEdit } from '@office/core'
 import {
@@ -256,7 +257,7 @@ describe('a document in pages', () => {
       ['table 1 B1 paragraph 1', 3],
       ['paragraph 2', 3],
     ] as const) {
-      const block = BlockId.parse(file.anchorFor(place)),
+      const block = Schema.decodeUnknownSync(BlockId)(file.anchorFor(place)),
         caret = all.caretAt({ block, offset })
       expect(caret === undefined ? undefined : all.placeAt(caret.page, caret.x, caret.top + caret.height / 2)).toEqual({
         block,

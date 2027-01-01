@@ -1,9 +1,10 @@
+import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { describe, expect, it } from 'vitest'
 import { randomFrom } from '../changing/random-edits.ts'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { startCalculating } from './calculate.ts'
+import { startCalculating } from './start-calculating.ts'
 import { settleWorkbook } from './settle.ts'
 import { WorkedWorkbook } from './worked-workbook.ts'
 import type { WrittenBook, WrittenCell } from './written-workbook.ts'
@@ -99,7 +100,13 @@ describe('working out only what an edit changes', () => {
   it('N02 goes round a circle again only when something feeding it moves', () => {
     const made = opened(
       { A1: 0.1, A2: 3, A3: 9, B1: '=100+B3', B2: '=B1*A1', B3: '=B2*0.5', D1: '=MAX(A2,A3)', E1: '=D1+B1*0' },
-      { calculation: { loops: true, loopCount: Amount.parse(100), loopChange: Amount.parse(1e-9) } },
+      {
+        calculation: {
+          loops: true,
+          loopCount: Schema.decodeUnknownSync(Amount)(100),
+          loopChange: Schema.decodeUnknownSync(Amount)(1e-9),
+        },
+      },
     )
     const before = made.values('B1', 'B2', 'B3')
     made.type({ A2: 4 })

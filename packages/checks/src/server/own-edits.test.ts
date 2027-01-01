@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { good, idIn, listIn, saying } from './test-office.ts'
 import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const cells = (at: string, value: unknown) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] }),
-  Also = z.object({ id: z.string(), place: z.string() })
-const File = z.looseObject({ id: z.string(), title: z.string(), revision: z.int(), numbers: z.int() }),
-  Dependents = z.object({ files: z.array(File), todo: z.string() })
+  Also = Schema.Struct({ id: Schema.String, place: Schema.String })
+const File = giving({ id: Schema.String, title: Schema.String, revision: Schema.Int, numbers: Schema.Int }),
+  Dependents = Schema.Struct({ files: Schema.Array(File), todo: Schema.String })
 describe('what an agent knows of its own edits', () => {
   let office: AgentsOffice, agent: WorkingAgent, other: WorkingAgent, source: string
   const placesOf = (reply: Parameters<typeof listIn>[0]) => listIn(reply, 'changes', Changed)
@@ -121,7 +122,7 @@ describe('what an agent knows of its own edits', () => {
       {
         files: [its],
         todo,
-      } = Dependents.parse(moved['dependents'])
+      } = Schema.decodeUnknownSync(Dependents)(moved['dependents'])
     expect(its).toMatchObject({ id: deck, title: 'Deck', numbers: 1 })
     expect(todo).toContain('updateLinks')
     const updated = await agent.does('edit', {
@@ -141,7 +142,7 @@ describe('what an agent knows of its own edits', () => {
         'Sheet1!B9',
         action === 'undo' ? '15.69' : '13.74',
       ])
-      expect(Dependents.parse(reply['dependents']).files).toMatchObject([{ id: deck, numbers: 1 }])
+      expect(Schema.decodeUnknownSync(Dependents)(reply['dependents']).files).toMatchObject([{ id: deck, numbers: 1 }])
       if (action === 'undo')
         await agent.does('edit', {
           id: deck,

@@ -1,20 +1,23 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, calendarDate } from '@office/core'
 import type { Claim } from './assess.ts'
 import { original } from './protected.ts'
 
-const words = z.string().trim().min(1),
-  digest = z.string().regex(/^[a-f0-9]{64}$/)
-const list = z.strictObject({
-  decided: z.iso.date(),
+const words = Schema.Trim.check(Schema.isMinLength(1)),
+  digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
+const list = taking({
+  decided: calendarDate,
   why: words,
-  products: z.array(z.strictObject({ to: words, starts: z.array(words).nonempty() })).nonempty(),
-  gone: z.array(words).readonly(),
-  cases: z.array(z.strictObject({ file: words, title: words })).readonly(),
-  failures: z.array(words).readonly(),
-  shared: z.array(z.strictObject({ path: words, before: digest, now: digest })).readonly(),
+  products: Schema.Array(taking({ to: words, starts: Schema.Array(words).check(Schema.isMinLength(1)) })).check(
+    Schema.isMinLength(1),
+  ),
+  gone: Schema.Array(words),
+  cases: Schema.Array(taking({ file: words, title: words })),
+  failures: Schema.Array(words),
+  shared: Schema.Array(taking({ path: words, before: digest, now: digest })),
 })
-export type MovedOut = z.infer<typeof list>
-export const readMovedOut = (text: string): MovedOut => list.parse(JSON.parse(text))
+export type MovedOut = typeof list.Type
+export const readMovedOut = (text: string): MovedOut => Schema.decodeUnknownSync(list)(JSON.parse(text))
 export const movedOutAt = async (repository: string): Promise<MovedOut> =>
   readMovedOut(await original(repository, 'moved-out.json'))
 

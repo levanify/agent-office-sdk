@@ -129,7 +129,7 @@ export class LegacyLinks {
         names[i] = { text: name, sheet, is: 'unclear', ...(why === undefined ? {} : { why }) }
       } else
         definitions.push({
-          name: UserText.parse(name),
+          name: UserText.make(name),
           hidden: isHidden,
           means: storeFormula(means),
           ...(sheet === undefined ? {} : { sheet: sheet.id }),

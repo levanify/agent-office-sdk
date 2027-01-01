@@ -1,5 +1,4 @@
-import { CommentId, defineEdit, isRefusal, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, CommentId, defineEdit, isRefusal, record, refuse } from '@office/core'
 import { CommentSaid, commentSaid, commentThere } from '../../changing/margin-asks.ts'
 import { commentPlace } from '../../changing/margin-changes.ts'
 import type { HasMargin, WritesMargin } from '../../model/margin.ts'
@@ -10,7 +9,7 @@ export const deleteComment = defineEdit<HasMargin, WritesMargin>()({
   version: 1,
   role: 'commenter',
   says: 'Delete your own thread or reply. Owners can delete any.',
-  input: z.strictObject({ comment: CommentSaid }),
+  input: taking({ comment: CommentSaid }),
   stored: record({ comment: CommentId, part: CommentId }),
   refuses: ['deleted', 'not_yours'],
   resolve: (file, { comment }, { author, isOwner }) => {

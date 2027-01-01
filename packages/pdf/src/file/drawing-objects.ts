@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { pageId } from '../model/outline.ts'
 import { bounded, Figure, fits, type Figures, type DrawingEntry } from '../model/page-drawing.ts'
 import { geometry } from '../model/drawing-geometry.ts'
@@ -49,6 +50,7 @@ function objects({ figure }: DrawingEntry, appearance: string) {
     '\nendstream'
   return { annotation, form }
 }
+const FigureText = Schema.fromJsonString(Figure)
 function metadata(value: Value) {
   if (typeof value !== 'object' || value.kind !== 'array' || value.items.length > 2048) return undefined
   const chunks: string[] = []
@@ -56,12 +58,7 @@ function metadata(value: Value) {
     if (typeof item !== 'string' || !item.startsWith('(') || !item.endsWith(')')) return undefined
     chunks.push(item.slice(1, -1))
   }
-  try {
-    return Figure.safeParse(JSON.parse(chunks.join(''))).data
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined
-    throw error
-  }
+  return Result.getOrUndefined(readAs(FigureText, chunks.join('')))
 }
 export function readDrawings(pages: readonly Sheet[], file: ObjectFile) {
   const entries = new Map<string, DrawingEntry>(),

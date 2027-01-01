@@ -1,4 +1,5 @@
-import { isRefusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal } from '@office/core'
 import { attribute, child, childrenOf, element, textOf, withChildren, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -29,9 +30,13 @@ interface Preparing {
 const steps = { labels: ['Leads', 'Calls', 'Deals'], series: [{ name: 'People', values: [200, 100, 50] }] }
 function added(data: unknown = steps): { readonly shelf: ChartShelf; readonly refused: string | undefined } {
   const shelf = new ChartShelf('deck'),
-    input = addChart.input.safeParse({ on: 'page', kind: 'funnel', title: 'From lead to deal', data })
-  expect(input.success).toBe(true)
-  const ready = addChart.prepare(shelf, input.data ?? { on: 'page', kind: 'line', data: {} }, shelfContext())
+    input = readAs(addChart.input, { on: 'page', kind: 'funnel', title: 'From lead to deal', data })
+  expect(Result.isSuccess(input)).toBe(true)
+  const ready = addChart.prepare(
+    shelf,
+    Result.getOrUndefined(input) ?? { on: 'page', kind: 'line', data: {} },
+    shelfContext(),
+  )
   if (isRefusal(ready)) return { shelf, refused: ready.message }
   ready.run(shelf)
   return { shelf, refused: undefined }

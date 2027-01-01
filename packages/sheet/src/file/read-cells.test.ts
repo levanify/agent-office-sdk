@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { isRefusal, UserText } from '@office/core'
 import { bytesOfText, NotAnOfficeFile } from '@office/ooxml'
@@ -139,7 +140,9 @@ describe('files that are not quite right', () => {
       [first] = book.styles
     expect(valueAt(book, 'A1')).toBe(1)
     if (first === undefined) throw new Error('There is always one style')
-    put(book, 'A1', { style: book.numberOfStyle({ ...first, numberFormat: UserText.parse('0.00') }) })
+    put(book, 'A1', {
+      style: book.numberOfStyle({ ...first, numberFormat: Schema.decodeUnknownSync(UserText)('0.00') }),
+    })
     const saved = written(book).bytes,
       again = opened(saved)
     expect(faultsIn(saved)).toEqual([])

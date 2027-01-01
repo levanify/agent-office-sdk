@@ -1,14 +1,14 @@
-import { defineEdit, listOf, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, listOf, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { At } from '../../changing/margin-asks.ts'
 import { marginTouches, type MarginChange } from '../../changing/margin-changes.ts'
 import { SourceId, type HasMargin, type WritesMargin } from '../../model/margin.ts'
 import { marginUndo } from './put-margin-back.ts'
 
-const Gone = record({ sources: listOf(SourceId), at: UserText.optional() })
+const Gone = record({ sources: listOf(SourceId), at: Schema.optional(UserText) })
 function without(
   { margin, sourceWithout }: HasMargin,
-  { sources, at }: z.infer<typeof Gone>,
+  { sources, at }: typeof Gone.Type,
 ): NonNullable<MarginChange['sources']> {
   if (at === undefined) return sources.map((id) => ({ id, to: null }))
   return margin.sources
@@ -28,7 +28,7 @@ export const removeSource = defineEdit<HasMargin, WritesMargin>()({
   version: 1,
   role: 'editor',
   says: 'Remove sources here. Keep other citations intact.',
-  input: z.strictObject({ at: At.describe('The place, or the ID of one source') }),
+  input: taking({ at: At.annotate({ description: 'The place, or the ID of one source' }) }),
   stored: Gone,
   refuses: ['deleted'],
   resolve: (file, { at }) => {

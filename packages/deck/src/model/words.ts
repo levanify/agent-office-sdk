@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, type Context, type Refusal, type UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, type Context, type Refusal, type UserText } from '@office/core'
 import { LinkedNumber } from '@office/draw'
 import type { Element } from '@office/ooxml'
 import type { DeckChange } from './changes.ts'
@@ -7,25 +7,21 @@ import { numberShown, type NumberShown } from './linked-number.ts'
 import { TextStyleInput, withTextStyle } from './style-input.ts'
 import { changeRuns, plainText, putInside, type Stretch } from './text-body.ts'
 
-const text = z.string().max(200_000),
+const text = Schema.String.check(Schema.isMaxLength(200_000)),
   inPlaceOfANumber = '\ufffc'
-export const Words = z
-  .union([
-    text.describe('A new line begins a paragraph'),
-    z
-      .array(
-        z.union([
-          z.strictObject({ text, style: TextStyleInput.optional() }),
-          z.strictObject({ linked: LinkedNumber, style: TextStyleInput.optional() }),
-        ]),
-      )
-      .min(1)
-      .max(2_000),
-  ])
-  .describe(
+export const Words = Schema.Union([
+  text.annotate({ description: 'A new line begins a paragraph' }),
+  Schema.Array(
+    Schema.Union([
+      taking({ text, style: Schema.optional(TextStyleInput) }),
+      taking({ linked: LinkedNumber, style: Schema.optional(TextStyleInput) }),
+    ]),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(2_000)),
+]).annotate({
+  description:
     'Text or runs like {"text":"Revenue of "}, {"linked":{"artifact":"a_1","address":"Model!C12"}}. Links track sheet numbers.',
-  )
-export type Words = z.infer<typeof Words>
+})
+export type Words = typeof Words.Type
 
 export interface SaidWords {
   readonly text: string

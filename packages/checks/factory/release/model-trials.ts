@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { knownModels } from '../../src/engines/known-differences.data.ts'
 import { modelFiles } from '../../src/engines/model-files.ts'
 import { playChain } from '../../src/long-runs/frame.ts'
@@ -17,7 +17,7 @@ export function identities(): string[] {
     throw Error('N02 requires the complete known model set')
   return models
 }
-export async function unchanged({ build, models }: z.infer<typeof comparison>) {
+export async function unchanged({ build, models }: typeof comparison.Type) {
   const current = identities()
   if (
     (await cleanBuild()) !== build ||
@@ -39,7 +39,7 @@ export async function measureSeeds(models: readonly string[], seeds: readonly nu
   return chains
 }
 export async function runPartition(input: unknown) {
-  const { header, workers, index } = partition.parse(input)
+  const { header, workers, index } = Schema.decodeUnknownSync(partition)(input)
   const seeds = modelPartitions(header, workers)[index]
   if (seeds === undefined) throw Error('N02 missing partition')
   await unchanged(header)

@@ -1,6 +1,6 @@
-import { refuse, type Refusal } from '@office/core'
+import { readAs, refuse, type Refusal, record } from '@office/core'
 import { child, childrenOf, element, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { DocReader } from './doc.ts'
 import type { Making } from './making.ts'
 import { lengthOf, setting, switchOf, twips, valueOf } from './tree.ts'
@@ -15,21 +15,25 @@ function spelling(word: string): boolean {
     (word.indexOf('-') === -1 || (word.indexOf('-') >= 2 && word.lastIndexOf('-') <= word.length - 4))
   )
 }
-const exceptions = z
-  .array(
-    z
-      .string()
-      .min(5)
-      .max(96)
-      .regex(/^[a-zA-Z-]+$/)
-      .refine(spelling),
-  )
-  .max(128)
-  .refine((words) => new Set(words.map((word) => word.replaceAll('-', '').toLowerCase())).size === words.length)
-export const Hyphenation = z
-  .strictObject({ language: z.literal('en-US'), zone: z.number().min(0).max(1584), exceptions })
-  .readonly()
-type Policy = z.infer<typeof Hyphenation>
+const exceptions = Schema.Array(
+  Schema.String.check(
+    Schema.isMinLength(5),
+    Schema.isMaxLength(96),
+    Schema.isPattern(/^[a-zA-Z-]+$/),
+    Schema.makeFilter(spelling),
+  ),
+).check(
+  Schema.isMaxLength(128),
+  Schema.makeFilter(
+    (words) => new Set(words.map((word) => word.replaceAll('-', '').toLowerCase())).size === words.length,
+  ),
+)
+export const Hyphenation = record({
+  language: Schema.Literal('en-US'),
+  zone: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584)),
+  exceptions,
+})
+type Policy = typeof Hyphenation.Type
 function variable(settings: Element | undefined) {
   return childrenOf(child(settings, 'w:docVars'), 'w:docVar').filter(
     (entry) => entry.attributes['w:name']?.toLowerCase() === name.toLowerCase(),
@@ -38,8 +42,8 @@ function variable(settings: Element | undefined) {
 function overrides(entry: Element | undefined) {
   const raw = entry?.attributes['w:val']
   if (raw === undefined || raw.length > 12500 || !raw.startsWith('en-US:')) return undefined
-  const words = exceptions.safeParse(raw.length === 6 ? [] : raw.slice(6).split(','))
-  return words.success ? words.data : undefined
+  const words = readAs(exceptions, raw.length === 6 ? [] : raw.slice(6).split(','))
+  return Result.isSuccess(words) ? words.success : undefined
 }
 export function wordPolicy(settings: Element | undefined): Policy | undefined {
   if (switchOf(settings, 'w:autoHyphenation') !== true) return undefined

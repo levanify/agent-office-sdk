@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Recorded, type RawEdit } from '@office/core'
 import { doc, readDocument, writeDocument } from '@office/doc'
 import { OfficePackage, everyElement, textOf } from '@office/ooxml'
@@ -22,7 +23,9 @@ function saved(file: OpenDocument) {
   return [...everyElement(xml)].filter((e) => e.name === 'w:fldSimple').map((e) => textOf(e))
 }
 function transaction(bytes: Uint8Array, edit: RawEdit) {
-  return Recorded.parse(JSON.parse(JSON.stringify(did(openedFrom(bytes), [edit], contextFrom('t')))))
+  return Schema.decodeUnknownSync(Recorded)(
+    JSON.parse(JSON.stringify(did(openedFrom(bytes), [edit], contextFrom('t')))),
+  )
 }
 it('W09 A05 accepts a saved explicit field update and inverse without reverting refreshed answers on unrelated style replay [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]', () => {
   const start = initial(),

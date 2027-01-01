@@ -4,7 +4,7 @@ import { documents, openSnapshot } from '@office/doc'
 import { shelfContext } from '@office/draw'
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { picture } from '../decks/try-deck.ts'
 import { partOf } from '../engines/changed-package.ts'
 import { given, sent, textsOf } from '../server/changed-in-office.ts'
@@ -31,8 +31,8 @@ const reportWith = (upload: string) =>
     { paragraph: `Table ${chapter} closes the chapter` },
     ...(chapter % 3 === 0 ? [{ picture: { upload, description: `Chart of chapter ${chapter}` } }] : []),
   ])
-const Places = z.object({ text: z.array(z.object({ place: z.string(), text: z.string() })) })
-const Found = z.object({ objects: z.tuple([z.object({ id: z.string() })]) })
+const Places = Schema.Struct({ text: Schema.Array(Schema.Struct({ place: Schema.String, text: Schema.String })) })
+const Found = Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) })
 function wordsInside(bytes: Uint8Array): readonly string[] {
   const host = { context: shelfContext },
     opened = documents.importOffice(bytes, 'Report.docx', host)
@@ -71,8 +71,11 @@ it('W01 W04 W05 W06 lays out a long report by hand, takes every step back, repea
     await boss.edit(id, [{ edit: 'insertBlocks', where: 'end', blocks: reportWith(upload) }])
     const texts = () => textsOf(boss, id, { limit: 500 })
     const at = async (words: string) => {
-      const line = Places.parse(await boss.read(id, { limit: 500 })).text.find((one) => one.text.startsWith(words))
-      return Found.parse(await boss.read(id, { what: 'object', place: line?.place ?? words })).objects[0].id
+      const line = Schema.decodeUnknownSync(Places)(await boss.read(id, { limit: 500 })).text.find((one) =>
+        one.text.startsWith(words),
+      )
+      return Schema.decodeUnknownSync(Found)(await boss.read(id, { what: 'object', place: line?.place ?? words }))
+        .objects[0].id
     }
     for (const chapter of chapters)
       await boss.edit(id, [

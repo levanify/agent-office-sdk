@@ -1,5 +1,6 @@
-import type { DelimitedOutput, DelimitedInput } from '@office/core'
-import { NotAnOfficeFile } from '@office/ooxml'
+import { Result, Schema } from 'effect'
+import { ownData, type DelimitedOutput, type DelimitedInput } from '@office/core'
+import { notOffice } from '@office/ooxml'
 import { NumberFormats } from '@office/draw'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -10,11 +11,14 @@ import { csvRows, csvSeparator, csvText, mustQuote, writtenQuoted, type CsvField
 import { type DecimalMark, decimalMark, guardedText, readsAsValue, valueIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { markedValue, shownText } from './what-leaves.ts'
+const readCellStyle = ownData(CellStyle)
 
 const most = { rows: 1_048_576, columns: 16_384 } as const,
   newline = '\r\n',
   mostFields = 20_000_000
-export class TooFarApart extends Error {}
+export class TooFarApart extends Schema.TaggedError<TooFarApart, { readonly brand: unique symbol }>()('TooFarApart', {
+  message: Schema.String,
+}) {}
 function selectedMark(settings: DelimitedOutput | undefined): DecimalMark | undefined {
   return settings === undefined ? undefined : { mark: settings.locale === 'de-DE' ? ',' : '.', grouping: true }
 }
@@ -23,7 +27,7 @@ export function writeCsv(
   sheet: SheetId,
   separator: ',' | '\t' = ',',
   settings?: DelimitedOutput,
-): string {
+): Result.Result<string, TooFarApart> {
   const on = book.sheet(sheet)
   if (on === undefined) throw new Error('This sheet is not in the workbook')
   const formats = new NumberFormats({ date1904: book.calculation.date1904 }),
@@ -54,8 +58,10 @@ export function writeCsv(
     }
   }
   if (lastRow * lastColumn > mostFields)
-    throw new TooFarApart(
-      `The filled cells of this sheet lie too far apart for a CSV. It would have ${lastRow} rows of ${lastColumn} fields. Move the far cells closer, or download the Excel file`,
+    return Result.fail(
+      new TooFarApart({
+        message: `The filled cells of this sheet lie too far apart for a CSV. It would have ${lastRow} rows of ${lastColumn} fields. Move the far cells closer, or download the Excel file`,
+      }),
     )
   const lines: string[] = []
   for (let row = 1; row <= lastRow; row++) {
@@ -64,7 +70,7 @@ export function writeCsv(
     for (let column = 1; column <= lastColumn; column++) fields.push(line?.get(column) ?? '')
     lines.push(fields.join(separator) + newline)
   }
-  return lines.join('')
+  return Result.succeed(lines.join(''))
 }
 const isPlain = (text: string): boolean => text !== '' && !mustQuote(text) && !readsAsValue(text)
 const quoted = (text: string): string => (mustQuote(text) ? writtenQuoted(text) : text)
@@ -115,13 +121,13 @@ export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t', sett
     requested = settings === undefined ? preferred : settings.delimiter === 'tab' ? '\t' : ',',
     { separator, from } = csvSeparator(text, requested)
   if (settings !== undefined && requested !== separator)
-    throw new NotAnOfficeFile('The selected delimiter conflicts with the separator in the file')
+    notOffice('The selected delimiter conflicts with the separator in the file')
   const rows = csvRows(text, from, separator, most.rows + 1),
     book = emptyWorkbook(title),
     [sheet] = book.sheets,
     formats = new Map<string, number>()
   if (rows.length > most.rows || rows.some((r) => r.length > most.columns))
-    throw new NotAnOfficeFile('This file has more rows or columns than a sheet can hold')
+    notOffice('This file has more rows or columns than a sheet can hold')
   if (sheet === undefined) throw new Error('The empty workbook has no sheet')
   const selected = selectedMark(settings),
     quotesMatter =
@@ -135,7 +141,7 @@ export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t', sett
   const styleFor = (format: string | undefined): number => {
     const known = format === undefined ? 0 : formats.get(format)
     if (known !== undefined || format === undefined) return known ?? 0
-    const made = book.numberOfStyle(CellStyle.parse({ ...plainStyle(), numberFormat: format }))
+    const made = book.numberOfStyle(readCellStyle({ ...plainStyle(), numberFormat: format }))
     formats.set(format, made)
     return made
   }

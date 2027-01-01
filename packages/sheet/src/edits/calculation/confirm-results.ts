@@ -1,6 +1,16 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
+import {
+  taking,
+  defineEdit,
+  isRefusal,
+  listOf,
+  placeFrom,
+  record,
+  refuse,
+  type NonEmpty,
+  type Touch,
+} from '@office/core'
 import { signedNote, Source } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { calculatorOf } from '../../calculator/calculate.ts'
 import { filledIn } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -19,7 +29,9 @@ const Confirmed = record({
   sheets: listOf(
     record({
       sheet: SheetId,
-      cells: listOf(record({ row: RowKey, column: ColumnKey, value: Scalar, given: z.literal(true).optional() })),
+      cells: listOf(
+        record({ row: RowKey, column: ColumnKey, value: Scalar, given: Schema.optional(Schema.Literal(true)) }),
+      ),
     }),
   ),
   sources: listOf(Source),
@@ -48,23 +60,29 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Let results that only Excel can work out, and that may be old, count as saved numbers, because a person says that they still hold',
-  input: z.strictObject({
-    range: RangeAddress.optional().describe('The cells, such as Revenue!B3:B9. Left out, all of them in the file'),
-    reviewed: z
-      .array(z.strictObject({ place: RangeAddress, value: z.union([z.number(), z.string(), z.boolean(), z.null()]) }))
-      .min(1)
-      .max(500)
-      .optional()
-      .describe('Exact single cells and values seen at the base revision. Use instead of range'),
-    values: z
-      .array(z.strictObject({ place: RangeAddress, value: z.union([z.number(), z.string(), z.boolean()]) }))
-      .min(1)
-      .max(5_000)
-      .optional()
-      .describe(
+  input: taking({
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells, such as Revenue!B3:B9. Left out, all of them in the file',
+    }),
+    reviewed: Schema.optional(
+      Schema.Array(
+        taking({
+          place: RangeAddress,
+          value: Schema.Union([Schema.Finite, Schema.String, Schema.Boolean, Schema.Null]),
+        }),
+      ).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+    ).annotate({ description: 'Exact single cells and values seen at the base revision. Use instead of range' }),
+    values: Schema.optional(
+      Schema.Array(
+        taking({ place: RangeAddress, value: Schema.Union([Schema.Finite, Schema.String, Schema.Boolean]) }),
+      ).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+    ).annotate({
+      description:
         'New values from a person or a file refreshed in Excel, never made up. The formulas stay, such as =BDP(...). Use instead of range and reviewed',
-      ),
-    oldIsFine: z.boolean().optional().describe('Say true only when a person said that these numbers still hold'),
+    }),
+    oldIsFine: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true only when a person said that these numbers still hold',
+    }),
   }),
   stored: Confirmed,
   refuses: ['deleted', 'missing_number', 'not_allowed', 'unconfirmed'],

@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { boxIn } from '../model/boxes.ts'
-import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
+import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { shapeOf } from '../calculator/column-formula.ts'
 import { shownValue, type Cell, type Formula } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -42,14 +43,14 @@ const sortedLines = (sheet: SheetReader): Grid =>
 export function numbersIn(formula: Formula): readonly string[] {
   return formula.parts.flatMap((part) => {
     if (typeof part !== 'string') return []
-    try {
-      return tokensIn(part).flatMap((t) =>
-        t.kind === 'number' && Number(t.text) !== 0 && Number(t.text) !== 1 ? [t.text] : [],
-      )
-    } catch (problem) {
-      if (problem instanceof Unreadable) return []
-      throw problem
-    }
+    return Result.getOrElse(
+      reading(() =>
+        tokensIn(part).flatMap((t) =>
+          t.kind === 'number' && Number(t.text) !== 0 && Number(t.text) !== 1 ? [t.text] : [],
+        ),
+      ),
+      () => [],
+    )
   })
 }
 function differing(book: WorkbookReader, sheet: SheetReader, grid: Grid): readonly Check[] {

@@ -1,6 +1,6 @@
-import { defineEdit, documentCanvas, drawingText, isRefusal, refuse } from '@office/core'
+import { oneBy, taking, defineEdit, documentCanvas, drawingText, isRefusal, refuse } from '@office/core'
 import { everyElement } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { withoutOldCopy } from '../../model/drawing-place.ts'
 import { Making } from '../../model/making.ts'
@@ -10,21 +10,21 @@ import { changedDrawing, drawingAt } from '../../model/picture-tree.ts'
 import { At, paragraphAt, offsetAt, insteadOf } from '../../model/targets.ts'
 import { canvasFrame, canvasRun, changedCanvas, changeBoxWords } from '../../model/word-drawing.ts'
 import { asSteps } from '../undo/put-back.ts'
-const DrawingInput = z.strictObject({
+const DrawingInput = taking({
   at: At,
-  change: z.discriminatedUnion('kind', [
-    z.strictObject({ kind: z.literal('create'), canvas: documentCanvas }).describe('New canvas'),
-    z.strictObject({ kind: z.literal('replace'), canvas: documentCanvas }).describe('Unique positive IDs'),
-    z
-      .strictObject({
-        kind: z.literal('text'),
-        text: drawingText,
-      })
-      .describe('A text box with one plain run'),
+  change: oneBy('kind', [
+    taking({ kind: Schema.Literal('create'), canvas: documentCanvas }).annotate({ description: 'New canvas' }),
+    taking({ kind: Schema.Literal('replace'), canvas: documentCanvas }).annotate({
+      description: 'Unique positive IDs',
+    }),
+    taking({
+      kind: Schema.Literal('text'),
+      text: drawingText,
+    }).annotate({ description: 'A text box with one plain run' }),
   ]),
 })
 
-export type DrawingChange = z.input<typeof DrawingInput>['change']
+export type DrawingChange = (typeof DrawingInput.Encoded)['change']
 
 const invalid = () =>
   refuse(

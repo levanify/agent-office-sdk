@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { gridOf } from '../../model/table-cells.ts'
 import { withoutColumns } from '../../model/table-shape.ts'
@@ -13,9 +13,11 @@ export const deleteTableColumns = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Delete columns without resizing others.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    columns: z.array(z.int().min(1)).min(1).max(75).describe('Their numbers, from 1'),
+    columns: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(75))
+      .annotate({ description: 'Their numbers, from 1' }),
   }),
   resolve: (deck, input) => {
     const place = tableAt(deck, input.table),

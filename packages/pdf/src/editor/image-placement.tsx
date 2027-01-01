@@ -1,37 +1,39 @@
 import { PictureCrop } from './picture-crop.tsx'
-import { Amount, type FileHost } from '@office/core'
+import { readAs, Amount, type FileHost } from '@office/core'
 import { ChooseFiles, useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Effect, Result, Schema } from 'effect'
 import { withinCrop } from '../model/image-geometry.ts'
 import { jpegSize } from '../model/jpeg.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { ImageId } from '../model/placed-image.ts'
 import { Frame } from '../model/text-box.ts'
 
-const details = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(
-      z.object({
-        id: ImageId,
-        pdf: z.object({
-          width: z.number().positive(),
-          height: z.number().positive(),
-          matrix: z.array(z.number()).length(6),
-          placement: z.object({
-            box: Frame,
-            clip: Frame.optional(),
-            angle: Amount,
-            pixels: z.object({ width: z.int().positive(), height: z.int().positive() }),
+const details = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      id: ImageId,
+      pdf: Schema.Struct({
+        width: Schema.Finite.check(Schema.isGreaterThan(0)),
+        height: Schema.Finite.check(Schema.isGreaterThan(0)),
+        matrix: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
+        placement: Schema.Struct({
+          box: Frame,
+          clip: Schema.optional(Frame),
+          angle: Amount,
+          pixels: Schema.Struct({
+            width: Schema.Int.check(Schema.isGreaterThan(0)),
+            height: Schema.Int.check(Schema.isGreaterThan(0)),
           }),
         }),
       }),
-    )
-    .max(128),
+    }),
+  ).check(Schema.isMaxLength(128)),
 })
-type Image = z.infer<typeof details>['objects'][number]
+type Image = (typeof details.Type)['objects'][number]
 interface Props {
   readonly host: FileHost<PdfDocument>
   readonly revision: number
@@ -48,15 +50,15 @@ function Form({ host, revision, page, image }: { readonly image?: Image } & Prop
     const first = image?.pdf.placement.box ?? { x: 0, y: 0, width: 30, height: 40 }
     return { x: String(first.x), y: String(first.y), width: String(first.width), height: String(first.height) }
   })
-  const submit = async () => {
-    const parsed = Frame.safeParse({
+  const submit = () => {
+    const parsed = readAs(Frame, {
       x: Number(box.x),
       y: Number(box.y),
       width: Number(box.width),
       height: Number(box.height),
     })
-    if (!parsed.success) return report('Use whole points and a positive size.')
-    const frame = parsed.data
+    if (Result.isFailure(parsed)) return report('Use whole points and a positive size.')
+    const frame = parsed.success
     if (image !== undefined) {
       const { width, height, matrix, placement } = image.pdf
       const size = matrix[0] === 0 ? { width: height, height: width } : { width, height }
@@ -70,27 +72,33 @@ function Form({ host, revision, page, image }: { readonly image?: Image } & Prop
       report(problem?.refusal.message)
       return
     }
-    if (!ImageId.safeParse(id).success) return report('Use i_ followed by letters or digits for the image ID.')
+    if (Result.isFailure(readAs(ImageId, id))) return report('Use i_ followed by letters or digits for the image ID.')
     if (file === undefined || file.size > 512 * 1024) return report('Choose a baseline JPEG up to 512 KiB.')
     wait(true)
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      if (jpegSize(bytes) === undefined) return report('Choose a complete baseline JPEG up to 512 KiB.')
-      const asset = await host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes })
-      const problem = host.edit([{ edit: 'insertImage', page, id, asset, box: frame }], 'Insert PDF image', revision)
-      report(problem?.refusal.message)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Could not upload the JPEG.')
-    } finally {
-      wait(false)
-    }
+    const sent = Effect.gen(function* () {
+      const bytes = new Uint8Array(yield* asked(() => file.arrayBuffer()))
+      if (jpegSize(bytes) === undefined) return yield* notDone('Choose a complete baseline JPEG up to 512 KiB.')
+      return yield* asked(() => host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes }))
+    })
+    beginWith(
+      sent,
+      (asset) => {
+        const problem = host.edit([{ edit: 'insertImage', page, id, asset, box: frame }], 'Insert PDF image', revision)
+        report(problem?.refusal.message)
+        wait(false)
+      },
+      ({ message }) => {
+        report(message)
+        wait(false)
+      },
+    )
   }
   return (
     <form
       className="pdf-image-placement"
       onSubmit={(event) => {
         event.preventDefault()
-        void submit()
+        submit()
       }}
     >
       {image === undefined ? (
@@ -159,18 +167,18 @@ export function ImageBounds({ selected, ...props }: Props & { readonly selected:
   const [image, show] = useState<Image>()
   const [error, fail] = useState<string>()
   const [load] = useState(() => () => {
-    let current = true
-    const read = async () => {
+    const read = Effect.gen(function* () {
       const { host, page, revision } = props
       let after: string | undefined
       let count = 0
       do {
-        const data = await host.ask(
-          'fetch',
-          { id: host.view().id, what: 'object', place: 'pdf.images ' + page, limit: 128, after },
-          details,
+        const data = yield* asked(() =>
+          host.ask(
+            'fetch',
+            { id: host.view().id, what: 'object', place: 'pdf.images ' + page, limit: 128, after },
+            details,
+          ),
         )
-        if (!current) return
         if (data.revision !== revision) break
         const found = data.objects.find((item) => item.id === selected)
         if (found !== undefined) {
@@ -181,15 +189,13 @@ export function ImageBounds({ selected, ...props }: Props & { readonly selected:
         after = data.next
         if (data.objects.length === 0) break
       } while (after !== undefined && count < 128)
-      fail('The image changed. Select it again.')
-    }
-    const report = (reason: unknown): void => {
-      if (current) fail(reason instanceof Error ? reason.message : 'Unable to inspect this image.')
-    }
-    void read().catch(report)
-    return () => {
-      current = false
-    }
+      return yield* notDone('The image changed. Select it again.')
+    })
+    return beginWith(
+      read,
+      () => undefined,
+      ({ message }) => fail(message),
+    )
   })
   return (
     <div ref={load}>

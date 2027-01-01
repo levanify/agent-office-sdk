@@ -1,10 +1,10 @@
-import { workbookRegistration, refuse, type Refusal } from '@office/core'
-import type { z } from 'zod'
-import { tokensIn, Unreadable } from './formula-tokens.ts'
+import { readAs, workbookRegistration, refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { reading, tokensIn } from './formula-tokens.ts'
 import { treeFrom, type Tree } from './formula-tree.ts'
 import { whyBadName } from '../model/defined-name.ts'
 const { signatureOf, limits, operations } = workbookRegistration
-type Signature = z.output<typeof signatureOf>
+type Signature = typeof signatureOf.Type
 const guard = { number: 'ISNUMBER', text: 'ISTEXT', boolean: 'ISLOGICAL' } as const
 function approved(tree: Tree, names: readonly string[]): boolean {
   switch (tree.kind) {
@@ -20,7 +20,7 @@ function approved(tree: Tree, names: readonly string[]): boolean {
     case 'operation':
       return approved(tree.first, names) && tree.rest.every(({ by, right }) => by !== '&' && approved(right, names))
     case 'call':
-      return operations.safeParse(tree.name).success && tree.inputs.every((t) => approved(t, names))
+      return Result.isSuccess(readAs(operations, tree.name)) && tree.inputs.every((t) => approved(t, names))
     case 'apply':
     case 'array':
     case 'intersection':
@@ -48,7 +48,7 @@ export function compileRegistration(
     parts.length !== 4 ||
     parts[0] !== 'AO' ||
     parts[1] !== signature.package ||
-    !signatureOf.shape.package.safeParse(parts[2]).success ||
+    Result.isFailure(readAs(signatureOf.fields.package, parts[2])) ||
     parts[3] !== 'v' + version
   )
     return refuse('bad_name', 'Use AO_' + signature.package + '_Function_v' + version + ' with your function name')
@@ -61,13 +61,13 @@ export function compileRegistration(
   const body = expression.slice(1)
   if (!expression.startsWith('=') || body.length > limits.characters)
     return refuse('invalid', 'Begin with = and use at most 512 characters in the expression')
-  try {
+  const given = reading(() => {
     const tokens = tokensIn(body)
     if (tokens.length > limits.tokens || !approved(treeFrom(tokens), names))
       return refuse(
         'unsupported',
         'Use only the parameters, arithmetic, comparisons and these functions in at most 128 tokens. ' +
-          operations.options.join(', '),
+          operations.literals.join(', '),
       )
     const functions = [
       ...new Set(tokens.flatMap((token) => (token.kind === 'word' && token.called ? [token.text] : []))),
@@ -75,10 +75,8 @@ export function compileRegistration(
     const tests = parameters.map((p) => guard[p.type] + '(' + p.name + ')').join(',')
     const formula = '=LAMBDA(' + names.join(',') + startTests + tests + startBody + body + ending(returns)
     return { functions, formula }
-  } catch (e) {
-    if (e instanceof Unreadable) return refuse('invalid', 'Check the expression and its parentheses')
-    throw e
-  }
+  })
+  return Result.getOrElse(given, () => refuse('invalid', 'Check the expression and its parentheses'))
 }
 
 const ending = (returns: Signature['returns']) =>
@@ -90,7 +88,7 @@ export function inspectRegistration(name: string, source: string) {
   const tests = source.indexOf(startTests),
     body = source.indexOf(startBody)
   if (tests < 0 || body <= tests) return undefined
-  const scalars = signatureOf.shape.returns.options
+  const scalars = signatureOf.fields.returns.literals
   const returns = scalars.find((type) => source.endsWith(ending(type)))
   if (returns === undefined) return undefined
   const parameters = source
@@ -100,13 +98,13 @@ export function inspectRegistration(name: string, source: string) {
       const type = scalars.find((kind) => test.startsWith(guard[kind] + '('))
       return type === undefined ? undefined : { type, name: test.slice(guard[type].length + 1, -1) }
     })
-  const parsed = signatureOf.safeParse({ package: provider, version: Number(revision?.slice(1)), parameters, returns })
-  if (!parsed.success) return undefined
+  const parsed = readAs(signatureOf, { package: provider, version: Number(revision?.slice(1)), parameters, returns })
+  if (Result.isFailure(parsed)) return undefined
   const checked = compileRegistration(
     name,
     '=' + source.slice(body + startBody.length, -ending(returns).length),
-    parsed.data,
+    parsed.success,
   )
   if (!('formula' in checked) || checked.formula !== '=' + source) return undefined
-  return { ...parsed.data, functions: checked.functions, limits: { ...limits } }
+  return { ...parsed.success, functions: checked.functions, limits: { ...limits } }
 }

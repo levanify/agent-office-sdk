@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type CellReply, type OfficeActionClient } from '@office/core'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, openFiles, type Files } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -56,7 +56,9 @@ function readerOf(client: OfficeActionClient, who: Caller, id: string): Reader {
       const at = place.lastIndexOf('!'),
         [found] = await objects({ place: `${place.slice(0, at)}!@formats:${place.slice(at + 1)}` }),
         text = found?.text
-      return z.record(z.string(), z.unknown()).parse(JSON.parse(z.string().parse(text)))
+      return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+        JSON.parse(Schema.decodeUnknownSync(Schema.String)(text)),
+      )
     },
     outline: async () => good(await client.act('fetch', { id, what: 'outline' })).outline ?? [],
     office: async () => given(who, id),

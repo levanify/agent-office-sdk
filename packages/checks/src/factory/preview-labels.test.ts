@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 const root = new URL('../../../../', import.meta.url)
 const read = async (path: string): Promise<string> =>
@@ -9,7 +9,7 @@ const read = async (path: string): Promise<string> =>
 const meaning =
   'Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.'
 const pdfLimit = '400 ordinary PDFs, all opened and their first page was displayed'
-const packed = z.object({ about: z.record(z.string(), z.string()) })
+const packed = Schema.Struct({ about: Schema.Record(Schema.String, Schema.String) })
 
 it.each([
   ['packages/pdf/README.md', 'PDF editing is in preview.'],
@@ -46,7 +46,7 @@ it('T20 marks the two preview packages in their npm description, and calls no pa
     encoding: 'utf8',
   })
   expect(status).toBe(0)
-  const { about } = packed.parse(JSON.parse(stdout))
+  const { about } = Schema.decodeUnknownSync(packed)(JSON.parse(stdout))
   const marked = Object.keys(about).filter((name) => about[name]?.startsWith('Preview: '))
   expect(marked.toSorted()).toEqual(['office-addins', 'pdf'])
   expect(Object.values(about).filter((says) => /beta/i.test(says))).toEqual([])

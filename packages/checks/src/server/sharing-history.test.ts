@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   company,
   whomOf,
@@ -29,23 +29,23 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
       grantee = await who(successor.key)
     const id = await owner.note('Private plan', ['Draft'], team.shared)
     const log = async () =>
-      z
-        .array(
-          z.object({
-            actor: z.string(),
-            organisation: z.string(),
-            target: z.string(),
-            approval: z.string().nullable(),
-            what: z.record(z.string(), z.unknown()),
-            valid: z.boolean(),
+      Schema.decodeUnknownSync(
+        Schema.Array(
+          Schema.Struct({
+            actor: Schema.String,
+            organisation: Schema.String,
+            target: Schema.String,
+            approval: Schema.NullOr(Schema.String),
+            what: Schema.Record(Schema.String, Schema.Unknown),
+            valid: Schema.Boolean,
           }),
-        )
-        .parse(
-          await place.database.ask(
-            'select c.organisation_id as organisation, c.about as target, c.person_id as actor, c.approval_id as approval, c.what, (c.at <= now() and c.at >= a.made_at and s.person_id = c.person_id) as valid from access_change c join session s on s.organisation_id = c.organisation_id and s.id = c.session_id cross join artifact a where a.id = $1 and c.about = $1 order by c.number',
-            [id],
-          ),
-        )
+        ),
+      )(
+        await place.database.ask(
+          'select c.organisation_id as organisation, c.about as target, c.person_id as actor, c.approval_id as approval, c.what, (c.at <= now() and c.at >= a.made_at and s.person_id = c.person_id) as valid from access_change c join session s on s.organisation_id = c.organisation_id and s.id = c.session_id cross join artifact a where a.id = $1 and c.about = $1 order by c.number',
+          [id],
+        ),
+      )
     const restrict = await owner.send('share', {
       id,
       changeId: owner.changeId(),

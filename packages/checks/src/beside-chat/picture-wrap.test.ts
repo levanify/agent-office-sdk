@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -31,23 +31,23 @@ it('W01 selects an inserted picture for resizing and changing text flow in the e
     ])
     expect(await size.count()).toBe(1)
     const inspect = async () => {
-      const items = z
-        .object({
-          objects: z.array(
-            z.object({
-              documentPicture: z
-                .object({
-                  width: z.number(),
-                  height: z.number(),
-                  wrap: z.string(),
-                  rotation: z.number(),
-                  crop: z.object({ left: z.number() }),
-                })
-                .optional(),
+      const items = Schema.decodeUnknownSync(
+        Schema.Struct({
+          objects: Schema.Array(
+            Schema.Struct({
+              documentPicture: Schema.optional(
+                Schema.Struct({
+                  width: Schema.Finite,
+                  height: Schema.Finite,
+                  wrap: Schema.String,
+                  rotation: Schema.Finite,
+                  crop: Schema.Struct({ left: Schema.Finite }),
+                }),
+              ),
             }),
           ),
-        })
-        .parse(await agent.read(id, { what: 'object', place: 'picture 1' }))
+        }),
+      )(await agent.read(id, { what: 'object', place: 'picture 1' }))
       return items.objects.find((i) => i.documentPicture !== undefined)?.documentPicture
     }
     const width = size.getByLabel(/^Width/)

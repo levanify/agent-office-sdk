@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import {
   at,
   bytesOfText,
@@ -70,8 +72,8 @@ export const aboutShape = (e: Element): Element | undefined => {
 }
 export const numberOfShape = (e: Element): string => aboutShape(e)?.attributes['id'] ?? ''
 export const idOfShape = (e: Element): ShapeId | undefined => {
-  const id = ShapeId.safeParse(e.attributes[ownId])
-  return id.success ? id.data : undefined
+  const id = readAs(ShapeId, e.attributes[ownId])
+  return Result.isSuccess(id) ? id.success : undefined
 }
 
 export const treeRoot = (slide: Element | undefined): Element | undefined => at(slide, 'p:cSld', 'p:spTree')

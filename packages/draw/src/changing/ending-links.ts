@@ -1,12 +1,14 @@
-import { type Context, isRefusal, type OldNumber, type Refusal, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, type Context, isRefusal, type OldNumber, type Refusal, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { SourceId, type HasMargin, type Link, type Source } from '../model/margin.ts'
 import { newestOf, saysTheSame } from './following.ts'
 import { At, linksAt, signed, type Signed } from './margin-asks.ts'
 
-export const EndInput = z.strictObject({
-  at: At.describe('Link ID or linked number location. Charts keep displayed numbers.'),
-  oldIsFine: z.boolean().optional().describe('True requires user consent to retain stale or possibly stale numbers.'),
+export const EndInput = taking({
+  at: At.annotate({ description: 'Link ID or linked number location. Charts keep displayed numbers.' }),
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'True requires user consent to retain stale or possibly stale numbers.',
+  }),
 })
 export const endReasons = ['missing_number', 'unconfirmed'] as const
 export interface EndedLinks {
@@ -16,7 +18,7 @@ export interface EndedLinks {
 
 export function endedLinks(
   file: HasMargin,
-  { at, oldIsFine }: z.infer<typeof EndInput>,
+  { at, oldIsFine }: typeof EndInput.Type,
   context: Pick<Context, 'linked' | 'letStand'>,
 ): EndedLinks | Refusal<'deleted' | 'missing_number' | 'unconfirmed'> {
   const links = linksAt(file, at),
@@ -55,7 +57,13 @@ export function signedNote(context: Signing, at: Source['at'], says: (who: Signe
   const who = signed(context)
   return isRefusal(who)
     ? undefined
-    : { id: SourceId.parse(`o_${context.ids.next()}`), at, note: UserText.parse(says(who)), by: who.by, when: who.when }
+    : {
+        id: SourceId.make(`o_${context.ids.next()}`),
+        at,
+        note: UserText.make(says(who)),
+        by: who.by,
+        when: who.when,
+      }
 }
 export const typedFromOld = (context: Signing, at: Source['at']): Source | undefined =>
   signedNote(context, at, () => 'Typed from an unconfirmed result')

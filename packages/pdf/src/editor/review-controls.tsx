@@ -1,33 +1,32 @@
 import { atLeast, isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt } from '../model/page-request.ts'
 type Host = FileHost<PdfDocument>
-const state = z.enum(['open', 'accepted', 'rejected', 'resolved'])
-const thread = z.object({
-  thread: z.string(),
-  annotation: z.string(),
+const state = Schema.Literals(['open', 'accepted', 'rejected', 'resolved'])
+const thread = Schema.Struct({
+  thread: Schema.String,
+  annotation: Schema.String,
   state,
-  kind: z.string(),
-  entries: z
-    .array(
-      z.object({
-        id: z.string(),
-        author: z.string(),
-        at: z.string(),
-        reply: z.string().optional(),
-        state,
-        before: state,
-      }),
-    )
-    .max(64),
+  kind: Schema.String,
+  entries: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      author: Schema.String,
+      at: Schema.String,
+      reply: Schema.optional(Schema.String),
+      state,
+      before: state,
+    }),
+  ).check(Schema.isMaxLength(64)),
 })
-const response = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z.array(z.object({ pdf: z.object({ review: thread }) })).max(4),
+const response = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(Schema.Struct({ pdf: Schema.Struct({ review: thread }) })).check(Schema.isMaxLength(4)),
 })
 interface Props {
   readonly host: Host
@@ -47,14 +46,14 @@ function Thread({
 }: {
   readonly host: Host
   readonly revision: number
-  readonly item: z.infer<typeof thread>
+  readonly item: typeof thread.Type
   readonly drafts: Drafts
 }): ReactNode {
   const { role, ready } = useRead(host, (v) => ({
     role: v.role,
     ready: v.connected && v.waiting === 0 && revision === v.revision,
   }))
-  const [selection, choose] = useState<z.infer<typeof state>>()
+  const [selection, choose] = useState<typeof state.Type>()
   const next = selection ?? item.state
   const [warning, report] = useState<string>()
   const { annotation, entries } = item
@@ -102,9 +101,9 @@ function Thread({
               <select
                 aria-label={'Review state for ' + annotation}
                 value={next}
-                onChange={(event) => choose(state.parse(event.currentTarget.value))}
+                onChange={(event) => choose(Schema.decodeUnknownSync(state)(event.currentTarget.value))}
               >
-                {state.options.map((name) => (
+                {state.literals.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
@@ -122,34 +121,33 @@ function Thread({
   )
 }
 function Threads({ host, revision, place, drafts }: Props & { readonly drafts: Drafts }): ReactNode {
-  const [items, show] = useState<z.infer<typeof response>>()
+  const [items, show] = useState<typeof response.Type>()
   const [error, report] = useState<string>()
   const [busy, wait] = useState(false)
-  async function read(current: () => boolean, prior?: z.infer<typeof response>) {
+  function read(prior?: typeof response.Type) {
     wait(true)
     report(undefined)
-    try {
-      const page = await host.ask(
-        'fetch',
-        { id: host.view().id, what: 'object', place, ...(prior?.next === undefined ? {} : { after: prior.next }) },
-        response,
-      )
-      if (!current()) return
-      if (page.revision !== revision) throw Error('The review has changed. Open this page again.')
-      show({ ...page, objects: [...(prior?.objects ?? []), ...page.objects] })
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Could not read reviews.')
-    } finally {
-      if (current()) wait(false)
+    const wish = {
+      id: host.view().id,
+      what: 'object',
+      place,
+      ...(prior?.next === undefined ? {} : { after: prior.next }),
     }
+    return beginWith(
+      asked(() => host.ask('fetch', wish, response)),
+      (page) => {
+        if (prior !== undefined && host.view().revision !== revision) return
+        wait(false)
+        if (page.revision === revision) show({ ...page, objects: [...(prior?.objects ?? []), ...page.objects] })
+        else report('The review has changed. Open this page again.')
+      },
+      ({ message }) => {
+        report(message)
+        if (prior === undefined || host.view().revision === revision) wait(false)
+      },
+    )
   }
-  const [start] = useState(() => () => {
-    let current = true
-    void read(() => current)
-    return () => {
-      current = false
-    }
-  })
+  const [start] = useState(() => () => read())
   return (
     <div ref={start}>
       <small>Imported author names are unverified.</small>
@@ -159,7 +157,7 @@ function Threads({ host, revision, place, drafts }: Props & { readonly drafts: D
         <Thread key={pdf.review.thread} item={pdf.review} host={host} revision={revision} drafts={drafts} />
       ))}
       {items?.next === undefined ? null : (
-        <button type="button" disabled={busy} onClick={() => void read(() => host.view().revision === revision, items)}>
+        <button type="button" disabled={busy} onClick={() => read(items)}>
           More reviews
         </button>
       )}

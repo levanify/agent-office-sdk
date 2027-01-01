@@ -1,6 +1,6 @@
-import { isRefusal } from '@office/core'
+import { readAs, isRefusal } from '@office/core'
 import type { Office } from '@office/server'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { Turns } from '../long-runs/turns.ts'
 import {
   everybodyIn,
@@ -43,11 +43,11 @@ export interface FoldersRan {
   readonly wrong: string | undefined
   readonly counts: Readonly<Record<string, number>>
 }
-const Undone = z.object({ status: z.literal('done'), change: z.string() }),
-  Replied = z.object({
-    change: z.string(),
-    revision: z.number(),
-    made: z.array(z.object({ id: z.string() })).optional(),
+const Undone = Schema.Struct({ status: Schema.Literal('done'), change: Schema.String }),
+  Replied = Schema.Struct({
+    change: Schema.String,
+    revision: Schema.Finite,
+    made: Schema.optional(Schema.Array(Schema.Struct({ id: Schema.String }))),
   })
 const people = ['ann', 'ben', 'cas', 'dan'] as const,
   names = ['Models', 'MODELS', 'Deals', 'Old', 'Plan', 'D\u00e9als', 'De\u0301als', 'Q1', 'Q2'] as const,
@@ -142,9 +142,13 @@ export class FolderPeople {
     )
     return new Map(
       rows.map((row) => {
-        const { id, name, parent } = z
-          .object({ id: z.string(), name: z.string().nullable(), parent: z.string().nullable() })
-          .parse(row)
+        const { id, name, parent } = Schema.decodeUnknownSync(
+          Schema.Struct({
+            id: Schema.String,
+            name: Schema.NullOr(Schema.String),
+            parent: Schema.NullOr(Schema.String),
+          }),
+        )(row)
         return [id, { name: name ?? undefined, parent: parent ?? undefined }]
       }),
     )
@@ -208,14 +212,16 @@ export class FolderPeople {
           ? await who.send('undo', { of: [act.change], changeId: who.changeId() })
           : await who.tryEdit(workspace, [edit ?? {}])
       if (isRefusal(reply)) return `${reply.refused}: ${reply.message}`
-      const undone = Undone.safeParse(reply),
+      const undone = readAs(Undone, reply),
         [row] =
-          act.kind === 'undo' && undone.success
-            ? await this.#place.database.ask('select revision from folder_change where id = $1', [undone.data.change])
+          act.kind === 'undo' && Result.isSuccess(undone)
+            ? await this.#place.database.ask('select revision from folder_change where id = $1', [
+                undone.success.change,
+              ])
             : [],
-        read = Replied.safeParse(row === undefined ? reply : { ...reply, revision: Number(row['revision']) })
-      return read.success
-        ? { act, by, change: read.data.change, revision: read.data.revision, made: read.data.made?.[0]?.id }
+        read = readAs(Replied, row === undefined ? reply : { ...reply, revision: Number(row['revision']) })
+      return Result.isSuccess(read)
+        ? { act, by, change: read.success.change, revision: read.success.revision, made: read.success.made?.[0]?.id }
         : `asks: ${JSON.stringify(reply).slice(0, 200)}`
     }
     for (const _ of turns.steps(length)) {

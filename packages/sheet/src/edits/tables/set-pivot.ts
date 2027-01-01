@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   atAnchor,
   output,
@@ -29,7 +30,7 @@ import { areaIn, boxIn } from '../../model/boxes.ts'
 import type { SheetId, ColumnKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea, placeOfTable } from '../../model/place.ts'
-import { type Pivot, type PivotValue } from '../../model/sheet-parts.ts'
+import { type Pivot, type PivotValue } from '../../model/pivot-parts.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
@@ -39,7 +40,7 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Summarize a table or range. Link filtersFrom or use null to detach',
   input: PivotInput,
-  stored: record({ ...outputFields, linked: listOf(Change).optional() }),
+  stored: record({ ...outputFields, linked: Schema.optional(listOf(Change)) }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
   resolve: (
     book,

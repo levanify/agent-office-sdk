@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cropTrial } from './crop-trial.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
@@ -9,7 +9,7 @@ import { good, idIn } from './test-office.ts'
 const clip = { x: 3, y: 0, width: 6, height: 12 }
 const crop = { edit: 'imageCrop', object: 'i_C', clip }
 const order = { edit: 'imageOrder', objects: ['i_C'], position: 'back' }
-const details = z.object({ placement: z.object({ clip: z.unknown().optional() }) })
+const details = Schema.Struct({ placement: Schema.Struct({ clip: Schema.optional(Schema.Unknown) }) })
 function compare() {
   const bytes = cropTrial()
   return pdfEdits(bytes, async ({ id, editor, viewer, outsider, peer, next, record, restart, download }) => {
@@ -33,7 +33,7 @@ function compare() {
     const read = async (who: OfficeActionClient) => good(await who.act('fetch', query))
     const original = await read(editor)
     const inspect = (view: typeof original) =>
-      view.objects?.map((item) => [item.id, details.parse(item.pdf).placement.clip ?? null])
+      view.objects?.map((item) => [item.id, Schema.decodeUnknownSync(details)(item.pdf).placement.clip ?? null])
     const based = (view: typeof original) => ({
       id,
       baseRevision: view.revision,

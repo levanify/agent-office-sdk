@@ -3,7 +3,7 @@ import { connect, createServer, type AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { CannotStart } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { makePlace, saying, startAt, type Place } from './test-office.ts'
 
 let place: Place
@@ -13,8 +13,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await place.drop()
 })
-const Port = z.object({ port: z.number() })
-const portOf = (address: AddressInfo | string | null): number => Port.parse(address).port
+const Port = Schema.Struct({ port: Schema.Finite })
+const portOf = (address: AddressInfo | string | null): number => Schema.decodeUnknownSync(Port)(address).port
 const stillStarting = (): Buffer => {
   const fields = Buffer.from('SFATAL\0VFATAL\0C57P03\0Mthe database system is starting up\0\0'),
     head = Buffer.from('E\0\0\0\0')

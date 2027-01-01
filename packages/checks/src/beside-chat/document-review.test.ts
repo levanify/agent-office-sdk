@@ -1,24 +1,25 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { textsOf } from '../server/changed-in-office.ts'
 import { idIn, joins, type Caller } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
 const placeOf = async (who: Caller, id: string) =>
-  z
-    .object({ objects: z.tuple([z.object({ id: z.string() })]) })
-    .parse(await who.read(id, { what: 'object', place: 'paragraph 1' })).objects[0].id
+  Schema.decodeUnknownSync(Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }))(
+    await who.read(id, { what: 'object', place: 'paragraph 1' }),
+  ).objects[0].id
 const review = async (page: Page, item: string) => {
   await page.getByRole('button', { name: 'Review', exact: true }).click()
   await page.getByRole('menuitem', { name: new RegExp(`^${item}`) }).click()
 }
-const Outline = z.object({ outline: z.array(z.object({ title: z.string() })) })
-const Comments = z.object({ comments: z.array(z.object({ by: z.string(), text: z.string() })) })
+const Outline = Schema.Struct({ outline: Schema.Array(Schema.Struct({ title: Schema.String })) })
+const Comments = Schema.Struct({ comments: Schema.Array(Schema.Struct({ by: Schema.String, text: Schema.String })) })
 const tracked = async (who: Caller, id: string) =>
-  Outline.parse(await who.read(id, { what: 'outline' })).outline.filter((one) => one.title.startsWith('Tracked: '))
-    .length
+  Schema.decodeUnknownSync(Outline)(await who.read(id, { what: 'outline' })).outline.filter((one) =>
+    one.title.startsWith('Tracked: '),
+  ).length
 
 it('W07 suggests a replacement, lets another editor refuse one change and accept the rest [cap:DO-60]', async () => {
   const site = await Site.open()
@@ -88,7 +89,7 @@ it('P05 lets a commenter discuss and a reader only read the same document in the
     await page.getByRole('textbox', { name: 'Write a comment' }).fill('Is this final?')
     await page.getByRole('button', { name: 'Comment', exact: true }).last().click()
     const comments = async () =>
-      Comments.parse(await boss.read(id, { what: 'comments' })).comments.map((c) => [c.by, c.text])
+      Schema.decodeUnknownSync(Comments)(await boss.read(id, { what: 'comments' })).comments.map((c) => [c.by, c.text])
     await until(comments, [['reviewer', 'Is this final?']])
     const { page: watching } = await site.as(reader, address, view)
     await locked(watching)

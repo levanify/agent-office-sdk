@@ -1,17 +1,17 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { selectablePdf } from './selectable-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
 
-const shape = z.object({
-  markup: z.object({
-    kind: z.string(),
-    color: z.string(),
-    thickness: z.number().optional(),
-    quads: z.array(z.array(z.number())),
+const shape = Schema.Struct({
+  markup: Schema.Struct({
+    kind: Schema.String,
+    color: Schema.String,
+    thickness: Schema.optional(Schema.Finite),
+    quads: Schema.Array(Schema.Array(Schema.Finite)),
   }),
 })
 const quads = [
@@ -43,7 +43,8 @@ function compare() {
     const query = { id, what: 'object', place: 'pdf.markup 1' } as const
     const read = async (who: OfficeActionClient) => good(await who.act('fetch', query))
     const before = await read(editor)
-    const inspect = (view: typeof before) => view.objects?.map((item) => shape.parse(item.pdf).markup)
+    const inspect = (view: typeof before) =>
+      view.objects?.map((item) => Schema.decodeUnknownSync(shape)(item.pdf).markup)
     const based = (view: typeof before) => ({
       id,
       baseRevision: view.revision,

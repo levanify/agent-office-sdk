@@ -1,4 +1,7 @@
+import { Effect, Result } from 'effect'
+import { readAs } from '@office/core'
 import { BarGap, Choice, Colours, IconPress, Press, usePart } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { ReactNode } from 'react'
 import { Family } from '../model/page-content.ts'
 import { CropChoice } from './crop-choice.tsx'
@@ -9,9 +12,11 @@ import type { Picture } from './page-reads.ts'
 
 const keepName = 'keep'
 
-export async function upload({ host }: Desk, file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  return host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes })
+export function upload({ host }: Desk, file: File): Asked<string> {
+  return Effect.gen(function* () {
+    const bytes = new Uint8Array(yield* asked(() => file.arrayBuffer()))
+    return yield* asked(() => host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes }))
+  })
 }
 
 function Size({ value, change }: { readonly value: number; readonly change: (size: number) => void }): ReactNode {
@@ -37,7 +42,7 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
   const { write, finish } = desk
   const { line, font, size, color, bold, italic, align } = draft
   const set = (change: Partial<TextDraft>): void => write({ ...draft, ...change })
-  const families = Family.options.map((value) => ({ value, says: value }))
+  const families = Family.literals.map((value) => ({ value, says: value }))
   const options =
     line === undefined
       ? families
@@ -49,7 +54,7 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
         width={150}
         value={font ?? (line === undefined ? 'Liberation Sans' : keepName)}
         options={options}
-        onChoose={(value) => set({ font: Family.safeParse(value).data })}
+        onChoose={(value) => set({ font: Result.getOrUndefined(readAs(Family, value)) })}
       />
       <Size value={size} change={(next) => set({ size: next })} />
       <Colours
@@ -127,11 +132,11 @@ function PictureTools({
         says="Replace picture"
         shown="Replace"
         picked={(file) => {
-          upload(desk, file)
-            .then((asset) => change('Replace a picture in a PDF', { asset }))
-            .catch((reason: unknown) =>
-              report(reason instanceof Error ? reason.message : 'Could not upload this picture.'),
-            )
+          beginWith(
+            upload(desk, file),
+            (asset) => change('Replace a picture in a PDF', { asset }),
+            ({ message }) => report(message),
+          )
         }}
       />
       <BarGap />

@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { readIfThere } from '../closed/if-there.ts'
 import { must } from '../closed/programs.ts'
 import { keepsFolder } from '../gate/before.ts'
@@ -8,14 +8,14 @@ import { nativeResults, type TestResult } from '../runtime/junit.ts'
 import type { Code } from './all-tests.ts'
 
 type Kind = 'release' | 'speed'
-const kept = z.object({
-  commit: z.string(),
-  tests: z.array(
-    z.object({
-      file: z.string(),
-      suite: z.array(z.string()).optional(),
-      title: z.string(),
-      state: z.enum(['passed', 'failed', 'did not run']),
+const kept = Schema.Struct({
+  commit: Schema.String,
+  tests: Schema.Array(
+    Schema.Struct({
+      file: Schema.String,
+      suite: Schema.optional(Schema.Array(Schema.String)),
+      title: Schema.String,
+      state: Schema.Literals(['passed', 'failed', 'did not run']),
     }),
   ),
 })
@@ -53,7 +53,7 @@ export async function joinRuns(repository: string, folder: string, kind: Kind): 
   return commit
 }
 
-export async function runBehind(repository: string, code: Code, kind: Kind): Promise<z.infer<typeof kept> | undefined> {
+export async function runBehind(repository: string, code: Code, kind: Kind): Promise<typeof kept.Type | undefined> {
   if (!code.isClean) return undefined
   const commits = (await must('git', ['rev-list', '--first-parent', '-n', '20', code.commit], { in: repository }))
     .trim()
@@ -63,7 +63,7 @@ export async function runBehind(repository: string, code: Code, kind: Kind): Pro
     if (changed.split('\n').some((path) => path !== '' && !evidence.test(path))) return undefined
     const text = await readIfThere(join(keepsFolder(repository), kind, commit + '.json'))
     if (text === undefined) continue
-    const run = kept.parse(JSON.parse(text))
+    const run = Schema.decodeUnknownSync(kept)(JSON.parse(text))
     return run.commit === commit ? run : undefined
   }
   return undefined

@@ -107,6 +107,7 @@ async function alone<T>(lock: string, does: () => Promise<T>): Promise<T> {
   }
 }
 async function make(which: Built, home: string, guest?: string): Promise<string> {
+  const since = performance.now()
   const sources = join(home, `sources-${randomUUID()}`),
     out = join(home, `${which}-${randomUUID()}`)
   try {
@@ -136,6 +137,8 @@ async function make(which: Built, home: string, guest?: string): Promise<string>
       },
     )
     await unless('ENOTEMPTY', () => rename(out, folder))
+    const seconds = ((performance.now() - since) / 1_000).toFixed(1)
+    process.stderr.write(`Built the page ${which}${guest === undefined ? '' : ' of a guest'} in ${seconds} s\n`)
     return folder
   } finally {
     for (const left of [sources, out]) await rm(left, { recursive: true, force: true })

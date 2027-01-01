@@ -1,4 +1,3 @@
-import { Cursor, type Pending } from './trace-cursor.ts'
 import { isRefusal, namesInShort, refuse, type Refusal } from '@office/core'
 import { PivotLookup } from '../model/pivot-status.ts'
 import { placeOfCell, placeOfRows } from '../model/place.ts'
@@ -23,6 +22,7 @@ import { formulaText, shownText } from './cell-reply.ts'
 import { numbersIn, withoutSource } from './checks.ts'
 import { CitedCells } from './cited-cells.ts'
 import { boxName, cellName, notThere, spotAt, spotIn } from './places.ts'
+import { readCursor, type Pending } from './trace-cursor.ts'
 
 export interface TraceAsk {
   readonly place: string | undefined
@@ -69,7 +69,7 @@ class Tracing {
   }
   read({ sheet, box }: Reach, after: string | undefined): Page | Refusal {
     if (after !== undefined) {
-      const cursor = Cursor.parse(JSON.parse(after))
+      const cursor = readCursor(after)
       this.#root = cursor.root
       for (const item of cursor.pending) this.#pending.push(item)
       for (const id of cursor.done) this.#done.add(id)

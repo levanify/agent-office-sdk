@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type PdfReply, type Recorded, type Refusal } from '@office/core'
+import { isRefusal, ownData, placeFrom, refuse, type PdfReply, type Recorded, type Refusal } from '@office/core'
 import {
   addPagePicture,
   addPageText,
@@ -8,7 +8,7 @@ import {
   type PdfReader,
   type PdfSource,
 } from '@office/pdf'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 
@@ -77,13 +77,13 @@ const verbs: ReadonlyMap<string, string> = new Map([
   [addPagePicture.name, 'Added a picture'],
   [editPagePictures.name, 'Changed pictures'],
 ])
-const changedPages = z.object({ edits: z.array(z.object({ page: z.string() })) })
+const readChangedPages = ownData(Schema.Struct({ edits: Schema.Array(Schema.Struct({ page: Schema.String })) }))
 
 export function contentSummary(reader: PdfReader, recorded: Recorded) {
   return recorded.edits.flatMap(({ edit, recorded: step }) => {
     const verb = verbs.get(edit)
     if (verb === undefined) return []
-    const ids = new Set(changedPages.parse(step).edits.map((item) => item.page))
+    const ids = new Set(readChangedPages(step).edits.map((item) => item.page))
     return Array.from({ length: reader.count }, (_, i) => i + 1).flatMap((page) => {
       const view = reader.navigate({ page, zoom: 1 })
       if (isRefusal(view) || !ids.has(view.id)) return []

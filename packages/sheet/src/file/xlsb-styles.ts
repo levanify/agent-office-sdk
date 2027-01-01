@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { CellStyle, plainStyle, type Font, type Fill, type Borders } from '../model/style.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import { joinXls, long, words } from './xls-binary.ts'
@@ -14,6 +15,7 @@ import {
 } from './xlsb-appearance.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryRecords, binaryText, invalidBinary } from './xlsb-records.ts'
+const readCellStyle = ownData(CellStyle)
 
 export function readBinaryStyles(data: Uint8Array | undefined, note: (message: string) => void) {
   const formats = new Map(builtInFormats),
@@ -54,7 +56,7 @@ export function readBinaryStyles(data: Uint8Array | undefined, note: (message: s
   const styles = cells.map((xf) => {
     const numberFormat = formats.get(xf.word(2))
     if (numberFormat === undefined) note('Unknown number formats were replaced by General.')
-    return CellStyle.parse({
+    return readCellStyle({
       font: component(fonts, xf.word(4), base.font),
       fill: component(fills, xf.word(6), base.fill),
       borders: component(borders, xf.word(8), base.borders),

@@ -1,13 +1,17 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { announcedExcept } from './announced-except.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Paragraph = z.object({ objects: z.tuple([z.object({ id: z.string(), text: z.string() })]).rest(z.unknown()) })
+const Paragraph = Schema.Struct({
+  objects: Schema.TupleWithRest(Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String })]), [
+    Schema.Unknown,
+  ]),
+})
 const picture = {
   name: 'Panel.png',
   mimeType: 'image/png',
@@ -140,7 +144,8 @@ it('W04 L01 leaves the caret behind everything that is put in at the caret, so t
       { edit: 'bookmark', at: `paragraph ${texts.length}`, name: 'Goal', part: { find: 'Target' } },
     ])
     const agent = await agentOf(boss),
-      read = async (place: string) => Paragraph.parse(await agent.read(id, { what: 'object', place })).objects[0],
+      read = async (place: string) =>
+        Schema.decodeUnknownSync(Paragraph)(await agent.read(id, { what: 'object', place })).objects[0],
       blocks = await Promise.all(texts.map(async (_, i) => (await read(`paragraph ${i + 1}`)).id)),
       { page, problems } = await site.as(boss, `/files/${id}`, { width: 1600, height: 980 }),
       stand = async (place: string, caret: number) => {

@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { at, child, element, elementsOf, isElement, withChildren, type Element } from '@office/ooxml'
 import type { DeckReader } from './deck.ts'
 import { placeholderType } from './inherit.ts'
@@ -10,8 +11,8 @@ import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
 import { bodyText, bodyWith, paragraphsOf } from './text-body.ts'
 
 export type PrintKind = 'notes' | 'handout'
-export const handoutSlots = z.literal([2, 3, 4, 6, 9])
-export type HandoutSlots = z.infer<typeof handoutSlots>
+export const handoutSlots = Schema.Literals([2, 3, 4, 6, 9])
+export type HandoutSlots = typeof handoutSlots.Type
 interface HandoutGrid {
   readonly columns: number
   readonly rows: number
@@ -83,7 +84,10 @@ export function printMaster(deck: DeckReader, kind: PrintKind): PrintFields {
   const path = masterPath(deck, kind),
     tree = path === undefined ? undefined : deck.tree(path),
     slots = slidesOnHandout(deck) ?? shapeElements(treeRoot(tree)).filter(isPreview).length
-  return { ...fieldsOn(tree), ...(kind === 'handout' ? { slots: handoutSlots.safeParse(slots).data ?? 4 } : {}) }
+  return {
+    ...fieldsOn(tree),
+    ...(kind === 'handout' ? { slots: Result.getOrUndefined(readAs(handoutSlots, slots)) ?? 4 } : {}),
+  }
 }
 export function notesFields(deck: DeckReader, slidePath: string, master: PrintFields): PrintFields {
   const path = deck.related(slidePath, 'notesSlide'),

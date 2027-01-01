@@ -1,7 +1,7 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 function author() {
   let next = 0
@@ -22,9 +22,9 @@ function done<T>(value: T | Refusal): T {
 type Book = ReturnType<typeof workbooks.create>
 
 const look = (book: Book, at: string) =>
-  z
-    .record(z.string(), z.unknown())
-    .parse(JSON.parse(done(book.objects(`Sheet1!@formats:${at}`)).objects[0]?.text ?? '{}'))
+  Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+    JSON.parse(done(book.objects(`Sheet1!@formats:${at}`)).objects[0]?.text ?? '{}'),
+  )
 
 it('S07 reads alignment, wrapping and text direction back in the words that set them [cap:SH-11] [cap:SH-13]', () => {
   const book = workbooks.create('Headings', author())

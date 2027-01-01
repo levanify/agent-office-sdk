@@ -1,18 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { holderOf, idIn, numberIn, whomOf, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-const line = z.object({
-  kind: z.string(),
-  text: z.string().optional(),
-  request: z.string().optional(),
-  place: z.string().optional(),
+const line = Schema.Struct({
+  kind: Schema.String,
+  text: Schema.optional(Schema.String),
+  request: Schema.optional(Schema.String),
+  place: Schema.optional(Schema.String),
 })
-const messages = z.object({ input: z.tuple([z.object({ content: z.string() }), z.object({ content: z.string() })]) })
+const messages = Schema.Struct({
+  input: Schema.Tuple([Schema.Struct({ content: Schema.String }), Schema.Struct({ content: Schema.String })]),
+})
 const sheet = "'Q1''s Plan'!"
 
 describe('chat on mixed worksheet references', () => {
@@ -63,7 +65,7 @@ describe('chat on mixed worksheet references', () => {
     return (await response.text())
       .trim()
       .split('\n')
-      .map((entry) => line.parse(JSON.parse(entry)))
+      .map((entry) => Schema.decodeUnknownSync(line)(JSON.parse(entry)))
   }
 
   it('U05 reads just the fixed and mixed endpoints on a quoted sheet [cap:CHAT-INSPECT]', async () => {
@@ -72,11 +74,10 @@ describe('chat on mixed worksheet references', () => {
     expect(await cellsIn(user, target.file, place)).toEqual([[12, 15]])
     const lines = await ask({ ...target, place }, 'read', () => Promise.resolve({ reply: 'Twelve and fifteen' }))
     expect(lines.map(({ kind }) => kind)).toEqual(['request', 'text'])
-    const { input } = messages.parse(requests.at(-1))
-    expect(z.array(z.object({ value: z.number() })).parse(JSON.parse(input[0].content))).toEqual([
-      { value: 12 },
-      { value: 15 },
-    ])
+    const { input } = Schema.decodeUnknownSync(messages)(requests.at(-1))
+    expect(
+      Schema.decodeUnknownSync(Schema.Array(Schema.Struct({ value: Schema.Finite })))(JSON.parse(input[0].content)),
+    ).toEqual([{ value: 12 }, { value: 15 }])
     expect(JSON.stringify(input)).not.toMatch(/Adjacent|Private|Plan/)
     expect(numberIn(await user.read(target.file))).toBe(target.revision)
   }, 60_000)
@@ -94,7 +95,7 @@ describe('chat on mixed worksheet references', () => {
     expect(lines[1]?.place).toBe(place)
     for (const who of [http, mcp])
       expect(await cellsIn(who, target.file, sheet + 'A2:D2')).toEqual([['Adjacent', 12, 26, 'Private']])
-    await mcp.do('undo', { of: [z.string().parse(lines[0]?.request)] })
+    await mcp.do('undo', { of: [Schema.decodeUnknownSync(Schema.String)(lines[0]?.request)] })
     expect(await cellsIn(http, target.file, sheet + 'A2:D2')).toEqual([['Adjacent', 12, 15, 'Private']])
   }, 60_000)
 

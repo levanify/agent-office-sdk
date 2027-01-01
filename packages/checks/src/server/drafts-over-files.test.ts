@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import {
   cellsIn,
   clashesIn,
@@ -13,7 +14,7 @@ import {
 } from './changed-in-office.ts'
 import { agentOf, anyText, whomOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 
-const Shown = z.looseObject({ value: z.unknown() })
+const Shown = giving({ value: Schema.Unknown })
 const set = (at: string, value: string | number) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] })
 const total = (artifact: string) => ({
   edit: 'linkTo',
@@ -64,7 +65,7 @@ describe('a draft over several files', () => {
     listIn(
       await who.do('fetch', { id, what: 'trace', ...more }),
       'sources',
-      z.looseObject({ state: z.string().optional() }),
+      giving({ state: Schema.optional(Schema.String) }),
     ).map((s) => s.state)
 
   it('E09 L05 shows in the deck what the model of the same draft will say, and saves the model first', async () => {
@@ -172,7 +173,7 @@ describe('a draft over several files', () => {
             ...(await clashesIn(boss, its.model, its.draft)),
           ]
           for (const { merged } of clashes)
-            if (merged !== undefined) seen.add(`Costs are ${String(Shown.parse(merged).value)}`)
+            if (merged !== undefined) seen.add(`Costs are ${String(Schema.decodeUnknownSync(Shown)(merged).value)}`)
           if (!hasMoved && lateEdits.length > 0) {
             await mia.edit(its[lateWhere], lateEdits)
             hasMoved = true
@@ -306,7 +307,7 @@ describe('a draft over several files', () => {
       expect([await textsOf(boss, deck), await cellsIn(boss, model, 'Sheet1!B2')]).toEqual([['Costs were X'], [[10]]])
     }
     const whoDid = async (id: string) =>
-      listIn(await boss.do('fetch', { id, what: 'history' }), 'changes', z.looseObject({ by: z.string() }))[0]?.by
+      listIn(await boss.do('fetch', { id, what: 'history' }), 'changes', giving({ by: Schema.String }))[0]?.by
     const waits = { status: 'needs_review', notes: [saying('You agreed to your part')] }
 
     it.each(['anna', 'mia'])(

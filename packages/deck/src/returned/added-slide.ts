@@ -15,15 +15,35 @@ import { layoutFor } from './taken-design.ts'
 import type { Upload } from './taken-shape.ts'
 
 export function addedSlide(upload: Upload, came: SeenSlide, id: SlideId, after: SlideId | 'start'): void {
-  const { taking, parts } = upload, path = UserText.parse(pathForSlide(id)), named = inOurNames(came.tree, [], new Set(), taking.context), changes: DeckChange[] = [], layout = came.around.layoutPath === undefined ? undefined : layoutFor(upload, came.around.layoutPath)
-  const tree: Element = mapTree(named.tree, (root) => ({ ...root, children: root.children.map((c) => {
-    if (!isElement(c) || !isShape(c)) return c
-    const arrived = arrivingShape(upload, id, c, came.around.slide)
-    changes.push(...arrived.changes)
-    return arrived.shape
-  }) }))
-  const brought = parts.bring(tree), entry: SlideEntry = { id, path, section: sectionAfter(taking.work, after) }
-  taking.put('addSlide', [...(layout?.changes ?? []), ...brought.changes, ...changes.filter((c) => c.kind !== 'link'), addingPart(path, treePart(slideType, brought.tree, layout === undefined ? [] : [layoutRelation(layout.path)])), { kind: 'addSlide', entry, after }, ...changes.filter((c) => c.kind === 'link')], 'a new slide')
+  const { taking, parts } = upload,
+    path = UserText.make(pathForSlide(id)),
+    named = inOurNames(came.tree, [], new Set(), taking.context),
+    changes: DeckChange[] = [],
+    layout = came.around.layoutPath === undefined ? undefined : layoutFor(upload, came.around.layoutPath)
+  const tree: Element = mapTree(named.tree, (root) => ({
+    ...root,
+    children: root.children.map((c) => {
+      if (!isElement(c) || !isShape(c)) return c
+      const arrived = arrivingShape(upload, id, c, came.around.slide)
+      changes.push(...arrived.changes)
+      return arrived.shape
+    }),
+  }))
+  const brought = parts.bring(tree),
+    entry: SlideEntry = { id, path, section: sectionAfter(taking.work, after) }
+  taking.put(
+    'addSlide',
+    [
+      ...(layout?.changes ?? []),
+      ...brought.changes,
+      ...changes.filter((c) => c.kind !== 'link'),
+      addingPart(path, treePart(slideType, brought.tree, layout === undefined ? [] : [layoutRelation(layout.path)])),
+      { kind: 'addSlide', entry, after },
+      ...changes.filter((c) => c.kind === 'link'),
+    ],
+    'a new slide',
+  )
   const notes = notesOf(upload.came, came.entry.path)
-  if (notes.trim() !== '' && taking.work.slide(id) !== undefined) taking.put('setNotes', notesChanges(taking.work, path, notes, taking.context), 'the notes of a new slide')
+  if (notes.trim() !== '' && taking.work.slide(id) !== undefined)
+    taking.put('setNotes', notesChanges(taking.work, path, notes, taking.context), 'the notes of a new slide')
 }

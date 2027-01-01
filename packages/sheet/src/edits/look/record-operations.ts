@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { listOf, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf, type Here } from '../../changing/edit-parts.ts'
 import { cellsIn } from '../../model/boxes.ts'
 import { formattingLimit, inspectFormatting, replayInput } from '../../changing/formatting-recipe.ts'
@@ -35,7 +35,10 @@ export const recordOperations = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Replay a recorded formatting sequence at a target cell as one undoable change.',
   input: replayInput,
-  stored: record({ sheet: SheetId, steps: z.array(recorded).min(1).max(64).readonly() }),
+  stored: record({
+    sheet: SheetId,
+    steps: listOf(recorded).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { steps, parameters }) => {
     const inspected = inspectFormatting(steps, parameters.target)
@@ -44,7 +47,7 @@ export const recordOperations = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(anchor)) return anchor
     const sheet = anchor.sheet.id,
       seen = asSeen(book)
-    const changes: z.infer<typeof recorded>[] = []
+    const changes: (typeof recorded.Type)[] = []
     for (const item of inspected) {
       const found = locate(book, item.range)
       if (isRefusal(found)) return found

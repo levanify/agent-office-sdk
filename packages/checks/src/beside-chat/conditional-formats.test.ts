@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -47,22 +47,22 @@ it('S14 changes a formula, priority, stopping and number visibility in the condi
       const objects = listIn(
         await mcp.read(id, { what: 'object', place: 'Sheet1!@formats:B1' }),
         'objects',
-        z.object({ text: z.string() }),
+        Schema.Struct({ text: Schema.String }),
       )
-      const seen = z
-        .object({ fill: z.string(), matched: z.array(z.string()) })
-        .parse(JSON.parse(objects[0]?.text ?? '{}'))
+      const seen = Schema.decodeUnknownSync(
+        Schema.Struct({ fill: Schema.String, matched: Schema.Array(Schema.String) }),
+      )(JSON.parse(objects[0]?.text ?? '{}'))
       return [seen.fill, seen.matched.length]
     }
     const hidden = async () => {
       const objects = listIn(
         await http.read(id, { what: 'object', place: 'Sheet1!@formats:C1' }),
         'objects',
-        z.object({ text: z.string() }),
+        Schema.Struct({ text: Schema.String }),
       )
-      const seen = z
-        .object({ valueHidden: z.boolean(), bar: z.object({ axis: z.number() }) })
-        .parse(JSON.parse(objects[0]?.text ?? '{}'))
+      const seen = Schema.decodeUnknownSync(
+        Schema.Struct({ valueHidden: Schema.Boolean, bar: Schema.Struct({ axis: Schema.Finite }) }),
+      )(JSON.parse(objects[0]?.text ?? '{}'))
       return [seen.valueHidden, seen.bar.axis]
     }
     const panel = page.getByRole('complementary', { name: 'Conditional formats' })

@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { isRefusal } from '@office/core'
 import { isApple, usePart, useRead } from '@office/draw/editor'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -33,9 +34,9 @@ const firstPage = (place: string): number => {
   return isRefusal(request) ? 1 : request.page
 }
 const artOf = (host: Host) =>
-  new Kept(host, async (place) => {
+  new Kept(host, (place) => {
     const { revision } = host.view()
-    return { revision, value: await placements(host, place, revision) }
+    return Effect.map(placements(host, place, revision), (value) => ({ revision, value }))
   })
 
 function useDesk(host: Host, count: number, place: string) {
@@ -108,7 +109,7 @@ function pressed(desk: Desk, event: KeyboardEvent<HTMLElement>): boolean {
   const isCommand = isApple() ? event.metaKey : event.ctrlKey
   const { page, zoom } = view.now()
   if (isCommand) {
-    if (event.key === 'c' && chosen?.kind === 'letters') void copyLetters(desk)
+    if (event.key === 'c' && chosen?.kind === 'letters') copyLetters(desk)
     else if (event.key === 'a') {
       const rows = reads.letters.read(String(page)).value ?? []
       if (rows.length > 0) choose({ kind: 'letters', page, range: everything(rows) })
@@ -150,7 +151,7 @@ function ArtLayer({
   picked,
   pick,
 }: {
-  readonly art: NonNullable<Awaited<ReturnType<typeof placements>>>
+  readonly art: NonNullable<Effect.Success<ReturnType<typeof placements>>>
   readonly picked: string
   readonly pick: (id: string) => void
 }): ReactNode {

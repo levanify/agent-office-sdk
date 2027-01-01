@@ -1,8 +1,8 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { byDefault, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import { type WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -26,20 +26,20 @@ const selection = {
 } satisfies WorkbookEdit
 const clear = { ...selection, rules: null } satisfies WorkbookEdit
 const move = { edit: 'setConditionalFormats', only: { sheet: 'Sheet1', rule: 2 }, place: 1 } satisfies WorkbookEdit
-const effect = z.object({
-  fill: z.string().nullable(),
-  bold: z.boolean(),
-  matched: z.array(z.string()),
-  icon: z.object({ colour: z.string() }).optional(),
-  bar: z.object({ axis: z.number().optional(), from: z.number(), to: z.number() }).optional(),
-  valueHidden: z.boolean(),
+const effect = Schema.Struct({
+  fill: Schema.NullOr(Schema.String),
+  bold: Schema.Boolean,
+  matched: Schema.Array(Schema.String),
+  icon: Schema.optional(Schema.Struct({ colour: Schema.String })),
+  bar: Schema.optional(Schema.Struct({ axis: Schema.optional(Schema.Finite), from: Schema.Finite, to: Schema.Finite })),
+  valueHidden: Schema.Boolean,
 })
-const definition = z.object({
-  areas: z.array(z.string()),
-  priority: z.number(),
-  stop: z.boolean(),
-  kind: z.string(),
-  formulas: z.array(z.string()),
+const definition = Schema.Struct({
+  areas: Schema.Array(Schema.String),
+  priority: Schema.Finite,
+  stop: Schema.Boolean,
+  kind: Schema.String,
+  formulas: Schema.Array(Schema.String),
 })
 const values = [
   ['Minimum', 'Sales', 'Bar', 'Flag', 'Scale'],
@@ -100,9 +100,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const discover = good(await sdk.act('fetch', detail))
     const command = discover.operations?.[0]
     if (command === undefined || discover.operations?.length !== 1) throw Error('Expected conditional formats')
-    const schema = z
-      .object({ required: z.array(z.string()).default([]), properties: z.record(z.string(), z.unknown()) })
-      .parse(command.schema)
+    const schema = Schema.decodeUnknownSync(
+      Schema.Struct({
+        required: byDefault(Schema.Array(Schema.String), []),
+        properties: Schema.Record(Schema.String, Schema.Unknown),
+      }),
+    )(command.schema)
     const axes = ['range', 'rules', 'keepOthers', 'only', 'place']
     record(
       'discover ordered and individual rules',
@@ -143,11 +146,11 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const objects = async (client: OfficeActionClient, place: string) =>
       good(await client.act('fetch', { id, what: 'object', place })).objects ?? []
     const cell = async (address: string, reader = connected) =>
-      effect.parse(JSON.parse((await objects(reader, formats + ':' + address))[0]?.text ?? '{}'))
+      Schema.decodeUnknownSync(effect)(JSON.parse((await objects(reader, formats + ':' + address))[0]?.text ?? '{}'))
     const rules = async () =>
       (await objects(connected, formats)).map((item) => ({
         id: item.id,
-        ...definition.parse(JSON.parse(item.text ?? '{}')),
+        ...Schema.decodeUnknownSync(definition)(JSON.parse(item.text ?? '{}')),
       }))
     const original = await rules()
     const priority = original[0]?.id,

@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { designInfo, designLayouts } from '../model/design-layouts.ts'
@@ -36,7 +38,7 @@ function Placement({
     height: String(original.height),
   })
   const position = { x: Number(box.x), y: Number(box.y), width: Number(box.width), height: Number(box.height) }
-  const parsed = PlaceholderEdit.safeParse(add === undefined ? { id: slot?.id, position } : { add, position })
+  const parsed = readAs(PlaceholderEdit, add === undefined ? { id: slot?.id, position } : { add, position })
   const field = (key: keyof typeof box) => (
     <Entry
       kind="number"
@@ -58,9 +60,9 @@ function Placement({
       <Press
         says={add === undefined ? 'Save placeholder position' : 'Add placeholder'}
         look="main"
-        off={!parsed.success || Object.values(box).some((value) => value.trim() === '')}
+        off={Result.isFailure(parsed) || Object.values(box).some((value) => value.trim() === '')}
         onPress={() => {
-          if (parsed.success) save(parsed.data)
+          if (Result.isSuccess(parsed)) save(parsed.success)
         }}
       />
     </>

@@ -1,6 +1,6 @@
 import { same } from './same.ts'
 import { listOf, record, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { moveFormula, storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, meet, shifted, sizeOf } from '../model/boxes.ts'
@@ -21,21 +21,21 @@ import { Arriving } from './table-growth.ts'
 
 export const Styled = record({ row: RowKey, column: ColumnKey, style: Index })
 export const Looks = record({ styles: listOf(CellStyle), cells: listOf(Styled) })
-export type Looks = z.infer<typeof Looks>
+export type Looks = typeof Looks.Type
 export const Pasted = record({
   sheet: SheetId,
   writes: listOf(Write),
-  looks: Looks.optional(),
-  linksMayGo: MayGo.optional(),
-  linksStay: z.boolean().optional(),
-  taken: ResultsTaken.optional(),
+  looks: Schema.optional(Looks),
+  linksMayGo: Schema.optional(MayGo),
+  linksStay: Schema.optional(Schema.Boolean),
+  taken: Schema.optional(ResultsTaken),
 })
-export type Pasted = z.infer<typeof Pasted>
+export type Pasted = typeof Pasted.Type
 
 export class LookList {
   readonly #styles: CellStyle[] = []
   readonly #numbers = new Map<string, Index>()
-  readonly #cells: z.infer<typeof Styled>[] = []
+  readonly #cells: (typeof Styled.Type)[] = []
   readonly add = (book: WorkbookReader, spot: Pick<Write, 'row' | 'column'>, style: number, keep?: CellStyle): void => {
     const key = keep === undefined ? String(style) : [style, keep.locked, keep.hidden].join('/')
     const known = this.#numbers.get(key),

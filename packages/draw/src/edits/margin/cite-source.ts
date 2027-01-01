@@ -1,30 +1,39 @@
-import { Amount, defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import {
+  taking,
+  address,
+  Amount,
+  defineEdit,
+  isRefusal,
+  placeFrom,
+  record,
+  refuse,
+  UserText,
+  ownData,
+} from '@office/core'
+import { Schema } from 'effect'
 import { At, noPlace, signed, Words } from '../../changing/margin-asks.ts'
 import { Source, SourceId, type HasMargin, type WritesMargin } from '../../model/margin.ts'
 import { marginUndo } from './put-margin-back.ts'
+const readSource = ownData(Source)
 
 export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   name: 'citeSource',
   version: 1,
   role: 'editor',
   says: 'Cite a file page, URL or reason for a value or claim.',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    upload: z
-      .string()
-      .min(1)
-      .max(200)
-      .optional()
-      .describe('The ID of a file that was uploaded, or of another file here'),
-    page: z.int().min(1).max(100_000).optional(),
-    web: z
-      .url({ protocol: /^https?$/ })
-      .max(2_000)
-      .optional()
-      .describe('Stores URL and date without opening. Send page text in quote as pages may change.'),
-    note: Words.optional().describe('Why this number, when nothing can be cited'),
-    quote: z.string().trim().min(1).max(2_000).optional().describe('The words or the number as the source has them'),
+    upload: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'The ID of a file that was uploaded, or of another file here',
+    }),
+    page: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(100_000))),
+    web: Schema.optional(address('https?').check(Schema.isMaxLength(2_000))).annotate({
+      description: 'Stores URL and date without opening. Send page text in quote as pages may change.',
+    }),
+    note: Schema.optional(Words).annotate({ description: 'Why this number, when nothing can be cited' }),
+    quote: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+      description: 'The words or the number as the source has them',
+    }),
   }),
   stored: record({ source: Source }),
   refuses: ['deleted'],
@@ -38,16 +47,16 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
     if (page !== undefined && upload === undefined)
       return refuse('invalid', 'A page belongs to a file. Name the file too')
     return {
-      source: Source.parse({
-        id: SourceId.parse(`o_${context.ids.next()}`),
+      source: readSource({
+        id: SourceId.make(`o_${context.ids.next()}`),
         at: anchor,
         by: who.by,
         when: who.when,
-        ...(upload === undefined ? {} : { upload: UserText.parse(upload) }),
-        ...(page === undefined ? {} : { page: Amount.parse(page) }),
-        ...(web === undefined ? {} : { web: UserText.parse(web) }),
-        ...(note === undefined ? {} : { note: UserText.parse(note) }),
-        ...(quote === undefined ? {} : { quote: UserText.parse(quote) }),
+        ...(upload === undefined ? {} : { upload: UserText.make(upload) }),
+        ...(page === undefined ? {} : { page: Amount.make(page) }),
+        ...(web === undefined ? {} : { web: UserText.make(web) }),
+        ...(note === undefined ? {} : { note: UserText.make(note) }),
+        ...(quote === undefined ? {} : { quote: UserText.make(quote) }),
       }),
     }
   },

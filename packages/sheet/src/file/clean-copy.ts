@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { isHiddenDrawing } from '../model/drawing-place.ts'
-import { KeptXml, UserText } from '@office/core'
+import { KeptXml, UserText, ownData } from '@office/core'
 import { Margin, mayOpen, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
 import {
   attribute,
@@ -21,10 +22,13 @@ import { pictureIn, type Cell, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { chartHeld, chartNow, withoutHiddenNames } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
-import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
+import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
+const readFormatRule = ownData(FormatRule),
+  readInputRule = ownData(InputRule),
+  readTable = ownData(Table)
 
 const chartParts: ReadonlySet<string> = new Set([
   'mc:AlternateContent',
@@ -52,7 +56,7 @@ const notShown: ReadonlySet<string> = new Set([
   'a:hlinkHover',
 ])
 const pathLike = /^[^\\/]*[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\/
-const keptOf = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+const keptOf = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 const shownExtras: ReadonlySet<string> = new Set([
   'c15:datalabelsRange',
   'c15:showDataLabelsRange',
@@ -140,18 +144,18 @@ function cleanPicture(
           ),
     [part] = used
   if (tree === undefined || part === undefined || used.length > 1)
-    return { part: UserText.parse(pictures.of(bytes).path) }
+    return { part: UserText.make(pictures.of(bytes).path) }
   const isPlain = [...everyElement(tree)].every(
     (e) =>
       (attribute(e, 'macro') ?? '') === '' &&
       !e.name.startsWith('mc:') &&
       Object.entries(e.attributes).every(([name, value]) => !name.startsWith('r:') || value === `image:${part}`),
   )
-  return { part: UserText.parse(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
+  return { part: UserText.make(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
 }
 function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
   const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...own } = drawing,
-    rest = { ...own, name: UserText.parse(nameForAll(own.name)) },
+    rest = { ...own, name: UserText.make(nameForAll(own.name)) },
     said = about === undefined || pathLike.test(about) || nameForAll(about) !== about ? {} : { about },
     bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
@@ -203,7 +207,7 @@ function cleanParts(
   const { parts } = sheet,
     outside = (f: StoredFormula | undefined): boolean => f !== undefined && reads.of(loadFormula(f), sheet).outside
   const tables = parts.tables.map((t) =>
-    Table.parse({
+    readTable({
       ...t,
       part: undefined,
       filter: t.filter === undefined ? undefined : { ...t.filter, kept: undefined },
@@ -225,10 +229,10 @@ function cleanParts(
     links: parts.links.filter((l) => l.inside || mayOpen(l.to)),
     drawings: parts.drawings.filter((d) => !isHiddenDrawing(d)).flatMap((d) => cleanDrawing(d, book, pictures)),
     sparklines: parts.sparklines.filter((s) => !outside(s.source)),
-    inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => InputRule.parse(r)),
+    inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => readInputRule(r)),
     formatRules: parts.formatRules
       .filter((r) => !r.formulas.some(outside) && !r.stops.some((s) => outside(s.value)))
-      .map((r) => FormatRule.parse({ ...r, kept: undefined })),
+      .map((r) => readFormatRule({ ...r, kept: undefined })),
   }
 }
 function namesSaid(book: WorkbookReader, formulas: boolean): ReadonlySet<string> {
@@ -264,12 +268,10 @@ function namesSaid(book: WorkbookReader, formulas: boolean): ReadonlySet<string>
   return said
 }
 function wordsIn(text: string): readonly string[] {
-  try {
-    return tokensIn(text).flatMap((t) => (t.kind === 'word' ? [t.text.toLowerCase()] : []))
-  } catch (problem) {
-    if (problem instanceof Unreadable) return text.toLowerCase().split(/[^\w.\u0080-\uffff\\]+/)
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() => tokensIn(text).flatMap((t) => (t.kind === 'word' ? [t.text.toLowerCase()] : []))),
+    () => text.toLowerCase().split(/[^\w.\u0080-\uffff\\]+/),
+  )
 }
 
 export const foundIn = (sheets: readonly SheetReader[]): Pick<WorkbookReader, 'sheet' | 'sheetNamed'> => ({
@@ -305,8 +307,8 @@ function withCleanPictures(
                     : {
                         error: '#VALUE!',
                         picture: {
-                          part: UserText.parse(pictures.of(bytes).path),
-                          about: pathLike.test(about) || nameForAll(about) !== about ? UserText.parse('') : about,
+                          part: UserText.make(pictures.of(bytes).path),
+                          about: pathLike.test(about) || nameForAll(about) !== about ? UserText.make('') : about,
                         },
                       },
               },

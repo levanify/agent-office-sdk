@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { ReviewEntry, type StoredReview } from '../model/annotation-review.ts'
 import type { VisibleGlyph } from '../model/markup.ts'
 import { Mark, type Marked } from '../model/markup.ts'
@@ -23,14 +24,15 @@ export const annotationKinds = Object.freeze({
   widget: 20,
 })
 
-const strip = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number()]).readonly()
-const Own = z.union([
-  z.object({ mark: Mark, strips: z.array(strip).min(1).max(256).readonly() }),
-  z.object({ figure: Figure }),
-  z.object({ review: ReviewEntry }),
-  z.object({ anchor: z.string() }),
+const strip = Schema.Tuple([Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite])
+const Own = Schema.Union([
+  Schema.Struct({ mark: Mark, strips: Schema.Array(strip).check(Schema.isMinLength(1), Schema.isMaxLength(256)) }),
+  Schema.Struct({ figure: Figure }),
+  Schema.Struct({ review: ReviewEntry }),
+  Schema.Struct({ anchor: Schema.String }),
 ])
-export type Own = z.output<typeof Own>
+export type Own = typeof Own.Type
+const OwnText = Schema.fromJsonString(Own)
 
 export interface Widgets {
   readonly page: number
@@ -48,12 +50,7 @@ export function ownOf(pdfium: Pdfium, annotation: number): Own | undefined {
   const { calls } = pdfium
   if (!calls.FPDFAnnot_HasKey(annotation, ownKey)) return undefined
   const text = pdfium.wide((at, bytes) => calls.FPDFAnnot_GetStringValue(annotation, ownKey, at, bytes))
-  try {
-    return Own.safeParse(JSON.parse(text)).data
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined
-    throw error
-  }
+  return Result.getOrUndefined(readAs(OwnText, text))
 }
 
 export function readAnnotations(pdfium: Pdfium, handle: number, pages: readonly PdfPage[]): Annotations {

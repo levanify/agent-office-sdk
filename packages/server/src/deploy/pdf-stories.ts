@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, placeFrom, refuse, type Refusal, type PdfReply, type Recorded } from '@office/core'
+import { Schema } from 'effect'
+import { isRefusal, ownData, placeFrom, refuse, type Refusal, type PdfReply, type Recorded } from '@office/core'
 import { setTextBox, setTextStyle, setTextBounds, type PdfReader, type PdfSource } from '@office/pdf'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
@@ -41,12 +41,12 @@ export function readStory({ reader, managed }: PdfSource, ask: ReadAsk, place: s
     marks: new Map([[placeFrom(id), printOfContent(item ?? null)]]),
   }
 }
-const storyTarget = z.object({ id: z.string() })
+const readStoryTarget = ownData(Schema.Struct({ id: Schema.String }))
 export function storySummary(source: PdfSource, recorded: Recorded) {
   const edited = new Set(
     recorded.edits.flatMap(({ edit, recorded }) =>
       edit === setTextBox.name || edit === setTextStyle.name || edit === setTextBounds.name
-        ? [storyTarget.parse(recorded).id]
+        ? [readStoryTarget(recorded).id]
         : [],
     ),
   )

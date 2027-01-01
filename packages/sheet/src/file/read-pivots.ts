@@ -1,9 +1,12 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { attribute, child, childrenOf, numberAt, relationsPath, writeXml, type Element } from '@office/ooxml'
 import { readSpot } from '../model/address.ts'
 import { areaIn, cellsIn, crosses, boxIn } from '../model/boxes.ts'
 import { rangeSource } from '../model/pivot-source.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
-import { aggregations, type Pivot, SavedRowReport } from '../model/sheet-parts.ts'
+import { SavedRowReport } from '../model/sheet-parts.ts'
+import { aggregations, type Pivot } from '../model/pivot-parts.ts'
 import type { ColumnKey } from '../model/ids.ts'
 import type { Sheet, WorkbookStart } from '../model/workbook.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -154,7 +157,7 @@ function savedRows(sheet: Sheet, file: OpenedFile, path: string): SavedRowReport
   const area = areaIn(sheet, box),
     caption = attribute(values[0], 'name')
   if (area === undefined || field === undefined || measure === undefined || caption === undefined) return []
-  const read = SavedRowReport.safeParse({
+  const read = readAs(SavedRowReport, {
     area,
     field: readEscaped(field),
     measure: readEscaped(measure),
@@ -162,7 +165,7 @@ function savedRows(sheet: Sheet, file: OpenedFile, path: string): SavedRowReport
     members,
     total,
   })
-  return read.success ? [read.data] : []
+  return Result.isSuccess(read) ? [read.success] : []
 }
 
 export function restoredPivots(

@@ -1,10 +1,12 @@
-import { UserText } from '@office/core'
+import { UserText, ownData } from '@office/core'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { CellLink, Note } from '../model/sheet-parts.ts'
 import type { Sheet } from '../model/workbook.ts'
 import { areaOf } from './places.ts'
 import { boxIn8 } from './xls-page.ts'
 import { lettersIn, type Biff } from './xls-records.ts'
+const readCellLink = ownData(CellLink),
+  readNote = ownData(Note)
 
 const noteObject = 25,
   most = 65536,
@@ -74,14 +76,19 @@ export class LegacyRemarks {
         key = `${row}:${column}`
       if (text === '' || column > 256 || seen.has(key) || !text.isWellFormed() || !by.isWellFormed()) return []
       seen.add(key)
-      return [Note.parse({ row: rowKey(row), column: columnKey(column), text, by })]
+      return [readNote({ row: rowKey(row), column: columnKey(column), text, by })]
     })
     if (notes.length > 0) sheet.putPart('notes', notes)
     const links = this.#links.flatMap(({ at, link }) => {
       const tip = this.#tips.get(at)
       return link === undefined
         ? []
-        : [CellLink.parse({ ...link, ...(tip === undefined || tip === '' ? {} : { tip: UserText.parse(tip) }) })]
+        : [
+            readCellLink({
+              ...link,
+              ...(tip === undefined || tip === '' ? {} : { tip: UserText.make(tip) }),
+            }),
+          ]
     })
     if (links.length > 0) sheet.putPart('links', links)
   }

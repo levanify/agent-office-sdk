@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { withSeriesAt } from '../../charts/change-series.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import { seriesSteps } from '../../charts/series-steps.ts'
@@ -14,12 +14,15 @@ export const moveSeries = defineEdit<HasCharts, WritesCharts>()({
   name: 'moveSeries',
   refuses: chartReasons,
   says: 'Reorder series within its type. Pie uses the first.',
-  input: z.strictObject({
+  input: taking({
     chart: ChartAt,
     series: SeriesRef,
-    to: z
-      .union([z.int().min(1).max(255), z.enum(['earlier', 'later', 'reverse'])])
-      .describe('Plot group index from 1, earlier/later by one, or reverse stacked area layers with series all.'),
+    to: Schema.Union([
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(255)),
+      Schema.Literals(['earlier', 'later', 'reverse']),
+    ]).annotate({
+      description: 'Plot group index from 1, earlier/later by one, or reverse stacked area layers with series all.',
+    }),
   }),
   resolve: (file, input) => {
     const found = chartAt(file, input.chart)

@@ -1,3 +1,5 @@
+import { attempt } from '@office/ooxml'
+import { Result } from 'effect'
 import { addAll } from '../model/extremes.ts'
 import {
   drawText,
@@ -18,7 +20,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaAnswers } from '../calculator/formula-answers.ts'
 import { headerParts } from './header-text.ts'
 import type { Lines } from './lines.ts'
-import { pagesFor, scaleThatFits, type Repeated, type SheetPage, type Span } from './page-breaks.ts'
+import { pagesFor, scaleThatFits, TooMuchToDraw, type Repeated, type SheetPage, type Span } from './page-breaks.ts'
 import { papers } from './paper.data.ts'
 import { pictureTypes } from './picture-types.data.ts'
 import { PrintWarnings } from './print-warnings.ts'
@@ -48,7 +50,11 @@ const inch = 72,
   headingHeight = 15,
   gridInk = '#000000'
 
-export function sheetPages(book: WorkbookReader, options: PrintOptions): Pages {
+export const sheetPagesFrom = (book: WorkbookReader, options: PrintOptions): Result.Result<Pages, TooMuchToDraw> =>
+  attempt(() => pagesPlanned(book, options), TooMuchToDraw)
+export const sheetPages = (book: WorkbookReader, options: PrintOptions): Pages =>
+  Result.getOrThrow(sheetPagesFrom(book, options))
+function pagesPlanned(book: WorkbookReader, options: PrintOptions): Pages {
   const wanted = book.sheets.filter((s) =>
       options.sheets === undefined ? s.visibility === 'visible' : options.sheets.includes(s.id),
     ),

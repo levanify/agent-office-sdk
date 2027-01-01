@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
-import { isRefusal, refuse } from '@office/core'
+import { readAs, isRefusal, refuse } from '@office/core'
 import { Part, Press, usePart, useRead } from '@office/draw/editor'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { inspectFormatting, replayInput } from '../changing/formatting-recipe.ts'
 import { locate } from '../changing/where.ts'
 import { whyProtected } from '../changing/writing.ts'
@@ -14,7 +14,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 
 function imported(text: string): unknown {
   try {
-    return z.unknown().parse(JSON.parse(text))
+    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text))
   } catch {
     return refuse('invalid', 'Enter a JSON list of formatting steps')
   }
@@ -38,8 +38,8 @@ function permission(book: WorkbookReader, me: string | undefined, range: string)
 function Preview({ view, text }: Open & { readonly text: string }): ReactNode {
   const { sheetName, address } = usePart(view.followers, 'state', () => view.look)
   const target = quotedSheet(sheetName) + '!' + address
-  const parsed = replayInput.safeParse({ action: 'replay', steps: imported(text), parameters: { target } })
-  const actual = parsed.success ? inspectFormatting(parsed.data.steps, target) : undefined
+  const parsed = readAs(replayInput, { action: 'replay', steps: imported(text), parameters: { target } })
+  const actual = Result.isSuccess(parsed) ? inspectFormatting(parsed.success.steps, target) : undefined
   const { shown, begun } = useRead(view.host, ({ reader, me }) => ({
     shown:
       actual === undefined || isRefusal(actual)
@@ -51,7 +51,7 @@ function Preview({ view, text }: Open & { readonly text: string }): ReactNode {
           })),
     begun: view.begun,
   }))
-  if (!parsed.success || actual === undefined)
+  if (Result.isFailure(parsed) || actual === undefined)
     return <p role="alert">Use a list of 1 to 64 visual formatting steps with relative addresses such as A1.</p>
   if (isRefusal(actual)) return <p role="alert">{actual.message}</p>
   return (
@@ -69,7 +69,7 @@ function Preview({ view, text }: Open & { readonly text: string }): ReactNode {
         says="Replay formatting"
         off={shown.some((step) => step.issue !== undefined)}
         onPress={() => {
-          view.edit([recordOperations(parsed.data.steps, target)], 'Replay formatting', begun)
+          view.edit([recordOperations(parsed.success.steps, target)], 'Replay formatting', begun)
         }}
       />
     </>

@@ -1,14 +1,4 @@
-import {
-  Amount,
-  UserText,
-  atOnce,
-  neverOver,
-  someAtOnce,
-  startedLater,
-  type IsOver,
-  type Start,
-  type Steps,
-} from '@office/core'
+import { Amount, UserText, atOnce, neverOver, someAtOnce, type IsOver, type Start, type Steps } from '@office/core'
 import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -40,12 +30,12 @@ import type { RustModule } from './rust-module.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
-import { openedCalmly, UsualInstead } from './usual-instead.ts'
+import { UsualInstead } from './usual-instead.ts'
 import { Workings } from './workings.ts'
 
 export type { Request } from './request.ts'
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
-const words = (text: string): UserText => UserText.parse(text)
+const words = (text: string): UserText => UserText.make(text)
 
 const mostWoken = 20_000
 export class Calculator {
@@ -169,7 +159,10 @@ export class Calculator {
     const dayMoved = day?.serial !== this.#workings.desk.moment?.serial
     this.#workings.desk.moment = day
     if (fresh === 'random') {
-      this.#book.putCalculation({ ...this.#book.calculation, random: Amount.parse(this.#book.calculation.random + 1) })
+      this.#book.putCalculation({
+        ...this.#book.calculation,
+        random: Amount.make(this.#book.calculation.random + 1),
+      })
       this.#book.takeTouched()
       return this.#rebuild(touched.cells.length === 0, true)
     }
@@ -385,15 +378,4 @@ export class Calculator {
 }
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
-}
-export const startCalculating = (book: Workbook): Calculator => atOnce(startingToCalculate(book))
-export function* startingToCalculate(book: Workbook, isOver = neverOver, engine?: RustModule): Steps<Calculator> {
-  const here = calculatorOf(book)
-  if (here !== undefined) return here
-  const made = yield* openedCalmly(engine, (one) =>
-    startedLater((start) => new Calculator(book, undefined, start, isOver, one)),
-  )
-  book.takeTouched()
-  book.calculateWith(made)
-  return made
 }

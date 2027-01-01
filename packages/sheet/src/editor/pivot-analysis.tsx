@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { calendarOf } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
@@ -5,7 +7,8 @@ import { periodOf, calendarDate } from '../changing/pivot-window.ts'
 import { addressOfDrawing } from '../model/drawing-place.ts'
 import { measureTitles } from '../model/pivot-measures.ts'
 import type { PivotInfo } from '../model/pivot-status.ts'
-import { pivotDisplays, type Table, type TimelineUnit, timelineUnits } from '../model/sheet-parts.ts'
+import { type Table } from '../model/sheet-parts.ts'
+import { pivotDisplays, type TimelineUnit, timelineUnits } from '../model/pivot-parts.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { incompleteFilter, optionsIn, PivotMembers, type MemberFilter } from './pivot-members.tsx'
@@ -51,7 +54,8 @@ export function PivotAnalysis({
   const periods = useRead(view.host, ({ reader }) => dateOptions(reader, table, date, unit))
   const first = from ?? periods[0]?.from ?? '',
     last = through ?? periods.at(-1)?.through ?? ''
-  const valid = calendarDate.safeParse(first).success && calendarDate.safeParse(last).success && first <= last
+  const valid =
+    Result.isSuccess(readAs(calendarDate, first)) && Result.isSuccess(readAs(calendarDate, last)) && first <= last
   const startPeriod = periods.findIndex((d) => d.through >= first)
   const changeUnit = (next: TimelineUnit) => {
     setUnit(next)

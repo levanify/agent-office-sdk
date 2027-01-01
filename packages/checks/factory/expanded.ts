@@ -32,6 +32,7 @@ await writeFile(report, JSON.stringify(result, undefined, 2))
 for (const error of result.errors) process.stderr.write(error + '\n')
 for (const [id, why] of result.exempt.firstFailure)
   process.stdout.write('exempt from a first failure, not proven: ' + id + '. ' + why + '\n')
+for (const id of result.exempt.sameTests) process.stdout.write('exempt from a changed test, not proven: ' + id + '\n')
 for (const { id, path, reason, now } of result.replaced)
   process.stdout.write(
     'replaced by a correction, not proven: ' + id + ' ' + path + '. ' + reason + '. Now ' + now + '\n',

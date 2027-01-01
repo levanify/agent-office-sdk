@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { isRefusal } from '@office/core'
 import { shelfContext } from '@office/draw'
@@ -31,7 +31,7 @@ async function shared(type: 'document' | 'spreadsheet', name: string, bytes: Uin
 async function notesFor(who: Caller, asked: Readonly<Record<string, unknown>>): Promise<readonly string[]> {
   const copy = await who.do('download', { format: 'office', ...asked })
   expect(isSigned(await bytesAt(copy))).toBe(false)
-  return listIn(copy, 'notes', z.string())
+  return listIn(copy, 'notes', Schema.String)
 }
 async function endsSignature(id: string, edit: Readonly<Record<string, unknown>>): Promise<void> {
   const { boss } = files

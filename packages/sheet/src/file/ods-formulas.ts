@@ -1,7 +1,8 @@
+import { Result } from 'effect'
 import { isRefusal, UserText } from '@office/core'
 import { childrenOf, element, type Element } from '@office/ooxml'
 import { loadFormula, readFormula, storeFormula, writeFormula, type Where } from '../calculator/formula-text.ts'
-import { tokensIn, Unreadable, type Token } from '../calculator/formula-tokens.ts'
+import { reading, tokensIn, type Token } from '../calculator/formula-tokens.ts'
 import { quotedSheet } from '../model/address.ts'
 import type { ErrorCode, Formula } from '../model/cell.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -71,12 +72,10 @@ function certified(token: Token, names: ReadonlySet<string>): boolean {
   }
 }
 function tokens(text: string): readonly Token[] {
-  try {
-    return tokensIn(text)
-  } catch (e) {
-    if (e instanceof Unreadable) return []
-    throw e
-  }
+  return Result.getOrElse(
+    reading(() => tokensIn(text)),
+    () => [],
+  )
 }
 const openErrors: ReadonlySet<ErrorCode> = new Set(['#DIV/0!', '#N/A', '#NAME?', '#NULL!', '#NUM!', '#REF!', '#VALUE!'])
 export const openError = (error: ErrorCode): string | undefined => (openErrors.has(error) ? `of:=${error}` : undefined)
@@ -151,7 +150,11 @@ export function readOdsNames(parent: Element, where: Where, note: (message: stri
         note('Only unique workbook names for ordinary sheet ranges were imported.')
         continue
       }
-      names.push({ name: UserText.parse(name), hidden: false, means: storeFormula({ ...formula, kind: 'plain' }) })
+      names.push({
+        name: UserText.make(name),
+        hidden: false,
+        means: storeFormula({ ...formula, kind: 'plain' }),
+      })
       used.add(name.toLowerCase())
     }
   }

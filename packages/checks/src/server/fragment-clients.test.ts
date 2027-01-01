@@ -1,7 +1,7 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { taking, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import type { DocumentEdit } from '@office/doc'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -9,9 +9,9 @@ import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, whomOf, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
-const listed = z.object({
-  text: z.string(),
-  fragment: z.strictObject({ name: z.string(), parameters: z.array(z.string()), blocks: z.int() }),
+const listed = Schema.Struct({
+  text: Schema.String,
+  fragment: taking({ name: Schema.String, parameters: Schema.Array(Schema.String), blocks: Schema.Int }),
 })
 async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
   const files = await openFiles()
@@ -55,7 +55,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     }
     const inspect = async (actor: Caller, file = id) => {
       const reply = await connect(actor).act('fetch', { id: file, what: 'object', place: '@fragments' })
-      return isRefusal(reply) ? reply.refused : z.array(listed).parse(reply.objects)
+      return isRefusal(reply) ? reply.refused : Schema.decodeUnknownSync(Schema.Array(listed))(reply.objects)
     }
     const viewer = await agentOf(await joins(office, acme, 'reader', 'viewer')),
       commenter = await agentOf(await joins(office, acme, 'commenter', 'commenter')),
@@ -93,7 +93,9 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       const request = await ask([insert('Eve')], actor)
       if (name === 'read-only delegation' && surface === 'mcp') {
         const response = await askMcp(origin, actor.key, 'tools/call', { name: 'edit', arguments: request })
-        const denied = z.object({ error: z.object({ code: z.int(), message: z.string() }) }).parse(response.json)
+        const denied = Schema.decodeUnknownSync(
+          Schema.Struct({ error: Schema.Struct({ code: Schema.Int, message: Schema.String }) }),
+        )(response.json)
         expect(denied.error.message).toContain('There is no tool called edit')
         check(name + ' denied', true, denied.error.code === -32602)
       } else {

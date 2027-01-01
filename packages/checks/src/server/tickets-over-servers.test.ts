@@ -1,6 +1,6 @@
 import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { LivePerson, overTheWire } from './live-person.ts'
 import { company, makePlace, openOffice, type Company, type Place } from './test-office.ts'
@@ -24,9 +24,9 @@ describe('two servers behind one address', () => {
     return its
   }
   const ticketFrom = async (n: number): Promise<string> =>
-    z
-      .object({ ticket: z.string() })
-      .parse((await new Browser(origins[n] ?? '').post('/v1/ticket', {}, acme.boss.shows)).json).ticket
+    Schema.decodeUnknownSync(Schema.Struct({ ticket: Schema.String }))(
+      (await new Browser(origins[n] ?? '').post('/v1/ticket', {}, acme.boss.shows)).json,
+    ).ticket
   const uses = async (n: number, id: string, ticket: string): Promise<string> => {
     const person = new LivePerson((hear) => overTheWire(`${(origins[n] ?? '').replace('http', 'ws')}/live`, hear))
     person.say({ kind: 'hello', id, revision: 0, ticket })

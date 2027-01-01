@@ -14,6 +14,7 @@ import {
   WritingBox,
   type MenuEntry,
 } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { ChartCells } from './chart-cells.tsx'
 import { isStill, type Open } from './panel-fields.tsx'
 import { oneCell } from './states/choosing.ts'
@@ -33,11 +34,20 @@ function uploadPicture(
   const report = (): void => {
     view.say('Could not upload this picture. Check the connection and try again')
   }
-  view.host
-    .sendFile({ name: file.name, size: file.size, bytes: async () => new Uint8Array(await file.arrayBuffer()) })
-    .then((upload) => {
+  const sent = asked(() =>
+    view.host.sendFile({
+      name: file.name,
+      size: file.size,
+      bytes: async () => new Uint8Array(await file.arrayBuffer()),
+    }),
+  )
+  beginWith(
+    sent,
+    (upload) => {
       view.edit([addPicture(target, upload, description, inCell)], label, begun)
-    }, report)
+    },
+    report,
+  )
 }
 const pictureKinds = 'image/png,image/jpeg,image/gif,image/bmp'
 export const pictureEntries = (view: SheetView, off: boolean): readonly MenuEntry[] =>

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { scheduler } from 'node:timers/promises'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fileWorkers, joinedTypes, type Office } from '@office/server'
@@ -45,7 +46,7 @@ describe('many large files on a server with little memory', () => {
       1,
       0,
       [
-        StoredEdit.parse({
+        Schema.decodeUnknownSync(StoredEdit)({
           edit: 'setCells',
           version: 1,
           recorded: { sheet: 'w_1', writes: [{ row: 1, column: 1, content: { typed: text } }] },

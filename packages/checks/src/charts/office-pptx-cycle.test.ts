@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { isRefusal, type Refusal } from '@office/core'
@@ -164,7 +165,7 @@ function createSlide(kind: ChartKind) {
           name: 'Exhibit',
           on: 'Slide 1',
           kind,
-          data: ChartInput.shape.data.parse(firstNumbersOf(kind)),
+          data: Schema.decodeUnknownSync(ChartInput.fields.data)(firstNumbersOf(kind)),
         },
       ]),
     )

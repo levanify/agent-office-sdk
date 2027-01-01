@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, joins } from '../server/test-office.ts'
@@ -37,9 +37,11 @@ it('S26 edits and restores a private note beside a discussion while a second wri
     const peer = overMcp(await agentOf(team.boss), site.address)
     const read = async () => {
       const answer = await peer.read(id, { what: 'object', place: cell })
-      const [object] = z
-        .tuple([z.object({ cell: z.object({ value: z.number(), note: z.string().optional() }) })])
-        .parse(answer['objects'])
+      const [object] = Schema.decodeUnknownSync(
+        Schema.Tuple([
+          Schema.Struct({ cell: Schema.Struct({ value: Schema.Finite, note: Schema.optional(Schema.String) }) }),
+        ]),
+      )(answer['objects'])
       return [answer['revision'], object.cell.value, object.cell.note ?? null]
     }
     const path = '/files/' + id

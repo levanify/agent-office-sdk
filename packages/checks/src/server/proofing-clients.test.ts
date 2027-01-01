@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -18,13 +18,13 @@ type Observation = {
 
 const language = 'en-US'
 const key = 'Proofing en-US of Slide 1'
-const schema = z.object({
-  language: z.literal(language),
-  was: z.string(),
-  from: z.number(),
-  to: z.number(),
-  replacement: z.string(),
-  original: z.string(),
+const schema = Schema.Struct({
+  language: Schema.Literal(language),
+  was: Schema.String,
+  from: Schema.Finite,
+  to: Schema.Finite,
+  replacement: Schema.String,
+  original: Schema.String,
 })
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string) => Connect) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
@@ -73,7 +73,10 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     }
     const result = good(await sdk.act('fetch', query))
     const suggestions =
-      result.objects?.map((item) => ({ at: item.id, fix: schema.parse(JSON.parse(item.text ?? 'null')) })) ?? []
+      result.objects?.map((item) => ({
+        at: item.id,
+        fix: Schema.decodeUnknownSync(schema)(JSON.parse(item.text ?? 'null')),
+      })) ?? []
     record(
       'find both spelling mistakes',
       [
@@ -94,7 +97,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const commands = [command]
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -135,7 +140,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
 
     refusal('stale suggestion', 'changed_since', await send(command))
     const latest = good(await live.act('fetch', query)).objects ?? []
-    const pending = schema.parse(JSON.parse(latest[0]?.text ?? 'null'))
+    const pending = Schema.decodeUnknownSync(schema)(JSON.parse(latest[0]?.text ?? 'null'))
     record(
       'one current suggestion',
       ['teh', 13, 16, 1, true],

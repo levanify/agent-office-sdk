@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { scratchDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
 import type { Pretend } from '@agent-access/client/testing'
+import { Effect } from 'effect'
 import { vi } from 'vitest'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { Browser as Visitor } from '../server/browser.ts'
@@ -147,7 +148,7 @@ export class Site {
         const made = idIn(await boss.do('create', { type: 'spreadsheet', title: 'First work' }))
         await boss.edit(made, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }])
       },
-      { timeout: 120_000, interval: 2_000 },
+      { timeout: 30_000, interval: 2_000 },
     )
   }
   async stop(): Promise<void> {
@@ -200,17 +201,21 @@ export class Site {
       address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({
-      office,
-      key,
-      port,
-      folder,
-      ...(responses === undefined ? {} : { responses }),
-      person: await this.nia(),
-      ...(pause === undefined ? {} : { pause }),
-      report: () => undefined,
-    })
-    this.#closing.push(chat.close)
+    const chat = await Effect.runPromise(
+      startExampleChat({
+        office,
+        key,
+        port,
+        folder,
+        ...(responses === undefined
+          ? {}
+          : { responses: (request, signal) => Effect.promise(() => responses(request, signal)) }),
+        person: await this.nia(),
+        ...(pause === undefined ? {} : { pause: () => Effect.promise(pause) }),
+        report: () => undefined,
+      }),
+    )
+    this.#closing.push(() => Effect.runPromise(chat.close))
     return chat.address
   }
   async nia(): Promise<{ readonly id: string; readonly name: string }> {

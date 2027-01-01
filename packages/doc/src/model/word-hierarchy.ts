@@ -101,8 +101,8 @@ export function diagramDetails(doc: DocReader, address: string) {
 function put(making: Making, path: string, type: string, xml: Element) {
   making.before({
     kind: 'part',
-    path: PartPath.parse(path),
-    part: { type: UserText.parse(type), relations: [], xml: keptXml(xml) },
+    path: PartPath.make(path),
+    part: { type: UserText.make(type), relations: [], xml: keptXml(xml) },
   })
 }
 export function saveHierarchy(

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { gridOf, rowsOf } from '../../model/table-cells.ts'
 import { withInsertedRows } from '../../model/table-shape.ts'
@@ -13,11 +13,13 @@ export const insertTableRows = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Insert rows styled like the row above.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    before: z.int().min(1).describe('Next row number. Use last + 1 to append.'),
-    count: z.int().min(1).max(500).optional(),
-    content: Texts.optional(),
+    before: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
+      description: 'Next row number. Use last + 1 to append.',
+    }),
+    count: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500))),
+    content: Schema.optional(Texts),
   }),
   resolve: (deck, input, context) => {
     const place = tableAt(deck, input.table)

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
@@ -29,16 +29,24 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
       rows.push({ surface, operation, expected, actual })
     }
 
-    const nested = z.object({ properties: z.record(z.string(), z.object({ enum: z.array(z.string()) })) })
-    const item = z.object({ properties: z.object({ delimited: nested }) })
-    const catalog = z
-      .object({ actions: z.object({ create: z.object({ input: item }), download: z.object({ input: item }) }) })
-      .parse((await new Browser(origin).get('/v1/description')).json)
-    const tools = z
-      .object({ result: z.object({ tools: z.array(z.object({ name: z.string(), inputSchema: z.unknown() })) }) })
-      .parse((await askMcp(origin, actor.key, 'tools/list')).json).result.tools
+    const nested = Schema.Struct({
+      properties: Schema.Record(Schema.String, Schema.Struct({ enum: Schema.Array(Schema.String) })),
+    })
+    const item = Schema.Struct({ properties: Schema.Struct({ delimited: nested }) })
+    const catalog = Schema.decodeUnknownSync(
+      Schema.Struct({
+        actions: Schema.Struct({ create: Schema.Struct({ input: item }), download: Schema.Struct({ input: item }) }),
+      }),
+    )((await new Browser(origin).get('/v1/description')).json)
+    const tools = Schema.decodeUnknownSync(
+      Schema.Struct({
+        result: Schema.Struct({
+          tools: Schema.Array(Schema.Struct({ name: Schema.String, inputSchema: Schema.Unknown })),
+        }),
+      }),
+    )((await askMcp(origin, actor.key, 'tools/list')).json).result.tools
     for (const action of ['create', 'download'] as const) {
-      const schema = item.parse(tools.find((tool) => tool.name === action)?.inputSchema)
+      const schema = Schema.decodeUnknownSync(item)(tools.find((tool) => tool.name === action)?.inputSchema)
       expect(schema).toEqual(catalog.actions[action].input)
       const fields = schema.properties.delimited.properties
       check(

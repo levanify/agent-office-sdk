@@ -2,48 +2,51 @@ import { PaintOrder } from './picture-crop.tsx'
 import { ImageBounds } from './image-placement.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, notDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
 import type { ImagePosition } from '../model/image-geometry.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
-const position = z.object({
-  id: z.string(),
-  clip: z
-    .object({
-      x: z.number().min(0).lt(1),
-      y: z.number().min(0).lt(1),
-      width: z.number().positive().max(1),
-      height: z.number().positive().max(1),
-    })
-    .optional(),
-  angle: z.number(),
-  matrix: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]),
+const position = Schema.Struct({
+  id: Schema.String,
+  clip: Schema.optional(
+    Schema.Struct({
+      x: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(1)),
+      y: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(1)),
+      width: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1)),
+      height: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1)),
+    }),
+  ),
+  angle: Schema.Finite,
+  matrix: Schema.Tuple([Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite]),
 })
-const details = z.object({
-  revision: z.int(),
-  objects: z.array(
-    z.object({
-      pdf: z.object({
-        width: z.number().positive(),
-        height: z.number().positive(),
-        images: z.array(position).optional(),
+const details = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Array(
+    Schema.Struct({
+      pdf: Schema.Struct({
+        width: Schema.Finite.check(Schema.isGreaterThan(0)),
+        height: Schema.Finite.check(Schema.isGreaterThan(0)),
+        images: Schema.optional(Schema.Array(position)),
       }),
     }),
   ),
 })
-export async function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
-  const { id, role } = host.view()
-  if (
-    (role !== 'editor' && role !== 'owner') ||
-    !['imageRotation', 'setImageBounds', 'imageCrop', 'imageOrder'].some((name) => host.canDo?.(name))
-  )
-    return undefined
-  const page = await host.ask('fetch', { id, place, what: 'object' }, details)
-  const pdf = page.objects[0]?.pdf
-  if (page.revision !== revision || pdf === undefined)
-    throw Error('The page changed. Open the page again to select an image.')
-  return pdf.images === undefined ? undefined : { images: pdf.images, width: pdf.width, height: pdf.height, revision }
+export function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
+  return Effect.gen(function* () {
+    const { id, role } = host.view()
+    if (
+      (role !== 'editor' && role !== 'owner') ||
+      !['imageRotation', 'setImageBounds', 'imageCrop', 'imageOrder'].some((name) => host.canDo?.(name))
+    )
+      return undefined
+    const page = yield* asked(() => host.ask('fetch', { id, place, what: 'object' }, details))
+    const pdf = page.objects[0]?.pdf
+    if (page.revision !== revision || pdf === undefined)
+      return yield* notDone('The page changed. Open the page again to select an image.')
+    return pdf.images === undefined ? undefined : { images: pdf.images, width: pdf.width, height: pdf.height, revision }
+  })
 }
 
 interface Props {

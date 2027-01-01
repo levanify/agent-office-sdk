@@ -1,6 +1,6 @@
 import { growing, putGrown, withTables } from './names-that-grow.ts'
-import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { isRefusal, record, refuse, UserText, type Refusal, ownData } from '@office/core'
+import { Schema } from 'effect'
 import { readFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { boxIn, minus, sizeOf } from '../model/boxes.ts'
@@ -19,6 +19,7 @@ import { releaseRows } from './released-rows.ts'
 import { same } from './same.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
 import { nameOf, spotName, whyProtected, type WhyNot } from './writing.ts'
+const readTable = ownData(Table)
 
 export const tableReasons = [
   'deleted',
@@ -49,11 +50,11 @@ const codes: Readonly<Record<Exclude<(typeof totalKinds)[number], 'none'>, numbe
   var: 110,
 }
 export const TableLook = record({
-  look: UserText.optional(),
-  firstColumn: z.boolean().optional(),
-  lastColumn: z.boolean().optional(),
-  rowStripes: z.boolean().optional(),
-  columnStripes: z.boolean().optional(),
+  look: Schema.optional(UserText),
+  firstColumn: Schema.optional(Schema.Boolean),
+  lastColumn: Schema.optional(Schema.Boolean),
+  rowStripes: Schema.optional(Schema.Boolean),
+  columnStripes: Schema.optional(Schema.Boolean),
 })
 export interface TableHere {
   readonly sheet: SheetReader
@@ -211,7 +212,7 @@ export interface NextTable {
   readonly area: Area
   readonly headings: boolean
   readonly filter: boolean
-  readonly look: z.infer<typeof TableLook>
+  readonly look: typeof TableLook.Type
 }
 export function putTable(to: Recording, sheetId: SheetId, { id, name, area, headings, filter, look }: NextTable): void {
   const sheet = to.sheet(sheetId),
@@ -229,7 +230,7 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
   if (headings)
     for (const { column, name: next, changes } of named)
       if (changes) to.content(sheetId, area.fromRow, column, { typed: next })
-  const made = Table.parse({
+  const made = readTable({
     firstColumn: false,
     lastColumn: false,
     rowStripes: true,

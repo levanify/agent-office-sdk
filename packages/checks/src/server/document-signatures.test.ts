@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { bytesOfText, isSigned, OfficePackage } from '@office/ooxml'
 import { bytesAt, sends, sharesWith } from '../access/marked-files.ts'
@@ -26,7 +26,7 @@ describe('the digital signature of an uploaded document', () => {
     const { boss } = files,
       from = await sends(boss, 'Contract.docx', bytes),
       made = await boss.do('create', { type: 'document', title: 'Contract', asNew: true, from })
-    return { id: idIn(made), notes: listIn(made, 'notes', z.string()) }
+    return { id: idIn(made), notes: listIn(made, 'notes', Schema.String) }
   }
   const signatureNotes = async (bytes: Uint8Array): Promise<readonly string[]> =>
     (await arrives(bytes)).notes.filter((note) => note.startsWith('Digital signature'))
@@ -45,18 +45,18 @@ describe('the digital signature of an uploaded document', () => {
     expect(notes).toContain(matches)
     for (const who of [boss, overHttp(agent, files.origin).caller, overMcp(agent, files.origin)]) {
       const untouched = await who.do('download', asked)
-      expect(listIn(untouched, 'notes', z.string())).toContain(matches)
+      expect(listIn(untouched, 'notes', Schema.String)).toContain(matches)
       expect(Buffer.compare(await bytesAt(untouched), bytes)).toBe(0)
     }
     const waiting = good(await agent.tryEdit(id, edits))
     expect(waiting).toMatchObject({ status: 'waiting_for_approval' })
     good(await boss.approve(waiting))
     const later = await agent.do('download', asked)
-    expect(listIn(later, 'notes', z.string())).toEqual([endedOne])
+    expect(listIn(later, 'notes', Schema.String)).toEqual([endedOne])
     expect(isSigned(await bytesAt(later))).toBe(false)
     const vic = await joins(office, acme, 'vic')
     await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer')
-    expect(listIn(await vic.do('download', asked), 'notes', z.string())).toEqual([endedOne])
+    expect(listIn(await vic.do('download', asked), 'notes', Schema.String)).toEqual([endedOne])
   }, 90_000)
   it('F10 tells a viewer that a clean copy of a signed document carries no signature [cap:DO-66]', async () => {
     const { boss, office, acme } = files,
@@ -64,7 +64,7 @@ describe('the digital signature of an uploaded document', () => {
       una = await joins(office, acme, 'una')
     await sharesWith(boss, id, whomOf(acme, 'una'), 'viewer')
     const copy = await una.do('download', { id, format: 'office' })
-    expect(listIn(copy, 'notes', z.string())).toEqual(['The file is digitally signed, but this copy is not'])
+    expect(listIn(copy, 'notes', Schema.String)).toEqual(['The file is digitally signed, but this copy is not'])
     expect(isSigned(await bytesAt(copy))).toBe(false)
   }, 90_000)
   it('F10 finds a part that was changed, added or linked after the signature [cap:DO-66]', async () => {

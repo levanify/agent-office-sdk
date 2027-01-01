@@ -1,6 +1,6 @@
 import { OfficePackage, at, attribute, everyElement } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -35,8 +35,10 @@ it('D08 A07 preserves the theme reference and tint when changing the opacity of 
     await alpha.fill('40', { timeout: 8000 })
     await alpha.press('Enter')
     const read = { id, what: 'object', place }
-    const entry = z.object({
-      shapePaint: z.object({ fill: z.object({ stops: z.array(z.object({ opacity: z.number() })) }) }),
+    const entry = Schema.Struct({
+      shapePaint: Schema.Struct({
+        fill: Schema.Struct({ stops: Schema.Array(Schema.Struct({ opacity: Schema.Finite })) }),
+      }),
     })
     await until(
       async () => listIn(await http.do('fetch', read), 'objects', entry)[0]?.shapePaint.fill.stops[0]?.opacity,

@@ -16,7 +16,7 @@ import {
   type Company,
   type Place,
 } from './test-office.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 describe('being told that files moved, without looking again', () => {
   let place: Place, office: Office, other: Office, acme: Company, ben: Caller, eve: Caller
@@ -93,7 +93,7 @@ describe('being told that files moved, without looking again', () => {
       listIn(
         await eve.do('fetch', { id: await ownFiles(eve), what: 'items', place: 'shared' }),
         'items',
-        z.object({ title: z.string() }),
+        Schema.Struct({ title: Schema.String }),
       ).map((item) => item.title)
     await share(id, { kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' })
     await hears(her)

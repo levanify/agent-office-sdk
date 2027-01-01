@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { idIn, joins, listIn, numberIn } from './test-office.ts'
 import { agentsOffice, model } from './working-agent.ts'
 
-const Stale = z.looseObject({ place: z.string(), state: z.string() })
+const Stale = giving({ place: Schema.String, state: Schema.String })
 it('W01 F11 names a linked number that is not current in merged files, also when the same merge is asked again [cap:DO-55]', async () => {
   const office = await agentsOffice()
   try {

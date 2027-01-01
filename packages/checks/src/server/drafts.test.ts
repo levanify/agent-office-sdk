@@ -16,7 +16,8 @@ import {
   type Company,
   type Place,
 } from './test-office.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Office, Reply } from '@office/server'
 
 describe('drafts and merging', () => {
@@ -38,7 +39,7 @@ describe('drafts and merging', () => {
     listIn(
       reply,
       'clashes',
-      z.looseObject({ item: z.string(), why: z.string(), place: z.string(), choices: z.array(z.string()) }),
+      giving({ item: Schema.String, why: Schema.String, place: Schema.String, choices: Schema.Array(Schema.String) }),
     )
 
   it('E09 keeps a draft private to its author until it is sent for review', async () => {
@@ -176,7 +177,7 @@ describe('drafts and merging', () => {
     expect(await pia.lines(deck)).toEqual(['Revenue', '42'])
     const trace = async (who: Caller) => {
       await office.care.run()
-      return listIn(await who.do('fetch', { id: deck, what: 'trace' }), 'sources', z.unknown()).at(-1)
+      return listIn(await who.do('fetch', { id: deck, what: 'trace' }), 'sources', Schema.Unknown).at(-1)
     }
     expect(await trace(acme.boss)).toMatchObject({ state: 'current', from: 'total in "Secret model"' })
     expect(await trace(pia)).toMatchObject({ state: 'not_visible_to_you', from: 'Another file that you cannot open' })

@@ -22,7 +22,7 @@ export interface Spot {
 
 export function writeSpot(spot: Spot): UserText {
   const { block, words, drawing, inside } = spot
-  return UserText.parse(
+  return UserText.make(
     words !== undefined
       ? `${block}:${words.from}-${words.to}:${words.was}`
       : drawing !== undefined
@@ -38,7 +38,14 @@ export function readSpot(anchor: string): Spot | undefined {
   if (found === null || block === undefined) return undefined
   const [, , from, to, was, drawing, inside] = found
   if (from !== undefined && to !== undefined && was !== undefined)
-    return { block, words: { from: textOffset(Number(from)), to: textOffset(Number(to)), was: TextMark.parse(was) } }
+    return {
+      block,
+      words: {
+        from: textOffset(Number(from)),
+        to: textOffset(Number(to)),
+        was: TextMark.make(was),
+      },
+    }
   return drawing !== undefined ? { block, drawing } : inside !== undefined ? { block, inside } : { block }
 }
 

@@ -1,64 +1,55 @@
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { LayerId, type Layer } from '../model/layers.ts'
 import { pdfPageAt, pdfRender } from '../model/page-request.ts'
 
 type Host = FileHost<PdfDocument>
-const result = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(
-      z.object({
-        id: LayerId,
-        pdfLayer: z.object({
-          name: z.string().min(1).max(200),
-          view: z.boolean(),
-          print: z.boolean(),
-          order: z.int().positive().max(512),
-          locked: z.boolean(),
-        }),
+const result = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      id: LayerId,
+      pdfLayer: Schema.Struct({
+        name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+        view: Schema.Boolean,
+        print: Schema.Boolean,
+        order: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(512)),
+        locked: Schema.Boolean,
       }),
-    )
-    .max(64),
+    }),
+  ).check(Schema.isMaxLength(64)),
 })
-async function settings(host: Host, revision: number, loading: () => boolean) {
-  const layers: Layer[] = []
-  let after: string | undefined
-  do {
-    const page = await host.ask(
-      'fetch',
-      { id: host.view().id, what: 'object', place: 'pdf.layers', ...(after === undefined ? {} : { after }) },
-      result,
-    )
-    if (!loading()) return []
-    if (page.revision !== revision) throw Error('This PDF changed. Reopen the layers.')
-    for (const { id, pdfLayer } of page.objects) layers.push({ id, ...pdfLayer })
-    after = page.next
-    if (layers.length > 512 || (after !== undefined && (page.objects.length === 0 || layers.length === 512)))
-      throw Error('Cannot read all layers.')
-  } while (after !== undefined)
-  return layers
+function settings(host: Host, revision: number) {
+  return Effect.gen(function* () {
+    const layers: Layer[] = []
+    let after: string | undefined
+    do {
+      const page = yield* asked(() =>
+        host.ask(
+          'fetch',
+          { id: host.view().id, what: 'object', place: 'pdf.layers', ...(after === undefined ? {} : { after }) },
+          result,
+        ),
+      )
+      if (page.revision !== revision) return yield* notDone('This PDF changed. Reopen the layers.')
+      for (const { id, pdfLayer } of page.objects) layers.push({ id, ...pdfLayer })
+      after = page.next
+      if (layers.length > 512 || (after !== undefined && (page.objects.length === 0 || layers.length === 512)))
+        return yield* notDone('Cannot read all layers.')
+    } while (after !== undefined)
+    return layers
+  })
 }
 function Panel({ host, revision }: { readonly host: Host; readonly revision: number }): ReactNode {
   const [layers, show] = useState<readonly Layer[]>()
   const [error, setError] = useState<string>()
   const [pending, reflect] = useState<{ readonly id: Layer['id']; readonly view?: boolean; readonly print?: boolean }>()
-  const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) setError(reason instanceof Error ? reason.message : 'Cannot read the PDF layers.')
-    }
-    void settings(host, revision, () => current).then((items) => {
-      if (current) show(items)
-    }, report)
-    return () => {
-      current = false
-    }
-  })
+  const [load] = useState(() => () => beginWith(settings(host, revision), show, ({ message }) => setError(message)))
   const waiting = useRead(host, (v) => v.waiting > 0)
   const editable =
     useRead(

@@ -1,4 +1,4 @@
-import { inflated, NotAnOfficeFile } from '@office/ooxml'
+import { inflated, notOffice } from '@office/ooxml'
 import { bytesOf, recordAt, type OldRecord, damaged } from './ppt-records.ts'
 
 export interface OldPicture {
@@ -34,7 +34,7 @@ function bitmap(bytes: Uint8Array): Uint8Array {
   if (bytes[0] === 0x42 && bytes[1] === 0x4d) return bytes
   const from = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
     head = new DataView(new ArrayBuffer(14))
-  if (bytes.length < 40) throw damaged('A picture ends too early')
+  if (bytes.length < 40) damaged('A picture ends too early')
   const size = from.getUint32(0, true),
     depth = from.getUint16(14, true),
     masks = from.getUint32(16, true) === 3 && size === 40 ? 12 : 0,
@@ -82,7 +82,7 @@ function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | undefined 
   if (all.length < from + 34) return undefined
   const size = record.data.getUint32(from, true),
     packed = all.slice(from + 34)
-  if (size > mostBytes) throw damaged('A picture is too large')
+  if (size > mostBytes) damaged('A picture is too large')
   const bytes = all[from + 32] === 0 ? inflated(packed, size) : packed
   if (bytes === undefined || bytes.length === 0) return undefined
   const bounds = new DataView(record.data.buffer, record.data.byteOffset + from + 4, 24)
@@ -113,8 +113,7 @@ export class OldPictures {
       )
     let all = 0
     for (const size of sizes.values()) all += size
-    if (all > mostInAll)
-      throw new NotAnOfficeFile('The pictures are too large to open. Compress them in PowerPoint first')
+    if (all > mostInAll) notOffice('The pictures are too large to open. Compress them in PowerPoint first')
   }
   at(number: number): OldPicture | undefined {
     const entry = this.#entries[number - 1]

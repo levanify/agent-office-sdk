@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -18,16 +18,18 @@ const policy = {
   editable: input.at,
   allowed: ['selectUnlockedCells', 'formatRows'],
 } satisfies WorkbookEdit
-const areas = z.array(
-  z.object({
-    cell: z.object({
-      value: z.number(),
-      protection: z.object({ locked: z.boolean(), allowed: z.array(z.string()) }).optional(),
+const areas = Schema.Array(
+  Schema.Struct({
+    cell: Schema.Struct({
+      value: Schema.Finite,
+      protection: Schema.optional(Schema.Struct({ locked: Schema.Boolean, allowed: Schema.Array(Schema.String) })),
     }),
   }),
 )
-const actions = z.object({
-  properties: z.object({ allowed: z.object({ items: z.object({ enum: z.array(z.string()) }) }) }),
+const actions = Schema.Struct({
+  properties: Schema.Struct({
+    allowed: Schema.Struct({ items: Schema.Struct({ enum: Schema.Array(Schema.String) }) }),
+  }),
 })
 async function exercise(surface: 'sdk' | 'http' | 'mcp', create: (origin: string) => Connect) {
   const files = await openFiles()
@@ -51,9 +53,11 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', create: (origin: string
       const state = good(await active.act('fetch', query))
       return {
         revision: state.revision,
-        cells: areas
-          .parse(state.objects)
-          .map(({ cell }) => [cell.value, cell.protection?.locked ?? null, cell.protection?.allowed ?? null]),
+        cells: Schema.decodeUnknownSync(areas)(state.objects).map(({ cell }) => [
+          cell.value,
+          cell.protection?.locked ?? null,
+          cell.protection?.allowed ?? null,
+        ]),
       }
     }
     const refusal = (reply: unknown) => (isRefusal(reply) ? reply.refused : 'applied')
@@ -87,7 +91,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', create: (origin: string
         'objects',
         'scenarios',
       ].toSorted(),
-      actions.parse(command?.schema).properties.allowed.items.enum.toSorted(),
+      Schema.decodeUnknownSync(actions)(command?.schema).properties.allowed.items.enum.toSorted(),
     )
     check(
       'discover the editor action',

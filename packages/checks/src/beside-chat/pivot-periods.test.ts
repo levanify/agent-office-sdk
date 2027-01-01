@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -70,7 +70,7 @@ it('S11 selects whole quarters with keyboard handles across New Year and reopens
     const drill = listIn(
       await mcp.read(id, { what: 'trace', place: 'Sheet1!I5' }),
       'sources',
-      z.object({ place: z.string() }),
+      Schema.Struct({ place: Schema.String }),
     )
     expect(drill.map((x) => x.place)).toEqual(['Sheet1!I5', 'Sheet1!C3', 'Sheet1!C4', 'Sheet1!C5', 'Sheet1!C6'])
     await page.reload()

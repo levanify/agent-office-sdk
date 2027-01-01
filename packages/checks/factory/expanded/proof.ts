@@ -1,6 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { oneBy, taking } from '@office/core'
 import { ProofHistory } from './history.ts'
 import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
@@ -9,16 +10,18 @@ import { measuredTests } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
 import { commandPins, fingerprint } from './catalog.ts'
 
-const words = z.string().trim().min(1)
-const commit = z.string().regex(/^[a-f0-9]{40}$/)
-const digest = z.string().regex(/^[a-f0-9]{64}$/)
+const words = Schema.Trim.check(Schema.isMinLength(1))
+const commit = Schema.String.check(Schema.isPattern(/^[a-f0-9]{40}$/))
+const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
 const details = { id: words, build: commit, run: words, fixture: words, expected: words, actual: words }
-const location = z.string().regex(/^docs\/coverage\/evidence\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(json|txt|csv)$/)
-export const evidence = z.discriminatedUnion('kind', [
-  z.strictObject({ ...details, kind: z.literal('red'), file: words, title: words }),
-  z.strictObject({
+const location = Schema.String.check(
+  Schema.isPattern(/^docs\/coverage\/evidence\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(json|txt|csv)$/),
+)
+export const evidence = oneBy('kind', [
+  taking({ ...details, kind: Schema.Literal('red'), file: words, title: words }),
+  taking({
     ...details,
-    kind: z.enum(['integration', 'native', 'performance']),
+    kind: Schema.Literals(['integration', 'native', 'performance']),
     client: words,
     scope: words,
     provider: words,
@@ -99,7 +102,8 @@ export function bindingErrors(
       errors.push(id + ' invalid product path ' + path)
   if (fresh && spared?.firstFailure.has(id) !== true && !receipts.some(({ kind }) => kind === 'red'))
     errors.push(id + ' missing red proof for changed work')
-  if (fresh && !tests.some(({ file }) => changed.includes(file))) errors.push(id + ' missing changed test')
+  if (fresh && spared?.sameTests.has(id) !== true && !tests.some(({ file }) => changed.includes(file)))
+    errors.push(id + ' missing changed test')
   for (const { file, title, covers } of tests) {
     if (!caseFile.test(file)) errors.push(id + ' invalid test file ' + file)
     const existing = history.some((one) => one.id === id && one.file === file && one.title === title)
@@ -113,7 +117,7 @@ export function bindingErrors(
   return errors
 }
 async function artifact(repository: string, path: string, hash: string): Promise<string> {
-  const name = join(repository, location.parse(path))
+  const name = join(repository, Schema.decodeUnknownSync(location)(path))
   if (relative(await realpath(repository), await realpath(name)) !== path)
     throw new Error(path + ' is not a local evidence file')
   const content = await readFile(name, 'utf8')
@@ -143,7 +147,7 @@ async function collect(
   const observed = new Set<string>()
   for (const { kind, report } of claim.receipts) {
     const text = await artifact(repository, report.path, report.digest),
-      result = evidence.parse(JSON.parse(text))
+      result = Schema.decodeUnknownSync(evidence)(JSON.parse(text))
     if (result.id !== claim.id || result.kind !== kind) throw new Error(report.path + ' wrong capability or stage')
     history.build(result.build)
     if (result.kind === 'red') {
@@ -184,12 +188,12 @@ interface Coverage {
   readonly title: string
   readonly covers: readonly string[]
 }
-const retainedFailure = z.strictObject({ id: words, path: location, digest })
-export const retainedFailures = z.array(retainedFailure)
+const retainedFailure = taking({ id: words, path: location, digest })
+export const retainedFailures = Schema.Array(retainedFailure)
 export function lostCoverage(
   history: readonly Coverage[],
   claims: readonly Claim[],
-  retained: readonly z.infer<typeof retainedFailure>[] = [],
+  retained: readonly (typeof retainedFailure.Type)[] = [],
 ): readonly string[] {
   const byId = new Map(claims.map((one) => [one.id, one]))
   const errors = retained.flatMap(({ id, path, digest: hash }) => {

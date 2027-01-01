@@ -1,24 +1,28 @@
+import { Result } from 'effect'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { actions } from '../public.ts'
 it('N05 T16 accepts only bounded operator steps or a reason without partial operands [cap:SH-46]', () => {
   const accepts = (evaluation: unknown) =>
-    actions.fetch.reply.safeParse({
-      id: 'f',
-      type: 'spreadsheet',
-      what: 'object',
-      request: 'r',
-      seen: 's',
-      generation: 'g1',
-      revision: 4,
-      objects: [
-        {
-          id: 'w_1/r_1/c_1',
-          place: 'Sheet1!A1',
-          kind: 'cell',
-          cell: { state: 'calculated', formula: '=2+2', value: 4, evaluation },
-        },
-      ],
-    }).success
+    Result.isSuccess(
+      readAs(actions.fetch.reply, {
+        id: 'f',
+        type: 'spreadsheet',
+        what: 'object',
+        request: 'r',
+        seen: 's',
+        generation: 'g1',
+        revision: 4,
+        objects: [
+          {
+            id: 'w_1/r_1/c_1',
+            place: 'Sheet1!A1',
+            kind: 'cell',
+            cell: { state: 'calculated', formula: '=2+2', value: 4, evaluation },
+          },
+        ],
+      }),
+    )
   const op = { operation: '+', left: 2, right: 2, result: 4 }
   const complete = { state: 'complete', steps: [op] }
   const unavailable = { state: 'unavailable', reason: 'restricted' }

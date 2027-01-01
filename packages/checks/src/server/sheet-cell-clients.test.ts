@@ -1,6 +1,6 @@
 import { unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttpAndMcp, throughInstalledClient, type Feature } from './sheet-lifecycle.ts'
 
 const cell = 'Sheet1!A1'
@@ -174,7 +174,9 @@ const format: Feature = {
     return {
       alignment,
       behind,
-      lines: Object.entries(z.record(z.string(), z.object({ kind: z.string() })).parse(borders))
+      lines: Object.entries(
+        Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Struct({ kind: Schema.String })))(borders),
+      )
         .map(([side, { kind }]) => `${side} ${kind}`)
         .toSorted(),
       next: (await look('Sheet1!B2'))['fill'],
@@ -251,7 +253,10 @@ const turned: Feature = {
   read: async ({ look }) => {
     const turns = []
     for (const at of ['A1', 'B1', 'C1', 'D1'])
-      turns.push(z.object({ turn: z.number() }).parse((await look(`Sheet1!${at}`))['alignment']).turn)
+      turns.push(
+        Schema.decodeUnknownSync(Schema.Struct({ turn: Schema.Finite }))((await look(`Sheet1!${at}`))['alignment'])
+          .turn,
+      )
     return turns
   },
   before: [0, 0, 0, 0],

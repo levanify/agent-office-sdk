@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { expect, it } from 'vitest'
 import { saveSnapshot } from '../file/snapshot.ts'
@@ -15,7 +16,11 @@ function model(): Uint8Array {
     cells[`B${row}`] = `=C${rows + 2 - row}*2`
     cells[`C${row}`] = row
   }
-  const calculation = { loops: true, loopCount: Amount.parse(100), loopChange: Amount.parse(1e-9) }
+  const calculation = {
+    loops: true,
+    loopCount: Schema.decodeUnknownSync(Amount)(100),
+    loopChange: Schema.decodeUnknownSync(Amount)(1e-9),
+  }
   return saveSnapshot(writtenWorkbook({ sheets: { S: cells }, calculation }))
 }
 const answers = (book: WorkbookReader) =>

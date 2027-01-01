@@ -1,23 +1,24 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { textsOf } from '../server/changed-in-office.ts'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Look = z.object({
-  objects: z.tuple([
-    z.object({
-      id: z.string(),
-      text: z.string(),
-      runs: z.array(z.looseObject({ from: z.number(), to: z.number() })),
-      documentParagraph: z.looseObject({ align: z.string() }),
+const Look = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      id: Schema.String,
+      text: Schema.String,
+      runs: Schema.Array(giving({ from: Schema.Finite, to: Schema.Finite })),
+      documentParagraph: giving({ align: Schema.String }),
     }),
   ]),
 })
 const reader = (agent: Caller, id: string) => async (place: string) =>
-  Look.parse(await agent.read(id, { what: 'object', place })).objects[0]
+  Schema.decodeUnknownSync(Look)(await agent.read(id, { what: 'object', place })).objects[0]
 const menu = async (page: Page, name: string, item: string | RegExp) => {
   await page.getByRole('button', { name, exact: true }).click()
   await page

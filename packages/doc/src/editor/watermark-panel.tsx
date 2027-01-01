@@ -1,5 +1,7 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { ChooseFiles, Press, useRead } from '@office/draw/editor'
+import { beginWith } from '@office/draw/editor/effect'
 import { markTitle } from '../model/marked-header.ts'
 import type { Mark } from '../model/watermark.ts'
 import { Amount, Part, type Open } from './panel-fields.tsx'
@@ -30,14 +32,16 @@ export function WatermarkPanel({ view, section, where, off }: Selection): ReactN
     const report = (): void => {
       view.say('We could not send that picture. Try it again')
     }
-    watermarkPicture(view, file, percent / 100)
-      .then((mark) => {
-        if (mark !== undefined) apply(mark)
-      }, report)
-      .finally(() => {
-        setSending(false)
-      })
-      .catch(report)
+    const done = (): void => {
+      setSending(false)
+    }
+    const put = Effect.map(watermarkPicture(view, file, percent / 100), (mark) => {
+      if (mark !== undefined) apply(mark)
+    })
+    beginWith(put, done, () => {
+      report()
+      done()
+    })
   }
   return (
     <Part title="Watermark">

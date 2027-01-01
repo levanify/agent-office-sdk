@@ -1,7 +1,7 @@
 import { bookmarkName, destination } from '../../model/named-bookmarks.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { bookmarkOn, wholeOfParagraph } from '../../model/bookmarks.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
@@ -32,16 +32,13 @@ export const setHyperlink = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setHyperlink',
   says: 'Makes words lead to a web page, an email address or a place in this document. null removes the link and keeps the words',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    part: TextPart.optional(),
-    to: z
-      .string()
-      .min(1)
-      .max(4_000)
-      .nullable()
-      .describe('https://..., mailto:..., or a place such as a heading or "table 2"'),
-    tip: z.string().max(255).optional(),
+    part: Schema.optional(TextPart),
+    to: Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4_000))).annotate({
+      description: 'https://..., mailto:..., or a place such as a heading or "table 2"',
+    }),
+    tip: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
   }),
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at),

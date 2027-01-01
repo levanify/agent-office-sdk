@@ -1,5 +1,14 @@
-import { z } from 'zod'
-import { Amount, UserText, lastingText, listOf, record, type LastingTextOf, type LastingTextSchema } from '@office/core'
+import { Schema } from 'effect'
+import {
+  oneBy,
+  Amount,
+  UserText,
+  lastingText,
+  listOf,
+  record,
+  type LastingTextOf,
+  type LastingTextSchema,
+} from '@office/core'
 import { ColumnKey, Index, RowKey, SheetId } from './ids.ts'
 import { FixedColour } from './style.ts'
 
@@ -31,22 +40,22 @@ export const errorsInFiles: ReadonlySet<ErrorCode> = new Set([
   '#N/A',
   '#GETTING_DATA',
 ])
-export const ErrorValue = record({ error: z.enum(errorCodes) })
-export type ErrorValue = z.infer<typeof ErrorValue>
-export const Scalar = z.union([Amount, UserText, z.boolean(), z.null(), ErrorValue])
+export const ErrorValue = record({ error: Schema.Literals(errorCodes) })
+export type ErrorValue = typeof ErrorValue.Type
+export const Scalar = Schema.Union([Amount, UserText, Schema.Boolean, Schema.Null, ErrorValue])
 export type Scalar = number | string | boolean | null | ErrorValue
 
 export const CellPicture = record({ part: UserText, about: UserText })
-export type CellPicture = z.infer<typeof CellPicture>
-export const PictureContent = record({ error: z.literal('#VALUE!'), picture: CellPicture })
-export type PictureContent = z.infer<typeof PictureContent>
-export const Typed = z.union([Amount, UserText, z.boolean(), z.null(), ErrorValue, PictureContent])
+export type CellPicture = typeof CellPicture.Type
+export const PictureContent = record({ error: Schema.Literal('#VALUE!'), picture: CellPicture })
+export type PictureContent = typeof PictureContent.Type
+export const Typed = Schema.Union([Amount, UserText, Schema.Boolean, Schema.Null, ErrorValue, PictureContent])
 export type Typed = Scalar | PictureContent
 
 export const Area = record({ fromRow: RowKey, fromColumn: ColumnKey, toRow: RowKey, toColumn: ColumnKey })
-export type Area = z.infer<typeof Area>
+export type Area = typeof Area.Type
 export const SheetArea = record({ sheet: SheetId, area: Area })
-export type SheetArea = z.infer<typeof SheetArea>
+export type SheetArea = typeof SheetArea.Type
 
 export interface Reference {
   readonly sheet: SheetId | undefined
@@ -71,15 +80,19 @@ export interface Formula {
   readonly parts: readonly FormulaPart[]
   readonly area: Area | undefined
 }
-export const StoredFormula = record({ kind: z.enum(formulaKinds), text: LastingFormula, area: Area.optional() })
-export type StoredFormula = z.infer<typeof StoredFormula>
+export const StoredFormula = record({
+  kind: Schema.Literals(formulaKinds),
+  text: LastingFormula,
+  area: Schema.optional(Area),
+})
+export type StoredFormula = typeof StoredFormula.Type
 
-export const Result = z.discriminatedUnion('state', [
-  record({ state: z.literal('calculated'), value: Scalar }),
-  record({ state: z.literal('saved'), value: Scalar }),
-  record({ state: z.literal('may_be_old'), lastKnown: Scalar }),
-  record({ state: z.literal('out_of_date'), lastKnown: Scalar }),
-  record({ state: z.literal('missing') }),
+export const Result = oneBy('state', [
+  record({ state: Schema.Literal('calculated'), value: Scalar }),
+  record({ state: Schema.Literal('saved'), value: Scalar }),
+  record({ state: Schema.Literal('may_be_old'), lastKnown: Scalar }),
+  record({ state: Schema.Literal('out_of_date'), lastKnown: Scalar }),
+  record({ state: Schema.Literal('missing') }),
 ])
 export type Result =
   | { readonly state: 'calculated' | 'saved'; readonly value: Scalar }
@@ -87,18 +100,18 @@ export type Result =
   | { readonly state: 'missing' }
 
 export const FontChange = record({
-  name: UserText.optional(),
-  size: Amount.optional(),
-  bold: z.boolean().optional(),
-  italic: z.boolean().optional(),
-  strike: z.boolean().optional(),
-  underline: z.enum(['none', 'single', 'double']).optional(),
-  colour: FixedColour.optional(),
-  raised: z.enum(['none', 'superscript', 'subscript']).optional(),
+  name: Schema.optional(UserText),
+  size: Schema.optional(Amount),
+  bold: Schema.optional(Schema.Boolean),
+  italic: Schema.optional(Schema.Boolean),
+  strike: Schema.optional(Schema.Boolean),
+  underline: Schema.optional(Schema.Literals(['none', 'single', 'double'])),
+  colour: Schema.optional(FixedColour),
+  raised: Schema.optional(Schema.Literals(['none', 'superscript', 'subscript'])),
 })
-export type FontChange = z.infer<typeof FontChange>
-export const RichText = listOf(record({ text: UserText, font: FontChange.optional() }))
-export type RichText = z.infer<typeof RichText>
+export type FontChange = typeof FontChange.Type
+export const RichText = listOf(record({ text: UserText, font: Schema.optional(FontChange) }))
+export type RichText = typeof RichText.Type
 
 export interface Cell {
   readonly typed: Typed
@@ -112,12 +125,12 @@ export const StoredCell = record({
   row: RowKey,
   column: ColumnKey,
   style: Index,
-  typed: Typed.optional(),
-  rich: RichText.optional(),
-  formula: StoredFormula.optional(),
-  result: Result.optional(),
+  typed: Schema.optional(Typed),
+  rich: Schema.optional(RichText),
+  formula: Schema.optional(StoredFormula),
+  result: Schema.optional(Result),
 })
-export type StoredCell = z.infer<typeof StoredCell>
+export type StoredCell = typeof StoredCell.Type
 
 export type Doubt = Exclude<Result['state'], 'calculated' | 'saved'>
 export const doubtWords: Readonly<Record<Doubt, string>> = {

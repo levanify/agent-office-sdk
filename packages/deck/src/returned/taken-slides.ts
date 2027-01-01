@@ -51,7 +51,7 @@ export function takenSections({ taking, gave, came, program }: Upload, { inOrder
   const sections = came.sections.map((s) => {
     const existing = known.get(s.id) ?? available.get(s.name)?.shift()
     return {
-      id: existing?.id ?? UserText.parse(s.id),
+      id: existing?.id ?? UserText.make(s.id),
       name: s.name,
       ...((existing ?? s).collapsed === true ? { collapsed: true as const } : {}),
     }

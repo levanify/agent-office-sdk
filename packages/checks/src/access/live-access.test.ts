@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { FromServer } from '@office/core'
+import { type FromServer, readAs } from '@office/core'
 import { randomUUID } from 'node:crypto'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { LivePerson, overTheWire } from '../server/live-person.ts'
 import { keyFrom } from '@office/server'
 import { Browser } from '../server/browser.ts'
@@ -22,8 +22,8 @@ describe('the live line of a file that somebody may not open', () => {
   })
   const ticketFor = async (key: string): Promise<string> => {
     const page = await new Browser(its.origin).post('/v1/ticket', {}, headersOf(key)),
-      got = z.object({ ticket: z.string() }).safeParse(page.json)
-    return got.success ? got.data.ticket : 'none'
+      got = readAs(Schema.Struct({ ticket: Schema.String }), page.json)
+    return Result.isSuccess(got) ? got.success.ticket : 'none'
   }
   const dials = async (key: string, artifact: string, draft?: string): Promise<LivePerson> => {
     const live = new LivePerson((hear) => overTheWire(`${its.origin.replace('http', 'ws')}/live`, hear))

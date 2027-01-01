@@ -1,11 +1,14 @@
-import { z } from 'zod'
+import * as Result from 'effect/Result'
+import * as Schema from 'effect/Schema'
+import { oneBy } from './one-by.ts'
+import { readAs } from './read-as.ts'
 import { giving, word } from './action.ts'
 import { localCell } from './sheet-address.ts'
 
-const operand = z.union([
-  z.number(),
-  z.boolean(),
-  z.null(),
+const operand = Schema.Union([
+  Schema.Finite,
+  Schema.Boolean,
+  Schema.Null,
   giving({
     error: word([
       '#NULL!',
@@ -26,17 +29,17 @@ const operand = z.union([
     ]),
   }),
 ])
-const at = z
-  .string()
-  .min(4)
-  .max(80)
-  .refine((place) => {
+const at = Schema.String.check(
+  Schema.isMinLength(4),
+  Schema.isMaxLength(80),
+  Schema.makeFilter((place) => {
     const split = place.lastIndexOf('!')
-    return split > 0 && localCell.safeParse(place.slice(split + 1)).success
-  })
-const step = z.union([
-  giving({ operation: z.literal('read'), at, result: operand }),
-  giving({ operation: z.literal('value'), result: operand }),
+    return split > 0 && Result.isSuccess(readAs(localCell, place.slice(split + 1)))
+  }),
+)
+const step = Schema.Union([
+  giving({ operation: Schema.Literal('read'), at, result: operand }),
+  giving({ operation: Schema.Literal('value'), result: operand }),
   giving({ operation: word(['positive', 'negate', 'percent']), input: operand, result: operand }),
   giving({
     operation: word(['+', '-', '*', '/', '^', '=', '<>', '<', '<=', '>', '>=']),
@@ -45,15 +48,22 @@ const step = z.union([
     result: operand,
   }),
 ])
-export const evaluation = z
-  .discriminatedUnion('state', [
-    giving({ state: z.literal('complete'), steps: z.array(step).min(1).max(64) }),
+export const evaluation = Schema.optional(
+  oneBy('state', [
     giving({
-      state: z.literal('unavailable'),
+      state: Schema.Literal('complete'),
+      steps: Schema.Array(step).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+    }),
+    giving({
+      state: Schema.Literal('unavailable'),
       reason: word(['limit', 'restricted', 'not_current', 'unsupported', 'cycle']),
-    }).refine((shown) => shown['steps'] === undefined, 'Steps come only with a complete explanation'),
-  ])
-  .optional()
-  .describe(
+    }).check(
+      Schema.makeFilter((shown) => shown['steps'] === undefined, {
+        message: 'Steps come only with a complete explanation',
+      }),
+    ),
+  ]),
+).annotate({
+  description:
     'Inspect one cell to see direct inputs and arithmetic in calculation order, or the reason no explanation is available. Maximum 256 tokens and 64 steps.',
-  )
+})

@@ -18,7 +18,7 @@ class Words {
     return this.#all[number] ?? ''
   }
   sheet(number: number): SheetId | undefined {
-    return number < 0 ? undefined : (this.#sheets[number] ??= SheetId.parse(this.at(number)))
+    return number < 0 ? undefined : (this.#sheets[number] ??= SheetId.make(this.at(number)))
   }
 }
 

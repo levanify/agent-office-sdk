@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import { isRefusal, type ActionName } from '@office/core'
+import { Schema } from 'effect'
+import { giving, isRefusal, type ActionName } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import {
   agentOf,
@@ -177,7 +177,7 @@ describe('what an approval covers, and what it answers', () => {
     const { boss } = acme,
       id = await boss.note('Old page', [1], acme.shared),
       draft = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 3 } }], { draft: 'new' }), 'draft'),
-      Clash = z.looseObject({ item: z.string(), place: z.string() })
+      Clash = giving({ item: Schema.String, place: Schema.String })
     const clashes = async () => listIn(await mia.do('fetch', { id, what: 'draft', draft }), 'clashes', Clash),
       merge = () => boss.do('merge', { id, draft, baseRevision: 1 })
     await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 2 } }])

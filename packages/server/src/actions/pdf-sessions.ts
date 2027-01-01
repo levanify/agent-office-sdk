@@ -1,12 +1,13 @@
+import { Clock, DateTime, Effect } from 'effect'
+import { NeedMore } from '../artifacts/signals.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { Navigation } from '@office/pdf'
-import type { z } from 'zod'
 import { freshKey } from '../store/together/transaction.ts'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { answered, type Answer, type Call } from './handler.ts'
 
-type Motion = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'pdf.navigate' }>
+type Motion = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'pdf.navigate' }>
 interface Position {
   readonly session: string
   readonly sequence: number
@@ -43,13 +44,18 @@ function move(
 
 export function pdfSessions() {
   const sessions = new Leases<Position>()
-  return (work: Work, call: Call, id: string, command: Motion): Answer | Refusal => {
-    const opened = work.file(id, 'main', 'save')
+  return Effect.fn('pdfSession')(function* (
+    work: Work,
+    call: Call,
+    id: string,
+    command: Motion,
+  ): Effect.fn.Return<Answer | Refusal, NeedMore> {
+    const opened = yield* work.file(id, 'main', 'save')
     if (isRefusal(opened)) return opened
     const project = opened.held.file.pdfViewport
     if (opened.type.name !== 'pdf' || project === undefined)
       return refuse('unsupported', 'Choose a PDF for private navigation')
-    const now = Date.now()
+    const now = yield* Clock.currentTimeMillis
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
     const prior = sessions.at(key, now)
@@ -96,11 +102,11 @@ export function pdfSessions() {
         id,
         session,
         sequence,
-        expires: new Date(until).toISOString(),
+        expires: DateTime.formatIso(DateTime.makeUnsafe(until)),
         status: closing ? 'closed' : 'active',
         screen: { page, zoom, frame, matrix, inverse, canBack: past.length > 0, canForward: future.length > 0 },
       },
       [{ id, role: 'editor' }],
     )
-  }
+  })
 }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { contractVersion, refuse } from '@office/core'
 import { Versions } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser, type Page } from '../server/browser.ts'
 import { askMcp } from '../server/over-mcp.ts'
@@ -18,7 +18,7 @@ import {
 } from '../server/test-office.ts'
 import { inventedVersions } from './invented-versions.ts'
 
-const Body = z.record(z.string(), z.unknown()),
+const Body = Schema.Record(Schema.String, Schema.Unknown),
   version = 'x-office-version',
   [first = '', second = ''] = inventedVersions.map((o) => o.version)
 describe('answering old versions', () => {
@@ -50,23 +50,25 @@ describe('answering old versions', () => {
     const made = await Promise.all(
       Array.from({ length: 5 }, (_, i) => acme.boss.do('create', { type: 'spreadsheet', title: `Quarter ${i + 2}` })),
     )
-    const oldest = Body.parse((await ask(keys.old, 'search', { text: 'Quarter', limit: 4 }, first)).json),
-      hits = z.array(Body).parse(oldest['hits'])
+    const oldest = Schema.decodeUnknownSync(Body)(
+        (await ask(keys.old, 'search', { text: 'Quarter', limit: 4 }, first)).json,
+      ),
+      hits = Schema.decodeUnknownSync(Schema.Array(Body))(oldest['hits'])
     expect(hits.map((h) => ['id', 'name', 'type', 'title'].filter((k) => k in h))).toEqual(
       Array.from({ length: 4 }, () => ['id', 'name', 'type']),
     )
-    const rest = z
-      .array(Body)
-      .parse(
-        Body.parse((await ask(keys.old, 'search', { text: 'Quarter', limit: 4, after: oldest['next'] }, first)).json)[
-          'hits'
-        ],
-      )
-    expect(new Set([...hits, ...rest].map((h) => h['id']))).toEqual(new Set([book, ...made.map((m) => idIn(m))]))
-    expect(Object.keys(Body.parse((await ask(keys.old, 'search', { words: 'Quarter' }, second)).json))).toContain(
-      'found',
+    const rest = Schema.decodeUnknownSync(Schema.Array(Body))(
+      Schema.decodeUnknownSync(Body)(
+        (await ask(keys.old, 'search', { text: 'Quarter', limit: 4, after: oldest['next'] }, first)).json,
+      )['hits'],
     )
-    const look = Body.parse((await ask(keys.old, 'fetch', { id: book, what: 'outline' }, first)).json)
+    expect(new Set([...hits, ...rest].map((h) => h['id']))).toEqual(new Set([book, ...made.map((m) => idIn(m))]))
+    expect(
+      Object.keys(Schema.decodeUnknownSync(Body)((await ask(keys.old, 'search', { words: 'Quarter' }, second)).json)),
+    ).toContain('found')
+    const look = Schema.decodeUnknownSync(Body)(
+      (await ask(keys.old, 'fetch', { id: book, what: 'outline' }, first)).json,
+    )
     const input = {
       id: book,
       changeId: 'g1-old-1',
@@ -86,14 +88,20 @@ describe('answering old versions', () => {
         contractVersion,
       )
     expect(edited.json).toMatchObject({ status: 'done', revision: numberIn(look) + 1 })
-    expect(again.json).toEqual({ ...Body.parse(edited.json), seen: saying(`${idIn(look, 'request')}.`) })
+    expect(again.json).toEqual({
+      ...Schema.decodeUnknownSync(Body)(edited.json),
+      seen: saying(`${idIn(look, 'request')}.`),
+    })
     expect((await acme.boss.do('fetch', { id: book, what: 'content', place: 'Sheet1!A1' }))['cells']).toMatchObject([
       [{ value: 7 }],
     ])
     const missing = { id: `a_${'0'.repeat(22)}`, what: 'outline' },
       words = async (speaks: string): Promise<unknown> => {
         const page = await ask(keys.old, 'fetch', missing, speaks)
-        return [page.status, Body.parse(Body.parse(page.json)['error'])['refused']]
+        return [
+          page.status,
+          Schema.decodeUnknownSync(Body)(Schema.decodeUnknownSync(Body)(page.json)['error'])['refused'],
+        ]
       }
     expect([await words(first), await words(second), await words(contractVersion)]).toEqual([
       [404, 'gone'],
@@ -103,12 +111,14 @@ describe('answering old versions', () => {
   })
   it('C04 keeps each integration on the version it first used, also with a new key, until it names another one', async () => {
     expect((await ask(keys.next, 'search', { text: 'Quarter' })).headers.get(version)).toBe(first)
-    expect(Body.parse((await ask(keys.next, 'search', { text: 'Quarter' })).json)['hits']).toEqual(
+    expect(Schema.decodeUnknownSync(Body)((await ask(keys.next, 'search', { text: 'Quarter' })).json)['hits']).toEqual(
       holding({ name: 'Quarter 2' }),
     )
-    expect(Body.parse((await ask(keys.next, 'search', { query: 'Quarter' }, contractVersion)).json)['results']).toEqual(
-      holding({ title: 'Quarter 2' }),
-    )
+    expect(
+      Schema.decodeUnknownSync(Body)((await ask(keys.next, 'search', { query: 'Quarter' }, contractVersion)).json)[
+        'results'
+      ],
+    ).toEqual(holding({ title: 'Quarter 2' }))
     expect((await ask(keys.next, 'search', { text: 'Quarter' })).headers.get(version)).toBe(first)
     expect((await ask(keys.now, 'search', { query: 'Quarter' })).headers.get(version)).toBe(contractVersion)
     expect(
@@ -121,11 +131,9 @@ describe('answering old versions', () => {
       { error: { refused: 'unsupported', message: saying(`We speak ${first}, ${second}, ${contractVersion}`) } },
     ])
     expect((await new Browser(its.origin).post('/v1/search', {}, { authorization: 'Bearer wrong' })).status).toBe(401)
-    expect(Body.parse((await new Browser(its.origin).get('/v1/description')).json)['speaks']).toEqual([
-      first,
-      second,
-      contractVersion,
-    ])
+    expect(
+      Schema.decodeUnknownSync(Body)((await new Browser(its.origin).get('/v1/description')).json)['speaks'],
+    ).toEqual([first, second, contractVersion])
   })
   it('C06 says in each reply when an old version ends, and nothing for a version that still has its 24 months', async () => {
     const ends = async (speaks: string): Promise<readonly (string | null)[]> => {

@@ -1,73 +1,90 @@
-import { Amount, lastingId, lastingText, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { listOf, oneBy, Amount, lastingId, lastingText, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 
-export const LineId = lastingId('PdfLine', 't_').refine((id) => /^t_\d{1,6}x\d{1,6}$/.test(id))
-export type LineId = z.infer<typeof LineId>
-export const PictureId = lastingId('PdfPagePicture', 'g_').refine((id) => /^g_\d{1,6}x\d{1,6}$/.test(id))
-export type PictureId = z.infer<typeof PictureId>
+export const LineId = lastingId('PdfLine', 't_').check(Schema.makeFilter((id) => /^t_\d{1,6}x\d{1,6}$/.test(id)))
+export type LineId = typeof LineId.Type
+export const PictureId = lastingId('PdfPagePicture', 'g_').check(
+  Schema.makeFilter((id) => /^g_\d{1,6}x\d{1,6}$/.test(id)),
+)
+export type PictureId = typeof PictureId.Type
 
-export const Family = z.enum(['Liberation Sans', 'Liberation Serif', 'Liberation Mono', 'Carlito', 'Caladea'])
-export type Family = z.infer<typeof Family>
-export const Face = record({ family: Family, bold: z.boolean(), italic: z.boolean() })
-export type Face = z.infer<typeof Face>
+export const Family = Schema.Literals(['Liberation Sans', 'Liberation Serif', 'Liberation Mono', 'Carlito', 'Caladea'])
+export type Family = typeof Family.Type
+export const Face = record({ family: Family, bold: Schema.Boolean, italic: Schema.Boolean })
+export type Face = typeof Face.Type
 
-const point = z.pipe(z.number().min(-20000).max(20000), Amount)
-const size = z.pipe(z.number().min(1).max(1000), Amount)
+const point = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-20000), Schema.isLessThanOrEqualTo(20000)).pipe(
+  Schema.decodeTo(Amount),
+)
+const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1000)).pipe(
+  Schema.decodeTo(Amount),
+)
 const color = lastingText('PdfTextColor', 7, /^#[0-9A-F]{6}$/)
 const reference = lastingText('PdfContentPage', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const words = lastingText('PdfPageText', 20000)
-const matrix = z.array(point).length(6).readonly()
-const part = z.pipe(z.number().min(0).max(1), Amount)
-export const Crop = record({ left: part, top: part, right: part, bottom: part }).refine(
-  ({ left, top, right, bottom }) => left < right && top < bottom,
+const matrix = listOf(point).check(Schema.isBetweenLength(6, 6))
+const part = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)).pipe(
+  Schema.decodeTo(Amount),
+)
+export const Crop = record({ left: part, top: part, right: part, bottom: part }).check(
+  Schema.makeFilter(({ left, top, right, bottom }) => left < right && top < bottom),
 )
 export const PictureData = lastingText('PdfPictureData', 24_000_000, /^[A-Za-z0-9+/]+={0,2}$/)
 
 const LineChange = record({
-  kind: z.literal('line'),
+  kind: Schema.Literal('line'),
   page: reference,
-  objects: z.array(Amount).min(1).max(5000).readonly(),
+  objects: listOf(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
   before: words,
-  after: record({ text: words, face: Face.nullable(), size, color, move: record({ x: point, y: point }) }).nullable(),
+  after: Schema.NullOr(
+    record({ text: words, face: Schema.NullOr(Face), size, color, move: record({ x: point, y: point }) }),
+  ),
 })
-const Like = record({ objects: z.array(Amount).min(1).max(5000).readonly(), move: record({ x: point, y: point }) })
+const Like = record({
+  objects: listOf(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
+  move: record({ x: point, y: point }),
+})
 const NewText = record({
-  kind: z.literal('text'),
+  kind: Schema.Literal('text'),
   page: reference,
   x: point,
   y: point,
   width: point,
   text: words,
-  face: Face.nullable(),
+  face: Schema.NullOr(Face),
   size,
   color,
-  align: z.enum(['left', 'center', 'right']),
-  like: Like.nullable(),
-  leading: size.nullable(),
+  align: Schema.Literals(['left', 'center', 'right']),
+  like: Schema.NullOr(Like),
+  leading: Schema.NullOr(size),
   indent: point,
-  unseen: z.boolean(),
+  unseen: Schema.Boolean,
 })
 const PictureChange = record({
-  kind: z.literal('picture'),
+  kind: Schema.Literal('picture'),
   page: reference,
   object: Amount,
   before: matrix,
-  after: record({
-    matrix,
-    crop: Crop.nullable(),
-    order: z.enum(['front', 'back']).nullable(),
-    data: PictureData.nullable(),
-  }).nullable(),
+  after: Schema.NullOr(
+    record({
+      matrix,
+      crop: Schema.NullOr(Crop),
+      order: Schema.NullOr(Schema.Literals(['front', 'back'])),
+      data: Schema.NullOr(PictureData),
+    }),
+  ),
 })
-const NewPicture = record({ kind: z.literal('newPicture'), page: reference, matrix, data: PictureData })
-const ContentEdit = z.discriminatedUnion('kind', [LineChange, NewText, PictureChange, NewPicture])
-export type LineChange = z.infer<typeof LineChange>
-export type NewText = z.infer<typeof NewText>
-export type PictureChange = z.infer<typeof PictureChange>
-export type NewPicture = z.infer<typeof NewPicture>
-export type ContentEdit = z.infer<typeof ContentEdit>
-export const ContentStep = record({ edits: z.array(ContentEdit).min(1).max(5000).readonly() })
-export type ContentStep = z.infer<typeof ContentStep>
+const NewPicture = record({ kind: Schema.Literal('newPicture'), page: reference, matrix, data: PictureData })
+const ContentEdit = oneBy('kind', [LineChange, NewText, PictureChange, NewPicture])
+export type LineChange = typeof LineChange.Type
+export type NewText = typeof NewText.Type
+export type PictureChange = typeof PictureChange.Type
+export type NewPicture = typeof NewPicture.Type
+export type ContentEdit = typeof ContentEdit.Type
+export const ContentStep = record({
+  edits: listOf(ContentEdit).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
+})
+export type ContentStep = typeof ContentStep.Type
 
 export interface Area {
   readonly x: number

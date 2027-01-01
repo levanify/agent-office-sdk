@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { fileWorkers, joinedTypes, type Office } from '@office/server'
 import { Browser } from './browser.ts'
 import {
@@ -18,7 +19,7 @@ import {
 } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-  Step = z.looseObject({ place: z.string(), from: z.string(), id: z.string().optional() })
+  Step = giving({ place: Schema.String, from: Schema.String, id: Schema.optional(Schema.String) })
 const filing = (pages: number): Uint8Array =>
   new TextEncoder().encode(
     `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [${Array.from({ length: pages }, (_, n) => `${n + 3} 0 R`).join(' ')}] /Count ${pages} >> endobj\n${Array.from({ length: pages }, (_, n) => `${n + 3} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >> endobj\n`).join('')}trailer << /Root 1 0 R >>\n%%EOF\n`,

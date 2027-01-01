@@ -1,16 +1,17 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 
-const point = { x: z.number(), y: z.number() }
-const index = z.number().int().nonnegative()
-const endpoint = z.union([
-  giving({ ...point, target: z.string().min(1), site: index }),
-  giving(point).refine(
-    (end) => end['target'] === undefined && end['site'] === undefined,
-    'An attached end names its shape and site',
+const point = { x: Schema.Finite, y: Schema.Finite }
+const index = Schema.Natural
+const endpoint = Schema.Union([
+  giving({ ...point, target: Schema.String.check(Schema.isMinLength(1)), site: index }),
+  giving(point).check(
+    Schema.makeFilter((end) => end['target'] === undefined && end['site'] === undefined, {
+      message: 'An attached end names its shape and site',
+    }),
   ),
 ])
 export const connectorFields = {
-  connectionSites: z.array(giving({ ...point, index })).optional(),
-  connector: giving({ start: endpoint, end: endpoint }).optional(),
+  connectionSites: Schema.optional(Schema.Array(giving({ ...point, index }))),
+  connector: Schema.optional(giving({ start: endpoint, end: endpoint })),
 }

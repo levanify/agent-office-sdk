@@ -1,125 +1,140 @@
-import { z } from 'zod'
+import { asked, notDone, type Asked } from '@office/draw/editor/effect'
+import { Effect, Schema } from 'effect'
 import { template } from '../model/page-drawing.ts'
 import { alignOf, around, textOf, type Align } from '../model/paragraphs.ts'
 import { Kept, type Answer, type Host } from './kept.ts'
 
-const area = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
-const sheet = z.object({
-  id: z.string(),
-  pdf: z.object({
-    width: z.number().positive(),
-    height: z.number().positive(),
-    matrix: z.array(z.number()).length(6).readonly(),
-    arrangement: z.object({ angle: z.number() }),
+const area = Schema.Struct({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite })
+const sheet = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    width: Schema.Finite.check(Schema.isGreaterThan(0)),
+    height: Schema.Finite.check(Schema.isGreaterThan(0)),
+    matrix: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
+    arrangement: Schema.Struct({ angle: Schema.Finite }),
   }),
 })
-const letters = z.object({
-  pdf: z.object({
-    letters: z.object({
-      text: z.string(),
-      start: z.int(),
-      y: z.number(),
-      height: z.number(),
-      at: z.array(z.number()),
-      countsSpaces: z.boolean(),
+const letters = Schema.Struct({
+  pdf: Schema.Struct({
+    letters: Schema.Struct({
+      text: Schema.String,
+      start: Schema.Int,
+      y: Schema.Finite,
+      height: Schema.Finite,
+      at: Schema.Array(Schema.Finite),
+      countsSpaces: Schema.Boolean,
     }),
   }),
 })
-const content = z.object({
-  id: z.string(),
-  pdf: z.object({
-    line: z
-      .object({
-        text: z.string(),
+const content = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    line: Schema.optional(
+      Schema.Struct({
+        text: Schema.String,
         box: area,
-        font: z.string(),
-        size: z.number(),
-        color: z.string(),
-        bold: z.boolean(),
-        italic: z.boolean(),
-        angle: z.number(),
-        paragraph: z.string(),
-      })
-      .optional(),
-    picture: z
-      .object({ box: area, angle: z.number(), pixels: z.object({ width: z.int(), height: z.int() }) })
-      .optional(),
+        font: Schema.String,
+        size: Schema.Finite,
+        color: Schema.String,
+        bold: Schema.Boolean,
+        italic: Schema.Boolean,
+        angle: Schema.Finite,
+        paragraph: Schema.String,
+      }),
+    ),
+    picture: Schema.optional(
+      Schema.Struct({
+        box: area,
+        angle: Schema.Finite,
+        pixels: Schema.Struct({ width: Schema.Int, height: Schema.Int }),
+      }),
+    ),
   }),
 })
-const link = z.object({
-  id: z.string(),
-  pdf: z.object({
-    link: z.object({
-      target: z.int().optional(),
-      name: z.string().optional(),
-      url: z.string().optional(),
-      bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+const link = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    link: Schema.Struct({
+      target: Schema.optional(Schema.Int),
+      name: Schema.optional(Schema.String),
+      url: Schema.optional(Schema.String),
+      bounds: Schema.Tuple([Schema.Finite, Schema.Finite, Schema.Finite, Schema.Finite]),
     }),
   }),
 })
-const bookmark = z.object({
-  pdf: z.object({ page: z.int(), bookmark: z.object({ title: z.string(), depth: z.int() }) }),
+const bookmark = Schema.Struct({
+  pdf: Schema.Struct({ page: Schema.Int, bookmark: Schema.Struct({ title: Schema.String, depth: Schema.Int }) }),
 })
-const mark = z.object({
-  id: z.string(),
-  pdf: z.object({
-    markup: z.object({ kind: z.string(), color: z.string(), quads: z.array(z.array(z.number()).length(8)) }),
+const mark = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    markup: Schema.Struct({
+      kind: Schema.String,
+      color: Schema.String,
+      quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))),
+    }),
   }),
 })
-const drawn = z.object({
-  id: z.string(),
-  pdf: z.object({
-    annotation: z.union([
-      z.object({
-        kind: z.literal('ink'),
-        paths: z.array(z.array(z.object({ x: z.number(), y: z.number(), pressure: z.number() }))),
-        stroke: z.object({ color: z.string(), width: z.number() }),
+const drawn = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    annotation: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal('ink'),
+        paths: Schema.Array(
+          Schema.Array(Schema.Struct({ x: Schema.Finite, y: Schema.Finite, pressure: Schema.Finite })),
+        ),
+        stroke: Schema.Struct({ color: Schema.String, width: Schema.Finite }),
       }),
-      z.object({ kind: z.literal('stamp'), box: area, template, date: z.string() }),
+      Schema.Struct({ kind: Schema.Literal('stamp'), box: area, template, date: Schema.String }),
     ]),
   }),
 })
-const field = z.object({
-  pdf: z.object({
-    field: z.object({
-      fieldId: z.string(),
-      name: z.string(),
-      kind: z.enum(['text', 'radio', 'choice', 'checkbox']),
-      value: z.union([z.boolean(), z.string()]),
-      readOnly: z.boolean(),
-      required: z.boolean(),
-      maxLength: z.int(),
-      options: z.array(z.string()),
-      widgets: z.array(
-        z.object({
-          id: z.string(),
-          page: z.int(),
-          pageId: z.string(),
-          tab: z.int(),
-          left: z.number(),
-          right: z.number(),
-          top: z.number(),
-          bottom: z.number(),
-          on: z.string().optional(),
+const field = Schema.Struct({
+  pdf: Schema.Struct({
+    field: Schema.Struct({
+      fieldId: Schema.String,
+      name: Schema.String,
+      kind: Schema.Literals(['text', 'radio', 'choice', 'checkbox']),
+      value: Schema.Union([Schema.Boolean, Schema.String]),
+      readOnly: Schema.Boolean,
+      required: Schema.Boolean,
+      maxLength: Schema.Int,
+      options: Schema.Array(Schema.String),
+      widgets: Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          page: Schema.Int,
+          pageId: Schema.String,
+          tab: Schema.Int,
+          left: Schema.Finite,
+          right: Schema.Finite,
+          top: Schema.Finite,
+          bottom: Schema.Finite,
+          on: Schema.optional(Schema.String),
         }),
       ),
     }),
   }),
 })
-const picture = z.object({ revision: z.int(), picture: z.string(), notExact: z.array(z.string()).optional() })
+const picture = Schema.Struct({
+  revision: Schema.Int,
+  picture: Schema.String,
+  notExact: Schema.optional(Schema.Array(Schema.String)),
+})
 
-export type Area = z.infer<typeof area>
-export type Letters = z.infer<typeof letters>['pdf']['letters']
-export type Field = z.infer<typeof field>['pdf']['field']
-export type Sheet = z.infer<typeof sheet>['pdf'] & { readonly id: string }
-export type Line = NonNullable<z.infer<typeof content>['pdf']['line']> & { readonly id: string }
+export type Area = typeof area.Type
+export type Letters = (typeof letters.Type)['pdf']['letters']
+export type Field = (typeof field.Type)['pdf']['field']
+export type Sheet = (typeof sheet.Type)['pdf'] & { readonly id: string }
+export type Line = NonNullable<(typeof content.Type)['pdf']['line']> & { readonly id: string }
 export interface Block extends Line {
   readonly rows: readonly Line[]
   readonly align: Align
 }
-export type Picture = NonNullable<z.infer<typeof content>['pdf']['picture']> & { readonly id: string }
-export type Link = z.infer<typeof link>['pdf']['link'] & { readonly id: string }
-export type Drawing = z.infer<typeof drawn>['pdf']['annotation']
+export type Picture = NonNullable<(typeof content.Type)['pdf']['picture']> & { readonly id: string }
+export type Link = (typeof link.Type)['pdf']['link'] & { readonly id: string }
+export type Drawing = (typeof drawn.Type)['pdf']['annotation']
 export interface Mark {
   readonly id: string
   readonly kind: string
@@ -132,30 +147,37 @@ export interface Content {
   readonly pictures: readonly Picture[]
 }
 
-async function all<Item>(host: Host, place: string, item: z.ZodType<Item>): Promise<Answer<readonly Item[]>> {
-  const reply = z.object({ revision: z.int(), objects: z.array(item), next: z.string().optional() })
-  const items: Item[] = []
-  const { id } = host.view()
-  let after: string | undefined
-  for (;;) {
-    const found = await host.ask(
-      'fetch',
-      { id, what: 'object', place, limit: 500, ...(after === undefined ? {} : { after }) },
-      reply,
-    )
-    items.push(...found.objects)
-    if (found.next === undefined) return { revision: found.revision, value: items }
-    if (host.view().revision !== found.revision) throw Error('This document has changed. Loading it again.')
-    after = found.next
-  }
+function all<Item>(host: Host, place: string, item: Schema.Codec<Item, unknown>): Asked<Answer<readonly Item[]>> {
+  return Effect.gen(function* () {
+    const reply = Schema.Struct({
+      revision: Schema.Int,
+      objects: Schema.Array(item),
+      next: Schema.optional(Schema.String),
+    })
+    const items: Item[] = []
+    const { id } = host.view()
+    let after: string | undefined
+    for (;;) {
+      const found = yield* asked(() =>
+        host.ask('fetch', { id, what: 'object', place, limit: 500, ...(after === undefined ? {} : { after }) }, reply),
+      )
+      items.push(...found.objects)
+      if (found.next === undefined) return { revision: found.revision, value: items }
+      if (host.view().revision !== found.revision) return yield* notDone('This document has changed. Loading it again.')
+      after = found.next
+    }
+  })
 }
 
 const shaped =
-  <Item, Value>(host: Host, item: z.ZodType<Item>, prefix: string, shape: (items: readonly Item[]) => Value) =>
-  async (key: string): Promise<Answer<Value>> => {
-    const { revision, value } = await all(host, prefix + key, item)
-    return { revision, value: shape(value) }
-  }
+  <Item, Value>(
+    host: Host,
+    item: Schema.Codec<Item, unknown>,
+    prefix: string,
+    shape: (items: readonly Item[]) => Value,
+  ) =>
+  (key: string): Asked<Answer<Value>> =>
+    Effect.map(all(host, prefix + key, item), ({ revision, value }) => ({ revision, value: shape(value) }))
 
 function reachedBy(points: readonly { readonly x: number; readonly y: number }[]): Area {
   const across = points.map(({ x }) => x)
@@ -166,27 +188,29 @@ function reachedBy(points: readonly { readonly x: number; readonly y: number }[]
 const corners = (quad: readonly number[]): readonly { readonly x: number; readonly y: number }[] =>
   [0, 2, 4, 6].map((i) => ({ x: quad[i] ?? 0, y: quad[i + 1] ?? 0 }))
 
-async function marksOn(host: Host, page: string): Promise<Answer<readonly Mark[]>> {
-  const [marks, drawings] = await Promise.all([
-    all(host, 'pdf.markup ' + page, mark),
-    all(host, 'pdf.annotations ' + page, drawn),
-  ])
-  return {
-    revision: Math.min(marks.revision, drawings.revision),
-    value: [
-      ...marks.value.map(({ id, pdf: { markup } }) => ({
-        id,
-        kind: markup.kind,
-        boxes: markup.quads.map((quad) => reachedBy(corners(quad))),
-      })),
-      ...drawings.value.map(({ id, pdf: { annotation } }) => ({
-        id,
-        kind: annotation.kind,
-        boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(reachedBy),
-        drawing: annotation,
-      })),
-    ],
-  }
+function marksOn(host: Host, page: string): Asked<Answer<readonly Mark[]>> {
+  return Effect.gen(function* () {
+    const [marks, drawings] = yield* Effect.all(
+      [all(host, 'pdf.markup ' + page, mark), all(host, 'pdf.annotations ' + page, drawn)],
+      { concurrency: 'unbounded' },
+    )
+    return {
+      revision: Math.min(marks.revision, drawings.revision),
+      value: [
+        ...marks.value.map(({ id, pdf: { markup } }) => ({
+          id,
+          kind: markup.kind,
+          boxes: markup.quads.map((quad) => reachedBy(corners(quad))),
+        })),
+        ...drawings.value.map(({ id, pdf: { annotation } }) => ({
+          id,
+          kind: annotation.kind,
+          boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(reachedBy),
+          drawing: annotation,
+        })),
+      ],
+    }
+  })
 }
 
 function blocksOf(lines: readonly Line[]): readonly Block[] {
@@ -201,32 +225,32 @@ function blocksOf(lines: readonly Line[]): readonly Block[] {
   })
 }
 
-async function contentOf(host: Host, page: string): Promise<Answer<Content>> {
-  if (host.canDo?.('editPageText') !== true)
-    return { revision: host.view().revision, value: { isEditable: false, lines: [], pictures: [] } }
-  const { revision, value } = await all(host, 'pdf.content ' + page, content)
-  return {
-    revision,
-    value: {
-      isEditable: true,
-      lines: blocksOf(value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }]))),
-      pictures: value.flatMap(({ id, pdf: { picture: shown } }) => (shown === undefined ? [] : [{ ...shown, id }])),
-    },
-  }
+function contentOf(host: Host, page: string): Asked<Answer<Content>> {
+  return Effect.gen(function* () {
+    if (host.canDo?.('editPageText') !== true)
+      return { revision: host.view().revision, value: { isEditable: false, lines: [], pictures: [] } }
+    const { revision, value } = yield* all(host, 'pdf.content ' + page, content)
+    return {
+      revision,
+      value: {
+        isEditable: true,
+        lines: blocksOf(value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }]))),
+        pictures: value.flatMap(({ id, pdf: { picture: shown } }) => (shown === undefined ? [] : [{ ...shown, id }])),
+      },
+    }
+  })
 }
 
 export function pageReads(host: Host, measured: (sheets: readonly Sheet[]) => void) {
-  const draw = async (place: string) => {
-    const { revision, ...value } = await host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture)
-    return { revision, value }
-  }
+  const draw = (place: string) =>
+    Effect.map(
+      asked(() => host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture)),
+      ({ revision, ...value }) => ({ revision, value }),
+    )
   const pictures = new Kept(host, draw)
   return Object.freeze({
     pictures,
-    extraPictures: new Kept(host, async (place) => {
-      await pictures.settled()
-      return draw(place)
-    }),
+    extraPictures: new Kept(host, (place) => Effect.andThen(pictures.settled, draw(place))),
     sheets: new Kept(
       host,
       shaped(host, sheet, 'pdf.', (items) => {

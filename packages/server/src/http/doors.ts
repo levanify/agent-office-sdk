@@ -1,4 +1,4 @@
-import type { People } from '@agent-access/client'
+import type { PeopleShape } from '@agent-access/client/effect'
 import type { Pace } from '../access/pace.ts'
 import type { Settings } from '../access/settings.ts'
 import type { Visitors } from '../access/visitors.ts'
@@ -11,7 +11,7 @@ import type { WhoUses } from '../access/who-uses.ts'
 
 export interface Doors {
   readonly desk: Desk
-  readonly people: People
+  readonly people: PeopleShape
   readonly visitors: Visitors
   readonly settings: Settings
   readonly contract: Contract

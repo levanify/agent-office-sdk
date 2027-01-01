@@ -1,6 +1,6 @@
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, joins } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -31,13 +31,19 @@ it('P10 W01 protects chosen Word fields, lets an editor fill them and returns th
       [1, 2, 3].map((n) => ({ edit: 'control', at: 'paragraph ' + n, options, selected: 'new' })),
     )
     const agent = await agentOf(boss)
-    const result = z.object({
-      objects: z.array(z.object({ text: z.string(), documentControl: z.object({ access: z.string().optional() }) })),
+    const result = Schema.Struct({
+      objects: Schema.Array(
+        Schema.Struct({
+          text: Schema.String,
+          documentControl: Schema.Struct({ access: Schema.optional(Schema.String) }),
+        }),
+      ),
     })
     const read = async () => {
       const all: string[] = []
       for (const n of [1, 2, 3]) {
-        const row = result.parse(await agent.read(id, { what: 'object', place: 'paragraph ' + n })).objects[0]
+        const row = Schema.decodeUnknownSync(result)(await agent.read(id, { what: 'object', place: 'paragraph ' + n }))
+          .objects[0]
         all.push(`${row?.text ?? ''} ${row?.documentControl.access ?? 'open'}`)
       }
       return all

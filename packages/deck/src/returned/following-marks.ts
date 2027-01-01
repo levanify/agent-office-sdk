@@ -8,8 +8,13 @@ import { newName } from '../model/targets.ts'
 import { markOfRun } from './matched-letters.ts'
 import type { Marks } from './merged-paragraph.ts'
 
-export const marksOf = (tree: Element): readonly string[] => [...everyElement(tree)].flatMap((e) => { const mark = markOfRun(e); return mark === undefined ? [] : [mark] })
-const shapeOf = (at: string): string => at.split('/').slice(0, 2).join('/'), markAt = (at: string): string | undefined => at.split('/').find((p) => p.startsWith('t_'))
+export const marksOf = (tree: Element): readonly string[] =>
+  [...everyElement(tree)].flatMap((e) => {
+    const mark = markOfRun(e)
+    return mark === undefined ? [] : [mark]
+  })
+const shapeOf = (at: string): string => at.split('/').slice(0, 2).join('/'),
+  markAt = (at: string): string | undefined => at.split('/').find((p) => p.startsWith('t_'))
 
 export class FollowingMarks {
   readonly #mine: DeckReader
@@ -26,7 +31,8 @@ export class FollowingMarks {
     this.#staying = staying
   }
   readonly at = (place: string): Marks => ({
-    isInCame: (mark) => this.#inCame.has(mark), arrives: (mark) => this.#arrives(place, mark),
+    isInCame: (mark) => this.#inCame.has(mark),
+    arrives: (mark) => this.#arrives(place, mark),
     typedOver: (mark) => {
       const link = this.#linksOf(mark).find((l) => l.at === `${place}/${mark}`)
       if (link === undefined || this.typed.has(link.at)) return
@@ -34,22 +40,38 @@ export class FollowingMarks {
       this.#waiting = [...this.#waiting, { at: link.at, change: { kind: 'link', id: link.id } }]
     },
   })
-  readonly taken = (isHere: (at: string) => boolean = () => true): readonly DeckChange[] => { const now = this.#waiting.filter((w) => isHere(w.at)); this.#waiting = this.#waiting.filter((w) => !isHere(w.at)); return now.map((w) => w.change) }
-  #linksOf(mark: string): readonly Link[] { return this.#mine.margin.links.filter((l) => l.kind === 'derived_from' && markAt(l.at) === mark) }
+  readonly taken = (isHere: (at: string) => boolean = () => true): readonly DeckChange[] => {
+    const now = this.#waiting.filter((w) => isHere(w.at))
+    this.#waiting = this.#waiting.filter((w) => !isHere(w.at))
+    return now.map((w) => w.change)
+  }
+  #linksOf(mark: string): readonly Link[] {
+    return this.#mine.margin.links.filter((l) => l.kind === 'derived_from' && markAt(l.at) === mark)
+  }
   #arrives(place: string, mark: string): string | undefined {
-    const links = this.#linksOf(mark), free = links.find((l) => !this.#moved.has(l.id) && !this.#staying.has(`${shapeOf(l.at)}/${mark}`)), like = free ?? links[0]
+    const links = this.#linksOf(mark),
+      free = links.find((l) => !this.#moved.has(l.id) && !this.#staying.has(`${shapeOf(l.at)}/${mark}`)),
+      like = free ?? links[0]
     if (like === undefined) return undefined
-    const next = free === undefined ? `t_${contentMark(bytesOfText(this.#ids.ids.next()))}` : mark, id = free === undefined ? LinkId.parse(`l_${newName(this.#ids)}`) : like.id
+    const next = free === undefined ? `t_${contentMark(bytesOfText(this.#ids.ids.next()))}` : mark,
+      id = free === undefined ? LinkId.make(`l_${newName(this.#ids)}`) : like.id
     this.#moved.add(id)
-    const at = UserText.parse(`${place}/${next}`)
+    const at = UserText.make(`${place}/${next}`)
     this.#waiting = [...this.#waiting, { at, change: { kind: 'link', id, link: { ...like, id, at } } }]
     return next
   }
 }
 export function movedAlong(mine: DeckReader, from: string, to: string): readonly DeckChange[] {
-  const next = (at: string): UserText | undefined => (at === from || at.startsWith(`${from}/`) ? UserText.parse(`${to}${at.slice(from.length)}`) : undefined)
+  const next = (at: string): UserText | undefined =>
+    at === from || at.startsWith(`${from}/`) ? UserText.make(`${to}${at.slice(from.length)}`) : undefined
   return [
-    ...mine.margin.links.flatMap((link): readonly DeckChange[] => { const at = next(link.at); return at === undefined ? [] : [{ kind: 'link', id: link.id, link: { ...link, at } }] }),
-    ...mine.margin.sources.flatMap((source): readonly DeckChange[] => { const at = next(source.at); return at === undefined ? [] : [{ kind: 'source', id: SourceId.parse(source.id), source: { ...source, at } }] }),
+    ...mine.margin.links.flatMap((link): readonly DeckChange[] => {
+      const at = next(link.at)
+      return at === undefined ? [] : [{ kind: 'link', id: link.id, link: { ...link, at } }]
+    }),
+    ...mine.margin.sources.flatMap((source): readonly DeckChange[] => {
+      const at = next(source.at)
+      return at === undefined ? [] : [{ kind: 'source', id: SourceId.make(source.id), source: { ...source, at } }]
+    }),
   ]
 }

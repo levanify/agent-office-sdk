@@ -1,23 +1,24 @@
-import { actions } from '@office/core'
+import { address, byDefault, actions } from '@office/core'
 import { Press, Question, useRead } from '@office/draw/editor'
+import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DocReader } from '../model/doc.ts'
 import { fieldsOf, templateIn, unfillable } from '../model/template-slots.ts'
 import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { recipientsIn } from './recipient-rows.ts'
 
-const made = z.object({
-  url: z.url({ protocol: /^https?$/ }),
-  warningCount: z.number().default(0),
-  notCheckable: z.number().default(0),
-  mergeOutput: z.object({
-    files: z.array(z.object({ row: z.number() })).readonly(),
-    refused: z.array(z.object({ row: z.number(), message: z.string() })).readonly(),
+const made = Schema.Struct({
+  url: address('https?'),
+  warningCount: byDefault(Schema.Finite, 0),
+  notCheckable: byDefault(Schema.Finite, 0),
+  mergeOutput: Schema.Struct({
+    files: Schema.Array(Schema.Struct({ row: Schema.Finite })),
+    refused: Schema.Array(Schema.Struct({ row: Schema.Finite, message: Schema.String })),
   }),
 })
-type Made = z.output<typeof made>
+type Made = typeof made.Type
 type Step =
   | { readonly kind: 'editing' | 'stopping' }
   | { readonly kind: 'making' | 'failed'; readonly requestId: string; readonly wish: string; readonly says?: string }
@@ -30,18 +31,17 @@ function readTemplate(doc: DocReader) {
     ]
   return { template, asks, problem: (template.problems[0] ?? unfillable(doc)[0])?.says }
 }
-const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : 'The files could not be made')
 export function MergeDialog({ view, close }: Open & { readonly close: () => void }): ReactNode {
   const { host } = view,
     canEdit = useCanEdit(view),
     now = useDocumentNow(view, readTemplate),
     title = useRead(host, (file) => file.title),
-    [asked] = useState(now.asks),
+    [wasAsked] = useState(now.asks),
     [form, setForm] = useState({ text: '', by: '', name: title }),
     [step, go] = useState<Step>({ kind: 'editing' }),
     { columns, rows, problem } = recipientsIn(form.text, now.template),
     wrong = now.problem ?? problem,
-    stale = !canEdit || !same(asked, now.asks),
+    stale = !canEdit || !same(wasAsked, now.asks),
     column = columns.indexOf(form.by),
     labels = rows.map(({ cells }) => cells[column < 0 ? 0 : column] ?? ''),
     busy = step.kind === 'making' || step.kind === 'stopping'
@@ -49,15 +49,13 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
     setForm({ ...form, ...more })
     go({ kind: 'editing' })
   }
-  const make = async (): Promise<void> => {
+  const make = (): void => {
     const { revision } = host.view(),
       wish = JSON.stringify({ ...form, revision }),
       requestId = step.kind === 'failed' && step.wish === wish ? step.requestId : crypto.randomUUID()
-    const report = (error: unknown): void =>
+    const report = ({ message }: NotDone): void =>
       go((now) =>
-        now.kind === 'making' && now.requestId === requestId
-          ? { kind: 'failed', requestId, wish, says: wordsOf(error) }
-          : now,
+        now.kind === 'making' && now.requestId === requestId ? { kind: 'failed', requestId, wish, says: message } : now,
       )
     const mergeJob = {
       action: 'document.mailMerge' as const,
@@ -67,25 +65,28 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
       recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
     }
     go({ kind: 'making', requestId, wish })
-    try {
-      const reply = await host.ask('download', { id: host.view().id, format: 'office', mergeJob }, made)
+    const done = (reply: Made): void =>
       go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))
-    } catch (error) {
-      report(error)
-    }
+    beginWith(
+      asked(() => host.ask('download', { id: host.view().id, format: 'office', mergeJob }, made)),
+      done,
+      report,
+    )
   }
-  const stop = async (): Promise<void> => {
+  const stop = (): void => {
     if (step.kind !== 'making') return
     const { requestId, wish } = step,
-      report = (error: unknown): void => go({ kind: 'failed', requestId, wish, says: wordsOf(error) })
+      mergeJob = { action: 'document.cancelMerge', requestId }
     go({ kind: 'stopping' })
-    try {
-      const mergeJob = { action: 'document.cancelMerge', requestId }
-      await host.ask('download', { id: host.view().id, format: 'office', mergeJob }, actions.download.reply)
-      go({ kind: 'editing' })
-    } catch (error) {
-      report(error)
-    }
+    beginWith(
+      asked(() => host.ask('download', { id: host.view().id, format: 'office', mergeJob }, actions.download.reply)),
+      () => {
+        go({ kind: 'editing' })
+      },
+      ({ message }) => {
+        go({ kind: 'failed', requestId, wish, says: message })
+      },
+    )
   }
   const { slots, sections } = now.template
   return (
@@ -95,7 +96,7 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
       buttons={
         <>
           {step.kind === 'making' ? (
-            <Press says="Stop" look="plain" onPress={() => void stop()} />
+            <Press says="Stop" look="plain" onPress={stop} />
           ) : (
             <Press says="Close" look="plain" onPress={close} />
           )}
@@ -103,7 +104,7 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
             says="Make files"
             look="main"
             off={busy || stale || rows.length === 0 || wrong !== undefined || step.kind === 'done'}
-            onPress={() => void make()}
+            onPress={make}
           />
         </>
       }

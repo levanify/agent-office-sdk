@@ -1,23 +1,30 @@
 import { MarkText } from './mark-text.tsx'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfSearch } from '../model/search-request.ts'
 
-const hit = z.object({
-  page: z.int().positive(),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  match: z.object({ text: z.string().min(1).max(256), quads: z.array(z.array(z.number()).length(8)).min(1).max(256) }),
+const hit = Schema.Struct({
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  width: Schema.Finite.check(Schema.isGreaterThan(0)),
+  height: Schema.Finite.check(Schema.isGreaterThan(0)),
+  match: Schema.Struct({
+    text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+    quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(256),
+    ),
+  }),
 })
-const found = z.object({
-  revision: z.int().nonnegative(),
-  objects: z.array(z.object({ pdf: hit })),
-  next: z.string().optional(),
+const found = Schema.Struct({
+  revision: Schema.Natural,
+  objects: Schema.Array(Schema.Struct({ pdf: hit })),
+  next: Schema.optional(Schema.String),
 })
-type Hit = z.infer<typeof hit>
+type Hit = typeof hit.Type
 export type Highlight = Hit & { readonly revision: number }
 interface Results {
   readonly hits: readonly Hit[]
@@ -70,7 +77,7 @@ export function FindText({
     select(hit === undefined ? undefined : { ...hit, revision })
     show(next)
   }
-  const find = async (prior?: Results) => {
+  const find = (prior?: Results) => {
     if (prior === undefined) clear()
     const request = pdfSearch({
       query,
@@ -82,22 +89,25 @@ export function FindText({
       return
     }
     busy(true)
-    try {
-      const page = await host.ask(
-        'fetch',
-        { id: host.view().id, ...request, ...(prior?.more === undefined ? {} : { after: prior.more }) },
-        found,
-      )
-      if (host.view().revision !== revision) return
-      if (page.revision !== revision) throw Error('This document has changed. Search again.')
-      const known = prior?.hits ?? []
-      choose({ hits: [...known, ...page.objects.map((o) => o.pdf)], selected: known.length, more: page.next })
-      report(undefined)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Unable to search this document.')
-    } finally {
-      busy(false)
-    }
+    const wish = { id: host.view().id, ...request, ...(prior?.more === undefined ? {} : { after: prior.more }) }
+    beginWith(
+      asked(() => host.ask('fetch', wish, found)),
+      (page) => {
+        busy(false)
+        if (host.view().revision !== revision) return
+        if (page.revision !== revision) {
+          report('This document has changed. Search again.')
+          return
+        }
+        const known = prior?.hits ?? []
+        choose({ hits: [...known, ...page.objects.map((o) => o.pdf)], selected: known.length, more: page.next })
+        report(undefined)
+      },
+      ({ message }) => {
+        report(message)
+        busy(false)
+      },
+    )
   }
   return (
     <form
@@ -105,7 +115,7 @@ export function FindText({
       aria-label="PDF text"
       onSubmit={(event) => {
         event.preventDefault()
-        if (ready && !waiting) void find()
+        if (ready && !waiting) find()
       }}
     >
       <input
@@ -189,7 +199,7 @@ export function FindText({
             disabled={!ready || waiting || (results.selected + 1 === results.hits.length && results.more === undefined)}
             onClick={() => {
               if (results.selected + 1 < results.hits.length) choose({ ...results, selected: results.selected + 1 })
-              else void find(results)
+              else find(results)
             }}
           >
             Next match

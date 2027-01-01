@@ -1,13 +1,11 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import { settingsIn, type Setting, type Settings } from './changes.ts'
 import type { Stream } from './stream.ts'
 
 const mostSettings = 4_000_000,
   mostSteps = 40_000_000,
   mostPictureBytes = 128 * 1024 * 1024
-const tooOften = (): never => {
-  throw new NotAnOfficeFile('This Word 97–2003 file repeats its parts more often than we read')
-}
+const tooOften = (): never => notOffice('This Word 97–2003 file repeats its parts more often than we read')
 export class ReadingRoom {
   #settings = mostSettings
   #steps = mostSteps
@@ -26,6 +24,6 @@ export class ReadingRoom {
   }
   picture(bytes: number): void {
     this.#pictureBytes -= bytes
-    if (this.#pictureBytes < 0) throw new NotAnOfficeFile('The pictures of this Word 97–2003 file are too large')
+    if (this.#pictureBytes < 0) notOffice('The pictures of this Word 97–2003 file are too large')
   }
 }

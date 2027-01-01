@@ -1,39 +1,40 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { date } from '@office/core'
 import { defineTogether, given, sql } from '../db/table.ts'
 
-export const Why = z.enum(['asked', 'ended', 'copying', 'moved', 'arriving', 'deleting'])
-const Held = z
-  .object({
-    name: z.string(),
-    closed_at: z.date().nullable(),
-    closed_for: Why.nullable(),
-    plan: z.string().nullable(),
-    waits: z.boolean().nullable(),
-    ends_at: z.date().nullable(),
-    first_letter_at: z.date().nullable(),
-    last_letter_at: z.date().nullable(),
-  })
-  .readonly()
-export type Held = z.infer<typeof Held>
-const PlanAndUse = z
-  .object({
-    plan: z.string().nullable(),
-    most_files: z.number().nullable(),
-    most_agent_work: z.number().nullable(),
-    ends_at: z.date().nullable(),
-    files: z.number(),
-    agent_work: z.number(),
-  })
-  .readonly()
-const ClosedOne = z
-  .object({ id: z.string(), name: z.string(), closed_for: Why, closed_at: z.date(), closed_by: z.string().nullable() })
-  .readonly()
-export type ClosedOne = z.infer<typeof ClosedOne>
+export const Why = Schema.Literals(['asked', 'ended', 'copying', 'moved', 'arriving', 'deleting'])
+const Held = Schema.Struct({
+  name: Schema.String,
+  closed_at: Schema.NullOr(date),
+  closed_for: Schema.NullOr(Why),
+  plan: Schema.NullOr(Schema.String),
+  waits: Schema.NullOr(Schema.Boolean),
+  ends_at: Schema.NullOr(date),
+  first_letter_at: Schema.NullOr(date),
+  last_letter_at: Schema.NullOr(date),
+})
+export type Held = typeof Held.Type
+const PlanAndUse = Schema.Struct({
+  plan: Schema.NullOr(Schema.String),
+  most_files: Schema.NullOr(Schema.Finite),
+  most_agent_work: Schema.NullOr(Schema.Finite),
+  ends_at: Schema.NullOr(date),
+  files: Schema.Finite,
+  agent_work: Schema.Finite,
+})
+const ClosedOne = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  closed_for: Why,
+  closed_at: date,
+  closed_by: Schema.NullOr(Schema.String),
+})
+export type ClosedOne = typeof ClosedOne.Type
 export const ending = defineTogether(['organisation', 'plan'], {
   hold: { gives: Held, run: sql`select * from door.hold_organisation()` },
   planAndUse: { gives: PlanAndUse, run: sql`select * from door.plan_and_use()` },
   administrators: {
-    gives: z.object({ id: z.string() }),
+    gives: Schema.Struct({ id: Schema.String }),
     run: sql`select person_id as id from member where administrator order by joined_at, person_id`,
   },
   askToLook: { run: sql`select door.ask_to_look(${given('organisation')})` },

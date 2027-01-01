@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId, OpenArtifact, UserText, type Context } from '@office/core'
 import { changed, deck, emptyDeck, saveSnapshot } from '@office/deck'
 import { shelfContext } from '@office/draw'
@@ -22,15 +23,17 @@ const sheet: Record<string, readonly (readonly (string | number)[])[]> = {
   ],
 }
 const linked: Context['linked'] = (id, address) => ({
-  artifact: ArtifactId.parse(id),
-  address: Address.parse(address),
+  artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+  address: Schema.decodeUnknownSync(Address)(address),
   revision: 2,
   old: false,
   mark: 'm',
   format: undefined,
   rows: (sheet[address] ?? []).map((row) =>
     row.map((v) =>
-      typeof v === 'number' ? { kind: 'number', number: Amount.parse(v) } : { kind: 'text', text: UserText.parse(v) },
+      typeof v === 'number'
+        ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(v) }
+        : { kind: 'text', text: Schema.decodeUnknownSync(UserText)(v) },
     ),
   ),
   shown: (sheet[address] ?? []).map((row) => row.map(String)),

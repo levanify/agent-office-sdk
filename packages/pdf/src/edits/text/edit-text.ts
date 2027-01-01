@@ -1,5 +1,4 @@
 import { isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
 import {
   Literal,
   EditText,
@@ -10,7 +9,7 @@ import {
   type RunState,
 } from '../../model/imported-run.ts'
 
-export const editText: Edit<RunState, RunState, 'editText', z.infer<typeof EditText>, RunUpdate> = defineEdit<
+export const editText: Edit<RunState, RunState, 'editText', typeof EditText.Type, RunUpdate> = defineEdit<
   RunState,
   RunState
 >()({
@@ -29,7 +28,11 @@ export const editText: Edit<RunState, RunState, 'editText', z.infer<typeof EditT
     if (start >= end || end > before.length) return refuse('invalid', 'Choose a nonempty range inside the run')
     if (replacement.length !== end - start)
       return refuse('unsupported', 'Preserve the character count within the selected range')
-    return { runId, before, after: Literal.parse(before.slice(0, start) + replacement + before.slice(end)) }
+    return {
+      runId,
+      before,
+      after: Literal.make(before.slice(0, start) + replacement + before.slice(end)),
+    }
   },
   check: (state, change) => checkUpdates(state, [change]),
   touches: (_state, { runId }) => [{ writes: placeOf(runId), what: 'content' }],
@@ -37,5 +40,11 @@ export const editText: Edit<RunState, RunState, 'editText', z.infer<typeof EditT
     state.imported?.rewrite([{ runId, before, after }])
     return undoWith(editText, { runId, before: after, after: before })
   },
-  example: { revision: 0, runId: RunId.parse('r_5g0R'), start: 0, end: 6, replacement: Literal.parse('AFTER!') },
+  example: {
+    revision: 0,
+    runId: RunId.make('r_5g0R'),
+    start: 0,
+    end: 6,
+    replacement: Literal.make('AFTER!'),
+  },
 })

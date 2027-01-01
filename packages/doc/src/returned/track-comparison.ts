@@ -189,7 +189,7 @@ export function trackComparison(
     ),
     author = context.authorName ?? context.author,
     lost = { count: 0 },
-    next = () => BlockId.parse(`k_${fresh(context)}`),
+    next = () => BlockId.make(`k_${fresh(context)}`),
     tracking = new Tracking({
       hasStyle: (id) => id !== undefined && styles.has(id),
       leftOut: () => {

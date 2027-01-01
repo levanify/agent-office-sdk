@@ -1,25 +1,26 @@
 import { elementsOf, escapeValue, readXml, relationsPath, tagEnd, textOfBytes, unpackFiles } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { bytesAt } from '../access/marked-files.ts'
 import { listIn, idIn, type Caller } from './test-office.ts'
 
-const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
-const Cell = z.looseObject({
-  value: plain.optional(),
-  shown: z.string().optional(),
-  lastKnown: plain.optional(),
-  error: z.string().optional(),
+const plain = Schema.Union([Schema.String, Schema.Finite, Schema.Boolean, Schema.Null])
+const Cell = giving({
+  value: Schema.optional(plain),
+  shown: Schema.optional(Schema.String),
+  lastKnown: Schema.optional(plain),
+  error: Schema.optional(Schema.String),
 })
-const Said = z.looseObject({ place: z.string(), text: z.string() }),
-  Part = z.looseObject({ place: z.string(), title: z.string() }),
-  Remark = z.looseObject({ text: z.string(), open: z.boolean(), place: z.string() })
-const Source = z.looseObject({
-  place: z.string(),
-  state: z.string().optional(),
-  value: z.string().optional(),
-  from: z.string(),
+const Said = giving({ place: Schema.String, text: Schema.String }),
+  Part = giving({ place: Schema.String, title: Schema.String }),
+  Remark = giving({ text: Schema.String, open: Schema.Boolean, place: Schema.String })
+const Source = giving({
+  place: Schema.String,
+  state: Schema.optional(Schema.String),
+  value: Schema.optional(Schema.String),
+  from: Schema.String,
 })
-export const Item = z.looseObject({ id: z.string(), type: z.string(), title: z.string() })
+export const Item = giving({ id: Schema.String, type: Schema.String, title: Schema.String })
 export interface Line {
   readonly place: string
   readonly text: string
@@ -29,7 +30,7 @@ const most = 200
 async function everyPage<T>(
   ask: (after: object) => Promise<Readonly<Record<string, unknown>>>,
   field: string,
-  one: z.ZodType<T>,
+  one: Schema.Codec<T, unknown>,
 ): Promise<readonly T[]> {
   const all: T[] = []
   for (let after: object = {}; ;) {
@@ -40,7 +41,7 @@ async function everyPage<T>(
     after = { after: next }
   }
 }
-const shownIn = ({ shown, value, lastKnown, error }: z.infer<typeof Cell>): string =>
+const shownIn = ({ shown, value, lastKnown, error }: typeof Cell.Type): string =>
   shown ?? error ?? String(value ?? lastKnown ?? '')
 export async function linesOf(who: Caller, id: string, type: string, more: object = {}): Promise<readonly Line[]> {
   if (type !== 'spreadsheet')
@@ -61,7 +62,7 @@ export async function linesOf(who: Caller, id: string, type: string, more: objec
     const rows = await everyPage(
       (after) => who.do('fetch', { id, what: 'content', place, limit: most, ...more, ...after }),
       'cells',
-      z.array(Cell),
+      Schema.Array(Cell),
     )
     all.push(
       ...rows.map((row) => ({
@@ -197,10 +198,7 @@ export function alike(): (value: unknown) => string {
         ['generation', 'seen', 'request', 'expires'].includes(key)
           ? undefined
           : key === 'results' || key === 'files'
-            ? z
-                .array(Item)
-                .parse(each)
-                .toSorted((a, b) => a.title.localeCompare(b.title))
+            ? Schema.decodeUnknownSync(Schema.Array(Item))(each).toSorted((a, b) => a.title.localeCompare(b.title))
             : each,
       1,
     )

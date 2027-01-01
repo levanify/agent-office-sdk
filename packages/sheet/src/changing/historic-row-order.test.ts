@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Recorded } from '@office/core'
 import { expect, it } from 'vitest'
 import { openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
@@ -5,7 +6,9 @@ import { doing, made } from './trying-edits.ts'
 const sheet = 'w_1'
 const ids = [{ first: 2, count: 1 }]
 const replay = (file: OpenSheet, edit: string, recorded: unknown): void => {
-  file.replay(Recorded.parse({ edits: [{ edit, version: 1, recorded }], touched: [], undo: [], moved: 0 }))
+  file.replay(
+    Schema.decodeUnknownSync(Recorded)({ edits: [{ edit, version: 1, recorded }], touched: [], undo: [], moved: 0 }),
+  )
 }
 it('E17 S12 replays the original unsplit partial hyperlink and the recorded permutation on a previous sort [cap:SH-19] [cap:CMD-SPREADSHEET-SORT]', () => {
   const link = { edit: 'setHyperlink', at: 'S!A2:B2', to: 'https://example.org/offer' }

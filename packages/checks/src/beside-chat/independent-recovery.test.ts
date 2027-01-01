@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { whomOf, good, joins } from '../server/test-office.ts'
@@ -7,8 +7,10 @@ import { cellsOf, saved, toCell, until } from './hands.ts'
 import { guest } from './recovery-guest.ts'
 import { Site } from './site.ts'
 
+const appFolder = await builtPage('app', guest)
+
 it('E05 reconciles independent numeric edits after tab restart and removes the encrypted batch [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found()
     const id = await sheetWith(boss, 'Independent costs', [[10, 20]], shared)
@@ -23,10 +25,10 @@ it('E05 reconciles independent numeric edits after tab restart and removes the e
     await page.getByText('Pending changes saved on this device', { exact: true }).waitFor()
     const inspect = async () => {
       const { origins } = await context.storageState({ indexedDB: true })
-      const store = z.object({ name: z.string(), records: z.array(z.unknown()) })
-      const host = z
-        .object({ indexedDB: z.array(z.object({ name: z.string(), stores: z.array(store) })) })
-        .parse(origins.find((o) => o.origin === site.address))
+      const store = Schema.Struct({ name: Schema.String, records: Schema.Array(Schema.Unknown) })
+      const host = Schema.decodeUnknownSync(
+        Schema.Struct({ indexedDB: Schema.Array(Schema.Struct({ name: Schema.String, stores: Schema.Array(store) })) }),
+      )(origins.find((o) => o.origin === site.address))
       return host.indexedDB.find((db) => db.name === 'office-edit-journal')?.stores.find((s) => s.name === 'pending')
         ?.records
     }
@@ -49,7 +51,7 @@ it('E05 reconciles independent numeric edits after tab restart and removes the e
   }
 }, 120000)
 it('P03 leaves private edits sealed after file access is revoked [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const team = await site.found(),
       { boss } = team

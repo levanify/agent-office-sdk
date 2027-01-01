@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { fileToEmbed } from '../decks/files-to-embed.ts'
 import { moviePoster } from '../decks/try-deck.ts'
 import { openFiles, sent } from './changed-in-office.ts'
@@ -47,7 +47,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const about = async (who: OfficeActionClient): Promise<unknown> => {
       const reply = await who.act('fetch', { id, what: 'object', place: `Embedded file of ${at}` })
-      return isRefusal(reply) ? reply.refused : z.unknown().parse(JSON.parse(reply.objects?.[0]?.text ?? 'null'))
+      return isRefusal(reply)
+        ? reply.refused
+        : Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(reply.objects?.[0]?.text ?? 'null'))
     }
     const embedded = async (who: OfficeActionClient) => {
       const { url, copy } = good(await who.act('download', { id, format: 'office' }))
@@ -132,7 +134,9 @@ it('F04 F06 downloads a slide with several embedded files, each byte for byte, a
     }
     const viewer = await joins(office, acme, 'vera', 'viewer')
     const embedded = async (who: Caller) => {
-      const { url } = z.object({ url: z.string() }).parse(await who.do('download', { id, format: 'office' })),
+      const { url } = Schema.decodeUnknownSync(Schema.Struct({ url: Schema.String }))(
+          await who.do('download', { id, format: 'office' }),
+        ),
         file = OfficePackage.open(new Uint8Array(await (await fetch(url)).arrayBuffer()))
       return file.paths
         .filter((path) => path.includes('embeddings/'))

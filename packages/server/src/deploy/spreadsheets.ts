@@ -48,6 +48,7 @@ import { wordsOf } from '../pictures/drawn-pictures.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { weightOf } from '../artifacts/file-weight.ts'
 import { citedFiles } from './cited-files.ts'
+import { dateNow } from './memory.ts'
 
 function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
   const on = sheetAt(book, place)
@@ -97,7 +98,7 @@ export const spreadsheets = (fonts: FontBook, engine?: RustModule): Served<'spre
     writeOffice: (book, { copy, format, place, cut, title, tidy }) => {
       if (format === 'office')
         return place === undefined
-          ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title, tidy)
+          ? leaveAsOffice(book, copy, dateNow().toISOString(), cut, title, tidy)
           : refuse(
               'invalid',
               'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',

@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving, jsonSchema, ownData } from '@office/core'
 
 interface Shape {
   readonly type?: string | readonly string[] | undefined
@@ -16,27 +17,27 @@ interface Shape {
   readonly additionalProperties?: boolean | Shape | undefined
   readonly prefixItems?: readonly Shape[] | undefined
 }
-const Shape: z.ZodType<Shape> = z.lazy(() =>
-  z.looseObject({
-    type: z.union([z.string(), z.array(z.string())]).optional(),
-    description: z.string().optional(),
-    enum: z.array(z.unknown()).optional(),
-    const: z.unknown().optional(),
-    pattern: z.string().optional(),
-    minimum: z.number().optional(),
-    maximum: z.number().optional(),
-    items: Shape.optional(),
-    anyOf: z.array(Shape).optional(),
-    oneOf: z.array(Shape).optional(),
-    properties: z.record(z.string(), Shape).optional(),
-    required: z.array(z.string()).optional(),
-    additionalProperties: z.union([z.boolean(), Shape]).optional(),
-    prefixItems: z.array(Shape).optional(),
+const ShapeForm: Schema.Codec<Shape, unknown> = Schema.suspend(() =>
+  giving({
+    type: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
+    description: Schema.optional(Schema.String),
+    enum: Schema.optional(Schema.Array(Schema.Unknown)),
+    const: Schema.optional(Schema.Unknown),
+    pattern: Schema.optional(Schema.String),
+    minimum: Schema.optional(Schema.Finite),
+    maximum: Schema.optional(Schema.Finite),
+    items: Schema.optional(ShapeForm),
+    anyOf: Schema.optional(Schema.Array(ShapeForm)),
+    oneOf: Schema.optional(Schema.Array(ShapeForm)),
+    properties: Schema.optional(Schema.Record(Schema.String, ShapeForm)),
+    required: Schema.optional(Schema.Array(Schema.String)),
+    additionalProperties: Schema.optional(Schema.Union([Schema.Boolean, ShapeForm])),
+    prefixItems: Schema.optional(Schema.Array(ShapeForm)),
   }),
 )
 export interface Described {
   readonly name: string
-  readonly takes: z.ZodType
+  readonly takes: Schema.Codec<unknown, unknown>
 }
 export interface InWords {
   readonly takes: ReadonlyMap<string, string>
@@ -46,8 +47,7 @@ const worthAName = 30,
   farthest = 1_000_000,
   mostChoices = 30,
   firstChoices = 14
-const shapeOf = (takes: z.ZodType): Shape =>
-  Shape.parse(z.toJSONSchema(takes, { io: 'input', unrepresentable: 'any', reused: 'inline' }))
+const shapeOf = (takes: Schema.Codec<unknown, unknown>): Shape => ownData(ShapeForm)(jsonSchema(takes, 'input'))
 const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
   ...Object.entries(s.properties ?? {}),
   ...[...(s.anyOf ?? []), ...(s.oneOf ?? []), ...(s.prefixItems ?? [])].map((x) => ['', x] as const),
@@ -222,7 +222,7 @@ function below(shape: Shape, step: string): Shape | undefined {
   )
 }
 const longestHint = 1_500
-export function rightForm(takes: z.ZodType, problem: string): string | undefined {
+export function rightForm(takes: Schema.Codec<unknown, unknown>, problem: string): string | undefined {
   const said =
       / is not known in ([\w.[\]]+)/.exec(problem)?.[1] ??
       /^(?:Edit \d+: )?([\w.[\]]+)(?:: | is missing| has to be| is not right)/.exec(problem)?.[1] ??

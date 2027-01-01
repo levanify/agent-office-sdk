@@ -36,8 +36,8 @@ export function readDefaults(sheet: Sheet, body: Biff) {
   const flags = body.word(8)
   if ((flags & 2) !== 0) invalidBinary('Unsupported hidden worksheet.')
   const standard = body.long(0)
-  if (standard !== defaultWidth) sheet.putPart('standardWidth', Amount.parse(width(standard)))
-  sheet.putPart('standardHeight', Amount.parse(height(body.word(6))))
+  if (standard !== defaultWidth) sheet.putPart('standardWidth', Amount.make(width(standard)))
+  sheet.putPart('standardHeight', Amount.make(height(body.word(6))))
 }
 export function readColumns(sheet: Sheet, body: Biff, first: number, last: number) {
   const flags = body.word(16)

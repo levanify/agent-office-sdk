@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { isRefusal, type Refusal } from '@office/core'
+import { jsonSchema, readAs, isRefusal, type Refusal } from '@office/core'
 import { doc, documents } from '@office/doc'
 import { shelfContext } from '@office/draw'
 import { child, childrenOf, OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { takesDifferently } from './differences.ts'
 import { Saved } from './saved-contract.ts'
 
@@ -18,20 +18,23 @@ function done<T>(value: T | Refusal): T {
 
 it('W01 C01 keeps all prior setNamedStyle inputs and the exact four name schemas [cap:CMD-DOCUMENT-SET-NAMED-STYLE]', () => {
   const previous = new URL('../../contract/2026-12-19.json', import.meta.url)
-  const saved = Saved.parse(JSON.parse(readFileSync(previous, 'utf8')))
+  const saved = Schema.decodeUnknownSync(Saved)(JSON.parse(readFileSync(previous, 'utf8')))
   const old = saved.edits['document']?.find((one) => one.name === 'setNamedStyle')
   const edit = doc.listed('setNamedStyle')
   if (old === undefined || edit === undefined) throw new Error('Missing setNamedStyle')
-  const current = z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' })
+  const current = jsonSchema(edit.input, 'input')
   expect(takesDifferently(old.input, current)).toEqual([])
-  const fields = z.object({ properties: z.record(z.string(), z.unknown()), required: z.array(z.string()) })
-  const published = fields.parse(old.input),
-    now = fields.parse(current)
+  const fields = Schema.Struct({
+    properties: Schema.Record(Schema.String, Schema.Unknown),
+    required: Schema.Array(Schema.String),
+  })
+  const published = Schema.decodeUnknownSync(fields)(old.input),
+    now = Schema.decodeUnknownSync(fields)(current)
   expect(now.required).toEqual(published.required)
   expect(now.properties['kind']).toEqual(published.properties['kind'])
   for (const field of ['name', 'basedOn', 'next', 'newName']) {
     expect(now.properties[field]).toEqual(published.properties[field])
-    const accepts = (value: string | null) => edit.input.safeParse({ name: 'Body', [field]: value }).success
+    const accepts = (value: string | null) => Result.isSuccess(readAs(edit.input, { name: 'Body', [field]: value }))
     expect(accepts('')).toBe(false)
     expect(accepts('X'.repeat(200))).toBe(true)
     expect(accepts('X'.repeat(201))).toBe(false)

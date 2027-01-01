@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import type { Area } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { Filter, Page, View } from '../model/sheet-parts.ts'
@@ -7,6 +8,9 @@ import { areaOf } from './places.ts'
 import { badXls } from './xls-container.ts'
 import { areasOf, type BuiltIns } from './xls-links.ts'
 import type { Biff } from './xls-records.ts'
+const readFilter = ownData(Filter)
+const readPage = ownData(Page)
+const readView = ownData(View)
 
 interface Merge {
   readonly fromRow: number
@@ -103,10 +107,10 @@ export class LegacyPage {
     const rows = repeated.find((r) => r.shape === 'rows')?.area,
       columns = repeated.find((r) => r.shape === 'columns')?.area
     sheet.putPart('merges', this.#apart())
-    sheet.putPart('view', View.parse({ ...view, ...this.#view, ...(this.#frozen ? this.#split : {}) }))
+    sheet.putPart('view', readView({ ...view, ...this.#view, ...(this.#frozen ? this.#split : {}) }))
     sheet.putPart(
       'page',
-      Page.parse({
+      readPage({
         ...page,
         ...this.#page,
         margins: this.#margins,
@@ -116,7 +120,7 @@ export class LegacyPage {
       }),
     )
     if (this.#filtered === 'no' || filtered === undefined) return
-    sheet.putPart('filter', Filter.parse({ area: filtered.area, columns: [] }))
+    sheet.putPart('filter', readFilter({ area: filtered.area, columns: [] }))
     if (this.#filtered === 'with conditions')
       note('The conditions of filters were left out. The rows that they hid stay hidden.')
   }

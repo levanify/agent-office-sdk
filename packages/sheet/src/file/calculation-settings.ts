@@ -1,5 +1,7 @@
+import { ownData } from '@office/core'
 import { attribute, childrenOf, child, element, flagAt, numberAt, withAttributes, type Element } from '@office/ooxml'
 import { Calculation, legacyGeneration } from '../model/workbook.ts'
+const ownCalculation = ownData(Calculation)
 
 const regionSpace = 'urn:agent-office:workbook:currency-region:1'
 function savedRegion(list: Element | undefined) {
@@ -28,7 +30,7 @@ export function readCalculation(
   const mode = attribute(calcPr, 'calcMode'),
     id = numberAt(calcPr, 'calcId')
   const region = savedRegion(extensions)
-  return Calculation.parse({
+  return ownCalculation({
     ...(region === undefined ? {} : { currencyRegion: region }),
     ...(legacyGeneration(id) !== undefined ? { legacyCalcId: id } : {}),
     mode: mode === 'manual' || mode === 'autoNoTable' ? mode : 'auto',

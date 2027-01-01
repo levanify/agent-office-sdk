@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { contractVersion, FromBrowser, FromServer } from '@office/core'
+import { jsonSchema, giving, contractVersion, FromBrowser, FromServer } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import {
@@ -13,17 +13,17 @@ import {
   registryOf,
 } from '@office/server'
 import { sheet } from '@office/sheet'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { componentsNow } from './components.ts'
 import { Saved, type SavedContract } from './saved-contract.ts'
 import { somePeople } from '../server/test-office.ts'
 
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
-const shape = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
+const shape = (schema: Schema.Codec<unknown, unknown>): unknown => jsonSchema(schema, 'input')
 interface Kept {
   readonly name: string
   readonly version: number
-  readonly stored: z.ZodType
+  readonly stored: Schema.Codec<unknown, unknown>
   readonly older: readonly Omit<Kept, 'name' | 'older'>[]
 }
 const recorded = (...steps: readonly Kept[]): unknown =>
@@ -54,15 +54,13 @@ async function addresses(): Promise<readonly string[]> {
   return all
 }
 export async function contractNow(): Promise<SavedContract> {
-  const described = z
-    .looseObject({})
-    .parse(
-      describeAll(new Contract(), 'now', registryOf(await joinedTypes(fonts)), [
-        ...oldVersions.map((o) => o.version),
-        contractVersion,
-      ]),
-    )
-  return Saved.parse(
+  const described = Schema.decodeUnknownSync(giving({}))(
+    describeAll(new Contract(), 'now', registryOf(await joinedTypes(fonts)), [
+      ...oldVersions.map((o) => o.version),
+      contractVersion,
+    ]),
+  )
+  return Schema.decodeUnknownSync(Saved)(
     JSON.parse(
       JSON.stringify({
         ...described,

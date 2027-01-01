@@ -2,7 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 const host = () => {
   const context = shelfContext()
@@ -14,7 +14,8 @@ function done<T>(result: T | Refusal): T {
 }
 type Book = ReturnType<typeof workbooks.create>
 const rules = 'Sheet1!@rules'
-const details = (text: string | undefined) => z.record(z.string(), z.unknown()).parse(JSON.parse(text ?? '{}'))
+const details = (text: string | undefined) =>
+  Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(text ?? '{}'))
 const listed = (book: Book) =>
   done(book.objects(rules)).objects.map(({ kind, id, place, text }) => ({ kind, id, place, ...details(text) }))
 const at = (book: Book, cell: string) => details(done(book.objects(rules + ':' + cell)).objects[0]?.text)
@@ -137,7 +138,9 @@ it('S25 resolves bounds, choices on another sheet, checkbox values and the state
         { edit: 'setInputRule', range: 'Sheet1!E1', rule: { allow: 'list', from: 'Lists!B1:B150' } },
       ]),
     )
-    const long = z.object({ choices: z.array(z.string()), choicesComplete: z.boolean() }).parse(at(book, 'E1'))
+    const long = Schema.decodeUnknownSync(
+      Schema.Struct({ choices: Schema.Array(Schema.String), choicesComplete: Schema.Boolean }),
+    )(at(book, 'E1'))
     expect([long.choices.length, long.choices.at(-1), long.choicesComplete]).toEqual([100, 'Item 99', false])
   } finally {
     book.dispose()

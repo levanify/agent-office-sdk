@@ -1,11 +1,6 @@
 // node --no-warnings experiments/core-types/conflicts.mjs
 // Two people change one model, and neither has seen what the other did. When must we ask?
 // The answers were written down first, by what would be right in a finance team. The rule under test is `clash` in src/core.ts.
-import { registerHooks } from 'node:module'
-import { pathToFileURL } from 'node:url'
-import { join } from 'node:path'
-import { modules } from './compiler.mjs'
-registerHooks({ resolve: (name, context, next) => name === 'zod' ? next(pathToFileURL(join(modules, 'zod/index.js')).href, context) : next(name, context) })
 const { clash } = await import('./src/core.ts')
 
 // A small model. Revenue lines add up to Revenue, costs to Costs, and both lead to Profit. A second table has its own unit.

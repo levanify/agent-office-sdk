@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { guid } from '../../model/sections.ts'
@@ -7,11 +7,11 @@ import type { Section, SlideEntry } from '../../model/slides.ts'
 import { At, Where, slidesAt, slideAt, changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const input = z.strictObject({
-  slides: z.array(At).min(1).max(1000),
-  name: z.string().trim().min(1).max(200).optional(),
-  collapsed: z.boolean().optional(),
-  where: Where.optional(),
+const input = taking({
+  slides: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+  name: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
+  collapsed: Schema.optional(Schema.Boolean),
+  where: Schema.optional(Where),
 })
 
 type Assignment = Extract<DeckChange, { readonly kind: 'setSections' }>
@@ -35,8 +35,8 @@ function create(
   }
   const sibling = (): Section => ({
     ...owner,
-    id: UserText.parse(guid(context)),
-    name: owner?.name ?? UserText.parse('Default Section'),
+    id: UserText.make(guid(context)),
+    name: owner?.name ?? UserText.make('Default Section'),
   })
   if (before.length > 0) add(before, owner ?? sibling())
   add(group, section)
@@ -97,15 +97,15 @@ export const setSection = defineEdit<DeckReader, Deck>()({
         return refuse('invalid', 'Name the new range or supply all slides of an existing section')
       if (!owner && deck.sections.length > 0) return refuse('invalid', 'Choose slides with a shared section heading')
       const section: Section = {
-        id: UserText.parse(guid(context)),
-        name: UserText.parse(name),
+        id: UserText.make(guid(context)),
+        name: UserText.make(name),
         ...(collapsed === true ? { collapsed: true } : {}),
       }
       return changes(deck, [create(deck, group, owner, section, context)])
     }
     const next: Section = {
       id: owner.id,
-      name: name === undefined ? owner.name : UserText.parse(name),
+      name: name === undefined ? owner.name : UserText.make(name),
       ...((collapsed ?? owner.collapsed) === true ? { collapsed: true } : {}),
     }
     if (where !== undefined) {

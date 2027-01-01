@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { saying } from './test-office.ts'
 
 const real = fileURLToPath(new URL('../../../../', import.meta.url)),
@@ -125,7 +125,10 @@ describe('packing a copy of the repository', () => {
     for (const file of files) {
       const entry = async (path: string): Promise<string> =>
         (await promisify(execFile)('tar', ['-xOf', join(archives, file), 'package/' + path])).stdout
-      expect(z.object({ license: z.string() }).parse(JSON.parse(await entry('package.json'))).license).toBe('MIT')
+      expect(
+        Schema.decodeUnknownSync(Schema.Struct({ license: Schema.String }))(JSON.parse(await entry('package.json')))
+          .license,
+      ).toBe('MIT')
       expect(await entry('LICENSE')).toBe(license)
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Sample font notice')
     }

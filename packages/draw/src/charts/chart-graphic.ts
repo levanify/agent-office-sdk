@@ -62,7 +62,7 @@ const chosen = 'mc:Choice',
       shell.children.map((c) => (typeof c !== 'string' && c.name === chosen ? withChildren(c, inside) : c)),
     )
 export const keptAround = ({ relation, content, graphic, shell }: AroundChart): KeptXml =>
-  KeptXml.parse(
+  KeptXml.make(
     writeXml(
       element('around', { relation, content }, [graphic, ...(shell === undefined ? [] : [withChosen(shell, [])])]),
       false,

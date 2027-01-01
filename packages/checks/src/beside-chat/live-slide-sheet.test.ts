@@ -1,6 +1,7 @@
 import { readDeck, valueAt } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { given } from '../server/changed-in-office.ts'
 import { idIn, joins, listIn, numberIn } from '../server/test-office.ts'
 import { cellsOf, isShown, toCell, until } from './hands.ts'
@@ -52,11 +53,9 @@ async function mounted(site: Site, shared: boolean) {
     { edit: 'setTableCells', table, cells: 'all', source: { artifact: model, range: 'Sheet1!D4:E5' } },
   ])
   const history = async (file: string) =>
-    listIn(
-      await boss.do('fetch', { id: file, what: 'history' }),
-      'changes',
-      z.looseObject({ revision: z.number() }),
-    ).map((c) => c.revision)
+    listIn(await boss.do('fetch', { id: file, what: 'history' }), 'changes', giving({ revision: Schema.Finite })).map(
+      (c) => c.revision,
+    )
   const shown = async () => valueAt(readDeck(await given(boss, id)).deck, table)?.shown
   expect(await shown()).toEqual([
     ['Input', '17'],

@@ -1,5 +1,5 @@
-import { Amount, defineEdit, isRefusal, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, defineEdit, isRefusal, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { changeGroups, groupTouches } from '../../changing/groups.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { amount } from '../../changing/lasting.ts'
@@ -12,24 +12,24 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const Lines = z.union([RangeAddress, z.array(RangeAddress).min(1)])
+const Lines = Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMinLength(1))])
 export const setGroup = defineEdit<WorkbookReader, Workbook>()({
   name: 'setGroup',
   version: 1,
   role: 'editor',
   says: 'Group rows or columns so that they can be folded. Level 0 takes them out of every group',
-  input: z.strictObject({
-    rows: Lines.optional().describe('Such as Revenue!5:7'),
-    columns: Lines.optional().describe('Such as Revenue!B:C'),
-    level: z.int().min(0).optional(),
-    closed: z.boolean().optional().describe('true folds the group, false opens it'),
+  input: taking({
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
+    level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
+    closed: Schema.optional(Schema.Boolean).annotate({ description: 'true folds the group, false opens it' }),
   }),
   stored: record({
     sheet: SheetId,
-    rows: RowRuns.optional(),
-    columns: ColumnRuns.optional(),
-    level: Amount.optional(),
-    closed: z.boolean().optional(),
+    rows: Schema.optional(RowRuns),
+    columns: Schema.optional(ColumnRuns),
+    level: Schema.optional(Amount),
+    closed: Schema.optional(Schema.Boolean),
   }),
   refuses: ['deleted', 'not_allowed', 'too_deep'],
   resolve: (book, { rows, columns, level, closed }) => {

@@ -1,7 +1,7 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { attribute, child, OfficePackage } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 
 function host() {
@@ -62,15 +62,15 @@ it('N10 S10 distinguishes a two-cell loop from its consumers and measures its st
     ])
     const [first, second, third] = cells(book, 'A1:C1')[0] ?? []
     expect(first).toMatchObject({ iteration: { state: 'converged' } })
-    const { iteration } = z
-      .object({
-        iteration: z.object({
-          state: z.literal('converged'),
-          rounds: z.int().positive(),
-          residual: z.number().nonnegative().lt(1e-7),
+    const { iteration } = Schema.decodeUnknownSync(
+      Schema.Struct({
+        iteration: Schema.Struct({
+          state: Schema.Literal('converged'),
+          rounds: Schema.Int.check(Schema.isGreaterThan(0)),
+          residual: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(1e-7)),
         }),
-      })
-      .parse(first)
+      }),
+    )(first)
     expect(second).toHaveProperty('iteration', iteration)
     expect(third).not.toHaveProperty('iteration')
     done(book.edit([{ edit: 'setCells', at: 'Sheet1!D1', values: [['=IF(D1>5,10,1)', '=IF(E1>5,10,1)']] }]))

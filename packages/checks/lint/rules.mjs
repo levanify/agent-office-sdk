@@ -1,146 +1,37 @@
 // Our own rules. Each has the mistake it stops, a message that names the fix, and a pair that proves it works.
-import { parse, ts } from './parse.mjs'
-import { engines, find, isEditor, isTest, judgePath, layers, libraries, realFile, resolve } from './places.mjs'
-const K = ts.SyntaxKind
-const isText = (n) => n !== undefined && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
-/** Other people's code has no place in our map, so it is judged as if it were an engine. */
-const isEngine = ({ file, engine }) =>
-  engine ?? (find(file)?.runs === 'anywhere' && engines.has(owner(file)) && !isEditor(file) && !isTest(file))
-/** Every way to bring in other code: import, export from, import(), and import types. */
-const importedFrom = (n) =>
-  (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier
-    ? n.moduleSpecifier.text
-    : ts.isCallExpression(n) && n.expression.kind === K.ImportKeyword && isText(n.arguments[0])
-      ? n.arguments[0].text
-      : ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument)
-        ? n.argument.literal.text
-        : undefined
-/** Every comment, and no text that only looks like one. */
-export function comments(source) {
-  const found = new Map(),
-    text = source.text,
-    add = (list) => list?.forEach((c) => found.set(c.pos, { at: c.pos, text: text.slice(c.pos, c.end) }))
-  const walk = (n) => {
-    if (n.kind === K.JsxText) return
-    if (n.pos !== n.end || n.kind === K.EndOfFile) {
-      add(ts.getLeadingCommentRanges(text, n.pos))
-      add(ts.getTrailingCommentRanges(text, n.end))
-    }
-    if (n.kind < K.FirstJSDocNode || n.kind > K.LastJSDocNode) n.getChildren(source).forEach(walk)
-  }
-  walk(source)
-  return [...found.values()]
-}
-/** Where a package sits. A package that is not in the register has no place, so it is refused. */
-const rank = (p) => layers.findIndex((l) => l.includes(p))
-const owner = (file) => file.match(/^(?:packages\/)?([\w-]+)\//)?.[1]
-const bare = (x) => (ts.isParenthesizedExpression(x) || ts.isNonNullExpression(x) ? bare(x.expression) : x)
-const said = (x) => {
-  const at = bare(x)
-  return ts.isPropertyAccessExpression(at)
-    ? `${said(at.expression)}.${at.name.text}`
-    : ts.isElementAccessExpression(at) && isText(at.argumentExpression)
-      ? `${said(at.expression)}.${at.argumentExpression.text}`
-      : at.getText()
-}
-const calls = (n, name) => ts.isCallExpression(n) && said(n.expression) === name
-/** Components, hooks, and everything else that runs in the page. */
-const isPage = ({ file, engine }) =>
-  engine ??
-  (!isTest(file) && (find(file)?.runs === 'browser' || isEditor(file) || /^(app|packages\/react)\/src\//.test(file)))
-const inside = (n, test) => {
-  let found = false
-  const walk = (x) => {
-    if (found) return
-    if (test(x)) {
-      found = true
-      return
-    }
-    ts.forEachChild(x, walk)
-  }
-  walk(n)
-  return found
-}
-/** What something is called at home, whatever it is called here, and also when it is only passed on. */
-const specifierOf = (n) =>
-  ts.isImportSpecifier(n)
-    ? n.parent.parent.parent.moduleSpecifier
-    : ts.isExportSpecifier(n)
-      ? n.parent.parent.moduleSpecifier
-      : undefined
-const takes = (n, from) => (specifierOf(n)?.text === from ? (n.propertyName ?? n.name).text : undefined)
-/** A name that this file imports or makes itself is not the one that the page offers. */
-const declaredHere = (n) => {
-  if (!ts.isIdentifier(n)) return false
-  let top = n
-  while (!ts.isSourceFile(top)) top = top.parent
-  return top.statements.some(
-    (s) =>
-      (ts.isImportDeclaration(s) &&
-        s.importClause?.namedBindings &&
-        ts.isNamedImports(s.importClause.namedBindings) &&
-        s.importClause.namedBindings.elements.some((e) => e.name.text === n.text)) ||
-      (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => d.name.getText() === n.text)),
-  )
-}
-const names = (n, list) =>
-  ts.isIdentifier(n) &&
-  list.includes(n.text) &&
-  !(
-    ts.isPropertyAccessExpression(n.parent) &&
-    n.parent.name === n &&
-    !/^(window|globalThis|self)$/.test(n.parent.expression.getText())
-  ) &&
-  !ts.isPropertyAssignment(n.parent) &&
-  !ts.isPropertySignatureDeclaration(n.parent) &&
-  !ts.isMethodSignatureDeclaration(n.parent) &&
-  !ts.isParameterDeclaration(n.parent)
-/** The functions that may make something at the top of a file, because what they make never changes. They are written in core/src/define, in server/src/store/db and in sheet/src/values/define-function.ts, and nowhere else. */
-const makers =
-  /^(define(Edit|EditLike|Inverse|Function|FolderEdit|States|Table|Type)|reads|readsParts|part|writes|finds|makes|undoes|personOnly|needsPerson|record|nonEmpty|someOf|lastingId|counting|listOf|told|lastingText|lastingNumber|trusted|taking|giving|word|forms|lazy|createContext|sql|given|defineTogether)$/
-const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+import { ts } from './parse.mjs'
+import { find, isEditor, isTest, libraries, resolve } from './places.mjs'
+import {
+  K,
+  isText,
+  isEngine,
+  importedFrom,
+  comments,
+  owner,
+  bare,
+  said,
+  isKey,
+  isToldError,
+  calls,
+  isPage,
+  inside,
+  takes,
+  declaredHere,
+  names,
+  camel,
+  whileDrawing,
+  isReader,
+  foundBy,
+  rootOf,
+  isView,
+  licence,
+} from './nodes.mjs'
+import { importRules } from './import-rules.mjs'
+import { effectRules } from './effect-use.mjs'
+import { sharedState } from './shared-state.mjs'
+import { honestTests } from './honest-tests.mjs'
 
-/** Whether something runs each time a component draws, also inside a list function or in a small function that the drawing calls. */
-const nameOfFunction = (f) =>
-  (ts.isFunctionDeclaration(f) ? f.name : ts.isVariableDeclaration(f.parent) ? f.parent.name : undefined)?.getText()
-const enclosing = (n) => {
-  let up = n.parent
-  while (up && !ts.isFunctionLike(up)) up = up.parent
-  return up
-}
-function whileDrawing(n, known = new Set()) {
-  const f = enclosing(n)
-  if (f === undefined || known.has(f)) return false
-  const name = nameOfFunction(f)
-  if (name !== undefined && /^([A-Z]|use[A-Z])/.test(name) && !enclosing(f)) return true
-  const { parent } = f
-  if (
-    ts.isCallExpression(parent) &&
-    ts.isPropertyAccessExpression(parent.expression) &&
-    /^(map|flatMap|filter|find|findIndex|findLast|some|every|reduce|sort|toSorted|forEach)$/.test(
-      parent.expression.name.text,
-    )
-  )
-    return whileDrawing(parent, known)
-  const home = enclosing(f)
-  if (name === undefined || home === undefined) return false
-  known.add(f)
-  return inside(
-    home,
-    (x) =>
-      ts.isCallExpression(x) && ts.isIdentifier(x.expression) && x.expression.text === name && whileDrawing(x, known),
-  )
-}
-const rootOf = (x) => {
-  let at = bare(x)
-  while (ts.isPropertyAccessExpression(at) || ts.isElementAccessExpression(at) || ts.isCallExpression(at))
-    at = bare(at.expression)
-  return at
-}
-const isView = (x) => ts.isIdentifier(x) && /^(view|writer|deck|book|doc)$/.test(x.text)
-
-/** Something with a licence, such as a typeface, must keep its notice. */
-const licence = /^\/\*![\s\S]*SPDX-License-Identifier: [\w.-]+[\s\S]*\*\/$/
+export { comments } from './nodes.mjs'
 
 export const rules = [
   {
@@ -153,7 +44,8 @@ export const rules = [
           ? 'Do not cast. Read outside data with a schema, or fix the type where it is made'
           : ts.isNonNullExpression(n)
             ? 'Do not use !. Handle the missing case'
-            : ts.isTypePredicateNode(n)
+            : ts.isTypePredicateNode(n) &&
+                !(ts.isCallExpression(n.parent.parent) && said(n.parent.parent.expression) === 'Schema.declare')
               ? 'Do not write your own type guard. Check a kind field, or use a schema'
               : names(n, ['eval']) ||
                   ((ts.isCallExpression(n) || ts.isNewExpression(n)) &&
@@ -162,8 +54,7 @@ export const rules = [
                 : (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) &&
                     said(n).endsWith('.constructor')
                   ? 'This reaches what made a value, past every check on its name. Import what you need'
-                  : calls(n, 'JSON.parse') &&
-                      !(ts.isCallExpression(n.parent) && /\.(safeParse|parse)$/.test(said(n.parent.expression)))
+                  : calls(n, 'JSON.parse') && !(ts.isCallExpression(n.parent) && isReader(n.parent.expression))
                     ? 'This could be anything. Pass it straight to a schema'
                     : ts.isCallExpression(n) &&
                         ts.isPropertyAccessExpression(n.expression) &&
@@ -182,6 +73,7 @@ export const rules = [
       'export const f = (x: unknown): x is string => true',
       '// @ts-expect-error\nexport const a: number = "x"',
       'export const f = (s: string): number => JSON.parse(s)',
+      'const read = (x: number) => x\nexport const f = (s: string) => read(JSON.parse(s))',
       "export const Smuggled = Address.brand<'lasting'>()",
       "export const f = () => new Function('return 1')()",
       "export const f = () => eval('1')",
@@ -190,7 +82,10 @@ export const rules = [
     right: [
       'export const f = (x: string) => x.length',
       'export const kinds = ["a", "b"] as const',
-      'export const f = (s: string) => Sheet.parse(JSON.parse(s))',
+      'export const f = (s: string) => readAs(Sheet, JSON.parse(s))',
+      'export const f = (s: string) => Schema.decodeUnknownSync(Sheet)(JSON.parse(s))',
+      "import { Schema } from 'effect'\nconst read = Schema.decodeUnknownSync(Schema.Finite)\nexport const f = (all: readonly string[]) => all.map((s) => read(JSON.parse(s)))",
+      'export const Handle = Schema.declare((x): x is Held => x instanceof Held)',
       "export const help = 'We never write @ts-expect-error'",
     ],
   },
@@ -241,8 +136,11 @@ export const rules = [
       }
       // TypeScript lets a method take less than its type says. A private part, and no child classes, leave nobody who could write such a method.
       if (ts.isClassDeclaration(n) || ts.isClassExpression(n)) {
-        const parent = n.heritageClauses?.find((h) => h.token === K.ExtendsKeyword)?.types[0]?.expression.getText()
-        if (parent !== undefined && parent !== 'Error')
+        const up = n.heritageClauses?.find((h) => h.token === K.ExtendsKeyword)?.types[0]?.expression,
+          parent = up?.getText()
+        if (parent?.includes('TaggedError') && !isToldError(n, up))
+          return "Write class Own extends Schema.TaggedError<Own, { readonly brand: unique symbol }>()('Own', { message: Schema.String }) {}, with Schema from effect, its own name twice, and nothing in the class"
+        if (parent !== undefined && parent !== 'Error' && !isToldError(n, up) && !isKey(n, up))
           return 'A child class may take less than its parent promises, and TypeScript does not notice. Hold the other object in a field, and use it'
         if (
           parent === undefined &&
@@ -295,164 +193,34 @@ export const rules = [
       'export class Painter { paint(s: { readonly name: string }) { return s.name.length } }',
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } put(x: T) { this.#x = x } }',
       'export class B extends A { #x = 0; next() { return ++this.#x } }',
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Gone', { message: Schema.String }) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Gone>()('Lost', { message: Schema.String }) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) { toString() { return 'x' } }",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', fields) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost, Found>()('Lost', { message: Schema.String }) {}",
+      "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') { name() { return 'x' } }",
+      "import { Schema } from './errors.ts'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
+      "import { Data } from 'effect'\nexport class Lost extends Data.TaggedError('Lost')<{ readonly message: string }> {}",
+      "import { Schema } from 'effect'\nexport class Row extends Schema.Class<Row>('Row')({ name: Schema.String }) {}",
       'export class Holder { #id = 1; readonly rows: number[] = [] }',
       'export class Holder { #id = 1; readonly prices: Map<string, number> = new Map() }',
     ],
     right: [
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } readonly put = (x: T): void => { this.#x = x } }',
       'export class Refused extends Error { readonly code = 1 }',
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}\nexport class Gone extends Schema.TaggedError<Gone, { readonly brand: unique symbol }>()('Gone', { message: Schema.String }) {}",
+      [
+        'packages/server/src/mcp/who.ts',
+        "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') {}",
+      ],
       'export interface A { readonly read: (x: string) => number; readonly rows: readonly number[] }',
       'export class A { #count = 0; next() { return ++this.#count } }',
       'export class Holder { readonly #rows: number[] = []; count() { return this.#rows.length } }',
       'export const f = (rows: readonly number[]) => { const out: number[] = []; for (const r of rows) out.push(r); return out.length }',
-      'export type Names = { readonly [name: string]: number }',
-      'export interface A { readonly rows: ReadonlyMap<string, readonly number[]>; readonly make: () => number[] }',
+      'export type Names = { readonly [name: string]: number }\nexport interface A { readonly rows: ReadonlyMap<string, readonly number[]>; readonly make: () => number[] }',
     ],
   },
-  {
-    id: 'import-map',
-    stops: 'Packages reaching sideways or upwards',
-    visit: (n, { file, permitted }) => {
-      if (ts.isCallExpression(n) && n.expression.kind === K.ImportKeyword && !isText(n.arguments[0]))
-        return 'Write the path out, so every tool can see what is loaded'
-      if (names(n, ['require', 'createRequire'])) return 'Use import, so every tool can see what is loaded'
-      const what = importedFrom(n)
-      if (what === undefined) return
-      if (
-        what.startsWith('.')
-          ? !/^\.\.?(\/\.\.)*(\/[a-z0-9-]+)*\/[a-zA-Z0-9.-]+$/.test(what)
-          : !/^(node:|cloudflare:|virtual:)?@?[a-zA-Z0-9]/.test(what) || /\/\/|\/\.|%/.test(what)
-      )
-        return 'Write the shortest path to the file, with one / between two names. Another spelling reaches the same file and hides which one it is'
-      if (what.startsWith('.') && !realFile(what))
-        return 'Write the real name of the file, with .ts or .tsx. Another ending reaches the same file and hides which one it is'
-      const to = /^@office\/([\w-]+)/.exec(what)?.[1],
-        from = owner(file),
-        door = /^@office\/[\w-]+\/(.+)$/.exec(what)?.[1],
-        at = find(file)
-      if (to !== undefined && to === from && !at?.loose)
-        return 'Import the file itself. The name of the own package goes around the order of the folders'
-      if (
-        what.startsWith('.') &&
-        at &&
-        owner(resolve(file, what)) !== from &&
-        !(from === 'checks' && permitted?.has(what))
-      )
-        return `Do not reach into another package by path. Import @office/${owner(resolve(file, what))}, which offers only what it promises`
-      if (door && !(door === 'editor' || (door === 'write' && to === 'ooxml')))
-        return `Import @office/${to}. What is inside it may change at any time`
-      if (door === 'editor' && at?.runs !== 'browser' && !at?.loose && !isEditor(file))
-        return `Only code that runs in the browser may import an editor. Import @office/${to}`
-      if (door === 'editor' && to !== 'draw' && from === 'react' && !ts.isCallExpression(n))
-        return `Load an editor only when someone opens such a file: lazy(() => import('${what}'))`
-      if (door === 'write' && !at?.parts && !at?.loose)
-        return 'Only file/ and charts/ build parts of an Office file. Change the model, and they will write it'
-      if (to && from !== 'checks' && to !== from && rank(to) < 0) return `${to} is not a package in the register`
-      if (to && from !== 'checks' && to !== from && rank(to) >= rank(from))
-        return `${from} cannot import ${to}, not even a type. Move the shared code down to draw or core, or pass it in`
-    },
-    at: 'packages/sheet/src/model/rows.ts',
-    wrong: [
-      "import { slide } from '@office/deck'\nexport const a = slide",
-      "import type { Slide } from '@office/deck'\nexport type A = Slide",
-      "export { slide } from '@office/deck'",
-      "export const a = () => import('@office/server')",
-      "export type A = import('@office/deck').Slide",
-      "import { slide } from '../../../deck/src/model/slide.ts'\nexport const a = slide",
-      "import { path } from '@office/draw/src/layout/path.ts'\nexport const a = path",
-      "import { filePart } from '@office/ooxml/write'\nexport const a = filePart",
-      "import { board } from '@office/whiteboard'\nexport const a = board",
-      'export const load = (name: string) => import(name)',
-      "const go = require('node:fs')\nexport const a = go",
-      "import { rows } from '@office/sheet'\nexport const a = rows",
-      "import { rows } from '#rows'\nexport const a = rows",
-      ['packages/server/src/http/edit.ts', "import { changes } from '../store/change.js'\nexport const a = changes"],
-      ['packages/server/src/http/edit.ts', "import { changes } from '../store/change'\nexport const a = changes"],
-      ['packages/server/src/actions/edit.ts', "import { Grid } from '@office/sheet/editor'\nexport const a = Grid"],
-      ['packages/react/src/workspace/tabs.tsx', "import { Grid } from '@office/sheet/editor'\nexport const a = Grid"],
-    ],
-    right: [
-      "import { draw } from '@office/draw'\nexport const a = draw",
-      "import { rows } from './rows.ts'\nexport const a = rows",
-      ['packages/sheet/src/file/cells.ts', "import { filePart } from '@office/ooxml/write'\nexport const a = filePart"],
-      ['packages/sheet/src/editor/grid.tsx', "import { Caret } from '@office/draw/editor'\nexport const a = Caret"],
-      [
-        'packages/react/src/workspace/tabs.tsx',
-        "import { lazy } from 'react'\nexport const Sheet = lazy(() => import('@office/sheet/editor'))",
-      ],
-      ['packages/react/src/workspace/tabs.tsx', "import { Press } from '@office/draw/editor'\nexport const a = Press"],
-    ],
-  },
-  {
-    id: 'known-place',
-    stops: 'Files whose path does not say what they are',
-    visit: (n, { file, engine }) => (ts.isSourceFile(n) && engine === undefined ? judgePath(file) : undefined),
-    wrong: [
-      ['packages/sheet/src/utils.ts', ''],
-      ['packages/sheet/src/model/helpers.ts', ''],
-      ['packages/sheet/src/edits/insert-rows.ts', ''],
-      ['packages/sheet/src/pricing/discount.ts', ''],
-      ['packages/sheet/NOTES.md', ''],
-      ['packages/server/src/actions/index.ts', ''],
-      ['packages/whiteboard/src/model/notes.ts', ''],
-      ['packages/whiteboard/src/public.ts', ''],
-      ['packages/whiteboard/src/public.docs.ts', ''],
-      ['packages/whiteboard/README.md', ''],
-    ],
-    right: [
-      ['packages/sheet/src/edits/rows/note.cases.ts', ''],
-      ['packages/sheet/README.md', ''],
-      ['packages/draw/src/layout/glyphs.hot.ts', ''],
-      ['packages/server/src/access/open.ts', ''],
-    ],
-  },
-  {
-    id: 'folder-order',
-    stops: 'Folders inside a package reaching the wrong way',
-    visit: (n, { file, found }) => {
-      const what = importedFrom(n),
-        from = find(file)
-      if (what === undefined || !from || isTest(file)) return
-      const there = found?.(what) ?? (what.startsWith('.') ? resolve(file, what) : undefined)
-      if (there === undefined || owner(there) !== owner(file)) return
-      const to = find(there)
-      if (to?.runs === 'browser' && engines.has(owner(file)) && from.runs !== 'browser' && !isEditor(file))
-        return 'This also runs on the server, so it cannot bring in a part of the editor. Only editor/public.ts offers those'
-      if (from.uses === 'all') return
-      if (!to || to.folder === from.folder || from.uses.includes(to.folder)) return
-      return `${from.folder} cannot use ${to.folder}. It may use: ${from.uses.join(', ') || 'nothing else in this package'}. Move what both need to ${from.uses[0] ?? 'the package below'}`
-    },
-    wrong: [
-      [
-        'packages/sheet/src/edits/rows/insert-rows.ts',
-        "import { grid } from '../../layout/grid.ts'\nexport const insertRows = defineEdit({ grid })",
-      ],
-      ['packages/sheet/src/editor/grid.tsx', "import { read } from '../file/cells.ts'\nexport const a = read"],
-      ['packages/server/src/http/edit.ts', "import { changes } from '../store/change.ts'\nexport const a = changes"],
-      ['packages/server/src/http/edit.ts', "import { changes } from '../store/change.js'\nexport const a = changes"],
-      [
-        'packages/sheet/src/editor/states/typing.ts',
-        "import { Grid } from '../grid.tsx'\nexport const typing = defineStates({ Grid })",
-      ],
-      ['packages/sheet/src/public.ts', "export { Grid } from './editor/grid.tsx'"],
-      [
-        'packages/server/src/actions/edit.ts',
-        "import { pool } from '../store/db/pool.ts'\nexport const edit = () => pool",
-      ],
-    ],
-    right: [
-      ['packages/sheet/src/editor/grid.tsx', "import { lines } from '../layout/lines.ts'\nexport const a = lines"],
-      ['packages/sheet/src/editor/public.ts', "export { Grid } from './grid.tsx'"],
-      [
-        'packages/sheet/src/formulas/maths/sum.ts',
-        "import { amount } from '../../model/value.ts'\nexport const sum = defineFunction({ name: 'SUM', amount })",
-      ],
-      [
-        'packages/server/src/store/together/delete-folder.ts',
-        "import { inOne } from '../db/transaction.ts'\nimport { folder } from '../folder.ts'\nexport const deleteFolder = () => inOne(folder)",
-      ],
-    ],
-  },
+  ...importRules,
   {
     id: 'no-comments',
     stops: 'Excuses and instructions that nothing enforces',
@@ -569,212 +337,8 @@ export const rules = [
       'export const f = (x: number) => Math.max(Math.floor(x), 0)',
     ],
   },
-  {
-    id: 'no-shared-state',
-    stops: 'One open file leaking into another',
-    // It lists what is safe to keep for good, and refuses the rest. A list of what is dangerous was always one case short.
-    visit: (n, context) => {
-      if (
-        (!isEngine(context) && !isPage(context) && find(context.file)?.runs !== 'server') ||
-        /^packages\/core\/src\/define\//.test(context.file)
-      )
-        return
-      // "readonly" on the outside says nothing about a list inside it.
-      const open = (type) =>
-        type &&
-        inside(
-          type,
-          (t) =>
-            ((ts.isArrayTypeNode(t) || ts.isTupleTypeNode(t)) &&
-              !(ts.isTypeOperatorNode(t.parent) && t.parent.operator === K.ReadonlyKeyword)) ||
-            (ts.isTypeReferenceNode(t) &&
-              /^(Map|Set|Weak\w+|Date|\w*Array|\w*Buffer|DataView)$/.test(t.typeName.getText()) &&
-              !/^Readonly/.test(t.typeName.getText())),
-        )
-      const shared =
-        "This is shared by every open file and every customer. Keep it on the file's own state. If it never changes, write readonly, ReadonlyMap or ReadonlySet as its type, right here. A pattern with g or y belongs inside the function that uses it"
-      if (ts.isPropertyDeclaration(n) && n.modifiers?.some((m) => m.kind === K.StaticKeyword)) return shared
-      if (
-        !ts.isVariableStatement(n) ||
-        !ts.isSourceFile(n.parent) ||
-        n.modifiers?.some((m) => m.kind === K.DeclareKeyword)
-      )
-        return
-      if ((n.declarationList.flags & ts.NodeFlags.Const) === 0) return shared
-      const plain = (x) =>
-        ts.isArrayLiteralExpression(x)
-          ? x.elements.every(safe)
-          : ts.isObjectLiteralExpression(x) &&
-            x.properties.every(
-              (p) =>
-                ts.isShorthandPropertyAssignment(p) ||
-                ts.isMethodDeclaration(p) ||
-                (ts.isPropertyAssignment(p) && safe(p.initializer)) ||
-                (ts.isSpreadAssignment(p) && safe(p.expression)),
-            )
-      // A maker is one by where it comes from, not by its name. And what is handed to it is looked at as well.
-      const top = n.parent,
-        home = /^packages\/(core\/src\/define\/|server\/src\/store\/db\/|sheet\/src\/values\/define-function\.ts$)/,
-        from = (name) => {
-          for (const s of top.statements) {
-            if (
-              (ts.isFunctionDeclaration(s) && s.name?.text === name) ||
-              (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => d.name.getText() === name))
-            )
-              return home.test(context.file) ? name : undefined
-            const taken =
-              ts.isImportDeclaration(s) &&
-              s.importClause?.namedBindings &&
-              ts.isNamedImports(s.importClause.namedBindings)
-                ? s.importClause.namedBindings.elements.find((e) => e.name.text === name)
-                : undefined
-            if (taken)
-              return (taken.propertyName ?? taken.name).text === name &&
-                (/^(@office\/core|react|zod|drizzle-orm)$/.test(s.moduleSpecifier.text) ||
-                  home.test(resolve(context.file, s.moduleSpecifier.text)))
-                ? name
-                : undefined
-          }
-          return name
-        }
-      const isMaker = (f) =>
-        ts.isIdentifier(f)
-          ? makers.test(f.text) && from(f.text) !== undefined
-          : ts.isPropertyAccessExpression(f) &&
-            ((f.expression.getText() === 'z' && from('z') !== undefined) || f.getText() === 'Object.freeze')
-      const made = (x) =>
-        ts.isCallExpression(x) &&
-        x.arguments.every(safe) &&
-        (isMaker(x.expression) ||
-          (ts.isPropertyAccessExpression(x.expression) &&
-            ts.isIdentifier(x.expression.expression) &&
-            /^(optional|nullable|describe|default|meta|min|max|readonly|extend)$/.test(x.expression.name.text)) ||
-          ((ts.isCallExpression(x.expression) ||
-            (ts.isPropertyAccessExpression(x.expression) && ts.isCallExpression(x.expression.expression))) &&
-            made(ts.isCallExpression(x.expression) ? x.expression : x.expression.expression)))
-      // One ID, read from a fixed text. What a schema makes of a list or an object could still be changed.
-      const parsed = (x) =>
-        ts.isCallExpression(x) &&
-        /^[A-Z]\w*\.parse$/.test(said(x.expression)) &&
-        x.arguments.length === 1 &&
-        (isText(x.arguments[0]) || ts.isNumericLiteral(x.arguments[0]))
-      // A pattern with g or y remembers where it stopped.
-      const calm = (x) =>
-        ts.isNewExpression(x) &&
-        x.expression.getText() === 'RegExp' &&
-        (x.arguments ?? []).every(safe) &&
-        (x.arguments?.[1] === undefined || (ts.isStringLiteral(x.arguments[1]) && !/[gy]/.test(x.arguments[1].text)))
-      const safe = (x) =>
-        !x ||
-        calm(x) ||
-        ts.isArrowFunction(x) ||
-        ts.isFunctionExpression(x) ||
-        (ts.isRegularExpressionLiteral(x) && !/\/[a-z]*[gy][a-z]*$/.test(x.text)) ||
-        (ts.isLiteralExpression(x) && !ts.isRegularExpressionLiteral(x)) ||
-        (ts.isTemplateExpression(x) && x.templateSpans.every((s) => safe(s.expression))) ||
-        (ts.isTaggedTemplateExpression(x) &&
-          (isMaker(x.tag) || x.tag.getText() === 'String.raw') &&
-          (!ts.isTemplateExpression(x.template) || x.template.templateSpans.every((s) => safe(s.expression)))) ||
-        ts.isIdentifier(x) ||
-        (ts.isPropertyAccessExpression(x) && safe(x.expression)) ||
-        parsed(x) ||
-        (ts.isSpreadElement(x) && safe(x.expression)) ||
-        ts.isJsxElement(x) ||
-        ts.isJsxSelfClosingElement(x) ||
-        [K.TrueKeyword, K.FalseKeyword, K.NullKeyword].includes(x.kind) ||
-        (ts.isPrefixUnaryExpression(x) && safe(x.operand)) ||
-        (ts.isAsExpression(x) && x.type.getText() === 'const' && plain(x.expression)) ||
-        (ts.isBinaryExpression(x) && safe(x.left) && safe(x.right)) ||
-        plain(x) ||
-        made(x)
-      // "as const" and "ReadonlyMap" say what may be done with the outside. What is inside is looked at too.
-      const kept = (d) => {
-        const x = d.initializer,
-          type = d.type?.getText() ?? ''
-        if (x && !ts.isFunctionLike(x) && open(d.type)) return false
-        if (x && ts.isAsExpression(x) && x.type.getText() === 'const') return plain(x.expression)
-        if (x && ts.isNewExpression(x) && /^Readonly(Map|Set)</.test(type)) return true
-        return plain(x ?? d)
-          ? /^(readonly |Readonly(Array|Record)?<)/.test(type) ||
-              (d.type !== undefined &&
-                ts.isTypeLiteralNode(d.type) &&
-                d.type.members.every((m) => m.modifiers?.some((k) => k.kind === K.ReadonlyKeyword)))
-          : safe(x)
-      }
-      return n.declarationList.declarations.some((d) => !kept(d)) ? shared : undefined
-    },
-    at: 'packages/sheet/src/model/x.ts',
-    wrong: [
-      'let last = 0\nexport const f = () => ++last',
-      "const unit = new RegExp('a', 'g')\nexport const f = (text: string) => unit.test(text)",
-      "const flags = 'g'\nconst unit = new RegExp('a', flags)\nexport const f = (text: string) => unit.test(text)",
-      'const unit = new RegExp(/a/g)\nexport const f = (text: string) => unit.test(text)',
-      'const seen = new Map<string, number>()\nexport const f = (k: string) => seen.get(k)',
-      'const cache: Record<string, number> = {}\nexport const price = (cell: string, read: () => number) => cache[cell] ??= read()',
-      'const list: number[] = []\nexport const f = (n: number) => list.push(n)',
-      'export class Prices { static known = new Map<string, number>() }',
-      'const make = () => new Map<string, number>()\nconst leaked = make()\nexport const f = () => leaked',
-      [
-        'packages/server/src/live/room.ts',
-        'const open = new Set<string>()\nexport const f = (id: string) => open.add(id)',
-      ],
-      'const cache = Object.freeze({ prices: new Map<string, number>() })\nexport const f = (k: string) => cache.prices.get(k)',
-      'const cache: Readonly<{ m: Map<string, number> }> = { m: new Map() }\nexport const f = () => cache.m',
-      'const cache = { m: new Map<string, number>() } as const\nexport const f = () => cache.m',
-      'const leaked = defineCache()\nexport const f = () => leaked',
-      'const record = <T>(x: T) => x\nexport const cache = record(new Map<string, number>())',
-      'const record = () => new Map<string, number>()\nexport const cache = record()',
-      "import { makeCache as record } from './rows.ts'\nexport const cache = record()",
-      "import { record } from './rows.ts'\nexport const cache = record()",
-      "import { createContext } from 'react'\nexport const Leaked = createContext(new Map<string, number>())",
-      "import { z } from 'zod'\nexport const Name = z.custom({ seen: new Set<string>() })",
-      'const digits = /\\d+/g\nexport const f = (s: string) => digits.test(s)',
-      'const word = /\\w+/iy\nexport const f = (s: string) => word.exec(s)',
-      'const leaked = (() => new Map<string, number>())()\nexport const f = () => leaked',
-      'const inside: ReadonlyMap<string, Map<string, number>> = new Map([["a", new Map()]])\nexport const f = () => inside',
-      'const cache: ReadonlyMap<string, number[]> = new Map([["A1", []]])\nexport const price = (n: number) => { const all = cache.get("A1"); all?.push(n); return all?.[0] }',
-      'const cache: Readonly<Record<string, number[]>> = { a: [] }\nexport const f = (n: number) => cache.a?.push(n)',
-      'const cache: { readonly a: number[] } = { a: [] }\nexport const f = (n: number) => cache.a.push(n)',
-      'const bytes: ReadonlyMap<string, Uint8Array> = new Map([["a", none]])\nexport const f = () => bytes',
-      'const lists: readonly (readonly [string, number[]])[] = [["a", []]]\nexport const f = () => lists',
-      'const shared = { m: new Map<string, number>() }.m\nexport const f = (k: string) => shared.get(k)',
-      'const many = { list: [new Map()] }.list[0]\nexport const f = () => many',
-      'const said = `${counter.next()}`\nexport const f = () => said',
-      'const rows = Rows.parse([])\nexport const f = () => rows',
-      'const sizes: { a: number } = { a: 1 }\nexport const f = () => ++sizes.a',
-    ],
-    right: [
-      'export const f = () => { const seen = new Map<string, number>(); return seen.size }',
-      "import { more } from './more.ts'\nexport const names: ReadonlySet<string> = new Set([...more, 'a'])",
-      "export const names: ReadonlyMap<string, number> = new Map([['a', 1]])",
-      "export const unit = new RegExp(String.raw`\\d+(k|m)`, 'i')",
-      'export const sizes = { small: 1, large: 2 } as const',
-      'export const a = { codes: [1, 2] as const } as const',
-      'export const groups: ReadonlyMap<string, readonly number[]> = new Map([["a", [1, 2]]])',
-      'export const sum: (list: readonly number[]) => number = (list) => list.length',
-      'export const steps = [{ at: 1, go: () => 2 }, { at: 2, go: () => 3 }] as const',
-      'export const insertRows = defineEdit<A>()({ name: "insertRows" })',
-      "export const deleteRows = defineEdit<A>()({ name: 'deleteRows', example: { rows: [RowId.parse('r_1')] } })",
-      'export const sizes: { readonly small: number } = { small: 1 }',
-      'export const Name = z.string().min(1).max(200)',
-      'export const Row = z.object({ id: z.string() })',
-      'export const limit = 10 * 1024',
-      'const digits = /^\\d+$/i\nexport const f = (s: string) => digits.test(s)',
-      "import { defineType } from '@office/core'\nexport const sheet = defineType<Reader, Writer>()({ name: 'sheet', edits: [insertRows], open: () => read() })",
-      [
-        'packages/core/src/actions/search.ts',
-        "import { finds, record } from '../define/action.ts'\nexport const search = finds({ title: 'Search', input: record({ query: z.string() }) })",
-      ],
-      [
-        'packages/core/src/define/record.ts',
-        'export const record = (shape: Shape) => z.strictObject(shape).readonly()\nexport const Empty = record({})',
-      ],
-      [
-        'packages/sheet/src/formulas/maths/abs.ts',
-        "import { defineFunction } from '../../values/define-function.ts'\nexport const abs = defineFunction({ name: 'ABS', takes: ['number'], errors: 'passed', calculate: (_, x) => Math.abs(x) })",
-      ],
-    ],
-  },
+  sharedState,
+  ...effectRules,
   {
     id: 'use-lifetime',
     stops: 'Timers and listeners that keep running',
@@ -1270,7 +834,8 @@ export const rules = [
         ts.isImportDeclaration(n) &&
         n.importClause?.namedBindings &&
         ts.isNamespaceImport(n.importClause.namedBindings) &&
-        find(resolve(file, n.moduleSpecifier.text))?.database
+        find(resolve(file, n.moduleSpecifier.text))?.database &&
+        !(at.folder === 'promises' && find(resolve(file, n.moduleSpecifier.text))?.folder === 'deploy')
       )
         return 'Import what you use from store/db by name, so that every check sees it'
       // Which tables a query uses is asked from the database, once for each query in these lists (see tablesOf in ../database/run.mjs). So a query may stand nowhere else.
@@ -1342,6 +907,10 @@ export const rules = [
       ['packages/server/src/actions/share.ts', 'export const share = () => sql`select * from grant`'],
     ],
     right: [
+      [
+        'packages/server/src/promises/moving.ts',
+        "import * as backups from '../deploy/backup.ts'\nexport const a = promised(backups.makeBackup)",
+      ],
       [
         'packages/server/src/store/grant.ts',
         "import { defineTable, given, sql } from './db/table.ts'\nexport const grant = defineTable('grant', { help: 'Choose from several people', one: sql`select person from grant where artifact = ${given('artifact')}` })",
@@ -1433,80 +1002,7 @@ export const rules = [
       ],
     ],
   },
-  {
-    id: 'honest-tests',
-    stops: 'Tests that cannot fail',
-    visit: (n, { file }) => {
-      if (!isTest(file) || !ts.isCallExpression(n)) return
-      const name = said(n.expression)
-      if (/^(vi|jest)\.(mock|doMock|fn|spyOn)$/.test(name))
-        return 'Do not replace our own code in a test. Use the real thing. What cannot run here has a stand-in in checks'
-      if (
-        /\.toThrow(Error)?$/.test(name) &&
-        n.arguments[0] &&
-        (isText(n.arguments[0]) || ts.isRegularExpressionLiteral(n.arguments[0]))
-      )
-        return 'Wording may change. Check the reason code'
-      if (
-        name === 'expect' &&
-        n.arguments[0] &&
-        (ts.isLiteralExpression(n.arguments[0]) || [K.TrueKeyword, K.FalseKeyword].includes(n.arguments[0].kind))
-      )
-        return 'This is always the same, whatever the code does. Check what the code gave back'
-      if (name === 'expect' && !(ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n))
-        return 'Nothing is compared here. Say what it must be'
-      if (name === 'expect') {
-        let last = n.parent
-        while (ts.isPropertyAccessExpression(last.parent) && last.parent.expression === last) last = last.parent
-        if (!(ts.isCallExpression(last.parent) && last.parent.expression === last))
-          return 'This names a comparison and does not make it. Add the brackets'
-      }
-      if (
-        ts.isPropertyAccessExpression(n.expression) &&
-        ts.isCallExpression(n.expression.expression) &&
-        said(n.expression.expression.expression) === 'expect' &&
-        n.arguments.length === 1 &&
-        n.arguments[0].getText() === n.expression.expression.arguments[0]?.getText()
-      )
-        return 'This compares something with itself. Say what it must be'
-      if (/^(it|test|describe)(\.\w+)*\.(skip|only|todo|fails|skipIf|runIf)$/.test(name))
-        return 'Every test runs, every time. Fix it, or ask for its line in the spec to be removed'
-      if (/^(it|test)$/.test(name) && !/\b(expect|judge)\w*\(/.test(n.arguments[1]?.getText() ?? ''))
-        return 'This test checks nothing. Say what must be true'
-      if (
-        /^(it|test)$/.test(name) &&
-        n.arguments[0] &&
-        isText(n.arguments[0]) &&
-        (!/^[A-Z]\d\d /.test(n.arguments[0].text) ||
-          /\[cap:/i.test(n.arguments[0].text.replaceAll(/\[cap:[A-Z][A-Z0-9_-]+\]/g, '')))
-      )
-        return 'Start the name with the line it proves in capabilities.md, such as S02, and use [cap:SH-01] for expanded IDs'
-    },
-    at: 'packages/sheet/src/model/rows.test.ts',
-    wrong: [
-      "it('refuses N05', () => { expect(open()).toBe(1) })",
-      "it('N05 refuses [cap:bad id]', () => { expect(open()).toBe(1) })",
-      "vi.mock('../layout/lines.ts')",
-      "it('S01 refuses', () => { expect(go).toThrow('No such row') })",
-      "it('S01 refuses', () => { expect(go).toThrow(/No such row/) })",
-      "const s = 'S01 x'\nit.skip(s, () => {})",
-      "it.skipIf(slow)('S01 x', () => {})",
-      "it('S01 x', () => { [1].length })",
-      "it('works', () => { expect(cell()).toBe(1) })",
-      "it('S01 sets a cell', () => { expect(1) })",
-      "it('S01 sets a cell', () => { expect(1).toBe(1) })",
-      "it('S01 sets a cell', () => { expect(cell()) })",
-      "it('S01 sets a cell', () => { expect(save).toBe(save) })",
-      "it('S01 sets a cell', () => { expect(cell()).toBe })",
-      "it('S01 sets a cell', () => { expect(cell()).not.toBeNull })",
-    ],
-    right: [
-      "it('S01 sets a cell', () => { expect(cell()).toBe(1) })",
-      "it('S01 sets a cell', () => { expect(cell()).not.toBe(2) })",
-      'for (const c of cases) it(c.covers, () => { judge(c) })',
-      "it('S01 reads on', () => { reader.skip(4); expect(reader.at).toBe(4) })",
-    ],
-  },
+  honestTests,
   {
     id: 'file-size',
     stops: 'Files too long for an agent to read whole',
@@ -1531,16 +1027,4 @@ export const rules = [
   },
 ]
 
-export function check(source, context, chosen = rules) {
-  const found = []
-  for (const rule of chosen) for (const hit of rule.each?.(source, context) ?? []) found.push({ rule: rule.id, ...hit })
-  const walk = (n) => {
-    for (const rule of chosen) {
-      const message = rule.visit?.(n, context)
-      if (message) found.push({ rule: rule.id, at: ts.isSourceFile(n) ? 0 : n.getStart(source), message })
-    }
-    ts.forEachChild(n, walk)
-  }
-  walk(source)
-  return found
-}
+export const check = (source, context, chosen = rules) => foundBy(chosen, source, context)

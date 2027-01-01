@@ -1,3 +1,4 @@
+import type { Effect } from 'effect'
 import { Panel } from '@office/draw/editor'
 import type { ReactNode } from 'react'
 import { Bookmarks } from './bookmarks.tsx'
@@ -13,7 +14,7 @@ import type { Area } from './page-reads.ts'
 import { StampTools } from './stamp-tools.tsx'
 import { StoryControls } from './story-controls.tsx'
 
-type Art = Awaited<ReturnType<typeof placements>>
+type Art = Effect.Success<ReturnType<typeof placements>>
 interface Props {
   readonly desk: Desk
   readonly page: number

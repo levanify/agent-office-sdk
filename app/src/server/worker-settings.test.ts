@@ -1,13 +1,16 @@
 import { CannotStart } from '@office/server'
 import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
-import { readSettings, type Environment } from './settings.ts'
+import { Effect, Schema } from 'effect'
+import type { Environment } from './environment.ts'
+import { readSettings } from './settings.ts'
 
 it('V01 starts with the required worker isolation declared by Compose and rejects unknown modes [cap:WORK-H4]', async () => {
   const compose = await readFile(new URL('../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
-  const server = z.object({ environment: z.object({ OFFICE_ISOLATED_WORKERS: z.literal('required') }) })
-  const { services } = z.object({ services: z.object({ server }) }).parse(Bun.YAML.parse(compose))
+  const server = Schema.Struct({ environment: Schema.Struct({ OFFICE_ISOLATED_WORKERS: Schema.Literal('required') }) })
+  const { services } = Schema.decodeUnknownSync(Schema.Struct({ services: Schema.Struct({ server }) }))(
+    Bun.YAML.parse(compose),
+  )
   const accepts = async (settings: Environment) => {
     const environment = {
       OFFICE_DATABASE: 'postgres://office_owner@database:5432/office',
@@ -17,7 +20,7 @@ it('V01 starts with the required worker isolation declared by Compose and reject
       ...settings,
     }
     try {
-      const loaded = await readSettings(environment, async () => Promise.resolve('fixture'), undefined)
+      const loaded = await Effect.runPromise(readSettings(environment, () => Effect.succeed('fixture'), undefined))
       return loaded.port === 4100
     } catch (error) {
       if (error instanceof CannotStart) return false

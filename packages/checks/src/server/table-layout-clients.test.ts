@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -55,7 +55,11 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         .operations?.[0]
       return [
         info?.permission,
-        Object.keys(z.object({ properties: z.record(z.string(), z.unknown()) }).parse(info?.schema).properties),
+        Object.keys(
+          Schema.decodeUnknownSync(Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }))(
+            info?.schema,
+          ).properties,
+        ),
       ]
     }
     const [write, writeKeys] = await permissions('setTableCells')

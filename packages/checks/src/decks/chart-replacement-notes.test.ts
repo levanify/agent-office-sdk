@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId, OpenArtifact, UserText, type Context } from '@office/core'
 import { changed, deck, emptyDeck, saveSnapshot } from '@office/deck'
 import { shelfContext } from '@office/draw'
@@ -11,15 +12,17 @@ const labels = ['Q1', 'Q2', 'Q3', 'Q4'],
 const linked: Context['linked'] = (id, address) => {
   const data = address === 'Model!A2' ? [name] : address === 'Model!B1:E1' ? labels : values
   return {
-    artifact: ArtifactId.parse(id),
-    address: Address.parse(address),
+    artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+    address: Schema.decodeUnknownSync(Address)(address),
     revision: 2,
     old: false,
     mark: 'm',
     format: undefined,
     rows: [
       data.map((v) =>
-        typeof v === 'number' ? { kind: 'number', number: Amount.parse(v) } : { kind: 'text', text: UserText.parse(v) },
+        typeof v === 'number'
+          ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(v) }
+          : { kind: 'text', text: Schema.decodeUnknownSync(UserText)(v) },
       ),
     ],
     shown: [data.map(String)],

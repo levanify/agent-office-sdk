@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Office } from '@office/server'
 import { changing, goesLive, links, LivePerson, overTheWire, puts, remarks } from './live-person.ts'
 import {
@@ -33,7 +33,7 @@ describe('live editing', () => {
     await place.drop()
   })
   const linesOf = async (id: string): Promise<readonly string[]> =>
-    listIn(await acme.boss.read(id), 'text', z.object({ id: z.string() })).map((l) => l.id)
+    listIn(await acme.boss.read(id), 'text', Schema.Struct({ id: Schema.String })).map((l) => l.id)
   const both = async (title: string, lines: readonly (string | number)[]) => {
     const id = await acme.boss.note(title, lines, acme.shared),
       [a = '', b = ''] = await linesOf(id),
@@ -103,7 +103,9 @@ describe('live editing', () => {
     line.said(hello)
     line.said(hello)
     await line.settled()
-    const kinds = heard.map((text) => z.object({ kind: z.string() }).parse(JSON.parse(text)).kind)
+    const kinds = heard.map(
+      (text) => Schema.decodeUnknownSync(Schema.Struct({ kind: Schema.String }))(JSON.parse(text)).kind,
+    )
     expect([kinds.filter((kind) => kind === 'welcome').length, kinds.includes('closed')]).toEqual([1, false])
     line.end()
   })
@@ -190,6 +192,17 @@ describe('live editing', () => {
     expect(await late.next('welcome')).toMatchObject({ reload: true })
     expect(JSON.stringify([...live.heard, ...late.heard])).not.toContain('do not say')
   })
+  it('P06 lets a viewer who comes back read the file again, and gives missed changes only to an editor', async () => {
+    const id = await acme.boss.note('Back', ['a'], acme.shared),
+      bea = await joins(office, acme, 'bea', 'editor'),
+      val = await joins(office, acme, 'val', 'viewer')
+    await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'b' } }])
+    const welcomed = (who: Caller) => goesLive(office, who, id, 1).next('welcome')
+    expect(await welcomed(bea)).toMatchObject({ role: 'editor', reload: false, missed: [{ says: 'setLine L1' }] })
+    const forViewer = await welcomed(val)
+    expect(forViewer).toMatchObject({ role: 'viewer', reload: true })
+    expect(forViewer.missed).toBeUndefined()
+  })
   it('E06 takes over the live line neither a false signature, nor an old changeId, nor a key that may only read', async () => {
     const { a, one, w1, w2 } = await both('False', ['a']),
       source = await acme.boss.note('Source', [1], acme.shared),
@@ -237,7 +250,7 @@ describe('live editing', () => {
     const id = await acme.boss.note('Wire', ['a'], acme.shared),
       [a = ''] = await linesOf(id)
     const ticket = async (): Promise<string> =>
-      z.object({ ticket: z.string() }).parse(
+      Schema.decodeUnknownSync(Schema.Struct({ ticket: Schema.String }))(
         await (
           await fetch(`${origin}/v1/ticket`, {
             method: 'POST',

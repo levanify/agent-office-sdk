@@ -1,4 +1,5 @@
-import { frozen, UserText, type Recorded, type Role, type StoredEdit } from '@office/core'
+import { Result } from 'effect'
+import { readAs, frozen, UserText, type Recorded, type Role, type StoredEdit } from '@office/core'
 import { MarginChange, type StoredMargin } from '@office/draw'
 import { CleanCopy } from '../model/clean-copy.ts'
 import { isShownPlace, sectionsForAll } from '../model/shown-deck.ts'
@@ -26,14 +27,18 @@ const again = 'open it again',
 export function beforeIt(after: DeckReader, undo: readonly StoredEdit[]): Deck | undefined {
   const before = after.copied()
   for (const step of undo) {
-    const margin = step.edit === 'putMarginBack' ? MarginChange.safeParse(step.recorded) : undefined,
-      changes = step.edit === 'putBack' ? DeckChanges.safeParse(step.recorded) : undefined
-    if (margin?.success === true && margin.data.texts === undefined) {
-      for (const { id, to } of margin.data.comments ?? []) before.margin.putComment(id, to ?? undefined)
-      for (const { id, to } of margin.data.links ?? []) before.margin.putLink(id, to ?? undefined)
-      for (const { id, to } of margin.data.sources ?? []) before.margin.putSource(id, to ?? undefined)
-    } else if (changes?.success === true && checkChanges(before, changes.data) === undefined)
-      applyChanges(before, changes.data)
+    const margin = step.edit === 'putMarginBack' ? readAs(MarginChange, step.recorded) : undefined,
+      changes = step.edit === 'putBack' ? readAs(DeckChanges, step.recorded) : undefined
+    if (margin !== undefined && Result.isSuccess(margin) && margin.success.texts === undefined) {
+      for (const { id, to } of margin.success.comments ?? []) before.margin.putComment(id, to ?? undefined)
+      for (const { id, to } of margin.success.links ?? []) before.margin.putLink(id, to ?? undefined)
+      for (const { id, to } of margin.success.sources ?? []) before.margin.putSource(id, to ?? undefined)
+    } else if (
+      changes !== undefined &&
+      Result.isSuccess(changes) &&
+      checkChanges(before, changes.success) === undefined
+    )
+      applyChanges(before, changes.success)
     else return undefined
   }
   return before
@@ -121,7 +126,7 @@ function deckCompared(
     list = slideListCompared(before, after, copies)
   if (list === undefined) return undefined
   const changes = [
-    ...(before.title === after.title ? [] : [{ kind: 'title', title: UserText.parse(after.title) } as const]),
+    ...(before.title === after.title ? [] : [{ kind: 'title', title: UserText.make(after.title) } as const]),
     ...list,
   ]
   for (const s of after.slides) {
@@ -171,9 +176,9 @@ function marginCompared(named: ReadonlySet<string>, role: Role, before: DeckRead
 export function seenChanges(recorded: Recorded, role: Role, after: DeckReader): Recorded | 'open it again' {
   const changes: DeckChange[] = []
   for (const edit of [...recorded.edits, ...recorded.undo]) {
-    const read = inMargin.has(edit.edit) ? undefined : DeckChanges.safeParse(edit.recorded)
-    if (read?.success === false) return again
-    changes.push(...(read?.data.changes ?? []))
+    const read = inMargin.has(edit.edit) ? undefined : readAs(DeckChanges, edit.recorded)
+    if (read !== undefined && Result.isFailure(read)) return again
+    changes.push(...(read?.success.changes ?? []))
   }
   const before = beforeIt(after, recorded.undo),
     named = before === undefined ? undefined : slidesNamed(changes, before, after),

@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { original, specification } from '../../factory/expanded/catalog.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('C02 M04 binds session discovery wording to both directions of the same reviewed session revision [cap:WORK-G1]', async () => {
-  const entries = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const entries = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const session = entries.find((e) => e.id === 'ACTION-SESSION')
   if (session === undefined) throw Error('Missing session')
   const change = {

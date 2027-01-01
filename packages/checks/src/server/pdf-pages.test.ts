@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { Schema } from 'effect'
+import { taking, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { type Office } from '@office/server'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -24,9 +24,12 @@ import {
 
 type Connect = (who: Caller) => OfficeActionClient
 const selection = 'pdf.render {"page":1,"scale":2,"region":{"x":5,"y":3,"width":50,"height":100}}'
-const example = z.strictObject({ what: z.literal('picture'), place: z.string().startsWith('pdf.render ') })
+const example = taking({
+  what: Schema.Literal('picture'),
+  place: Schema.String.check(Schema.isStartingWith('pdf.render ')),
+})
 function size(picture: string | undefined) {
-  const bytes = Buffer.from(z.string().parse(picture), 'base64')
+  const bytes = Buffer.from(Schema.decodeUnknownSync(Schema.String)(picture), 'base64')
   expect(bytes.subarray(1, 4).toString()).toBe('PNG')
   return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
 }
@@ -86,8 +89,8 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
       ],
       outline.outline?.map((item) => [item.id, item.place, item.title]),
     )
-    const note = z.string().parse(outline.notes?.find((text) => text.includes('pdf.render')))
-    const demo = example.parse(JSON.parse(note.slice(note.indexOf('{'))))
+    const note = Schema.decodeUnknownSync(Schema.String)(outline.notes?.find((text) => text.includes('pdf.render')))
+    const demo = Schema.decodeUnknownSync(example)(JSON.parse(note.slice(note.indexOf('{'))))
     const sample = good(await client.act('fetch', { id, ...demo }))
     record('discover and execute', [140, 360], size(sample.picture))
     const inspect = { id, what: 'object', place: selection } as const
@@ -164,7 +167,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
     const reread = good(await back.act('fetch', { id, what: 'picture', place: 'page 2' }))
     record('restart unchanged', [0, true], [reread.revision, reread.picture === bitmap])
     const link = good(await connect(owner.on(office)).act('download', { id, format: 'original' }))
-    const original = await fetch(z.string().parse(link.url))
+    const original = await fetch(Schema.decodeUnknownSync(Schema.String)(link.url))
     record('original bytes', true, Buffer.from(await original.arrayBuffer()).equals(bytes))
     process.stdout.write('PDF_PAGE_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
     return rows.map((row) => row.actual)

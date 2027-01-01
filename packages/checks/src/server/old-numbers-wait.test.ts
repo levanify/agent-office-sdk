@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import type { Reply } from '@office/server'
-import { isRefusal, LocalCopy, type Refusal } from '@office/core'
+import { giving, isRefusal, LocalCopy, type Refusal } from '@office/core'
 import { sheet } from '@office/sheet'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { inOffice, sent } from './changed-in-office.ts'
 import { goesLive } from './live-person.ts'
 import { good, idIn, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
-const Change = z.looseObject({ says: z.string(), by: z.string() }),
-  State = z.looseObject({ state: z.string(), value: z.unknown().optional() })
+const Change = giving({ says: Schema.String, by: Schema.String }),
+  State = giving({ state: Schema.String, value: Schema.optional(Schema.Unknown) })
 const copies = (to: string) => ({
   edit: 'copyCells',
   from: 'Sheet1!B1:B2',
@@ -48,10 +48,10 @@ describe('a number that is out of date, kept as if it were certain', () => {
     await office.close()
   })
   const stateAt = async (place: string): Promise<readonly unknown[]> =>
-    listIn(await office.acme.boss.read(prices, { place }), 'cells', z.array(State))
+    listIn(await office.acme.boss.read(prices, { place }), 'cells', Schema.Array(State))
       .flat()
       .map((c) => [c.state, c.value])
-  const newest = async (id: string): Promise<z.infer<typeof Change> | undefined> =>
+  const newest = async (id: string): Promise<typeof Change.Type | undefined> =>
     listIn(await office.acme.boss.do('fetch', { id, what: 'history' }), 'changes', Change)[0]
   const page = async (reply: Reply | Refusal) =>
     good(

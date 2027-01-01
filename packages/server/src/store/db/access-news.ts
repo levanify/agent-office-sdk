@@ -1,5 +1,8 @@
+import { Effect } from 'effect'
 import { freshId } from './fresh.ts'
 import { postgres } from './open-pool.ts'
+import { asked } from './postgres.ts'
+import { DatabaseError } from './trouble.ts'
 
 interface Heard {
   readonly changed: (organisation: string) => void
@@ -33,33 +36,31 @@ export class AccessNews {
   isDeaf(): boolean {
     return this.#lost || this.#knownAt === undefined || performance.now() - this.#knownAt > patience
   }
-  async listen(): Promise<void> {
+  readonly listen: Effect.Effect<void, DatabaseError> = Effect.gen({ self: this }, function* () {
     if (this.#isClosed) return
     if (this.#lost || (this.#pending !== undefined && performance.now() - this.#pending.sent >= untilGivenUp)) {
-      await this.#stop()
-      throw new Error('The database notification connection was interrupted')
+      yield* this.#stop
+      return yield* new DatabaseError({
+        message: 'The database notification connection was interrupted',
+        code: '',
+      })
     }
     if (this.#pending !== undefined) return
     const probe = { id: freshId('pulse'), sent: performance.now() }
     const feed = this.#feed ?? this.#start()
     this.#pending = probe
-    try {
-      if (this.#knownAt === undefined) await this.#subscribe(feed)
-      if (this.#feed === feed) await feed.pool.notify(feed.channel, probe.id)
-    } catch (error) {
-      if (this.#cancelled(feed, error)) return
-      if (this.#feed === feed) await this.#stop()
-      throw error
-    }
-  }
-  #cancelled(feed: Feed, error: unknown): boolean {
-    return (
-      this.#isClosed &&
-      this.#feed !== feed &&
-      error instanceof Error &&
-      'code' in error &&
-      error.code === 'ERR_POSTGRES_CONNECTION_CLOSED'
+    yield* Effect.gen({ self: this }, function* () {
+      if (this.#knownAt === undefined) yield* this.#subscribe(feed)
+      if (this.#feed === feed) yield* asked(() => feed.pool.notify(feed.channel, probe.id))
+    }).pipe(
+      Effect.catchTag('DatabaseError', (error) => {
+        if (this.#cancelled(feed, error)) return Effect.void
+        return Effect.andThen(this.#feed === feed ? this.#stop : Effect.void, Effect.fail(error))
+      }),
     )
+  })
+  #cancelled(feed: Feed, { code }: DatabaseError): boolean {
+    return this.#isClosed && this.#feed !== feed && code === 'ERR_POSTGRES_CONNECTION_CLOSED'
   }
   #start(): Feed {
     const pool = postgres(this.#address, 'news', 1, (error) => {
@@ -70,13 +71,12 @@ export class AccessNews {
     })
     return (this.#feed = { pool, channel: freshId('office_news') })
   }
-  async #subscribe(feed: Feed): Promise<void> {
+  #subscribe(feed: Feed): Effect.Effect<void, DatabaseError> {
     const { report } = this.#heard
-    const listen = async (channel: string, receive: (message: string) => void): Promise<void> => {
-      let listening = false
-      await feed.pool.listen(
-        channel,
-        (message) => {
+    const listen = (channel: string, receive: (message: string) => void): Effect.Effect<void, DatabaseError> =>
+      Effect.suspend(() => {
+        let listening = false
+        const heard = (message: string): void => {
           if (this.#feed !== feed || this.#lost) return
           try {
             receive(message)
@@ -84,34 +84,37 @@ export class AccessNews {
             this.#lost = true
             report(error)
           }
-        },
-        () => {
+        }
+        const connected = (): void => {
           if (listening && this.#feed === feed) this.#lost = true
           listening = true
-        },
-      )
-    }
-    await Promise.all([
-      listen('office_access', this.#heard.changed),
-      listen('office_files', this.#heard.fileSaved),
-      listen(feed.channel, (message) => {
-        if (this.#pending?.id !== message) return
-        if (this.isDeaf()) this.#heard.hearsAgain()
-        this.#knownAt = this.#pending.sent
-        this.#pending = undefined
-      }),
-    ])
+        }
+        return Effect.asVoid(asked(() => feed.pool.listen(channel, heard, connected)))
+      })
+    return Effect.all(
+      [
+        listen('office_access', this.#heard.changed),
+        listen('office_files', this.#heard.fileSaved),
+        listen(feed.channel, (message) => {
+          if (this.#pending?.id !== message) return
+          if (this.isDeaf()) this.#heard.hearsAgain()
+          this.#knownAt = this.#pending.sent
+          this.#pending = undefined
+        }),
+      ],
+      { concurrency: 'unbounded', discard: true },
+    )
   }
-  async #stop(): Promise<void> {
+  readonly #stop: Effect.Effect<void, DatabaseError> = Effect.suspend(() => {
     const feed = this.#feed
     this.#feed = undefined
     this.#knownAt = undefined
     this.#pending = undefined
     this.#lost = false
-    await feed?.pool.close({ timeout: 0 })
-  }
-  close(): Promise<void> {
+    return feed === undefined ? Effect.void : asked(() => feed.pool.close({ timeout: 0 }))
+  })
+  readonly close: Effect.Effect<void, DatabaseError> = Effect.suspend(() => {
     this.#isClosed = true
-    return this.#stop()
-  }
+    return this.#stop
+  })
 }

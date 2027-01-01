@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -30,15 +30,19 @@ it('S18 inspects and revises protected worksheet actions without removing the pr
       await page.getByRole('menuitem', { name: 'Protect this sheet' }).click()
       await page.getByRole('button', { name: 'Take it off' }).waitFor()
     }
-    const inspect = z.object({
-      objects: z.array(
-        z.object({ cell: z.object({ protection: z.object({ allowed: z.array(z.string()), locked: z.boolean() }) }) }),
+    const inspect = Schema.Struct({
+      objects: Schema.Array(
+        Schema.Struct({
+          cell: Schema.Struct({
+            protection: Schema.Struct({ allowed: Schema.Array(Schema.String), locked: Schema.Boolean }),
+          }),
+        }),
       ),
     })
     const current = async () =>
-      inspect
-        .parse(await boss.read(id, { what: 'object', place: 'Sheet1!A1:C1' }))
-        .objects.map((item) => item.cell.protection)
+      Schema.decodeUnknownSync(inspect)(await boss.read(id, { what: 'object', place: 'Sheet1!A1:C1' })).objects.map(
+        (item) => item.cell.protection,
+      )
     await open()
     const sort = page.getByRole('checkbox', { name: 'Sort', exact: true })
     expect(await sort.count()).toBe(1)

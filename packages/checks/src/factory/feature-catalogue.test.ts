@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { productOf, testState, pageData } from '../../factory/reports/feature-catalogue.ts'
 
@@ -25,5 +25,5 @@ it('M04 keeps script-like titles as ordinary searchable text on disk', () => {
   const title = '</script><script>value & more</script>'
   const encoded = pageData([title])
   expect(encoded).not.toContain('<')
-  expect(z.array(z.string()).parse(JSON.parse(encoded))).toEqual([title])
+  expect(Schema.decodeUnknownSync(Schema.Array(Schema.String))(JSON.parse(encoded))).toEqual([title])
 })

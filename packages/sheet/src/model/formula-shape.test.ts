@@ -1,10 +1,11 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import type { Formula, Reference } from './cell.ts'
 import { FormulaShapes } from './formula-shape.ts'
 import { columnKey, rowKey, SheetId } from './ids.ts'
 
 const cellAt = (row: number, column: number, still: boolean, sheet?: string): Reference => ({
-  sheet: sheet === undefined ? undefined : SheetId.parse(sheet),
+  sheet: sheet === undefined ? undefined : Schema.decodeUnknownSync(SheetId)(sheet),
   lastSheet: undefined,
   shape: 'cell',
   area: { fromRow: rowKey(row), fromColumn: columnKey(column), toRow: rowKey(row), toColumn: columnKey(column) },

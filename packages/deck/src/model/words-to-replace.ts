@@ -1,12 +1,15 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, byDefault } from '@office/core'
 import { At } from './targets.ts'
 
-export const WordsToReplace = z.strictObject({
-  find: z.string().min(1).max(10_000),
-  replacement: z.string().max(100_000),
-  in: z.array(At).min(1).max(500).optional().describe('Slides. Left out means the whole deck'),
-  matchCase: z.boolean().default(true),
-  wholeWords: z.boolean().default(false),
-  includeNotes: z.boolean().optional(),
-  linksMayGo: z.boolean().optional(),
+export const WordsToReplace = taking({
+  find: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
+  replacement: Schema.String.check(Schema.isMaxLength(100_000)),
+  in: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500))).annotate({
+    description: 'Slides. Left out means the whole deck',
+  }),
+  matchCase: byDefault(Schema.Boolean, true),
+  wholeWords: byDefault(Schema.Boolean, false),
+  includeNotes: Schema.optional(Schema.Boolean),
+  linksMayGo: Schema.optional(Schema.Boolean),
 })

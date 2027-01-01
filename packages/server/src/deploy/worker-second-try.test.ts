@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { fileWorkers } from './start-server.ts'
 import { receive, send } from './worker-channel.ts'
@@ -20,7 +20,9 @@ function slotThatRunsOutOfMemory(): Slot {
     connected++
     socket.on('error', () => socket.destroy())
     receive(socket, (value) => {
-      const { name } = z.object({ takes: z.object({ name: z.string() }) }).parse(value).takes
+      const { name } = Schema.decodeUnknownSync(Schema.Struct({ takes: Schema.Struct({ name: Schema.String }) }))(
+        value,
+      ).takes
       if (!name.startsWith('heavy')) {
         send(socket, { kind: 'made', reports: [], made: 3 })
         return
@@ -45,14 +47,18 @@ async function withTwoSlots(
     await new Promise<void>((done) => {
       server.listen(sockets[i], done)
     })
-  const pool = fileWorkers(new URL('../../../draw/fonts/', import.meta.url), () => undefined, { workers: 2, sockets })
+  const pool = Effect.runSync(
+    fileWorkers(new URL('../../../draw/fonts/', import.meta.url), () => undefined, { workers: 2, sockets }),
+  )
   try {
     await check(async (name, tenant) => {
-      const answer = await pool.run('countPages', { name, bytes: Uint8Array.of(1) }, [tenant, tenant])
+      const answer = await Effect.runPromise(
+        pool.run('countPages', { name, bytes: Uint8Array.of(1) }, [tenant, tenant]),
+      )
       return isRefusal(answer) ? answer.refused : answer
     }, slots)
   } finally {
-    await pool.close()
+    await Effect.runPromise(pool.close())
     await Promise.all(
       slots.map(
         ({ server }) =>

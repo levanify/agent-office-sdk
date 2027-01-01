@@ -1,7 +1,8 @@
+import { Result } from 'effect'
 import type { CellReply } from '@office/core'
 import { sameScalar } from '../calculator/agreeing.ts'
 import { referencesIn } from '../calculator/formula-text.ts'
-import { Unreadable } from '../calculator/formula-tokens.ts'
+import { reading } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
 import { iterationAt } from '../calculator/iteration-at.ts'
 import { signWork, workFor } from '../calculator/operators.ts'
@@ -119,7 +120,7 @@ export function expressionSteps(book: WorkbookReader, at: Spot): Evaluation | un
         return 'unsupported'
     }
   }
-  try {
+  const given = reading((): Evaluation => {
     const tokens = tokensOf(formula)
     if (tokens.length > 256) return unavailable('limit')
     const result = evaluate(treeFrom(tokens), true)
@@ -127,8 +128,6 @@ export function expressionSteps(book: WorkbookReader, at: Spot): Evaluation | un
     if (!sameScalar(result, shownValue(cell))) return unavailable('not_current')
     if (steps.length === 0) steps.push({ operation: 'value', result })
     return { state: 'complete', steps }
-  } catch (error) {
-    if (error instanceof Unreadable) return unavailable('unsupported')
-    throw error
-  }
+  })
+  return Result.getOrElse(given, () => unavailable('unsupported'))
 }

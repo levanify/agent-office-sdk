@@ -1,4 +1,5 @@
-import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import type { ImageReader } from '../model/placed-image.ts'
 import { Thumbnail } from '../model/page-request.ts'
@@ -24,9 +25,9 @@ export function previews(
   const cache = new Map<string, Cached>()
   let retained = 0
   return (request: Thumbnail): Rendition | Refusal => {
-    const parsed = Thumbnail.safeParse(request)
-    if (!parsed.success) return refuse('invalid', 'Choose a page and a preview size between 1 and 512 pixels')
-    const { page, size } = parsed.data,
+    const parsed = readAs(Thumbnail, request)
+    if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a page and a preview size between 1 and 512 pixels')
+    const { page, size } = parsed.success,
       sheet = pages[page - 1]
     if (sheet === undefined) return refuse('invalid', `Choose a page from 1 to ${pages.length}`)
     const key = `${page}/${size}`

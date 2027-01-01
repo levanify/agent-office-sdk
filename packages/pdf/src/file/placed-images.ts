@@ -1,5 +1,6 @@
+import { Result, Schema } from 'effect'
 import { imageClip, imageMatrix, withinCrop } from '../model/image-geometry.ts'
-import { Amount, isRefusal, type Refusal } from '@office/core'
+import { readAs, Amount, isRefusal, type Refusal } from '@office/core'
 import { fromBase64 } from '@office/draw'
 import { fitsPixels, imageAsset, ImageId, type Asset, type ImageReader, type Picture } from '../model/placed-image.ts'
 import { Frame } from '../model/text-box.ts'
@@ -115,10 +116,12 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
       if (typeof angle !== 'number' || angle < 0 || angle >= 360 || angle !== Number(angle.toFixed(6))) return invalid()
       if (typeof name !== 'string' || !name.startsWith('/')) return invalid()
       const address = reference(names.fields.get(name)),
-        id = ImageId.safeParse(name.slice(1)),
-        box = Frame.safeParse({ x, y, width, height })
-      if (!id.success || images.has(id.data) || address === undefined || !box.success) return invalid()
-      if (box.data.x + box.data.width > space.width || box.data.y + box.data.height > space.height) return invalid()
+        id = readAs(ImageId, name.slice(1)),
+        box = readAs(Frame, { x, y, width, height })
+      if (Result.isFailure(id) || images.has(id.success) || address === undefined || Result.isFailure(box))
+        return invalid()
+      if (box.success.x + box.success.width > space.width || box.success.y + box.success.height > space.height)
+        return invalid()
       let asset = assets.get(address)
       if (asset === undefined) {
         const image = file.resolve(address),
@@ -134,20 +137,22 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
         imageRefs.set(asset.data, address)
       }
       const [, , , , , , left, top, across, down] = entry.items
-      const clip = Frame.optional().safeParse(
+      const clip = readAs(
+        Schema.optional(Frame),
         entry.items.length === 10 ? { x: left, y: top, width: across, height: down } : undefined,
       )
-      if (!clip.success || (clip.data !== undefined && !fitsPixels(clip.data, asset.pixels))) return invalid()
+      if (Result.isFailure(clip) || (clip.success !== undefined && !fitsPixels(clip.success, asset.pixels)))
+        return invalid()
       const item: Picture = {
-        id: id.data,
+        id: id.success,
         target,
-        box: box.data,
+        box: box.success,
         asset,
-        angle: Amount.parse(angle),
-        ...(clip.data === undefined ? {} : { clip: clip.data }),
+        angle: Amount.make(angle),
+        ...(clip.success === undefined ? {} : { clip: clip.success }),
       }
       if (!withinCrop(item, space)) return invalid()
-      images.set(id.data, item)
+      images.set(id.success, item)
       items.push(item)
     }
     if (latin(stream.stream) !== operations(page, items)) return invalid()

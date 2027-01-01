@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { mekko } from '@office/draw'
 import { chartGroup } from '../../model/chart-group.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -14,7 +14,7 @@ const colours = ['#174664', '#007F74', '#934531', '#60548D', '#385991', '#785819
 const edge = (points: number): number => toPoints(toUnits(points))
 const short = (number: number) => String(Number(number.toPrecision(5)))
 const percentage = (share: number) => short(share * 100) + '%'
-const label = z.string().trim().min(1).max(80)
+const label = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(80))
 
 export const addMekko = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -22,25 +22,24 @@ export const addMekko = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted'],
   says: 'Group editable snapshot stacks. Units need widths. Percent defaults to column totals unless all widths are given.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    name: ShapeName.optional(),
+    name: Schema.optional(ShapeName),
     position: PlaceInput,
-    mode: z.enum(['units', 'percent']),
-    series: z.array(label).min(1).max(6),
-    columns: z
-      .array(
-        z.strictObject({
-          label,
-          width: z.number().positive().max(1e15).optional(),
-          values: z.array(z.number().min(0).max(1e15)).min(1).max(6),
-        }),
-      )
-      .min(1)
-      .max(32),
-    order: z.enum(['input', 'width', 'total']).optional(),
-    otherAfter: z.int().min(1).max(31).optional(),
-    horizontal: z.boolean().optional(),
+    mode: Schema.Literals(['units', 'percent']),
+    series: Schema.Array(label).check(Schema.isMinLength(1), Schema.isMaxLength(6)),
+    columns: Schema.Array(
+      taking({
+        label,
+        width: Schema.optional(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1e15))),
+        values: Schema.Array(
+          Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1e15)),
+        ).check(Schema.isMinLength(1), Schema.isMaxLength(6)),
+      }),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(32)),
+    order: Schema.optional(Schema.Literals(['input', 'width', 'total'])),
+    otherAfter: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(31))),
+    horizontal: Schema.optional(Schema.Boolean),
   }),
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)

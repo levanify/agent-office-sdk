@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased
+
+Office is built with [Effect](https://effect.website) now. Files, databases, settings, the HTTP and MCP tools and `@office/core` stay as they were. If you run our container, you have nothing to do. If your program calls `createServer` or `startServer`, read the breaking changes.
+
+### Breaking
+
+- `morePages` is a list. Each page has a `method`, a `path` and an `answer`, which takes the `Request` and the address of the caller and gives a `Response`. Before, it was a function that got a Hono app: write `[{ method: 'GET', path: '/hello', answer: () => new Response('Hello') }]` in place of `(app) => app.get('/hello', (c) => c.text('Hello'))`.
+- `office.http` is no Hono app any more. It has `fetch(request, { peerAddress })`, `request(path, init)` and the list `routes`.
+- `office.listen` gives `pendingRequests` and `pendingWebSockets` as before, but no other parts of the server of Bun.
+- `office.keeper` has only `openFiles` and `tidy`. The classes `Keeper`, `Database`, `LicenceWatch` and `Settings` are in `@office/server/effect` and are no longer in `@office/server`.
+- Schemas are written with Effect's `Schema`. A program that called `parse` or `safeParse` on a schema of `@office/core` calls `readAs(schema, value)`.
+
+- A program that hands us a schema hands us one of Effect: `FileHost.ask`, `pictureOfCells`, `SheetPreview`, `tabPreference`, `trusted`, `idIn` and the `defineEdit` family.
+- Lists in inputs and replies are readonly in the types. A `Refusal` carries the tag `_tag: 'Refused'`: make one with `refuse(...)`. `PivotInfo.columnDates` may be missing. IDs of two versions of `@office/core` in one program are different types.
+
+### Added
+
+- `deckFrom`, `documentFrom`, `workbookFrom` and `sheetPagesFrom` say with a value that a file is damaged, where `readDeck` and the others throw. `@office/draw/editor/effect` gives the helpers of the editors as Effects.
+- `@office/server/effect` gives the server as Effects, with typed errors, for programs that use Effect themselves. `office.effect` is the same office in that form.
+
+### Changed
+
+- The fixed part of an address has to be written plainly: `/v1/%6de` is answered with 404, and was read as `/v1/me` before. IDs may still be written with codes. A code that is broken, such as `/files/100%`, is answered with 404 too, where the app opened before and said that there is no such file.
+- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700, and an empty list gets the status 400 in place of 202. The answers of `/mcp` name their content type with `charset=utf-8`, and their fields stand in another order.
+- A cookie that names an organisation in quotes is not read any more. Our pages never wrote one.
+- Loading takes longer: the first script of our app is 97 KB compressed instead of 74 KB, `@office/core` needs about 0.05 seconds more to load, and an empty server about 25 MB more memory.
+- `office.join` of `useOffice()` gives a plain object with the same fields and functions, and the same one each time. Before, it gave the connection that the function had made.
+- The words of an error about broken stored data are other ones: "Our own data has another form", with the field and never the value.
+
+### Fixed
+
+- A change that had begun when a program closed the office is saved. Before, one of several changes at the same moment could be lost. Whoever sent it still loses the connection, as [known limits](docs/release-1.md#known-limits) says.
+- If the workers, the messages between servers or the database cannot close, the others of these are closed all the same, and `close` still rejects with the reason.
+- An answer that breaks off on the way is asked for again, except for a new workspace, and a file that was made, renamed or removed is no longer reported as failed then.
+
 ## 0.4.0
 
 Charts look more like they do in PowerPoint, and an agent can no longer change the wrong place because something moved in the meantime. An edit that would do so is now refused, where the server answered "done" before. The reply says what to read again. If your agents follow the [guide](docs/guide/agents.md) and send the latest `seen`, you have nothing to do.

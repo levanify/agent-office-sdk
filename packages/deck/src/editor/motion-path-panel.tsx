@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press } from '@office/draw/editor'
 import { PathInput, type MotionPath, type Point } from '../model/motion-path.ts'
@@ -73,11 +75,11 @@ function RouteFields({ initialPath, source, triggers, save }: Fields): ReactNode
   const [duration, setDuration] = useState(String(initialPath?.durationMs ?? 1000))
   const end = { x: Number(x) / 100, y: Number(y) / 100 }
   const valid = x.trim() !== '' && y.trim() !== '' && Math.abs(end.x) <= 1 && Math.abs(end.y) <= 1
-  const resolved = PathInput.safeParse({ at: source, trigger, points: [...bends, end], durationMs: Number(duration) })
+  const resolved = readAs(PathInput, { at: source, trigger, points: [...bends, end], durationMs: Number(duration) })
   const ready =
     valid &&
-    resolved.success &&
-    resolved.data.points.some((p) => p.x !== 0 || p.y !== 0) &&
+    Result.isSuccess(resolved) &&
+    resolved.success.points.some((p) => p.x !== 0 || p.y !== 0) &&
     triggers.some((t) => t.value === trigger)
   return (
     <>
@@ -113,7 +115,7 @@ function RouteFields({ initialPath, source, triggers, save }: Fields): ReactNode
         look="plain"
         off={!ready}
         onPress={() => {
-          if (ready) save(resolved.data)
+          if (ready) save(resolved.success)
         }}
       />
     </>

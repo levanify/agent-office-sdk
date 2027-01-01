@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { axisNames, withAxis } from '../../charts/change-axis.ts'
 import { retitled } from '../../charts/change-look.ts'
 import { chartReasons } from '../../charts/chart.ts'
@@ -8,43 +8,57 @@ import { chartAt, chartStep } from '../../changing/chart-step.ts'
 import { ChartAt, GridLook } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
-const Limit = z.number().nullable().optional()
+const Limit = Schema.optional(Schema.NullOr(Schema.Finite))
 export const setAxis = defineEdit<HasCharts, WritesCharts>()({
   ...asStep,
   name: 'setAxis',
   refuses: chartReasons,
   says: 'Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto.',
-  input: z.strictObject({
+  input: taking({
     chart: ChartAt,
-    axis: z.enum(axisNames).describe('Scatter uses x/y. second_values is opposite values.'),
-    least: Limit.describe('null may start above zero, even on columns'),
+    axis: Schema.Literals(axisNames).annotate({ description: 'Scatter uses x/y. second_values is opposite values.' }),
+    least: Limit.annotate({ description: 'null may start above zero, even on columns' }),
     most: Limit,
-    every: Limit.describe('Tick interval'),
+    every: Limit.annotate({ description: 'Tick interval' }),
     minorEvery: Limit,
-    log: Limit.describe('Log base, e.g. 10. null resets to linear'),
-    format: z.string().min(1).max(255).nullable().optional(),
-    title: z.string().max(2_000).nullable().optional(),
-    shown: z.boolean().optional(),
-    labels: z.enum(['next', 'low', 'high', 'none']).optional().describe('low is below negative values'),
-    backwards: z.boolean().optional(),
-    unit: Limit.describe(
-      '1000000 for millions. Fixed 100% needs stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits in source units.',
+    log: Limit.annotate({ description: 'Log base, e.g. 10. null resets to linear' }),
+    format: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)))),
+    title: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))),
+    shown: Schema.optional(Schema.Boolean),
+    labels: Schema.optional(Schema.Literals(['next', 'low', 'high', 'none'])).annotate({
+      description: 'low is below negative values',
+    }),
+    backwards: Schema.optional(Schema.Boolean),
+    unit: Limit.annotate({
+      description:
+        '1000000 for millions. Fixed 100% needs stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits in source units.',
+    }),
+    unitShown: Schema.optional(Schema.Boolean),
+    crosses: Schema.optional(Schema.Union([Schema.Literals(['auto', 'least', 'most']), Schema.Finite])).annotate({
+      description: 'Crossing on other axis',
+    }),
+    gridlines: Schema.optional(GridLook),
+    minorGridlines: Schema.optional(GridLook),
+    marks: Schema.optional(Schema.Literals(['none', 'in', 'out', 'cross'])),
+    turned: Schema.optional(
+      Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-90), Schema.isLessThanOrEqualTo(90))),
+    ).annotate({
+      description: 'Label degrees',
+    }),
+    size: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(400))),
+    line: Schema.optional(GridLook).annotate({ description: 'Axis line' }),
+    lineWidth: Schema.optional(
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(20)),
     ),
-    unitShown: z.boolean().optional(),
-    crosses: z
-      .union([z.enum(['auto', 'least', 'most']), z.number()])
-      .optional()
-      .describe('Crossing on other axis'),
-    gridlines: GridLook.optional(),
-    minorGridlines: GridLook.optional(),
-    marks: z.enum(['none', 'in', 'out', 'cross']).optional(),
-    turned: z.number().min(-90).max(90).nullable().optional().describe('Label degrees'),
-    size: z.number().min(1).max(400).optional(),
-    line: GridLook.optional().describe('Axis line'),
-    lineWidth: z.number().min(0.25).max(20).optional(),
-    byDate: z.boolean().optional().describe('Space labels by date'),
-    levels: z.enum(['one', 'all']).optional().describe('Inner only or years below quarters'),
-    labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 for alternate labels'),
+    byDate: Schema.optional(Schema.Boolean).annotate({ description: 'Space labels by date' }),
+    levels: Schema.optional(Schema.Literals(['one', 'all'])).annotate({
+      description: 'Inner only or years below quarters',
+    }),
+    labelEvery: Schema.optional(
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(10_000))),
+    ).annotate({
+      description: '2 for alternate labels',
+    }),
   }),
   resolve: (file, { chart: address, axis, ...change }) => {
     const found = chartAt(file, address)

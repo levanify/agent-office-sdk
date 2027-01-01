@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { addNote, changeNote } from '../../model/note-edits.ts'
@@ -11,11 +11,11 @@ export const endnote = defineEdit<DocReader, Doc>()({
   name: 'endnote',
   says: 'Add an endnote at a body paragraph. At endnote 1, set text or null to remove. setSection numbers notes.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
-  input: z.strictObject({
+  input: taking({
     at: At,
-    text: z.string().min(1).max(100000).nullable(),
-    offset: z.int().nonnegative().optional(),
-    linksMayGo: z.boolean().optional(),
+    text: Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100000))),
+    offset: Schema.optional(Schema.Natural),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     const at = found(doc, input.at)

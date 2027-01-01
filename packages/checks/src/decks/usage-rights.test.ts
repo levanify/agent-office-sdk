@@ -9,7 +9,7 @@ import {
   type UsageRightsProvider,
 } from '@office/draw'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 const container = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1)
 const reader: UsageRights = { edit: false, export: false },
@@ -147,7 +147,10 @@ it('F04 P03 never widens access when a provider forgets or widens the policy, fa
     expect(why(answer)).toBe(refused)
     expect(isRefusal(answer) ? answer.message : '').not.toMatch(/horse|vault/)
   }
-  const unclear = z.custom<UsageRights>().parse({ edit: 'yes', export: 1 })
+  const unclear = Schema.decodeUnknownSync(Schema.declare((_any): _any is UsageRights => true))({
+    edit: 'yes',
+    export: 1,
+  })
   const vague = done(
     await open(bytes, { unlock, lock, rights: { of: () => Promise.resolve(unclear), lock: rights.lock } }, 'ben'),
   )

@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
 import { mayGo } from '../../changing/cited-again.ts'
@@ -27,21 +27,22 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Make one cell of several, or split it again. Only the first content stays',
-  input: z.strictObject({
+  input: taking({
     range: RangeAddress,
-    how: z
-      .enum(['merge', 'across', 'split'])
-      .optional()
-      .describe('across makes one cell of each row. Without how, the range becomes one cell'),
-    contentMayGo: z.boolean().optional().describe('Say true if content in the other cells may be lost or move'),
+    how: Schema.optional(Schema.Literals(['merge', 'across', 'split'])).annotate({
+      description: 'across makes one cell of each row. Without how, the range becomes one cell',
+    }),
+    contentMayGo: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true if content in the other cells may be lost or move',
+    }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
-    how: z.enum(['merge', 'across', 'split']),
-    contentMayGo: z.boolean().optional(),
-    linksMayGo: MayGo.optional(),
+    how: Schema.Literals(['merge', 'across', 'split']),
+    contentMayGo: Schema.optional(Schema.Boolean),
+    linksMayGo: Schema.optional(MayGo),
   }),
   refuses: mergeReasons,
   resolve: (book, { range, how = 'merge', contentMayGo, linksMayGo }, { later }) => {

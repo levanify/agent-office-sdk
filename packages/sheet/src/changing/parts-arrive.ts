@@ -227,7 +227,7 @@ export function partsArrive(
 export function newRule(to: Recording, seed: string, next: () => number): RuleId {
   const used = new Set(to.book.sheets.flatMap((s) => [...s.parts.formatRules, ...s.parts.inputRules]).map((r) => r.id))
   for (;;) {
-    const id = RuleId.parse(`e_${seed}${next().toString(36)}`)
+    const id = RuleId.make(`e_${seed}${next().toString(36)}`)
     if (!used.has(id)) return id
   }
 }

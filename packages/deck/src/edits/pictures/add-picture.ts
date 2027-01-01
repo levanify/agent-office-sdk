@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { pictureMedia, pictureUploads } from '../../model/picture-media.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
@@ -16,22 +16,25 @@ import { At, changes, newShapeId, shapeAtAddress, slideAt } from '../../model/ta
 import { bodyText } from '../../model/text-body.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const size = z.number().min(0.1).max(100_000).optional()
+const size = Schema.optional(
+  Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(100_000)),
+)
 export const addPicture = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'addPicture',
   role: 'editor',
   refuses: ['deleted'],
   says: 'Add an uploaded PNG, JPEG, GIF or BMP to a slide or empty placeholder.',
-  input: z.strictObject({
-    at: At.describe('A slide, or an empty box on it such as "Slide 2/Picture Placeholder 3"'),
-    ...pictureUploads.shape,
-    description: z.string().max(10_000).describe('What it shows, for people who cannot see it'),
-    position: z
-      .strictObject({ x: z.number(), y: z.number(), width: size, height: size })
-      .optional()
-      .describe('In points. With one size the other follows. Left out means the middle of the slide'),
-    name: ShapeName.optional(),
+  input: taking({
+    at: At.annotate({ description: 'A slide, or an empty box on it such as "Slide 2/Picture Placeholder 3"' }),
+    ...pictureUploads.fields,
+    description: Schema.String.check(Schema.isMaxLength(10_000)).annotate({
+      description: 'What it shows, for people who cannot see it',
+    }),
+    position: Schema.optional(taking({ x: Schema.Finite, y: Schema.Finite, width: size, height: size })).annotate({
+      description: 'In points. With one size the other follows. Left out means the middle of the slide',
+    }),
+    name: Schema.optional(ShapeName),
   }),
   resolve: (deck, input, context) => {
     const picture = pictureMedia(deck, context, input),

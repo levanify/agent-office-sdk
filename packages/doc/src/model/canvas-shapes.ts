@@ -1,4 +1,5 @@
-import { documentCanvas, type DocumentCanvas } from '@office/core'
+import { Result } from 'effect'
+import { readAs, documentCanvas, type DocumentCanvas } from '@office/core'
 import { presetShape, shapeGeometry, readPlacement, transformIn } from '@office/draw'
 import { child, elementsOf, textOf, element, type Element } from '@office/ooxml'
 import { emu } from './picture-drawing.ts'
@@ -122,6 +123,8 @@ export function canvasOf(root: Element): DocumentCanvas | undefined {
         arrow: child(stroke, 'a:tailEnd')?.attributes['type'] === 'triangle',
       }
     })
-  const parsed = documentCanvas.safeParse({ nodes, connectors })
-  return parsed.success && sameTree(withoutIds(root), nativeCanvas(parsed.data)) ? parsed.data : undefined
+  const parsed = readAs(documentCanvas, { nodes, connectors })
+  return Result.isSuccess(parsed) && sameTree(withoutIds(root), nativeCanvas(parsed.success))
+    ? parsed.success
+    : undefined
 }

@@ -2,19 +2,19 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot } from '@office/deck'
 import { child, everyElement, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, filled, TryDeck } from './try-deck.ts'
 
 const place = 'Proofing en-US of Slide 1'
 const at = 'Slide 1/Content Placeholder 2'
 const view = (file: TryDeck, address = place) =>
   read(file.deck, { what: 'object', place: address, role: 'editor', limit: 50, after: undefined })
-const details = z.object({
-  from: z.number(),
-  to: z.number(),
-  was: z.string(),
-  original: z.string(),
-  replacement: z.string(),
+const details = Schema.Struct({
+  from: Schema.Finite,
+  to: Schema.Finite,
+  was: Schema.String,
+  original: Schema.String,
+  replacement: Schema.String,
 })
 
 it('D07 excludes foreign-language, unchecked and hyperlinked runs and rejects cross-run edits into a protected segment [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]', () => {
@@ -37,7 +37,9 @@ it('D07 excludes foreign-language, unchecked and hyperlinked runs and rejects cr
   const result = view(file)
   if (isRefusal(result)) throw Error(result.message)
   expect(result.objects).toHaveLength(1)
-  const { was, from, to, replacement } = details.parse(JSON.parse(result.objects?.[0]?.text ?? 'null'))
+  const { was, from, to, replacement } = Schema.decodeUnknownSync(details)(
+    JSON.parse(result.objects?.[0]?.text ?? 'null'),
+  )
   expect([from, to, replacement]).toEqual([13, 16, 'the'])
   const edit = { edit: 'applyProofing', at, language: 'en-US', was }
   const before = file.save()
@@ -63,7 +65,9 @@ it('D07 rejects partial signs, reversed spans, unsupported language and a failed
   file.does({ edit: 'setText', at, text: 'Teh 🦊 gets teh food.' })
   const result = view(file)
   if (isRefusal(result)) throw Error(result.message)
-  const { was, from, to, replacement } = details.parse(JSON.parse(result.objects?.[0]?.text ?? 'null'))
+  const { was, from, to, replacement } = Schema.decodeUnknownSync(details)(
+    JSON.parse(result.objects?.[0]?.text ?? 'null'),
+  )
   const edit = { edit: 'applyProofing', at, language: 'en-US', was, fixes: [{ from, to, replacement }] }
   const before = file.save()
   for (const fix of [

@@ -187,11 +187,17 @@
     "@office/core actionClient": [
       "packages/core/src/define/spill-address.test.ts: N12 T13 accepts one local spill obstruction and rejects malformed and out of sheet addresses [cap:SH-38]"
     ],
+    "@office/core address": [
+      "packages/core/src/define/readers.test.ts: T20 reads names of one form only, web addresses, and values that are made from others"
+    ],
     "@office/core atLeast": [
       "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
     ],
     "@office/core atOnce": [
       "packages/sheet/src/calculator/opens-in-turns.test.ts: T14 opens a workbook in many short turns with the same answers as at once [cap:WORK-H1]"
+    ],
+    "@office/core byDefault": [
+      "packages/core/src/define/readers.test.ts: T20 fills in what a caller leaves out, and refuses what it writes wrongly"
     ],
     "@office/core clash": [
       "packages/checks/src/decks/two-authors.test.ts: D08 notices a shape that is put over or under one which somebody moves or deletes"
@@ -226,6 +232,9 @@
     "@office/core exponent": [
       "packages/draw/src/charts/draw-chart.test.ts: H14 draws every kind of trend line through numbers that follow it exactly"
     ],
+    "@office/core fieldNames": [
+      "packages/core/src/define/readers.test.ts: T20 fills in what a caller leaves out, and refuses what it writes wrongly"
+    ],
     "@office/core fileKindForName": [
       "packages/checks/src/beside-chat/ods-exchange-panel.test.ts: T14 F01 U10 exchanges a workbook with review, replay and historical access over HTTP and MCP [cap:SH-79]"
     ],
@@ -247,11 +256,20 @@
     "@office/core inverseThrough": [
       "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
     ],
+    "@office/core isAddress": [
+      "packages/core/src/define/readers.test.ts: T20 reads names of one form only, web addresses, and values that are made from others"
+    ],
     "@office/core isPreview": [
       "packages/checks/src/contracts/small-exports.test.ts: T20 says which kinds of files are a preview"
     ],
     "@office/core isRefusal": [
       "packages/core/src/define/action-client.test.ts: T13 keeps a prepared edit unchanged across ambiguous retries [cap:WORK-K1]"
+    ],
+    "@office/core issuesIn": [
+      "packages/core/src/define/readers.test.ts: T20 says every problem with its place, its message and the names that are not known"
+    ],
+    "@office/core jsonSchema": [
+      "packages/core/src/define/json-schema.test.ts: T13 says of a record and a list that nobody may change them, and says one choice as a list of choices"
     ],
     "@office/core keptIn": [
       "packages/core/src/merge/wording.test.ts: E11 proposes one sentence when both changed other words of it"
@@ -280,8 +298,14 @@
     "@office/core longestRun": [
       "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
     ],
+    "@office/core madeFirst": [
+      "packages/core/src/define/readers.test.ts: T20 reads names of one form only, web addresses, and values that are made from others"
+    ],
     "@office/core mayChangeWordsOf": [
       "packages/checks/src/contracts/small-exports.test.ts: F11 lets only the author or an owner change the words of a comment in a file that came back"
+    ],
+    "@office/core named": [
+      "packages/core/src/define/readers.test.ts: T20 reads names of one form only, web addresses, and values that are made from others"
     ],
     "@office/core namesInShort": [
       "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
@@ -301,8 +325,17 @@
     "@office/core olderShape": [
       "packages/core/src/changes/open-artifact.test.ts: E01 empties a closed file and refuses to read or save it afterwards [cap:WORK-H1]"
     ],
+    "@office/core oneBy": [
+      "packages/core/src/define/readers.test.ts: T20 says every problem with its place, its message and the names that are not known"
+    ],
     "@office/core openingArtifact": [
       "packages/checks/src/server/names-from-what-was-read.test.ts: T06 K34 refuses a title, and a folder, that were named after a total which has moved since"
+    ],
+    "@office/core otherForm": [
+      "packages/draw/src/sdk/foreign-file.test.ts: N05 refuses a file with a value that no such file has, however the value was read"
+    ],
+    "@office/core ownData": [
+      "packages/core/src/define/own-data.test.ts: N05 gives back what has the right form, without what the form does not know"
     ],
     "@office/core pairLines": [
       "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
@@ -330,6 +363,12 @@
     ],
     "@office/core previewsIn": [
       "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/core problemWith": [
+      "packages/core/src/define/input-problem.test.ts: T20 names what is missing and what is not known, without any code"
+    ],
+    "@office/core readAs": [
+      "packages/core/src/define/readers.test.ts: T20 fills in what a caller leaves out, and refuses what it writes wrongly"
     ],
     "@office/core reads": [
       "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
@@ -370,6 +409,9 @@
     "@office/core trusted": [
       "packages/sheet/src/changing/batches-read-results.test.ts: S19 pastes the numbers that the same request works out"
     ],
+    "@office/core turnedInto": [
+      "packages/core/src/define/readers.test.ts: T20 reads names of one form only, web addresses, and values that are made from others"
+    ],
     "@office/core undoWith": [
       "packages/core/src/define/definitions.test.ts: K04 lets nobody give an undo, an edit or a refusal another name"
     ],
@@ -399,6 +441,9 @@
     ],
     "@office/deck copy": [
       "packages/checks/src/access/cropped-pictures.test.ts: P08 gives a copy that a viewer makes no more than the viewer saw"
+    ],
+    "@office/deck deckFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
     ],
     "@office/deck deckPages": [
       "packages/deck/src/layout/pictures.test.ts: D10 shows the picture of an embedded object that only the old drawing names"
@@ -546,6 +591,9 @@
     ],
     "@office/doc differences": [
       "packages/checks/src/engines/document-deck-session.test.ts: U01 W07 originates a proposal in the local SDK, reviews a DOCX import and rolls back an invalid batch"
+    ],
+    "@office/doc documentFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
     ],
     "@office/doc documentPages": [
       "packages/doc/src/layout/paragraph-keeps.test.ts: W04 changes widow control and restores inherited line breaks after undo and DOCX reopen [cap:DO-22]"
@@ -1598,7 +1646,7 @@
       "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
     ],
     "@office/draw/editor rested": [
-      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+      "packages/draw/src/editor/promises.test.ts: C01 rests until the time is over or the file closes [cap:GATE-527]"
     ],
     "@office/draw/editor samePlace": [
       "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
@@ -1741,6 +1789,69 @@
     "@office/draw/editor writtenMovie": [
       "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
     ],
+    "@office/draw/editor/effect NotDone": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect OneAtATime": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 lets only the newest work go on"
+    ],
+    "@office/draw/editor/effect answered": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect asked": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect begin": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 starts work at once, and says nothing any more when its page has closed"
+    ],
+    "@office/draw/editor/effect beginWith": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect guarded": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect movieFrames": [
+      "packages/checks/src/beside-chat/deck-movie.test.ts: D12 U10 writes a timed show as a movie with its exact length, sound at the right moment and the final state of the last slide [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect narration": [
+      "packages/checks/src/beside-chat/record-narration.test.ts: D11 D12 asks for consent, stops a synthetic microphone, and keeps the narration with its reordered slide [cap:SL-45] [cap:SL-42] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect notDone": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect onceUntilItFails": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 shares one run with everybody who asks meanwhile, and tries again only after it failed"
+    ],
+    "@office/draw/editor/effect openPicture": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect pictureOfCells": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L01 pastes a picture of the copied cells without the empty paper around it"
+    ],
+    "@office/draw/editor/effect pngRendition": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect printPictures": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L09 prints the pages of a PDF once, under its title"
+    ],
+    "@office/draw/editor/effect putOnClipboard": [
+      "packages/checks/src/beside-chat/pdf-by-hand.test.ts: L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a reader watches, and undo it all [cap:PD-01] [cap:PD-29] [cap:PD-32]"
+    ],
+    "@office/draw/editor/effect readClipboard": [
+      "packages/checks/src/beside-chat/worksheet-paste.test.ts: S19 pastes clipboard values, formulas and styles independently through the worksheet dialog [cap:SH-07]"
+    ],
+    "@office/draw/editor/effect startedInto": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 finishes a shared run also when the first who asked has left"
+    ],
+    "@office/draw/editor/effect videoPoster": [
+      "packages/checks/src/beside-chat/video-track.test.ts: D11 D12 extracts a poster and seeks real offline video frames without changing the deck during playback [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect writesMovies": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect writtenMovie": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
     "@office/office-addins advanced": [
       "packages/office-addins/src/model/advanced.test.ts: H02 computes both directions of a mixed segment bridge from selected cells [cap:XL03]"
     ],
@@ -1774,11 +1885,20 @@
     "@office/ooxml at": [
       "packages/checks/src/charts/bridge-anchor.test.ts: H02 identifies the closing anchor across blank subtotals and reversed categories [cap:TC05]"
     ],
+    "@office/ooxml attempt": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
+    ],
+    "@office/ooxml attemptOr": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says why %j is no Office file"
+    ],
     "@office/ooxml attribute": [
       "packages/ooxml/src/check/check-package.test.ts: F09 finds nothing in a good file"
     ],
     "@office/ooxml base64": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/ooxml broken": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
     ],
     "@office/ooxml bytesOfText": [
       "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
@@ -1801,6 +1921,9 @@
     "@office/ooxml childrenOf": [
       "packages/checks/src/contracts/named-style.test.ts: W01 refuses each blank name without changing the file, revision or prior undo and redo [cap:CMD-DOCUMENT-SET-NAMED-STYLE]"
     ],
+    "@office/ooxml compoundFrom": [
+      "packages/checks/src/engines/locked-file-messages.test.ts: F04 says what is wrong with a container that was cut off [cap:DO-65]"
+    ],
     "@office/ooxml contentsOf": [
       "packages/checks/src/server/gaussian-round-trip.test.ts: N05 recalculates Gaussian results on XLSX reopen [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
     ],
@@ -1809,6 +1932,9 @@
     ],
     "@office/ooxml cutOff": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml damageInWords": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 gives damage as a result, names the file when its XML is broken, and lets a mistake of our own pass"
     ],
     "@office/ooxml deflated": [
       "packages/checks/src/beside-chat/model-view-panel.test.ts: D10 A07 previews a 3D mesh in Format and reopens an independently rotated agent view through a PPTX copy [cap:SL-28] [cap:CMD-DECK-SET-MODEL-VIEW]"
@@ -1882,6 +2008,9 @@
     "@office/ooxml needsPassword": [
       "packages/checks/src/server/web.test.ts: P08 lets in whom Agent Access knows, says who they are and where they work, and nobody else"
     ],
+    "@office/ooxml notOffice": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with a package"
+    ],
     "@office/ooxml numberAt": [
       "packages/checks/src/charts/timeline-fiscal.test.ts: D04 aligns fiscal quarters to leap-year month boundaries without shifting the underlying tasks [cap:TC15]"
     ],
@@ -1917,6 +2046,9 @@
     ],
     "@office/ooxml readXml": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml reading": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 gives damage as a result, names the file when its XML is broken, and lets a mistake of our own pass"
     ],
     "@office/ooxml relationsPath": [
       "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
@@ -1956,6 +2088,9 @@
     ],
     "@office/ooxml textOfBytes": [
       "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/ooxml unlockedFrom": [
+      "packages/checks/src/engines/locked-file-messages.test.ts: F04 says what is wrong with %s [cap:DO-65]"
     ],
     "@office/ooxml unpackFiles": [
       "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
@@ -1998,6 +2133,9 @@
     ],
     "@office/ooxml wrongNumber": [
       "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml xmlFrom": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
     ],
     "@office/pdf loadPdfium": [
       "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
@@ -2077,17 +2215,8 @@
     "@office/server Contract": [
       "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
     ],
-    "@office/server Database": [
-      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
-    ],
     "@office/server DoorShut": [
       "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
-    ],
-    "@office/server Keeper": [
-      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
-    ],
-    "@office/server Settings": [
-      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
     ],
     "@office/server Versions": [
       "packages/checks/src/contracts/old-versions.test.ts: C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list"
@@ -2260,6 +2389,231 @@
     "@office/server writeDown": [
       "packages/checks/src/contracts/announced.test.ts: C01 does not mention an edit that is not announced yet, and goes on to offer it after the release went back"
     ],
+    "@office/server/effect BucketRefused": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 tries again when the bucket is busy or does not answer, and says at once when it refuses"
+    ],
+    "@office/server/effect CannotBackUp": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect CannotMove": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect CannotOpen": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect CannotRestore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect CannotStart": [
+      "app/src/server/people.test.ts: P01 does not start for others before it is told who they are, and takes one answer only"
+    ],
+    "@office/server/effect CommitUnknown": [
+      "packages/checks/src/server/stopped-while-saving.test.ts: E06 E13 loses nothing confirmed and saves nothing twice, whichever message to the database was the last one and %s"
+    ],
+    "@office/server/effect Contract": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect Database": [
+      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
+    ],
+    "@office/server/effect DatabaseError": [
+      "packages/checks/src/server/bun-folder-refusals.test.ts: C02 returns an invalid folder refusal for a slash or duplicate name without a server error or a change [cap:WORK-H4]"
+    ],
+    "@office/server/effect DiskRefused": [
+      "packages/server/src/store/db/disk-refused.test.ts: V02 says by name that the disk refused, with the words and the code of the disk"
+    ],
+    "@office/server/effect DoorShut": [
+      "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
+    ],
+    "@office/server/effect Keeper": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect NotConnected": [
+      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
+    ],
+    "@office/server/effect Settings": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect Versions": [
+      "packages/checks/src/contracts/old-versions.test.ts: C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list"
+    ],
+    "@office/server/effect Workbench": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server/effect WorkerPool": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/server/effect addressesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect addressesOf": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect atRelease": [
+      "packages/checks/src/contracts/finished-edits.test.ts: C01 mentions every edit of sheets, documents and decks from the next release on, except those held back by name [cap:WORK-K2]"
+    ],
+    "@office/server/effect catchUp": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect createServer": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect decks": [
+      "packages/checks/src/beside-chat/slide-media-policy.test.ts: D11 P08 opens local slide audio while keeping the existing restrictions for every other resource [cap:SL-42] [cap:SL-44]"
+    ],
+    "@office/server/effect describeAll": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect documents": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server/effect fileWorkers": [
+      "packages/server/src/deploy/worker-service.test.ts: V11 transports a real workbook and reopens it without allowing a second worker in the same slot [cap:WORK-H1]"
+    ],
+    "@office/server/effect filesInBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 keeps, lists and removes the files of one organisation, over more than one page, and never those of another [cap:WORK-H1]"
+    ],
+    "@office/server/effect filesOnDisk": [
+      "packages/checks/src/server/hosting-parity.test.ts: V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]"
+    ],
+    "@office/server/effect finishMove": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect forgetBefore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect forgetMovedIn": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect get": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "@office/server/effect joinedTypes": [
+      "packages/checks/src/server/blank-files.test.ts: F04 leaves the copy of a file to the workers"
+    ],
+    "@office/server/effect keyFrom": [
+      "packages/checks/src/access/live-access.test.ts: P04 says the same to an outsider about a real file and about none, and lets an agent in only where its person is let in"
+    ],
+    "@office/server/effect lackingIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect localFolder": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect makeBackup": [
+      "packages/checks/src/server/cut-off-work.test.ts: V10 a backup says that it failed when the database ends its connection, and the program goes on"
+    ],
+    "@office/server/effect migrate": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect moveIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect moveOut": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect mustBeOwn": [
+      "packages/checks/src/server/two-copies.test.ts: V01 never takes over the database of another copy, and says where that is"
+    ],
+    "@office/server/effect mustKeep": [
+      "packages/checks/src/contracts/one-version-back.test.ts: C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own [cap:WORK-H5]"
+    ],
+    "@office/server/effect namesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect newMoveKey": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect onTheSpot": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server/effect openBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 tries again when the bucket is busy or does not answer, and says at once when it refuses"
+    ],
+    "@office/server/effect openMovedIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect outsideListIn": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 leaves no row and no stored file with its ID or its words, and touches nothing of the others"
+    ],
+    "@office/server/effect ownList": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect pagesToPdf": [
+      "packages/server/src/pictures/pictures.test.ts: T14 keeps the words as words, so that they can be searched and copied"
+    ],
+    "@office/server/effect pdfPages": [
+      "packages/checks/src/server/reply-ownership.test.ts: E08 keeps a PDF reply and its undo under the correct commenter when a colleague reads the thread [cap:ACTION-UNDO] [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION]"
+    ],
+    "@office/server/effect pdfReading": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect pdfiumFile": [
+      "packages/checks/src/server/gaussian-round-trip.test.ts: N05 T16 deduplicates concurrent Gaussian edits in an independent copy [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
+    ],
+    "@office/server/effect peopleFrom": [
+      "app/src/server/people.test.ts: P01 does not start for others before it is told who they are, and takes one answer only"
+    ],
+    "@office/server/effect picturePainter": [
+      "packages/server/src/pictures/pictures.test.ts: T14 makes a sharper picture on request, and refuses a page that is not there"
+    ],
+    "@office/server/effect post": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "@office/server/effect promisesAt": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect readLicence": [
+      "packages/checks/src/server/licence.test.ts: V03 is read as it was signed, also after an email has broken its line"
+    ],
+    "@office/server/effect recordOf": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server/effect registryOf": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect restoreBackup": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect rustEngineAt": [
+      "packages/server/src/deploy/rust-engine.test.ts: V01 does not start with a broken engine in the package"
+    ],
+    "@office/server/effect scratchDatabase": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect serve": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 is not touched, and the program says in plain words which step differs, without where in the code that was"
+    ],
+    "@office/server/effect spreadsheets": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server/effect startLocalDatabase": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect startLocally": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect startServer": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server/effect stayHere": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect takenOff": [
+      "packages/checks/src/contracts/announced.test.ts: C01 notices a name that is taken off the list, that has another day, or that this version cannot do"
+    ],
+    "@office/server/effect toolsBesideUs": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect toolsInContainer": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect workFor": [
+      "packages/checks/src/access/slow-starting-worker.test.ts: V11 asks to try again, never blames the file, and goes on with the worker that it was waiting for"
+    ],
+    "@office/server/effect writeDown": [
+      "packages/checks/src/contracts/announced.test.ts: C01 does not mention an edit that is not announced yet, and goes on to offer it after the release went back"
+    ],
     "@office/sheet Lines": [
       "packages/sheet/src/layout/lines.test.ts: R01 finds the place of a row, past hidden rows and a taller one"
     ],
@@ -2383,6 +2737,9 @@
     "@office/sheet sheetPages": [
       "packages/sheet/src/layout/print.test.ts: S16 prints every cell once over all pages, down first and then across"
     ],
+    "@office/sheet sheetPagesFrom": [
+      "packages/sheet/src/layout/print.test.ts: S16 refuses to draw more pages than anybody prints"
+    ],
     "@office/sheet sheetWith": [
       "packages/checks/src/beside-chat/value-history.test.ts: U10 S12 follows a sorted workbook value to two authors without disturbing the live cell [cap:SH-68]"
     ],
@@ -2424,6 +2781,9 @@
     ],
     "@office/sheet withoutSource": [
       "packages/sheet/src/changing/what-agents-read.test.ts: L06 numbers without a source are listed, and years and cited numbers are not"
+    ],
+    "@office/sheet workbookFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
     ],
     "@office/sheet writeWorkbook": [
       "packages/checks/src/charts/newer-charts-that-follow-cells.test.ts: H12 opens a ${kind} with groups ${way} that holds no copy of its cells, through %s [cap:SH-55]"

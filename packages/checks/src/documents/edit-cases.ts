@@ -1,7 +1,7 @@
 import { PersonId, type Guard, type RawEdit } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
-const Fields = z.record(z.string(), z.unknown())
+const Fields = Schema.Record(Schema.String, Schema.Unknown)
 const comment = { edit: 'addComment', at: 'Summary, paragraph 1 "18.4%"', text: 'Is this before tax?' } as const,
   source = { edit: 'citeSource', at: 'Summary', web: 'https://example.com/report' } as const
 const ours: ReadonlyMap<string, readonly RawEdit[]> = new Map<string, readonly RawEdit[]>([
@@ -35,7 +35,7 @@ const onCharts: ReadonlySet<string> = new Set([
   'copyChart',
 ])
 export function formGuard(): Guard {
-  const person = PersonId.parse('u_1')
+  const person = Schema.decodeUnknownSync(PersonId)('u_1')
   return { principal: { role: 'owner', via: 'person', person, member: (id) => id === person } }
 }
 function beforeEdit(name: string): readonly RawEdit[] {
@@ -70,4 +70,4 @@ function beforeEdit(name: string): readonly RawEdit[] {
     : []
 }
 export const editsOfExample = (name: string, example: unknown): readonly RawEdit[] =>
-  ours.get(name) ?? [...beforeEdit(name), { ...Fields.parse(example), edit: name }]
+  ours.get(name) ?? [...beforeEdit(name), { ...Schema.decodeUnknownSync(Fields)(example), edit: name }]

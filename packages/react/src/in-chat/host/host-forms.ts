@@ -1,91 +1,89 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { turnedInto, readAs, giving } from '@office/core'
 
-const word = z
-    .unknown()
-    .transform((given) => z.string().safeParse(given).data)
-    .optional(),
-  some = z
-    .unknown()
-    .transform((given) => z.looseObject({}).safeParse(given).data)
-    .optional(),
-  length = z
-    .unknown()
-    .transform((given) => z.number().positive().safeParse(given).data)
-    .optional(),
-  inset = z
-    .unknown()
-    .transform((given) => z.number().nonnegative().safeParse(given).data)
-    .optional()
-const Styles = z.looseObject({
-  variables: z
-    .unknown()
-    .transform((given) => z.record(z.string(), z.unknown()).safeParse(given).data)
-    .optional(),
-  css: z
-    .unknown()
-    .transform((given) => z.looseObject({ fonts: word }).safeParse(given).data)
-    .optional(),
+const word = Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(Schema.String, given))),
+  ),
+  some = Schema.optional(turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(giving({}), given)))),
+  length = Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(readAs(Schema.Finite.check(Schema.isGreaterThan(0)), given)),
+    ),
+  ),
+  inset = Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(readAs(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)), given)),
+    ),
+  )
+const Styles = giving({
+  variables: Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(readAs(Schema.Record(Schema.String, Schema.Unknown), given)),
+    ),
+  ),
+  css: Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(giving({ fonts: word }), given))),
+  ),
 })
-export const HostContext = z.looseObject({
-  theme: z
-    .unknown()
-    .transform((given) => z.enum(['light', 'dark']).safeParse(given).data)
-    .optional(),
-  styles: z
-    .unknown()
-    .transform((given) => Styles.safeParse(given).data)
-    .optional(),
+export const HostContext = giving({
+  theme: Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(Schema.Literals(['light', 'dark']), given))),
+  ),
+  styles: Schema.optional(turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(Styles, given)))),
   displayMode: word,
-  availableDisplayModes: z
-    .unknown()
-    .transform((given) => z.array(z.string()).safeParse(given).data)
-    .optional(),
-  containerDimensions: z
-    .unknown()
-    .transform(
-      (given) =>
-        z.looseObject({ width: length, maxWidth: length, height: length, maxHeight: length }).safeParse(given).data,
-    )
-    .optional(),
-  safeAreaInsets: z
-    .unknown()
-    .transform((given) => z.looseObject({ top: inset, right: inset, bottom: inset, left: inset }).safeParse(given).data)
-    .optional(),
+  availableDisplayModes: Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(Schema.Array(Schema.String), given))),
+  ),
+  containerDimensions: Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(
+        readAs(giving({ width: length, maxWidth: length, height: length, maxHeight: length }), given),
+      ),
+    ),
+  ),
+  safeAreaInsets: Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(readAs(giving({ top: inset, right: inset, bottom: inset, left: inset }), given)),
+    ),
+  ),
 })
-export type HostContext = z.infer<typeof HostContext>
-const Capabilities = z.looseObject({ openLinks: some, serverTools: some, updateModelContext: some, message: some })
-export const Greeting = z.looseObject({
-  hostCapabilities: z
-    .unknown()
-    .transform((given) => Capabilities.safeParse(given).data)
-    .optional(),
-  hostContext: z
-    .unknown()
-    .transform((given) => HostContext.safeParse(given).data)
-    .optional(),
+export type HostContext = typeof HostContext.Type
+const Capabilities = giving({ openLinks: some, serverTools: some, updateModelContext: some, message: some })
+export const Greeting = giving({
+  hostCapabilities: Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(Capabilities, given))),
+  ),
+  hostContext: Schema.optional(
+    turnedInto(Schema.Unknown, (given) => Result.getOrUndefined(readAs(HostContext, given))),
+  ),
 })
-export type HostCapabilities = z.infer<typeof Capabilities>
+export type HostCapabilities = typeof Capabilities.Type
 
-export const Message = z.looseObject({
-  jsonrpc: z.literal('2.0'),
-  id: z.union([z.string(), z.number()]).optional(),
-  method: z.string().optional(),
-  params: z.unknown().optional(),
-  result: z.unknown().optional(),
-  error: z.looseObject({ message: word }).optional(),
+export const Message = giving({
+  jsonrpc: Schema.Literal('2.0'),
+  id: Schema.optional(Schema.Union([Schema.String, Schema.Finite])),
+  method: Schema.optional(Schema.String),
+  params: Schema.optional(Schema.Unknown),
+  result: Schema.optional(Schema.Unknown),
+  error: Schema.optional(giving({ message: word })),
 })
-export const ToolInput = z.looseObject({
-  arguments: z.looseObject({ id: z.string(), place: z.string().optional(), draft: z.string().optional() }),
+export const ToolInput = giving({
+  arguments: giving({
+    id: Schema.String,
+    place: Schema.optional(Schema.String),
+    draft: Schema.optional(Schema.String),
+  }),
 })
-export const ToolResult = z.looseObject({
-  isError: z.boolean().optional(),
-  structuredContent: z.looseObject({}).optional(),
-  content: z
-    .unknown()
-    .transform((given) => z.array(z.looseObject({ type: z.string(), text: word })).safeParse(given).data)
-    .optional(),
+export const ToolResult = giving({
+  isError: Schema.optional(Schema.Boolean),
+  structuredContent: Schema.optional(giving({})),
+  content: Schema.optional(
+    turnedInto(Schema.Unknown, (given) =>
+      Result.getOrUndefined(readAs(Schema.Array(giving({ type: Schema.String, text: word })), given)),
+    ),
+  ),
 })
-export type ToolResult = z.infer<typeof ToolResult>
+export type ToolResult = typeof ToolResult.Type
 export const wordsOf = ({ content = [] }: ToolResult): string =>
   content
     .map(({ text }) => text ?? '')
@@ -99,10 +97,10 @@ export function saidIn(result: ToolResult): unknown {
     return refused === undefined ? undefined : { error: { refused, message } }
   }
   try {
-    return z.unknown().parse(JSON.parse(words))
+    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(words))
   } catch (error) {
     if (error instanceof SyntaxError) return undefined
     throw error
   }
 }
-export const Cancelled = z.looseObject({ reason: word })
+export const Cancelled = giving({ reason: word })

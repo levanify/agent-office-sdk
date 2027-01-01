@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { footerChanges } from '../../model/footer-changes.ts'
 import { At, changes } from '../../model/targets.ts'
@@ -10,14 +10,17 @@ export const setFooter = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Toggle number, date and footer text.',
-  input: z.strictObject({
-    slides: z.array(At).min(1).max(1_000).optional().describe('Left out means every slide'),
-    number: z.boolean().optional(),
-    date: z
-      .union([z.boolean(), z.string().min(1).max(200)])
-      .optional()
-      .describe('true for the date of the day, or a fixed text. false takes it away'),
-    text: z.string().max(2_000).nullable().optional(),
+  input: taking({
+    slides: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000))).annotate({
+      description: 'Left out means every slide',
+    }),
+    number: Schema.optional(Schema.Boolean),
+    date: Schema.optional(
+      Schema.Union([Schema.Boolean, Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))]),
+    ).annotate({
+      description: 'true for the date of the day, or a fixed text. false takes it away',
+    }),
+    text: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))),
   }),
   resolve: (deck, input, context) => {
     const edits = footerChanges(deck, input, context)

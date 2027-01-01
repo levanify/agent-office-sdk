@@ -8,7 +8,11 @@ export const editPagePictures = defineEdit<ContentState, ContentState>()({
   name: 'editPagePictures',
   says: 'Move, resize, turn, crop, reorder, replace or remove pictures on any PDF page',
   input: EditPagePictures,
-  example: { revision: 0, page: 1, pictures: [{ id: PictureId.parse('g_5x3'), angle: 90, order: 'front' }] },
+  example: {
+    revision: 0,
+    page: 1,
+    pictures: [{ id: PictureId.make('g_5x3'), angle: 90, order: 'front' }],
+  },
   resolve: (state, input, context) => {
     const content = contentOf(state, input.revision, context)
     return isRefusal(content) ? content : editedPictures(content, input, context)

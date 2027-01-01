@@ -1,6 +1,6 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { readAs, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -38,18 +38,22 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.addTable' }))
       .operations?.[0]
-    const { properties } = z
-      .object({
-        anyOf: z.tuple(
-          [z.object({ properties: z.object({ where: z.object({ anyOf: z.array(z.unknown()) }) }) })],
-          z.unknown(),
+    const { properties } = Schema.decodeUnknownSync(
+      Schema.Struct({
+        anyOf: Schema.TupleWithRest(
+          Schema.Tuple([
+            Schema.Struct({
+              properties: Schema.Struct({ where: Schema.Struct({ anyOf: Schema.Array(Schema.Unknown) }) }),
+            }),
+          ]),
+          [Schema.Unknown],
         ),
-      })
-      .parse(info?.schema).anyOf[0]
-    const nested = z.object({ properties: z.object({ inside: z.object({ type: z.string() }) }) })
+      }),
+    )(info?.schema).anyOf[0]
+    const nested = Schema.Struct({ properties: Schema.Struct({ inside: Schema.Struct({ type: Schema.String }) }) })
     const fields = properties.where.anyOf.flatMap((member) => {
-      const candidate = nested.safeParse(member)
-      return candidate.success ? [candidate.data.properties.inside.type] : []
+      const candidate = readAs(nested, member)
+      return Result.isSuccess(candidate) ? [candidate.success.properties.inside.type] : []
     })
     record('discover inside', ['allowed', 'string'], [info?.permission, ...fields])
     const owner = await inspect(host)

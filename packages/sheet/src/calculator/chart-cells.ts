@@ -54,7 +54,10 @@ export function withReferences(text: string, change: (reference: string) => stri
   return next === tree ? text : writeXml(next, false)
 }
 
-const storedText = (text: string): StoredFormula => ({ kind: 'plain', text: LastingFormula.parse(text) })
+const storedText = (text: string): StoredFormula => ({
+  kind: 'plain',
+  text: LastingFormula.make(text),
+})
 export function storedReferences(text: string, book: WorkbookReader): string {
   const [sheet] = book.sheets
   return sheet === undefined
@@ -80,7 +83,7 @@ export const followedChart = (
     drawing = withLinks(given, follow)
   if (drawing.chart === undefined) return drawing
   const next = withReferences(drawing.chart, follow)
-  return next === drawing.chart ? drawing : { ...drawing, chart: KeptXml.parse(next) }
+  return next === drawing.chart ? drawing : { ...drawing, chart: KeptXml.make(next) }
 }
 export function withLinks(drawing: Drawing, change: (link: string) => string): Drawing {
   const { kept } = drawing
@@ -92,7 +95,7 @@ export function withLinks(drawing: Drawing, change: (link: string) => string): D
     }),
     false,
   )
-  return next === kept ? drawing : { ...drawing, kept: KeptXml.parse(next) }
+  return next === kept ? drawing : { ...drawing, kept: KeptXml.make(next) }
 }
 export const linksCells = (text: string, book: WorkbookReader, sheet: SheetReader): string => {
   const read = readFormula(text, { book, sheet })
@@ -331,7 +334,7 @@ export function chartNow(book: WorkbookReader, drawing: Drawing, reach: Reach = 
   }
   return book.freshCharts === undefined ? work() : book.freshCharts.of(drawing, reach, work)
 }
-const keptText = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+const keptText = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 export const chartHeld = ({ xml, overlay }: ChartFiles): Pick<Drawing, 'chart' | 'overlay'> => ({
   chart: keptText(xml),
   overlay: overlay === undefined ? undefined : keptText(overlay),
@@ -355,7 +358,7 @@ export function openedChart(
     marked = [...everyElement(files.xml)].some((e) => keyed.has(e.name))
   return marked
     ? chartHeld(freshChart(book, files, { opening: true }).files)
-    : { chart: KeptXml.parse(text), overlay: overlay === undefined ? undefined : keptText(overlay) }
+    : { chart: KeptXml.make(text), overlay: overlay === undefined ? undefined : keptText(overlay) }
 }
 export interface WrittenChart {
   readonly text: string

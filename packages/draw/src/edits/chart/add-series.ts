@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, type Refusal } from '@office/core'
 import { withDots, withSeries, withStraight } from '../../charts/change-series.ts'
 import { chartReasons, type Chart, type Wrong } from '../../charts/chart.ts'
 import { flatKinds } from '../../charts/chart-spec.ts'
@@ -29,19 +29,18 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
   name: 'addSeries',
   refuses: chartReasons,
   says: 'Add series or a line at a fixed value or series mean.',
-  input: z.strictObject({
+  input: taking({
     chart: ChartAt,
-    data: ChartSource.optional(),
-    kind: z.enum(flatKinds).optional(),
-    axis: z.enum(['first', 'second']).optional(),
-    straight: z
-      .strictObject({
-        at: z.number().optional(),
-        averageOf: SeriesRef.optional(),
-        name: z.string().min(1).max(200).optional(),
-      })
-      .optional()
-      .describe('Instead of data: a dashed line'),
+    data: Schema.optional(ChartSource),
+    kind: Schema.optional(Schema.Literals(flatKinds)),
+    axis: Schema.optional(Schema.Literals(['first', 'second'])),
+    straight: Schema.optional(
+      taking({
+        at: Schema.optional(Schema.Finite),
+        averageOf: Schema.optional(SeriesRef),
+        name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
+      }),
+    ).annotate({ description: 'Instead of data: a dashed line' }),
   }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)

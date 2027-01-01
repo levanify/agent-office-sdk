@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { commandPins, original, specification } from '../../factory/expanded/catalog.ts'
 import { fixturesOf } from '../../factory/expanded/fixtures.ts'
@@ -21,7 +21,9 @@ it('M04 refuses the first failure of the PDF batch after its test was edited [ca
   await expect(proofWith('CMD-PDF-SET-BOOKMARKS', first, 'today')).rejects.toThrow()
 })
 it('C02 M04 refuses any change to the refusal codes of a registered command [cap:WORK-G1]', async () => {
-  const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const rows = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const command = rows.filter((row) => row.id === 'CMD-DECK-REPLACE-PICTURE')
   const prior = command[0]?.outputs ?? ''
   expect(prior).toContain('Check refusals deleted')
@@ -68,7 +70,9 @@ it('M04 describes and adds no more commands than the owner allowed [cap:WORK-G1]
   const files = (await readdir(folder)).filter((name) => name.endsWith('wording-revisions.json'))
   const texts = await Promise.all(files.map((name) => readFile(join(folder, name), 'utf8')))
   const described = new Set(
-    texts.flatMap((text) => z.array(z.object({ id: z.string() })).parse(JSON.parse(text))).map(({ id }) => id),
+    texts
+      .flatMap((text) => Schema.decodeUnknownSync(Schema.Array(Schema.Struct({ id: Schema.String })))(JSON.parse(text)))
+      .map(({ id }) => id),
   )
   const actions = [...described].filter((id) => !id.startsWith('CMD-')).sort()
   expect(actions).toEqual(['ACTION-DOWNLOAD', 'ACTION-SESSION'])

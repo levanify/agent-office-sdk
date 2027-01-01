@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { Timeline } from '@office/draw'
 import { child } from '@office/ooxml'
 import { ConnectorPorts, connectLine } from '../../model/connector-ports.ts'
@@ -46,21 +46,20 @@ export const addShape = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'invalid'],
   says: 'Add text, shape, timeline or line with optional connections.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    kind: z
-      .union([z.literal('text'), z.literal('timeline'), z.enum(presetNames)])
-      .describe(
+    kind: Schema.Union([Schema.Literal('text'), Schema.Literal('timeline'), Schema.Literals(presetNames)]).annotate({
+      description:
         '"timeline" with a timeline schedule, "text" for a plain text box, or one of Office\'s shapes, such as rect, roundRect, ellipse, rightArrow, line',
-      ),
+    }),
     position: PlaceInput,
-    connectorPorts: ConnectorPorts.optional(),
-    text: Words.optional(),
-    timeline: Timeline.optional(),
-    look: LookInput.optional(),
-    textStyle: TextStyleInput.optional(),
-    paragraphStyle: ParagraphStyleInput.optional(),
-    name: ShapeName.optional(),
+    connectorPorts: Schema.optional(ConnectorPorts),
+    text: Schema.optional(Words),
+    timeline: Schema.optional(Timeline),
+    look: Schema.optional(LookInput),
+    textStyle: Schema.optional(TextStyleInput),
+    paragraphStyle: Schema.optional(ParagraphStyleInput),
+    name: Schema.optional(ShapeName),
   }),
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)

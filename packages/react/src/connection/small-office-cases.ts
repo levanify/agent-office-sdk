@@ -1,12 +1,16 @@
 import { vi } from 'vitest'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
+import { giving } from '@office/core'
 import { Connection, type OpenerOf } from './connection.ts'
 import type { Answered, Asked, Door } from './door.ts'
 import { offline } from './failure.ts'
 import { FileConnection } from './file-connection.ts'
 import { Office } from './office.ts'
+import { fromPromise, promised } from './page-runner.ts'
+import { publishedConnection } from './published-connection.ts'
 import { page, type Page, type Reader } from './small-page-cases.ts'
-import { SmallServer, until } from './small-server-cases.ts'
+import { until } from './small-answer-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 export class SmallOffice {
   readonly server: SmallServer
@@ -23,10 +27,15 @@ export class SmallOffice {
     this.server = server
     this.office = new Office({ server: 'http://localhost', signIn })
     const opener: OpenerOf = (parts) =>
-        Promise.resolve({ host: new FileConnection<Reader, Page>({ ...parts, type: page }), editor: () => null }),
-      opens = (): Promise<OpenerOf> => Promise.resolve(opener)
-    this.connection = this.office.join(
+        Effect.sync(() => ({
+          host: new FileConnection<Reader, Page>({ ...parts, type: page }),
+          editor: () => null,
+        })),
+      opens = Effect.succeed(opener)
+    this.connection = Office.connected(
+      this.office,
       (office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })),
+      publishedConnection,
     )
   }
   readonly me = (person: string): string =>
@@ -68,7 +77,9 @@ export class SmallOffice {
     }, `${id} is open`)
     const now = file.view()
     if (now.state !== 'open') throw new Error('It is not open')
-    return z.custom<FileConnection<Reader, Page>['view']>().parse(now.opened.host.view)
+    return Schema.decodeUnknownSync(Schema.declare((_view): _view is FileConnection<Reader, Page>['view'] => true))(
+      now.opened.host.view,
+    )
   }
   type(id: string, key: string, value: number): void {
     const now = this.fileOf(id).view()
@@ -77,17 +88,19 @@ export class SmallOffice {
 
   #door(): Door {
     const door = this.server.doorFor('ana', 'ana')
-    return { ...door, ask: (asked) => this.#answer(asked, door) }
+    return { ...door, ask: (asked) => fromPromise(() => this.#answer(asked, door)) }
   }
   async #answer(asked: Asked, door: Door): Promise<Answered> {
     const { path, body } = asked,
-      said = z.looseObject({ what: z.string().optional() }).parse(JSON.parse(typeof body === 'string' ? body : '{}'))
+      said = Schema.decodeUnknownSync(giving({ what: Schema.optional(Schema.String) }))(
+        JSON.parse(typeof body === 'string' ? body : '{}'),
+      )
     const known = { request: 'q_1', seen: 'q_1.1', generation: 'g1' },
       give = (text: string): Answered => ({
         status: 200,
         header: () => undefined,
-        text: () => Promise.resolve(text),
-        bytes: () => Promise.resolve(new Uint8Array()),
+        text: () => text,
+        bytes: new Uint8Array(),
       })
     if (!this.server.up) throw offline()
     if (path.startsWith('/v1/places'))
@@ -137,6 +150,6 @@ export class SmallOffice {
       )
     if (said.what === 'edits')
       return give(JSON.stringify({ id: 'a_1', type: 'spreadsheet', what: 'edits', revision: 1, edits: [], ...known }))
-    return door.ask(asked)
+    return promised(door.ask(asked))
   }
 }

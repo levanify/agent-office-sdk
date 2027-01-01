@@ -1,12 +1,23 @@
+import { Effect } from 'effect'
 import { readdir, readFile } from 'node:fs/promises'
-import { loadPdfium, type Pdfium } from '@office/pdf'
+import { loadPdfium } from '@office/pdf'
+import { onDisk } from '../store/db/trouble.ts'
 
 export function pdfiumFile(): string {
   return import.meta.resolve('@embedpdf/pdfium/pdfium.wasm')
 }
 
-export async function pdfReading(file: string, fontFolder: URL): Promise<Pdfium> {
-  const names = (await readdir(fontFolder)).filter((name) => name.endsWith('.ttf'))
-  const fonts = names.map(async (name) => [name, await readFile(new URL(name, fontFolder))] as const)
-  return loadPdfium(await readFile(new URL(file)), new Map(await Promise.all(fonts)))
-}
+export const pdfReading = Effect.fn('pdfReading')(function* (file: string, fontFolder: URL) {
+  const names = (yield* onDisk(() => readdir(fontFolder))).filter((name) => name.endsWith('.ttf'))
+  const fonts = yield* Effect.forEach(
+    names,
+    (name) =>
+      Effect.map(
+        onDisk(() => readFile(new URL(name, fontFolder))),
+        (bytes) => [name, bytes] as const,
+      ),
+    { concurrency: 'unbounded' },
+  )
+  const bytes = yield* onDisk(() => readFile(new URL(file)))
+  return yield* onDisk(() => loadPdfium(bytes, new Map(fonts)))
+})

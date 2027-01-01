@@ -7,11 +7,12 @@ import { PdfFiles } from './pdf-files.tsx'
 import { ArrangePages, offersArrangement } from './arrange-pages.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
-const selected = z.object({ revision: z.int(), outline: z.array(z.object({ id: z.string() })) })
+const selected = Schema.Struct({ revision: Schema.Int, outline: Schema.Array(Schema.Struct({ id: Schema.String })) })
 type Host = FileHost<PdfDocument>
 function Blank({
   host,
@@ -31,13 +32,15 @@ function Blank({
   const [error, report] = useState<string>()
   const [shown, display] = useState(false)
   const [loading, load] = useState(false)
-  const submit = async () => {
+  const submit = () => {
     load(true)
-    try {
-      const result = await host.ask('fetch', { id: host.view().id, what: 'outline', place }, selected)
+    const insert = (result: typeof selected.Type): void => {
+      load(false)
       const anchor = result.outline[0]
-      if (result.revision !== revision || anchor === undefined)
-        throw Error('This page has changed. Choose a page again.')
+      if (result.revision !== revision || anchor === undefined) {
+        report('This page has changed. Choose a page again.')
+        return
+      }
       const problem = host.edit(
         [
           {
@@ -52,11 +55,15 @@ function Blank({
       )
       report(problem?.refusal.message)
       if (problem === undefined) display(false)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Could not insert this page.')
-    } finally {
-      load(false)
     }
+    beginWith(
+      asked(() => host.ask('fetch', { id: host.view().id, what: 'outline', place }, selected)),
+      insert,
+      ({ message }) => {
+        report(message)
+        load(false)
+      },
+    )
   }
   return (
     <>
@@ -68,7 +75,7 @@ function Blank({
           aria-label="Insert blank page"
           onSubmit={(event) => {
             event.preventDefault()
-            void submit()
+            submit()
           }}
         >
           <label>

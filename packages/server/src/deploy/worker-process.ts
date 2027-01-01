@@ -1,18 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
-import { z } from 'zod'
 import { every } from './lifetime.ts'
-
-const setup = z.strictObject({
-  entry: z.url({ protocol: /^file$/ }),
-  gives: z.unknown().optional(),
-  megabytes: z.number().positive().finite(),
-})
-const task = z.strictObject({
-  name: z.string().min(1),
-  takes: z.unknown(),
-  pdfPages: z.literal(true).optional(),
-})
+import { setupIn, taskIn } from './worker-messages.ts'
 
 const statusOfLinux = '/proc/self/status'
 function peakWithoutParent(): number | undefined {
@@ -21,7 +10,7 @@ function peakWithoutParent(): number | undefined {
   return kilobytes === undefined ? undefined : Number(kilobytes) * 1024
 }
 function start(input: unknown): void {
-  const { megabytes, entry, gives } = setup.parse(input)
+  const { megabytes, entry, gives } = setupIn(input)
   const ceiling = megabytes * 1024 * 1024
   const check = (): void => {
     const peak = peakWithoutParent() ?? process.resourceUsage().maxRSS * 1024
@@ -32,7 +21,7 @@ function start(input: unknown): void {
   const worker = new Worker(new URL(entry), { workerData: gives })
   process.on('message', (request: unknown) => {
     check()
-    worker.postMessage(task.parse(request))
+    worker.postMessage(taskIn(request))
   })
   worker.on('message', (reply: unknown) => {
     check()

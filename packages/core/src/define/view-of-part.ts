@@ -1,61 +1,60 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 import { plain } from './fields.ts'
 
-const text = z.string().optional(),
-  yes = z.boolean().optional(),
-  frame = giving({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
-const line = giving({ name: z.string(), at: z.number(), size: z.number() })
+const text = Schema.optional(Schema.String),
+  yes = Schema.optional(Schema.Boolean),
+  frame = giving({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite })
+const line = giving({ name: Schema.String, at: Schema.Finite, size: Schema.Finite })
 export const viewOfPart = giving({
   kind: word(['grid', 'page']),
-  place: z.string(),
-  name: z.string(),
-  width: z.number(),
-  height: z.number(),
-  drawing: z.string().describe('An SVG picture of the part, packed with gzip, as base64'),
-  notExact: z.array(z.string()).optional(),
+  place: Schema.String,
+  name: Schema.String,
+  width: Schema.Finite,
+  height: Schema.Finite,
+  drawing: Schema.String.annotate({ description: 'An SVG picture of the part, packed with gzip, as base64' }),
+  notExact: Schema.optional(Schema.Array(Schema.String)),
   about: text,
-  turns: giving({ number: z.int(), of: z.int(), before: text, after: text }),
-  further: giving({ above: text, below: text, left: text, right: text }).optional(),
-  grid: giving({
-    sheet: z.string(),
-    rows: z.array(line).max(2_000),
-    columns: z.array(line).max(2_000),
-    date1904: z.boolean(),
-    cells: z
-      .array(
+  turns: giving({ number: Schema.Int, of: Schema.Int, before: text, after: text }),
+  further: Schema.optional(giving({ above: text, below: text, left: text, right: text })),
+  grid: Schema.optional(
+    giving({
+      sheet: Schema.String,
+      rows: Schema.Array(line).check(Schema.isMaxLength(2_000)),
+      columns: Schema.Array(line).check(Schema.isMaxLength(2_000)),
+      date1904: Schema.Boolean,
+      cells: Schema.Array(
         giving({
-          at: z.string(),
-          shown: z.string(),
-          value: plain.optional(),
+          at: Schema.String,
+          shown: Schema.String,
+          value: Schema.optional(plain),
           formula: text,
           format: text,
           quoted: yes,
-          across: z.int().optional(),
-          down: z.int().optional(),
+          across: Schema.optional(Schema.Int),
+          down: Schema.optional(Schema.Int),
           why: text,
         }),
-      )
-      .max(10_000),
-  }).optional(),
-  spots: z
-    .array(
+      ).check(Schema.isMaxLength(10_000)),
+    }),
+  ),
+  spots: Schema.optional(
+    Schema.Array(
       giving({
-        id: z.string(),
-        place: z.string(),
-        kind: z.string(),
+        id: Schema.String,
+        place: Schema.String,
+        kind: Schema.String,
         frame,
-        text: z.string(),
+        text: Schema.String,
         wording: giving({
-          size: z.number(),
-          bold: z.boolean(),
+          size: Schema.Finite,
+          bold: Schema.Boolean,
           align: word(['left', 'centre', 'right', 'justify']),
-          anchor: word(['middle', 'bottom']).optional(),
+          anchor: Schema.optional(word(['middle', 'bottom'])),
         }),
         linked: yes,
         why: text,
       }),
-    )
-    .max(10_000)
-    .optional(),
+    ).check(Schema.isMaxLength(10_000)),
+  ),
 })

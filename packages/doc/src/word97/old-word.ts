@@ -1,4 +1,4 @@
-import { element, NotAnOfficeFile, OfficePackage, readCompound, type Element, type Relation } from '@office/ooxml'
+import { element, notOffice, OfficePackage, readCompound, type Element, type Relation } from '@office/ooxml'
 import { contentTypes, declared, relationTypes } from '../model/parts.ts'
 import { put, setting } from '../model/tree.ts'
 import { coreOf, detailsIn } from './file-details.ts'
@@ -65,7 +65,7 @@ class Building {
 const wordNames = (): Readonly<Record<string, string>> => declared('w', 'r', 'wp', 'a', 'pic')
 
 export function fromOldWord(bytes: Uint8Array): FromOldWord {
-  if (bytes.length > mostBytes) throw new NotAnOfficeFile('This Word 97–2003 file is over 32 MB')
+  if (bytes.length > mostBytes) notOffice('This Word 97–2003 file is over 32 MB')
   const file = openHead(readCompound(bytes)),
     losses = new Losses(),
     text = textIn(file),

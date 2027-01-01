@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -58,16 +58,16 @@ it('D08 A07 edits both line connections in the panel and replays authorized chan
         },
       ],
     })
-    const targetId = listIn(target, 'objects', z.object({ id: z.string() }))[0]?.id
+    const targetId = listIn(target, 'objects', Schema.Struct({ id: Schema.String }))[0]?.id
     if (targetId === undefined) throw new Error('Missing connector target')
-    const endPoint = z.object({
-      x: z.number(),
-      y: z.number(),
-      site: z.number().optional(),
-      target: z.string().optional(),
+    const endPoint = Schema.Struct({
+      x: Schema.Finite,
+      y: Schema.Finite,
+      site: Schema.optional(Schema.Finite),
+      target: Schema.optional(Schema.String),
     })
-    const connector = z.object({ start: endPoint, end: endPoint })
-    const see = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ connector }))[0]?.connector
+    const connector = Schema.Struct({ start: endPoint, end: endPoint })
+    const see = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ connector }))[0]?.connector
     expect(await start.locator('option:checked').innerText()).toBe('Start · site 3 (100, 50)')
     await end.selectOption({ label: 'Finish · site 1 (300, 110)' })
     await until(async () => (await see())?.end.target, targetId, 10)

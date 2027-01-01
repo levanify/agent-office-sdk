@@ -1,68 +1,70 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
 import { giving, taking, word } from './action.ts'
 
 const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
-const filterColour = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .optional()
-const condition = z.strictObject({
-  is: z.enum(predicates),
-  value: z.union([z.string(), z.number()]).describe('In text, * stands for any letters and ? for one'),
+const filterColour = Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)))
+const condition = taking({
+  is: Schema.Literals(predicates),
+  value: Schema.Union([Schema.String, Schema.Finite]).annotate({
+    description: 'In text, * stands for any letters and ? for one',
+  }),
 })
-export const FilterAsk = z.strictObject({
+export const FilterAsk = taking({
   fill: filterColour,
   font: filterColour,
-  column: z.string().min(1).max(300).describe('The heading of the column, or its letter'),
-  values: z
-    .array(z.union([z.string(), z.number()]))
-    .max(10_000)
-    .optional()
-    .describe('Show only these, as the cells show them'),
-  blanks: z.boolean().optional().describe('Show empty cells too'),
-  conditions: z.array(condition).min(1).max(2).optional(),
-  both: z.boolean().optional().describe('true when both conditions must hold'),
-  top: z.int().min(1).max(500).optional().describe('Show only the largest numbers, such as 10'),
+  column: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)).annotate({
+    description: 'The heading of the column, or its letter',
+  }),
+  values: Schema.optional(
+    Schema.Array(Schema.Union([Schema.String, Schema.Finite])).check(Schema.isMaxLength(10_000)),
+  ).annotate({ description: 'Show only these, as the cells show them' }),
+  blanks: Schema.optional(Schema.Boolean).annotate({ description: 'Show empty cells too' }),
+  conditions: Schema.optional(Schema.Array(condition).check(Schema.isMinLength(1), Schema.isMaxLength(2))),
+  both: Schema.optional(Schema.Boolean).annotate({ description: 'true when both conditions must hold' }),
+  top: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500))).annotate({
+    description: 'Show only the largest numbers, such as 10',
+  }),
 })
-export type FilterAsk = z.infer<typeof FilterAsk>
-export const filterView = taking({ name: z.string().trim().min(1).max(80), columns: z.array(FilterAsk).min(1).max(64) })
-export type FilterView = z.infer<typeof filterView>
+export type FilterAsk = typeof FilterAsk.Type
+export const filterView = taking({
+  name: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(80)),
+  columns: Schema.Array(FilterAsk).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+})
+export type FilterView = typeof filterView.Type
 export const shownFilter = giving({
-  ...filterView.shape,
-  columns: z
-    .array(
-      giving({
-        ...FilterAsk.shape,
-        conditions: z
-          .array(giving({ ...condition.shape, is: word(predicates) }))
-          .min(1)
-          .max(2)
-          .optional(),
-      }),
-    )
-    .min(1)
-    .max(64),
+  ...filterView.fields,
+  columns: Schema.Array(
+    giving({
+      ...FilterAsk.fields,
+      conditions: Schema.optional(
+        Schema.Array(giving({ ...condition.fields, is: word(predicates) })).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(2),
+        ),
+      ),
+    }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })
 export const duplicateKeys = taking({
-  keys: z
-    .array(z.string().regex(/^[a-zA-Z]{1,3}$/))
-    .min(1)
-    .max(64),
-  keep: z.enum(['first', 'last']).optional(),
-  headings: z.boolean().optional(),
-  matchCase: z.boolean().optional(),
+  keys: Schema.Array(Schema.String.check(Schema.isPattern(/^[a-zA-Z]{1,3}$/))).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(64),
+  ),
+  keep: Schema.optional(Schema.Literals(['first', 'last'])),
+  headings: Schema.optional(Schema.Boolean),
+  matchCase: Schema.optional(Schema.Boolean),
 })
-export type DuplicateKeys = z.infer<typeof duplicateKeys>
+export type DuplicateKeys = typeof duplicateKeys.Type
 export const splitFields = taking({
-  delimiter: z.string().min(1).max(32),
-  quote: z.string().max(1).optional(),
-  destination: z.string().min(1).max(500).optional(),
+  delimiter: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(32)),
+  quote: Schema.optional(Schema.String.check(Schema.isMaxLength(1))),
+  destination: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500))),
 })
-export type SplitFields = z.infer<typeof splitFields>
+export type SplitFields = typeof splitFields.Type
 export const cellFind = taking({
-  text: z.string().min(1).max(10_000),
-  inside: z.enum(['value', 'shown', 'formula']),
-  matchCase: z.boolean().optional(),
-  wholeCell: z.boolean().optional(),
+  text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
+  inside: Schema.Literals(['value', 'shown', 'formula']),
+  matchCase: Schema.optional(Schema.Boolean),
+  wholeCell: Schema.optional(Schema.Boolean),
 })
-export type CellFind = z.infer<typeof cellFind>
+export type CellFind = typeof cellFind.Type

@@ -1,5 +1,6 @@
 import { readFileSync, rmSync } from 'node:fs'
-import type { EngineChoice } from './rust-engine.ts'
+import { Effect } from 'effect'
+import { engineOfSlot } from './surroundings.ts'
 import { usualMegabytes } from './worker-memory.ts'
 import { workerService } from './worker-service.ts'
 
@@ -14,12 +15,8 @@ function megabytesHere(): number {
   if (Number.isInteger(all) && all >= usualMegabytes && memory('swap.max') === '0') return all
   throw new Error(`Require a worker cgroup of at least ${usualMegabytes} MiB with swap disabled`)
 }
-function rustEngine(): EngineChoice | undefined {
-  const said = process.env['OFFICE_RUST_ENGINE']?.trim() ?? ''
-  return said === '' ? undefined : said === 'off' ? false : said
-}
 kills()
 const path = '/worker/work'
 rmSync(path, { force: true })
 process.umask(0o077)
-workerService(kills, megabytesHere(), rustEngine()).listen(path)
+workerService(kills, megabytesHere(), Effect.runSync(engineOfSlot)).listen(path)

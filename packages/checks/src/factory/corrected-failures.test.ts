@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { record } from '../../factory/expanded/assess.ts'
 import { original } from '../../factory/expanded/catalog.ts'
 import { corrections, readCorrections } from '../../factory/expanded/corrected.ts'
@@ -10,16 +11,16 @@ import { lostCoverage, retainedFailures } from '../../factory/expanded/proof.ts'
 import { ourRepository } from './small-repository.ts'
 
 const name = 'corrected-failures.json',
-  planted = z.looseObject({ failures: z.array(z.unknown()) })
+  planted = giving({ failures: Schema.Array(Schema.Unknown) })
 const decided = async () => {
   const text = await original(ourRepository, name),
     out = await movedOutAt(ourRepository),
-    kept = retainedFailures
-      .parse(JSON.parse(await original(ourRepository, 'first-failures.json')))
-      .filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path))
-  const claims = record
-    .array()
-    .parse(JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8')))
+    kept = Schema.decodeUnknownSync(retainedFailures)(
+      JSON.parse(await original(ourRepository, 'first-failures.json')),
+    ).filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path))
+  const claims = Schema.decodeUnknownSync(Schema.Array(record))(
+    JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8')),
+  )
   const decision = readCorrections(text)
   return { text, kept, claims, decision, files: new Map(decision.map(({ file, test }) => [file, test] as const)) }
 }
@@ -45,7 +46,9 @@ it('M04 replaces exactly the two first failures of facing pages, the one of clus
 
 it('M04 refuses a fourth corrected feature, another failure and any other claim or test [cap:WORK-G1]', async () => {
   const { text, kept } = await decided(),
-    [facing, spacing, ...archives] = z.tuple([planted, planted, planted, planted, planted]).parse(JSON.parse(text)),
+    [facing, spacing, ...archives] = Schema.decodeUnknownSync(
+      Schema.Tuple([planted, planted, planted, planted, planted]),
+    )(JSON.parse(text)),
     [packed, bundled, guided] = archives,
     other = kept.find(({ id }) => id === 'WORK-H1')
   if (other === undefined) throw new Error('No other failure to plant')

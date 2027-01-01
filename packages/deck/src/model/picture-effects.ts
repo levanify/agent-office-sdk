@@ -1,33 +1,37 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { at, child, element, elementsOf, numberAt, shareAt, withChild, without, type Element } from '@office/ooxml'
 import { inkIn, type Ink, type Palette } from './colour.ts'
 import { toUnits } from './ids.ts'
 import { order } from './order.data.ts'
 import { ColourInput, colourElement } from './style-input.ts'
 
-const clear = z.literal('none')
-export const PictureEffects = z.strictObject({
-  glow: z
-    .union([clear, z.strictObject({ radius: z.number().min(1).max(100), colour: ColourInput })])
-    .optional()
-    .describe('Picture halo with a radius in points, or none'),
-  reflection: z
-    .union([
+const clear = Schema.Literal('none')
+export const PictureEffects = taking({
+  glow: Schema.optional(
+    Schema.Union([
       clear,
-      z.strictObject({
-        distance: z.number().min(0).max(100),
-        opacity: z.number().min(0).max(1),
-        length: z.number().min(0.01).max(1),
+      taking({
+        radius: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(100)),
+        colour: ColourInput,
       }),
-    ])
-    .optional()
-    .describe('Reflect below picture. Distance in points, length as fraction of height.'),
-  filter: z
-    .enum(['none', 'grayscale', 'blackWhite', 'sepia'])
-    .optional()
-    .describe('Apply one picture colour treatment or remove it'),
+    ]),
+  ).annotate({ description: 'Picture halo with a radius in points, or none' }),
+  reflection: Schema.optional(
+    Schema.Union([
+      clear,
+      taking({
+        distance: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(100)),
+        opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+        length: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1)),
+      }),
+    ]),
+  ).annotate({ description: 'Reflect below picture. Distance in points, length as fraction of height.' }),
+  filter: Schema.optional(Schema.Literals(['none', 'grayscale', 'blackWhite', 'sepia'])).annotate({
+    description: 'Apply one picture colour treatment or remove it',
+  }),
 })
-export type PictureEffects = z.infer<typeof PictureEffects>
+export type PictureEffects = typeof PictureEffects.Type
 export interface PictureTreatments {
   readonly glow?: Ink & { readonly radius: number }
   readonly reflection?: Exclude<PictureEffects['reflection'], undefined | 'none'>

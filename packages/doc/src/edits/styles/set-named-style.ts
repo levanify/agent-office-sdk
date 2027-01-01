@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { hashOf } from '../../model/ids.ts'
 import { Making } from '../../model/making.ts'
@@ -9,7 +9,7 @@ import { ParagraphStyleInput, TextStyleInput, withParagraphStyle, withTextStyle 
 import { drop, put, setting } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const styleName = z.string().min(1).max(200)
+const styleName = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))
 const ordered = (style: Element, name: string, change: (e: Element) => Element): Element => {
   const now = child(style, name) ?? element(name),
     next = change(now)
@@ -19,15 +19,19 @@ export const setNamedStyle = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setNamedStyle',
   says: 'Changes a named style, and with it all text that has it, or makes a new one. With numbering such as { "numbers": "1.1.1" } and a level, headings number themselves',
-  input: z.strictObject({
+  input: taking({
     name: styleName,
-    kind: z.enum(['paragraph', 'character']).default('paragraph'),
-    basedOn: styleName.nullable().optional(),
-    next: styleName.nullable().optional().describe('The style of the paragraph after it'),
-    text: TextStyleInput.optional(),
-    style: ParagraphStyleInput.optional(),
-    headingLevel: z.int().min(1).max(9).nullable().optional().describe('Its level in the table of contents'),
-    newName: styleName.optional(),
+    kind: byDefault(Schema.Literals(['paragraph', 'character']), 'paragraph'),
+    basedOn: Schema.optional(Schema.NullOr(styleName)),
+    next: Schema.optional(Schema.NullOr(styleName)).annotate({ description: 'The style of the paragraph after it' }),
+    text: Schema.optional(TextStyleInput),
+    style: Schema.optional(ParagraphStyleInput),
+    headingLevel: Schema.optional(
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))),
+    ).annotate({
+      description: 'Its level in the table of contents',
+    }),
+    newName: Schema.optional(styleName),
   }),
   resolve: (doc, input, context) => {
     const names = { name: input.name, basedOn: input.basedOn, next: input.next, newName: input.newName }

@@ -1,4 +1,5 @@
-import { namesInShort, type Recorded } from '@office/core'
+import { Result } from 'effect'
+import { readAs, namesInShort, type Recorded } from '@office/core'
 import type { HasCharts } from '../charts/has-charts.ts'
 import type { Link } from '../model/margin.ts'
 import { chartReplies, chartsIn, ChartStep, linksOf } from './chart-step.ts'
@@ -112,8 +113,8 @@ export function deckChartReplies(file: HasCharts, recorded: Recorded) {
   const targets = new Set(
     recorded.edits.flatMap((e) => {
       if (e.edit !== 'setChartData') return []
-      const step = ChartStep.safeParse(e.recorded)
-      return step.success ? [step.data.at] : []
+      const step = readAs(ChartStep, e.recorded)
+      return Result.isSuccess(step) ? [step.success.at] : []
     }),
   )
   return chartReplies(recorded.undo, chartsIn(file), (steps, was, is) => {

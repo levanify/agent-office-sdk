@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, type Context } from '@office/core'
+import { Schema } from 'effect'
+import { taking, byDefault, defineEdit, isRefusal, refuse, type Context } from '@office/core'
 import { numberColumns } from '@office/draw'
 import { element } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -22,35 +22,36 @@ function wordsOf(said: CellContent, context: Context): string {
   const range = 'linked' in said ? context.linked(said.linked.artifact, said.linked.address) : undefined
   return range === undefined || range === 'gone' ? '0' : (range.shown[0]?.[0] ?? '0')
 }
-const size = z.number().min(0.1).max(100_000)
+const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(100_000))
 export const addTable = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'addTable',
   role: 'editor',
   refuses: ['deleted'],
   says: 'Add a table with header row and right-aligned numeric columns.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    position: z
-      .strictObject({ x: z.number(), y: z.number(), width: size, height: size.optional() })
-      .describe('In points. Left out, the height and the size of the text follow the number of rows'),
-    rows: z.int().min(1).max(500).optional(),
-    columns: z.int().min(1).max(75).optional(),
-    content: Texts.optional(),
-    source: TableSource.optional(),
-    columnWidths: z.array(size).min(1).max(75).optional().describe('Shares of the width'),
-    style: z
-      .string()
-      .min(1)
-      .max(200)
-      .optional()
-      .describe('Defaults to deck table style or dark header with thin lines.'),
-    headingRow: z.boolean().default(true),
-    bandedRows: z.boolean().default(true),
-    totalRow: z.boolean().default(false).describe('The last row is a total and gets a line above it'),
-    firstColumn: z.boolean().default(false),
-    name: ShapeName.optional(),
-    description: z.string().max(10_000).optional(),
+    position: taking({ x: Schema.Finite, y: Schema.Finite, width: size, height: Schema.optional(size) }).annotate({
+      description: 'In points. Left out, the height and the size of the text follow the number of rows',
+    }),
+    rows: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500))),
+    columns: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(75))),
+    content: Schema.optional(Texts),
+    source: Schema.optional(TableSource),
+    columnWidths: Schema.optional(Schema.Array(size).check(Schema.isMinLength(1), Schema.isMaxLength(75))).annotate({
+      description: 'Shares of the width',
+    }),
+    style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Defaults to deck table style or dark header with thin lines.',
+    }),
+    headingRow: byDefault(Schema.Boolean, true),
+    bandedRows: byDefault(Schema.Boolean, true),
+    totalRow: byDefault(Schema.Boolean, false).annotate({
+      description: 'The last row is a total and gets a line above it',
+    }),
+    firstColumn: byDefault(Schema.Boolean, false),
+    name: Schema.optional(ShapeName),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))),
   }),
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)

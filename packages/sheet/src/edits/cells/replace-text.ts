@@ -2,8 +2,8 @@ import { mayGo } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
 import { addAll } from '../../model/extremes.ts'
 import { areaName } from '../../model/place.ts'
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, byDefault, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { storeFormula, writeFormula } from '../../calculator/formula-text.ts'
 import { filledIn, type Here } from '../../changing/edit-parts.ts'
 import { replaced, replacedRich, startsOf } from '../../changing/finding.ts'
@@ -28,19 +28,20 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Find words in the text of cells and replace them. Numbers, notes, comments and the names of sheets stay',
-  input: z.strictObject({
-    find: z.string().min(1).max(10_000),
-    replacement: z.string().max(32_767),
-    in: z.array(RangeAddress).min(1).max(500).optional().describe('Sheets or cells. Left out means the whole workbook'),
-    matchCase: z.boolean().default(true),
-    wholeWords: z.boolean().default(false),
-    formulas: z
-      .enum(['change', 'leave'])
-      .optional()
-      .describe('What happens to formulas that hold the words. Without this, they make the edit stop'),
+  input: taking({
+    find: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
+    replacement: Schema.String.check(Schema.isMaxLength(32_767)),
+    in: Schema.optional(Schema.Array(RangeAddress).check(Schema.isMinLength(1), Schema.isMaxLength(500))).annotate({
+      description: 'Sheets or cells. Left out means the whole workbook',
+    }),
+    matchCase: byDefault(Schema.Boolean, true),
+    wholeWords: byDefault(Schema.Boolean, false),
+    formulas: Schema.optional(Schema.Literals(['change', 'leave'])).annotate({
+      description: 'What happens to formulas that hold the words. Without this, they make the edit stop',
+    }),
     linksMayGo: LinksMayGo,
   }),
-  stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: MayGo.optional() }),
+  stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: Schema.optional(MayGo) }),
   refuses: [
     'deleted',
     'not_allowed',

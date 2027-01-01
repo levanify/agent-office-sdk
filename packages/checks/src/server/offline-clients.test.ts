@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
 import type { DocumentEdit } from '@office/doc'
 import type { WorkbookEdit } from '@office/sheet'
@@ -55,7 +56,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
         const view = good(await connect(actor).act('fetch', { id, what: 'content', place }))
         const edits = [change(place, 77)]
         if (batch) edits.push(change(second, 99))
-        return actions.edit.input.parse(
+        return Schema.decodeUnknownSync(actions.edit.input)(
           JSON.parse(
             JSON.stringify({
               id,

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal, OpenArtifact, Recorded, type RawEdit } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { sheet } from '@office/sheet'
@@ -20,7 +21,7 @@ it('A03 replays a chart move onto its own tab after a reopen and takes it back [
   const before = file.save(),
     moved = edit({ edit: 'moveChartToSheet', chart: 'Sheet1!Trend', name: 'Dashboard', position: 1 })
   expect(said(moved)).toBe('done')
-  const kept = Recorded.parse(JSON.parse(JSON.stringify(moved))),
+  const kept = Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(moved))),
     copy = new OpenArtifact(sheet, before)
   copy.replay(kept)
   expect(copy.save()).toEqual(file.save())

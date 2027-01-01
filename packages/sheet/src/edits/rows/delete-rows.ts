@@ -1,5 +1,5 @@
-import { defineEdit, duplicateKeys, isRefusal, listOf, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, duplicateKeys, isRefusal, listOf, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { removeRows } from '../../changing/lines.ts'
 import { newRows, rowRuns } from '../../changing/new-keys.ts'
@@ -23,18 +23,20 @@ export const deleteRows = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Delete whole rows. Formulas that used them show #REF!, and ranges around them shrink',
-  input: z.strictObject({
-    rows: z
-      .union([RangeAddress, z.array(RangeAddress).min(1)])
-      .describe('Such as Revenue!5:7, or several on one sheet'),
-    duplicates: duplicateKeys.optional().describe('For a cell range. Preview with fetch object and duplicates'),
+  input: taking({
+    rows: Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMinLength(1))]).annotate({
+      description: 'Such as Revenue!5:7, or several on one sheet',
+    }),
+    duplicates: Schema.optional(duplicateKeys).annotate({
+      description: 'For a cell range. Preview with fetch object and duplicates',
+    }),
   }),
   stored: record({
     sheet: SheetId,
     rows: RowRuns,
     fill: RowRuns,
-    compared: Area.optional(),
-    keys: listOf(ColumnKey).optional(),
+    compared: Schema.optional(Area),
+    keys: Schema.optional(listOf(ColumnKey)),
   }),
   refuses: shiftReasons,
   resolve: (book, { rows, duplicates }, { ids }) => {

@@ -12,11 +12,14 @@ import {
   type LocalCopy,
   type RawEdit,
 } from '@office/core'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
+import { begin, OneAtATime } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
+import { promised } from './page-runner.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
+import { refreshScope, tableScope } from './table-scope.ts'
 import type { Wire } from './wire.ts'
 import { FileSession } from './file-session.ts'
 import type { CitedPage, FileParts, WorkHost, WorkView } from './work-host.ts'
@@ -27,26 +30,6 @@ const uploaded = 'up_'
 const pageIn = (place: string | undefined): number | undefined => {
   const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []
   return page === undefined ? undefined : Number(page)
-}
-
-const Reviewed = z.object({
-  links: z.tuple([z.string()]),
-  sourceRevisions: z.tuple([z.object({ artifact: z.string(), revision: z.int() })]),
-})
-function tableScope(
-  reader: HasMargin,
-  at: string,
-  reviewed?: { readonly artifact: string; readonly revision: number },
-): string | undefined {
-  const links = reader.margin.links.filter((l) => l.at.startsWith(at + '/'))
-  if (links.length === 0 || (reviewed !== undefined && links.some((l) => l.artifact !== reviewed.artifact)))
-    return undefined
-  return JSON.stringify([at, links.map((l) => [l.id, l.artifact, l.address, reviewed?.revision ?? l.revision])])
-}
-function refreshScope(reader: HasMargin, edits: readonly RawEdit[]): string | undefined {
-  if (edits.length !== 1 || edits[0]?.edit !== 'updateLinks') return undefined
-  const found = Reviewed.safeParse(edits[0])
-  return found.success ? tableScope(reader, found.data.links[0], found.data.sourceRevisions[0]) : undefined
 }
 
 export class FileConnection<
@@ -67,7 +50,7 @@ export class FileConnection<
   #placeAt: string | undefined
   #placing = false
   #sending = 0
-  #confirmation: (() => void) | undefined
+  readonly #confirmation: OneAtATime
   #whenFinished: readonly ((end: Finished) => void)[] = []
   #view: WorkView<Reader, K>
 
@@ -92,6 +75,7 @@ export class FileConnection<
       },
       make: (edits, says, since) => this.#make(edits, says, since),
     })
+    this.#confirmation = new OneAtATime(this.#session.life)
     this.#view = this.#look()
     this.#session.line.dial()
   }
@@ -144,36 +128,42 @@ export class FileConnection<
     this.#sayAddress()
     if (this.#placing) return
     this.#placing = true
-    this.#session.life.after(mostSeldom, () => {
+    const says = Effect.sync(() => {
       this.#placing = false
       this.#sayPlace()
     })
+    begin(Effect.delay(says, mostSeldom), this.#session.life)
   }
   readonly ask: FileHost<Reader>['ask'] = (action, input, reply) =>
-    this.#wire.calls.ask(
-      action,
-      action === 'session' && input['changeId'] === undefined
-        ? { ...input, changeId: this.#wire.calls.freshChangeId() }
-        : input,
-      reply,
-      this.#session.lastConnection,
+    promised(
+      this.#wire.calls.ask(
+        action,
+        action === 'session' && input['changeId'] === undefined
+          ? { ...input, changeId: this.#wire.calls.freshChangeId() }
+          : input,
+        reply,
+        this.#session.lastConnection,
+      ),
     )
-  readonly sendFile: FileHost<Reader>['sendFile'] = async (file) => {
+  readonly sendFile: FileHost<Reader>['sendFile'] = (file) => {
     this.#sending++
     this.#changed()
-    try {
-      return await this.#wire.sendFile(file)
-    } finally {
+    const isSent = Effect.sync(() => {
       this.#sending--
       this.#changed()
-    }
+    })
+    return promised(Effect.ensuring(this.#wire.sendFile(file), isSent))
   }
   get memberDirectory(): FileHost<Reader>['memberDirectory'] {
     if (!this.#parts.snapshot.ownerControls || this.#session.may !== 'owner') return undefined
-    return async () => {
-      const { people } = await new PersonPages(this.#wire.calls).people()
-      return this.#session.may === 'owner' ? people.map(({ id, name }) => ({ id: PersonId.parse(id), name })) : []
-    }
+    return () =>
+      promised(
+        Effect.map(new PersonPages(this.#wire.calls).people, ({ people }) =>
+          this.#session.may === 'owner'
+            ? people.map(({ id, name }) => ({ id: Schema.decodeUnknownSync(PersonId)(id), name }))
+            : [],
+        ),
+      )
   }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
   readonly openFile = (id: string, place?: string): void => {
@@ -198,20 +188,30 @@ export class FileConnection<
     this.#session.forgetKept()
     this.#changed()
   }
-  readonly endSignature = async (): Promise<void> => {
-    await this.#wire.calls.act(
-      'decide',
-      { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
-      this.#session.lastConnection,
+  readonly endSignature = (): Promise<void> =>
+    promised(
+      Effect.asVoid(
+        this.#wire.calls.act(
+          'decide',
+          { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
+          this.#session.lastConnection,
+        ),
+      ),
     )
-  }
-  readonly finish = (): Promise<Finished> => {
+  readonly finish = (): Promise<Finished> => promised(this.#finished)
+  readonly #finished = Effect.callback<Finished>((resume) => {
+    const go = (end: Finished): void => {
+      queueMicrotask(() => {
+        resume(Effect.succeed(end))
+      })
+    }
     this.#session.drafts.finish()
-    return new Promise((go) => {
-      this.#whenFinished = [...this.#whenFinished, go]
-      this.#letFinish()
+    this.#whenFinished = [...this.#whenFinished, go]
+    this.#letFinish()
+    return Effect.sync(() => {
+      this.#whenFinished = this.#whenFinished.filter((one) => one !== go)
     })
-  }
+  })
   readonly refresh = (): void => {
     if (this.#session.ended === undefined) this.#session.line.dial()
   }
@@ -244,7 +244,9 @@ export class FileConnection<
   #addressOf(place: string): string {
     const parts = place.split('/')
     for (let of = parts.length; of > 0; of--) {
-      const address = this.#session.copy.reader.addressOf(UserText.parse(parts.slice(0, of).join('/')))
+      const address = this.#session.copy.reader.addressOf(
+        Schema.decodeUnknownSync(UserText)(parts.slice(0, of).join('/')),
+      )
       if (address !== undefined) return address
     }
     return place
@@ -315,15 +317,14 @@ export class FileConnection<
         this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
     }
     if (!session.awaitingRevision || !session.line.isWelcome || session.catchUp.running) {
-      this.#confirmation?.()
-      this.#confirmation = undefined
-    } else {
-      this.#confirmation ??= session.life.after(revisionGrace, () => {
-        this.#confirmation = undefined
+      this.#confirmation.stop()
+    } else if (!this.#confirmation.running) {
+      const looksAgain = Effect.sync(() => {
         session.catchUp.begin(session.copy.waiting.map((change) => change.turn))
         session.catchUp.look()
         this.#changed()
       })
+      this.#confirmation.start(Effect.delay(looksAgain, revisionGrace))
     }
     this.#view = this.#look()
     this.#sayAddress()
@@ -377,7 +378,7 @@ export class FileConnection<
       goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [],
       sources: isOpen ? reader.margin.sources : [],
-      addressOf: (anchor) => (isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined),
+      addressOf: (anchor) => (isOpen ? reader.addressOf(Schema.decodeUnknownSync(UserText)(anchor)) : undefined),
       revertRefresh: (at) => this.#revertRefresh(at, snapshot),
     }
     return snapshot

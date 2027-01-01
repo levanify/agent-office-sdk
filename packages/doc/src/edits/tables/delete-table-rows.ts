@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { rowsOf } from '../../model/flow.ts'
 import { Making } from '../../model/making.ts'
@@ -12,10 +12,12 @@ export const deleteTableRows = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'deleteTableRows',
   says: 'Deletes rows of a table. A merged cell that reaches further keeps its text',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    rows: z.array(z.int().min(1)).min(1).max(5_000).describe('Their numbers, from 1'),
-    linksMayGo: z.boolean().optional(),
+    rows: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(5_000))
+      .annotate({ description: 'Their numbers, from 1' }),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table),

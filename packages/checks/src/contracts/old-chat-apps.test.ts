@@ -1,21 +1,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser } from '../server/browser.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { Caller, company, idIn, numberIn, openOffice, agentOf, type Company } from '../server/test-office.ts'
 
 const versions = ['2024-10-07', '2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'] as const
-const Tools = z.object({
-    result: z.object({
-      tools: z.array(z.looseObject({ name: z.string(), inputSchema: z.record(z.string(), z.unknown()) })),
+const Tools = Schema.Struct({
+    result: Schema.Struct({
+      tools: Schema.Array(giving({ name: Schema.String, inputSchema: Schema.Record(Schema.String, Schema.Unknown) })),
     }),
   }),
-  Called = z.object({
-    result: z.looseObject({
-      content: z.array(z.looseObject({ type: z.string(), text: z.string().optional() })),
-      structuredContent: z.record(z.string(), z.unknown()),
+  Called = Schema.Struct({
+    result: giving({
+      content: Schema.Array(giving({ type: Schema.String, text: Schema.optional(Schema.String) })),
+      structuredContent: Schema.Record(Schema.String, Schema.Unknown),
     }),
   })
 describe('chat apps of an earlier day', () => {
@@ -42,7 +43,9 @@ describe('chat apps of an earlier day', () => {
   }
 
   it.each(versions)('C05 speaks the MCP version %s from greeting to call', async (version) => {
-    const greeted = z.object({ result: z.object({ protocolVersion: z.string() }) }).parse(
+    const greeted = Schema.decodeUnknownSync(
+      Schema.Struct({ result: Schema.Struct({ protocolVersion: Schema.String }) }),
+    )(
       (
         await mcp('initialize', {
           protocolVersion: version,
@@ -52,7 +55,11 @@ describe('chat apps of an earlier day', () => {
       ).json,
     )
     expect(greeted.result.protocolVersion).toBe(version)
-    expect(Tools.parse((await mcp('tools/list', {}, version)).json).result.tools.map((tool) => tool.name)).toEqual([
+    expect(
+      Schema.decodeUnknownSync(Tools)((await mcp('tools/list', {}, version)).json).result.tools.map(
+        (tool) => tool.name,
+      ),
+    ).toEqual([
       'search',
       'fetch',
       'download',
@@ -69,11 +76,14 @@ describe('chat apps of an earlier day', () => {
       'session',
     ])
     expect(
-      Called.parse((await mcp('tools/call', { name: 'search', arguments: {} }, version)).json).result.structuredContent,
+      Schema.decodeUnknownSync(Called)((await mcp('tools/call', { name: 'search', arguments: {} }, version)).json)
+        .result.structuredContent,
     ).toHaveProperty('results')
   })
   it('C05 answers an app that names no version, an unknown one, or never greeted, in words it can act on', async () => {
-    const newer = z.object({ result: z.object({ protocolVersion: z.string() }) }).parse(
+    const newer = Schema.decodeUnknownSync(
+      Schema.Struct({ result: Schema.Struct({ protocolVersion: Schema.String }) }),
+    )(
       (
         await mcp('initialize', {
           protocolVersion: '2026-07-28',
@@ -90,7 +100,7 @@ describe('chat apps of an earlier day', () => {
     expect(gone.text).toContain('There is no tool called compare_files')
   })
   it('C05 takes what an app sends by a description that it saved, and gives the same text to an app that reads no structure', async () => {
-    const { tools } = Tools.parse((await mcp('tools/list')).json).result,
+    const { tools } = Schema.decodeUnknownSync(Tools)((await mcp('tools/list')).json).result,
       ajv = new Ajv2020({ strict: false, validateFormats: false })
     const book = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Book', in: acme.shared })),
       inputs: Readonly<Record<string, object>> = {
@@ -103,16 +113,20 @@ describe('chat apps of an earlier day', () => {
       }
     for (const [name, input] of Object.entries(inputs)) {
       expect(ajv.compile(tools.find((t) => t.name === name)?.inputSchema ?? {})(input), name).toBe(true)
-      const { content, structuredContent } = Called.parse(
+      const { content, structuredContent } = Schema.decodeUnknownSync(Called)(
         (await mcp('tools/call', { name, arguments: input })).json,
       ).result
-      expect(z.unknown().parse(JSON.parse(content.at(-1)?.text ?? ''))).toEqual(structuredContent)
+      expect(Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(content.at(-1)?.text ?? ''))).toEqual(
+        structuredContent,
+      )
     }
-    const shown = Called.parse(
+    const shown = Schema.decodeUnknownSync(Called)(
       (await mcp('tools/call', { name: 'fetch', arguments: { id: book, what: 'view' } })).json,
     ).result
     expect(shown.structuredContent).toHaveProperty('view.drawing')
-    expect(z.unknown().parse(JSON.parse(shown.content.at(-1)?.text ?? ''))).toEqual(shown.structuredContent)
+    expect(Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(shown.content.at(-1)?.text ?? ''))).toEqual(
+      shown.structuredContent,
+    )
     expect(
       ajv.compile(tools.find((t) => t.name === 'edit')?.inputSchema ?? {})({
         id: book,
@@ -125,7 +139,7 @@ describe('chat apps of an earlier day', () => {
     ).toBe(true)
   })
   it('C02 tells Agent Kit which tools to offer, and lists a file once however many places in it match', async () => {
-    const { tools } = Tools.parse((await mcp('tools/list')).json).result,
+    const { tools } = Schema.decodeUnknownSync(Tools)((await mcp('tools/list')).json).result,
       kitOf = (name: string) => tools.find((tool) => tool.name === name)?.['_meta']
     for (const { name } of tools) expect(kitOf(name), name).toMatchObject({ kit: { v: 1 } })
     expect(kitOf('search')).toEqual({ kit: { v: 1, actionVersion: 1, retry: 'read', home: { search: 'query' } } })
@@ -135,11 +149,12 @@ describe('chat apps of an earlier day', () => {
     expect(kitOf('create')).toMatchObject({ kit: { retry: 'key' } })
     const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Zebra', in: acme.shared }))
     await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['zebra one'], ['zebra two']] }])
-    const Items = z.object({
-      result: z.object({ _meta: z.object({ kit: z.object({ items: z.array(z.unknown()) }) }) }),
+    const Items = Schema.Struct({
+      result: Schema.Struct({ _meta: Schema.Struct({ kit: Schema.Struct({ items: Schema.Array(Schema.Unknown) }) }) }),
     })
-    const { items } = Items.parse((await mcp('tools/call', { name: 'search', arguments: { query: 'zebra' } })).json)
-      .result._meta.kit
+    const { items } = Schema.decodeUnknownSync(Items)(
+      (await mcp('tools/call', { name: 'search', arguments: { query: 'zebra' } })).json,
+    ).result._meta.kit
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({
       id,

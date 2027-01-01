@@ -1,21 +1,52 @@
+import { Effect } from 'effect'
 import { describe, expect, it } from 'vitest'
 import type { NotTaken } from '@office/core'
 import { Failure, offline } from './failure.ts'
 import type { Finished } from './standing.ts'
-import { open, pause, ready, same, shown, SmallServer, type, until, type Open } from './small-server-cases.ts'
+import { pause, until } from './small-answer-cases.ts'
+import { open, ready, same, shown, type, type Open } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
-interface Writing { readonly refused: readonly NotTaken[]; readonly send: () => void; readonly cancel: () => void; readonly typed: (text: string) => void }
-function begin(file: Open, place: string, was = ''): Writing {
-  let text = was, refused: readonly NotTaken[] = []
-  const send = (): void => { refused = []; draft.send([{ edit: 'write', key: place, value: Number(text) }], `Wrote ${text}`) }
-  const draft = file.begin({ place, was, finish: send, refused: (why) => { refused = [...refused, why] } })
-  return { get refused() { return refused }, send, cancel: draft.cancel, typed: (next) => { text = next; draft.typed(next) } }
+interface Writing {
+  readonly refused: readonly NotTaken[]
+  readonly send: () => void
+  readonly cancel: () => void
+  readonly typed: (text: string) => void
 }
-const whyOf = (end: Finished): string => end.done ? '' : end.why
+function begin(file: Open, place: string, was = ''): Writing {
+  let text = was,
+    refused: readonly NotTaken[] = []
+  const send = (): void => {
+    refused = []
+    draft.send([{ edit: 'write', key: place, value: Number(text) }], `Wrote ${text}`)
+  }
+  const draft = file.begin({
+    place,
+    was,
+    finish: send,
+    refused: (why) => {
+      refused = [...refused, why]
+    },
+  })
+  return {
+    get refused() {
+      return refused
+    },
+    send,
+    cancel: draft.cancel,
+    typed: (next) => {
+      text = next
+      draft.typed(next)
+    },
+  }
+}
+const whyOf = (end: Finished): string => (end.done ? '' : end.why)
 
 describe('work that somebody has begun and not finished', () => {
   it('E03 judges an edit from the version that the person saw when they began', async () => {
-    const server = new SmallServer(), ana = await open(server, 'ana'), ben = await open(server, 'ben')
+    const server = new SmallServer(),
+      ana = await open(server, 'ana'),
+      ben = await open(server, 'ben')
     await Promise.all([ready(ana), ready(ben)])
     server.goAway('away')
     const writing = begin(ana, 'a', '1')
@@ -25,7 +56,11 @@ describe('work that somebody has begun and not finished', () => {
     await until(() => shown(ana, 'a') === 9, 'Ana sees the new number')
     writing.send()
     await until(() => writing.refused.length > 0, 'it is refused')
-    expect([writing.refused[0]?.reason, ana.view().unfinished, ana.view().toAsk.length]).toEqual(['changed_since', 1, 0])
+    expect([writing.refused[0]?.reason, ana.view().unfinished, ana.view().toAsk.length]).toEqual([
+      'changed_since',
+      1,
+      0,
+    ])
     await same(server, ana, ben)
     expect(shown(ben, 'a')).toBe(9)
     writing.cancel()
@@ -33,7 +68,8 @@ describe('work that somebody has begun and not finished', () => {
     for (const f of [ana, ben]) f.close()
   })
   it('R02 counts a begun word as unfinished, and says it is done only when the server has it', async () => {
-    const server = new SmallServer(() => 10), file = await open(server, 'ana')
+    const server = new SmallServer(() => 10),
+      file = await open(server, 'ana')
     await ready(file)
     const writing = begin(file, 'a', '1')
     expect(file.view().unfinished).toBe(0)
@@ -45,7 +81,8 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('R02 says at once why it cannot be finished, without a line and with a refused word', async () => {
-    const server = new SmallServer(), file = await open(server, 'ana')
+    const server = new SmallServer(),
+      file = await open(server, 'ana')
     await ready(file)
     server.goAway('away')
     const writing = begin(file, 'a', '1')
@@ -60,7 +97,8 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('E08 undoes the edit that was the last one when the key was pressed', async () => {
-    const server = new SmallServer(() => 15), file = await open(server, 'ana')
+    const server = new SmallServer(() => 15),
+      file = await open(server, 'ana')
     await ready(file)
     type(file, 'a', 10)
     type(file, 'b', 20)
@@ -72,7 +110,9 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('E08 takes nothing else back when the edit it was meant for is refused', async () => {
-    const server = new SmallServer(() => 5), file = await open(server, 'ana'), ben = await open(server, 'ben')
+    const server = new SmallServer(() => 5),
+      file = await open(server, 'ana'),
+      ben = await open(server, 'ben')
     await Promise.all([ready(file), ready(ben)])
     type(file, 'a', 10)
     await same(server, file, ben)
@@ -85,7 +125,8 @@ describe('work that somebody has begun and not finished', () => {
     for (const f of [file, ben]) f.close()
   })
   it('E04 is not stopped by its own lock when it undoes', async () => {
-    const server = new SmallServer(), file = await open(server, 'ana')
+    const server = new SmallServer(),
+      file = await open(server, 'ana')
     await ready(file)
     type(file, 'a', 10)
     await same(server, file)
@@ -97,7 +138,8 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('L01 counts an edit that the server does, and does not put it over a newer number', async () => {
-    const server = new SmallServer(() => 10), file = await open(server, 'ana')
+    const server = new SmallServer(() => 10),
+      file = await open(server, 'ana')
     await ready(file)
     file.edit([{ edit: 'quote', key: 'a', from: 'a_2' }], 'Linked a number')
     expect(file.view().waiting).toBe(1)
@@ -109,7 +151,8 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('E05 does an edit of the server after the line is back, once and after the edits before it', async () => {
-    const server = new SmallServer(), file = await open(server, 'ana')
+    const server = new SmallServer(),
+      file = await open(server, 'ana')
     await ready(file)
     server.goAway('away')
     type(file, 'a', 5)
@@ -123,7 +166,13 @@ describe('work that somebody has begun and not finished', () => {
   })
   it('E01 notices a change from another tab of the same person, and not its own', async () => {
     let marks = 0
-    const server = new SmallServer(), here = await open(server, 'ana', { othersChanged: () => { marks++ } }), there = await open(server, 'ana')
+    const server = new SmallServer(),
+      here = await open(server, 'ana', {
+        othersChanged: () => {
+          marks++
+        },
+      }),
+      there = await open(server, 'ana')
     await Promise.all([ready(here), ready(there)])
     type(here, 'a', 5)
     here.edit([{ edit: 'quote', key: 'q', from: 'a_2' }], 'Linked a number')
@@ -136,9 +185,15 @@ describe('work that somebody has begun and not finished', () => {
     for (const f of [here, there]) f.close()
   })
   it('P05 shows nothing to somebody whose role went down, and keeps the words they had typed', async () => {
-    const kept: string[][] = [], server = new SmallServer()
+    const kept: string[][] = [],
+      server = new SmallServer()
     server.writeElsewhere('secret', 99)
-    const file = await open(server, 'ana', { mayLess: (words) => { kept.push(words.map(({ text }) => text)); file.close() } })
+    const file = await open(server, 'ana', {
+      mayLess: (words) => {
+        kept.push(words.map(({ text }) => text))
+        file.close()
+      },
+    })
     await ready(file)
     begin(file, 'a', '1').typed('7')
     server.become('viewer')
@@ -154,27 +209,61 @@ describe('work that somebody has begun and not finished', () => {
   })
   it('P03 keeps only the typed words of a file that may not be seen any more', async () => {
     let told = 0
-    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } })
+    const server = new SmallServer(),
+      file = await open(server, 'ana', {
+        endedFor: () => {
+          told++
+        },
+      })
     await ready(file)
     begin(file, 'a', '1').typed('7')
-    const finished = (async () => { await until(() => file.view().ended !== undefined, 'it ends'); return file.finish() })()
+    const finished = (async () => {
+      await until(() => file.view().ended !== undefined, 'it ends')
+      return file.finish()
+    })()
     server.closeAll('no_access')
     expect(await finished).toMatchObject({ done: false })
     const { kept, people, comments, sources, held, unfinished } = file.view()
-    expect([kept.map(({ text }) => text), people.length, comments.length, sources.length, held.size, unfinished, told]).toEqual([['7'], 0, 0, 0, 0, 0, 1])
+    expect([
+      kept.map(({ text }) => text),
+      people.length,
+      comments.length,
+      sources.length,
+      held.size,
+      unfinished,
+      told,
+    ]).toEqual([['7'], 0, 0, 0, 0, 0, 1])
     file.forgetKept()
     expect(await file.finish()).toEqual({ done: true })
   })
   it('P03 empties the page within two seconds of hearing that access has ended, also when nobody can be asked why', async () => {
-    let told = 0, answering = true
-    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => answering ? Promise.resolve('t') : Promise.reject(offline()))
+    let told = 0,
+      answering = true
+    const server = new SmallServer(),
+      file = await open(
+        server,
+        'ana',
+        {
+          endedFor: () => {
+            told++
+          },
+        },
+        Effect.suspend(() => (answering ? Effect.succeed('t') : Effect.fail(offline()))),
+      )
     await ready(file)
     begin(file, 'a', '1').typed('7')
     answering = false
     server.closeAll('no_access')
     await until(() => file.view().ended !== undefined, 'the page is empty')
     const { ended, kept, people, comments, sources } = file.view()
-    expect([ended, kept.map(({ text }) => text), people.length, comments.length, sources.length, told]).toEqual(['checking', ['7'], 0, 0, 0, 1])
+    expect([ended, kept.map(({ text }) => text), people.length, comments.length, sources.length, told]).toEqual([
+      'checking',
+      ['7'],
+      0,
+      0,
+      0,
+      1,
+    ])
     expect(file.edit([{ edit: 'write', key: 'a', value: 8 }], 'Wrote 8')?.refusal.refused).toBe('not_allowed')
     expect(whyOf(await file.finish())).toContain('not saved')
     answering = true
@@ -184,8 +273,21 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('U08 lets a person type on while the page signs in again, when only the session has ended', async () => {
-    let told = 0, isOver = false
-    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => isOver ? Promise.reject(new Failure('signed_out', 'Sign in again')) : Promise.resolve('t'))
+    let told = 0,
+      isOver = false
+    const server = new SmallServer(),
+      file = await open(
+        server,
+        'ana',
+        {
+          endedFor: () => {
+            told++
+          },
+        },
+        Effect.suspend(() =>
+          isOver ? Effect.fail(new Failure({ reason: 'signed_out', message: 'Sign in again' })) : Effect.succeed('t'),
+        ),
+      )
     await ready(file)
     const draft = begin(file, 'a', '1')
     draft.typed('6')
@@ -205,9 +307,15 @@ describe('work that somebody has begun and not finished', () => {
   it('P03 takes a server that is busy or too slow for that, and not for the end of the access', async () => {
     for (const reason of ['again', 'too_many', 'took_too_long', 'server']) {
       let no: Failure | undefined
-      const server = new SmallServer(), file = await open(server, 'ana', {}, () => no === undefined ? Promise.resolve('t') : Promise.reject(no))
+      const server = new SmallServer(),
+        file = await open(
+          server,
+          'ana',
+          {},
+          Effect.suspend(() => (no === undefined ? Effect.succeed('t') : Effect.fail(no))),
+        )
       await ready(file)
-      no = new Failure(reason, 'Not now')
+      no = new Failure({ reason, message: 'Not now' })
       server.cut()
       await until(() => file.view().line === 'offline', 'it is offline')
       await pause(300)
@@ -219,16 +327,25 @@ describe('work that somebody has begun and not finished', () => {
   })
   it('R02 ends every draft once, as a saved number or as words given back, whatever the line does', async () => {
     let seed = 23
-    const random = (below: number): number => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return (seed >> 8) % below }
+    const random = (below: number): number => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648
+      return (seed >> 8) % below
+    }
     const play = async (): Promise<string | undefined> => {
-      const server = new SmallServer(() => random(12)), files = await Promise.all(['ana', 'ben', 'cleo'].map((id) => open(server, id)))
+      const server = new SmallServer(() => random(12)),
+        files = await Promise.all(['ana', 'ben', 'cleo'].map((id) => open(server, id)))
       const all: { readonly value: number; readonly writing: Writing }[] = []
       let n = 100
       for (let step = 0; step < 40; step++) {
-        const file = files[random(files.length)], what = random(16), last = all.at(-1 - random(3))
+        const file = files[random(files.length)],
+          what = random(16),
+          last = all.at(-1 - random(3))
         if (file === undefined) continue
-        if (what < 6) { const writing = begin(file, ['a', 'b', 'c'][random(3)] ?? 'a'); writing.typed(String(++n)); all.push({ value: n, writing }) }
-        else if (what < 10) last?.writing.send()
+        if (what < 6) {
+          const writing = begin(file, ['a', 'b', 'c'][random(3)] ?? 'a')
+          writing.typed(String(++n))
+          all.push({ value: n, writing })
+        } else if (what < 10) last?.writing.send()
         else if (what === 10) void file.finish()
         else if (what === 11) server.cut()
         else if (what === 12) server.forgetOld()
@@ -240,11 +357,19 @@ describe('work that somebody has begun and not finished', () => {
       await same(server, ...files)
       await until(() => server.held.length === 0, 'no place is held')
       const saved = server.changes.filter((c) => c.undoes.length === 0).map((c) => JSON.stringify(c.recorded.edits))
-      const wrong = all.filter(({ value, writing }) => saved.filter((text) => text.includes(`"value":${value}`)).length + (writing.refused.length > 0 ? 1 : 0) !== 1).map(({ value }) => value)
+      const wrong = all
+        .filter(
+          ({ value, writing }) =>
+            saved.filter((text) => text.includes(`"value":${value}`)).length + (writing.refused.length > 0 ? 1 : 0) !==
+            1,
+        )
+        .map(({ value }) => value)
       for (const { writing } of all) writing.cancel()
       const left = files.map((f) => f.view().unfinished + f.view().waiting)
       for (const f of files) f.close()
-      return wrong.length > 0 || left.some((count) => count !== 0) ? `${wrong.join()} of ${all.length}, left ${left.join()}` : undefined
+      return wrong.length > 0 || left.some((count) => count !== 0)
+        ? `${wrong.join()} of ${all.length}, left ${left.join()}`
+        : undefined
     }
     const results = await Promise.all(Array.from({ length: 60 }, play))
     expect(results.filter((r) => r !== undefined)).toEqual([])

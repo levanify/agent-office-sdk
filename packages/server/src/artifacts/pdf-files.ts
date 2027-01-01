@@ -1,11 +1,10 @@
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { packFiles } from '@office/ooxml'
 import type { PdfCopies } from '@office/pdf'
-import type { z } from 'zod'
 import type { Paper } from './file-tasks.ts'
 
-type Job = NonNullable<z.output<typeof actions.download.input>['pdfJob']>
-type Output = NonNullable<z.output<typeof actions.download.reply>['pdfOutput']>
+type Job = NonNullable<(typeof actions.download.input.Type)['pdfJob']>
+type Output = NonNullable<(typeof actions.download.reply.Type)['pdfOutput']>
 interface Source {
   readonly id: string
   readonly revision: number

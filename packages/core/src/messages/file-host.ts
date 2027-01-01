@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import type * as Schema from 'effect/Schema'
 import type { Attempt } from '../changes/open-artifact.ts'
 import type { RawEdit } from '../define/edit.ts'
 import type { Lost } from '../changes/local-copy.ts'
@@ -41,7 +41,7 @@ export interface FileHost<Reader> {
   readonly ask: <Reply>(
     action: string,
     input: Readonly<Record<string, unknown>>,
-    reply: z.ZodType<Reply>,
+    reply: Schema.Codec<Reply, unknown>,
   ) => Promise<Reply>
   readonly sendFile: (file: {
     readonly name: string

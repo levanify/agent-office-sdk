@@ -1,11 +1,11 @@
 import type { LastingNumberOf } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overlapping, runsOf, type Axis, type AxisReader, type Run } from '../model/axis.ts'
 import { ColumnKey, RowKey } from '../model/ids.ts'
 import { largest } from '../model/extremes.ts'
 
-export const RowRuns = z.lazy(() => runsOf(RowKey))
-export const ColumnRuns = z.lazy(() => runsOf(ColumnKey))
+export const RowRuns = Schema.suspend(() => runsOf(RowKey))
+export const ColumnRuns = Schema.suspend(() => runsOf(ColumnKey))
 
 export const countOf = (runs: readonly { readonly count: number }[]): number =>
   runs.reduce((n, run) => n + run.count, 0)

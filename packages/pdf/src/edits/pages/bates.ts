@@ -1,5 +1,4 @@
 import { defineEdit, isRefusal, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
 import {
   arrangementReasons,
   arrangeTouches,
@@ -10,7 +9,7 @@ import {
 import type { FurnitureState } from '../../model/page-furniture.ts'
 import { BatesInput, BatesUpdate, allocate } from '../../model/bates.ts'
 type State = FurnitureState & ArrangementState
-export const bates: Edit<State, State, 'bates', z.output<typeof BatesInput>, BatesUpdate> = defineEdit<State, State>()({
+export const bates: Edit<State, State, 'bates', typeof BatesInput.Type, BatesUpdate> = defineEdit<State, State>()({
   name: 'bates',
   role: 'editor',
   version: 1,

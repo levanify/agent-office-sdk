@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { agentOf, good, idIn, joins } from '../server/test-office.ts'
 import { saved, toCell, until } from './hands.ts'
@@ -47,8 +47,11 @@ it('E01 T12 shows an agent selection in the live grid and sends the editor selec
     const before = await edge()
     const send = (command: object) => actor.do('session', { id, command })
     const session = idIn(await send({ action: 'join', baseRevision: 1, selection: 'Sheet1!D7:E7' }), 'session')
-    const shown = z.object({ selection: z.string(), people: z.array(z.object({ selection: z.string().optional() })) })
-    const inspect = async () => shown.parse(await send({ action: 'observe', session }))
+    const shown = Schema.Struct({
+      selection: Schema.String,
+      people: Schema.Array(Schema.Struct({ selection: Schema.optional(Schema.String) })),
+    })
+    const inspect = async () => Schema.decodeUnknownSync(shown)(await send({ action: 'observe', session }))
     await until(async () => (await inspect()).people.some((p) => p.selection === 'Sheet1!B2'), true)
     await until(async () => (await edge()) > before, true)
     const row = await edge()

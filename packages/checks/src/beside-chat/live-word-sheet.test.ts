@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, numberIn } from '../server/test-office.ts'
 import { cellsOf, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -23,9 +23,9 @@ it('W01 L01 previews a Word live sheet, rejects a stale range and returns to the
       agent = await agentOf(boss)
     const revision = async () => numberIn(await agent.read(id))
     const saved = async () =>
-      z
-        .object({ objects: z.array(z.object({ text: z.string() })) })
-        .parse(await agent.read(id, { what: 'object', place: 'table 1 B2' })).objects[0]?.text
+      Schema.decodeUnknownSync(Schema.Struct({ objects: Schema.Array(Schema.Struct({ text: Schema.String })) }))(
+        await agent.read(id, { what: 'object', place: 'table 1 B2' }),
+      ).objects[0]?.text
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })
     const wait = { timeout: 10000 }
     const choose = async () => {

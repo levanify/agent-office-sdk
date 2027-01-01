@@ -1,4 +1,5 @@
-import { placeFrom, type EditsDone, type Place } from '@office/core'
+import { Result } from 'effect'
+import { readAs, placeFrom, type EditsDone, type Place } from '@office/core'
 import { everyElement, type Element } from '@office/ooxml'
 import { addressOf, locate, writeSpot } from '../model/address.ts'
 import { reachAfter } from '../model/carried-anchors.ts'
@@ -60,8 +61,8 @@ function address(doc: DocReader, place: string): string | undefined {
 
 const stepsOf = (edits: EditsDone['edits']): readonly (readonly Step[])[] =>
   edits.map((e) => {
-    const read = Steps.safeParse(e.recorded)
-    return read.success ? read.data.steps : []
+    const read = readAs(Steps, e.recorded)
+    return Result.isSuccess(read) ? read.success.steps : []
   })
 const treesOf = (step: Step): readonly Element[] =>
   step.kind === 'instead' ? [readKept(step.xml)] : step.kind === 'put' ? readBlocks(step.xml) : []

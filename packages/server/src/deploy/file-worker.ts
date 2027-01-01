@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { loadFonts } from '@office/draw'
 import { workerData } from 'node:worker_threads'
-import { z } from 'zod'
-import { refuse } from '@office/core'
+import { Effect, Schema } from 'effect'
+import { address, ownData, refuse } from '@office/core'
 import { pdfPages } from './pdf-pages.ts'
 import { pdfReading } from './pdf-reading.ts'
 import { registryOf } from '../artifacts/registry.ts'
@@ -11,6 +11,7 @@ import { picturePainter } from '../pictures/painter.ts'
 import { joinedTypes } from './joined-types.ts'
 import { rustEngineAt } from './rust-engine.ts'
 import { workFor } from './work-for.ts'
+import { onDisk, type DiskRefused } from '../store/db/trouble.ts'
 
 function usesPdf(input: Tasks[TaskName]['takes']): boolean {
   if ('type' in input) return input.type === 'pdf' || (input.from.kind === 'copy' && input.from.of.type === 'pdf')
@@ -18,42 +19,49 @@ function usesPdf(input: Tasks[TaskName]['takes']): boolean {
   return 'before' in input && (input.before.type === 'pdf' || input.after.type === 'pdf')
 }
 
-workFor(async (report) => {
-  const given = z
-    .object({
-      fontFolder: z.url(),
-      pdfiumFile: z.url(),
-      rustEngine: z.union([z.string(), z.literal(false)]).optional(),
+const broken = ({ cause }: DiskRefused): Effect.Effect<never> => Effect.die(cause)
+const readGiven = ownData(
+  Schema.Struct({
+    fontFolder: address(),
+    pdfiumFile: address(),
+    rustEngine: Schema.optional(Schema.Union([Schema.String, Schema.Literal(false)])),
+  }),
+)
+workFor((report) =>
+  Effect.gen(function* () {
+    const given = readGiven(workerData)
+    const fontFolder = new URL(given.fontFolder)
+    const office = yield* joinedTypes(fontFolder, undefined, yield* Effect.orDie(rustEngineAt(given.rustEngine))).pipe(
+        Effect.catchTag('DiskRefused', broken),
+      ),
+      painter = yield* picturePainter(fontFolder)
+    const defaults = new Workbench(registryOf(office), painter, report, () => {
+      Bun.gc(true)
     })
-    .parse(workerData)
-  const fontFolder = new URL(given.fontFolder)
-  const office = await joinedTypes(fontFolder, undefined, await rustEngineAt(given.rustEngine)),
-    painter = await picturePainter(fontFolder)
-  const defaults = new Workbench(registryOf(office), painter, report, () => {
-    Bun.gc(true)
-  })
-  let pages: Workbench | undefined
-  return {
-    async carryOut(task) {
-      if (usesPdf(task.takes)) {
-        const input = task.takes
-        if (
-          task.pdfPages !== true ||
-          ('type' in input && (input.type !== 'pdf' || (input.from.kind === 'copy' && input.from.of.type !== 'pdf'))) ||
-          ('before' in input && (input.before.type !== 'pdf' || input.after.type !== 'pdf'))
-        )
-          return refuse('unsupported', 'Use an installed PDF for this operation')
-        if (pages === undefined) {
-          const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono'])
-          pages = new Workbench(
-            registryOf([pdfPages(fonts, await pdfReading(given.pdfiumFile, fontFolder))]),
-            painter,
-            report,
+    const pdfBench = Effect.gen(function* () {
+      const fonts = yield* onDisk(() => loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']))
+      return new Workbench(
+        registryOf([pdfPages(fonts, yield* pdfReading(given.pdfiumFile, fontFolder))]),
+        painter,
+        report,
+      )
+    }).pipe(Effect.catchTag('DiskRefused', broken))
+    let pages: Workbench | undefined
+    return {
+      carryOut: (task) =>
+        Effect.gen(function* () {
+          if (!usesPdf(task.takes)) return yield* defaults.carryOut(task)
+          const input = task.takes
+          if (
+            task.pdfPages !== true ||
+            ('type' in input &&
+              (input.type !== 'pdf' || (input.from.kind === 'copy' && input.from.of.type !== 'pdf'))) ||
+            ('before' in input && (input.before.type !== 'pdf' || input.after.type !== 'pdf'))
           )
-        }
-        return pages.carryOut(task)
-      }
-      return defaults.carryOut(task)
-    },
-  }
-})
+            return refuse('unsupported', 'Use an installed PDF for this operation')
+          pages ??= yield* pdfBench
+          return yield* pages.carryOut(task)
+        }),
+    }
+  }),
+)

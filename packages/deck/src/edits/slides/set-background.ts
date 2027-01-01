@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { element } from '@office/ooxml'
 import { placeMedia } from '../../model/carry.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -16,11 +16,14 @@ export const setBackground = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Set colour, gradient or picture. null restores layout background.',
-  input: z.strictObject({
-    slides: z.array(At).min(1).max(1_000),
-    background: z
-      .union([z.strictObject({ upload: z.string().min(1).describe('The ID of an upload') }), InkInput])
-      .nullable(),
+  input: taking({
+    slides: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
+    background: Schema.NullOr(
+      Schema.Union([
+        taking({ upload: Schema.String.check(Schema.isMinLength(1)).annotate({ description: 'The ID of an upload' }) }),
+        InkInput,
+      ]),
+    ),
   }),
   resolve: (deck, input, context) => {
     const slides = slidesAt(deck, input.slides),

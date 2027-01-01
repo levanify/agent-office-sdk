@@ -3,7 +3,7 @@ import {
   childrenOf,
   element,
   elementsOf,
-  NotAnOfficeFile,
+  notOffice,
   openDocumentFiles,
   openDocumentNames,
   openDocumentSpace,
@@ -15,7 +15,7 @@ import {
 export const odsType = 'application/vnd.oasis.opendocument.spreadsheet'
 export const masterPage = 'mp1'
 export function badOds(why: string): never {
-  throw new NotAnOfficeFile('ODS: ' + why)
+  notOffice('ODS: ' + why)
 }
 const ods = (): OpenDocumentKind => ({
   name: 'ODS',

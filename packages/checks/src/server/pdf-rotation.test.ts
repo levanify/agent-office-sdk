@@ -1,7 +1,7 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { byDefault, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { pdfPages, picturePainter } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 
@@ -71,7 +71,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const read = async (who: OfficeActionClient) => good(await who.act('fetch', ask))
     const initial = await read(client)
     const inspect = (reply: typeof initial) =>
-      z.object({ images: z.array(z.unknown()) }).parse(reply.objects?.[0]?.pdf).images
+      Schema.decodeUnknownSync(Schema.Struct({ images: Schema.Array(Schema.Unknown) }))(reply.objects?.[0]?.pdf).images
     record('placed image', [old], inspect(initial))
     const based = (on: typeof initial) => ({
       id,
@@ -121,7 +121,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     record('manifest only', { pages: 2 }, await snapshot.json())
     const download = async (who: OfficeActionClient, format: 'pdf' | 'original', place?: string) => {
       const result = good(await who.act('download', { id, format, ...(place === undefined ? {} : { place }) }))
-      const response = await fetch(z.string().parse(result.url))
+      const response = await fetch(Schema.decodeUnknownSync(Schema.String)(result.url))
       expect(response.status).toBe(200)
       return Buffer.from(await response.arrayBuffer())
     }
@@ -137,7 +137,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
         ['i_A', 90],
         ['i_B', 0],
       ],
-      reopened.images().map((image) => [image.id, z.object({ angle: z.number().default(0) }).parse(image).angle]),
+      reopened
+        .images()
+        .map((image) => [
+          image.id,
+          Schema.decodeUnknownSync(Schema.Struct({ angle: byDefault(Schema.Finite, 0) }))(image).angle,
+        ]),
     )
     await office.close()
     office = launch()

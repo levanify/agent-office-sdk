@@ -1,6 +1,6 @@
 import { visibility } from '../../model/line-visibility.ts'
-import { defineEdit, isRefusal, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { changeLines, linesCheck, linesTouches } from '../../changing/line-sizes.ts'
 import { columnRuns, rowRuns } from '../../changing/new-keys.ts'
@@ -11,23 +11,23 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const Lines = z.union([RangeAddress, z.array(RangeAddress).min(1)])
+const Lines = Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMinLength(1))])
 export const setHidden = defineEdit<WorkbookReader, Workbook>()({
   name: 'setHidden',
   version: 1,
   role: 'editor',
   says: 'Hide rows or columns, or show them again',
-  input: z.strictObject({
-    rows: Lines.optional().describe('Such as Revenue!5:7'),
-    columns: Lines.optional().describe('Such as Revenue!B:C'),
-    hidden: z.boolean(),
+  input: taking({
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
+    hidden: Schema.Boolean,
   }),
   stored: record({
     sheet: SheetId,
-    rows: RowRuns.optional(),
-    columns: ColumnRuns.optional(),
-    hidden: z.boolean(),
-    independent: z.literal(true).optional(),
+    rows: Schema.optional(RowRuns),
+    columns: Schema.optional(ColumnRuns),
+    hidden: Schema.Boolean,
+    independent: Schema.optional(Schema.Literal(true)),
   }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { rows, columns, hidden }) => {

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { version } from './release-version.ts'
 
 it('C09 resolves indirect SDK archives from the guide in a standalone Bun project [cap:WORK-H4]', async () => {
@@ -19,7 +19,7 @@ it('C09 resolves indirect SDK archives from the guide in a standalone Bun projec
         cwd: folder,
         env: { HOME: folder, PATH: dirname(process.execPath) },
       })
-      return z.record(z.string(), z.string()).parse(JSON.parse(stdout))
+      return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.String))(JSON.parse(stdout))
     }
     const dependencies = await projectValue('dependencies'),
       overrides = await projectValue('overrides')

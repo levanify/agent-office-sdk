@@ -1,4 +1,5 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { Result } from 'effect'
+import { readAs, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
@@ -19,7 +20,8 @@ const rangeEdit = { edit: 'setSeries', chart, series: 'Sales', errors, fit: 'lin
 it('H14 retains numeric pairs in every host and offers error ranges only on spreadsheets [cap:SH-60] [cap:CMD-DECK-SET-SERIES] [cap:CMD-DOCUMENT-SET-SERIES] [cap:CMD-SPREADSHEET-SET-SERIES]', () => {
   for (const host of [sheet, deck, doc]) {
     const edit = host.listed('setSeries')
-    const valid = (errors: unknown) => edit?.input.safeParse({ chart, series: 1, errors }).success
+    const valid = (errors: unknown) =>
+      edit !== undefined && Result.isSuccess(readAs(edit.input, { chart, series: 1, errors }))
     expect(valid({ plus: [1], minus: [2] })).toBe(true)
     expect(valid({ fixed: 1 })).toBe(true)
     expect(valid({ percent: 5 })).toBe(true)

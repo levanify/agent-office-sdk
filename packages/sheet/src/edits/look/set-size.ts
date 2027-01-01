@@ -1,6 +1,6 @@
 import { visibility } from '../../model/line-visibility.ts'
-import { Amount, defineEdit, isRefusal, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, defineEdit, isRefusal, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { amount } from '../../changing/lasting.ts'
 import { fittedColumns } from '../../changing/fit-columns.ts'
@@ -13,22 +13,25 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const Lines = z.union([RangeAddress, z.array(RangeAddress).min(1)])
+const Lines = Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMinLength(1))])
 export const setSize = defineEdit<WorkbookReader, Workbook>()({
   name: 'setSize',
   version: 1,
   role: 'editor',
   says: 'Set the height of rows or the width of columns, in points, or fit them to what they hold',
-  input: z.strictObject({
-    rows: Lines.optional().describe('Such as Revenue!5:7'),
-    columns: Lines.optional().describe('Such as Revenue!B:C'),
-    size: z.union([z.number().min(0).max(1_800), z.literal('fit')]),
+  input: taking({
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
+    size: Schema.Union([
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_800)),
+      Schema.Literal('fit'),
+    ]),
   }),
   stored: record({
     sheet: SheetId,
-    rows: RowRuns.optional(),
-    columns: ColumnRuns.optional(),
-    size: z.union([Amount, z.literal('fit')]),
+    rows: Schema.optional(RowRuns),
+    columns: Schema.optional(ColumnRuns),
+    size: Schema.Union([Amount, Schema.Literal('fit')]),
   }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { rows, columns, size }) => {

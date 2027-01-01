@@ -1,14 +1,24 @@
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import type { Trouble, WorkTrouble } from '../artifacts/trouble.ts'
 import type { People } from '@agent-access/client'
 import {
-  isRefusal,
-  refuse,
   type Action,
-  type ActionName,
   type ActionKind,
+  type ActionName,
   type ActionParts,
+  byDefault,
+  fieldNames,
+  type Fields,
+  giving,
+  isRefusal,
+  issuesIn,
+  ownData,
+  readAs,
   type Refusal,
+  refuse,
+  type Unread,
 } from '@office/core'
-import { z } from 'zod'
+import { Effect, Result, Schema } from 'effect'
 import type { Looks } from '../artifacts/marks.ts'
 import type { IsOpen, Keeper, Wanted, Work } from '../artifacts/keeper.ts'
 import { Marks } from '../store/look.ts'
@@ -30,9 +40,9 @@ export interface Desk {
   readonly accessChanged: (organisation: string) => void
   readonly folderChanged: (organisation: string, workspace: string) => void
   readonly wake: () => void
-  readonly tellWhatAgentsDo: (key: string, done: Done) => Promise<void>
-  readonly meet: (key: string, called: string) => Promise<true | Refusal>
-  readonly hearWhoIsThere: (key: string) => Promise<undefined>
+  readonly tellWhatAgentsDo: (key: string, done: Done) => Effect.Effect<void>
+  readonly meet: (key: string, called: string) => Effect.Effect<true | Refusal, DatabaseTrouble>
+  readonly hearWhoIsThere: (key: string) => Effect.Effect<void, DatabaseTrouble>
 }
 export interface Call {
   readonly desk: Desk
@@ -54,19 +64,19 @@ export interface Answer {
   readonly isOnlyALook?: true
 }
 export const answered = (body: Answer['body'], rests: RestsOn): Answer => ({ body, did: { body, rests } })
-const Before = z.object({ body: z.looseObject({}).readonly(), marks: Marks.default([]) })
+const Before = Schema.Struct({ body: giving({}), marks: byDefault(Marks, []) })
 export function doneBefore(did: DidBefore): Answer | Refusal {
-  const its = Before.safeParse(did)
-  return its.success ? its.data : refuse('invalid', 'This was done already')
+  const its = readAs(Before, did)
+  return Result.isSuccess(its) ? its.success : refuse('invalid', 'This was done already')
 }
 export interface Handler<Input> {
   readonly closes?: (input: Input) => string | undefined
-  readonly before?: (desk: Desk, key: string, input: Input) => Promise<Refusal | undefined>
+  readonly before?: (desk: Desk, key: string, input: Input) => Effect.Effect<Refusal | undefined, WorkTrouble>
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
-  readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
-  readonly byAgent?: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
-  readonly asDraft?: (work: Work, call: Call, input: Input, why: Refusal) => Promise<Answer | Refusal>
-  readonly again?: (work: Work, call: Call, input: Input, did: Did) => Promise<Answer | Refusal>
+  readonly run: (work: Work, call: Call, input: Input) => Effect.Effect<Answer | Refusal, Trouble>
+  readonly byAgent?: (work: Work, call: Call, input: Input) => Effect.Effect<Answer | Refusal, Trouble>
+  readonly asDraft?: (work: Work, call: Call, input: Input, why: Refusal) => Effect.Effect<Answer | Refusal, Trouble>
+  readonly again?: (work: Work, call: Call, input: Input, did: Did) => Effect.Effect<Answer | Refusal, Trouble>
 }
 export interface Envelope {
   readonly changeId: string | undefined
@@ -82,20 +92,20 @@ export interface Ready {
   readonly wish: unknown
   readonly input: unknown
   readonly closes: string | undefined
-  readonly before: (desk: Desk, key: string) => Promise<Refusal | undefined>
+  readonly before: (desk: Desk, key: string) => Effect.Effect<Refusal | undefined, WorkTrouble>
   readonly wants: (isOpen: IsOpen) => readonly Wanted[]
-  readonly run: (work: Work, call: Call) => Promise<Answer | Refusal>
-  readonly asDraft: (work: Work, call: Call, why: Refusal) => Promise<Answer | Refusal>
-  readonly again: (work: Work, call: Call, did: Did) => Promise<Answer | Refusal>
+  readonly run: (work: Work, call: Call) => Effect.Effect<Answer | Refusal, Trouble>
+  readonly asDraft: (work: Work, call: Call, why: Refusal) => Effect.Effect<Answer | Refusal, Trouble>
+  readonly again: (work: Work, call: Call, did: Did) => Effect.Effect<Answer | Refusal, Trouble>
 }
 
-export function explain(error: z.ZodError, known: readonly string[]): string {
-  return error.issues
+export function explain(error: Unread, known: readonly string[]): string {
+  return issuesIn(error)
     .slice(0, 5)
     .map((issue) => {
       const at = issue.path.join('.')
-      if (issue.code === 'unrecognized_keys')
-        return issue.keys
+      if (issue.unknown !== undefined)
+        return issue.unknown
           .map((k) => {
             const near = issue.path.length === 0 ? closest(k, known) : undefined
             return `${at === '' ? '' : `${at}: `}"${k}" is not known${near === undefined ? '' : `. Did you mean "${near}"?`}`
@@ -105,50 +115,50 @@ export function explain(error: z.ZodError, known: readonly string[]): string {
     })
     .join('. ')
 }
-const Enveloped = z.looseObject({
-  changeId: z.string().optional(),
-  request: z.string().optional(),
-  seen: z.array(z.string()).optional(),
-  baseRevision: z.unknown().optional(),
-  reliedOn: z.unknown().optional(),
+const Enveloped = giving({
+  changeId: Schema.optional(Schema.String),
+  request: Schema.optional(Schema.String),
+  seen: Schema.optional(Schema.Array(Schema.String)),
+  baseRevision: Schema.optional(Schema.Unknown),
+  reliedOn: Schema.optional(Schema.Unknown),
 })
-async function confirmed(
+const confirmed = Effect.fn('confirmed')(function* (
   work: Work,
   call: Call,
-  run: (call: Call) => Promise<Answer | Refusal>,
-): Promise<Answer | Refusal> {
+  run: (call: Call) => Effect.Effect<Answer | Refusal, Trouble>,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
   const confirmations = new Confirmations(),
-    answer = await run({ ...call, confirmations })
-  if (!isRefusal(answer)) confirmations.settle(call.approved?.based, work.covered)
+    answer = yield* run({ ...call, confirmations })
+  if (!isRefusal(answer)) yield* confirmations.settle(call.approved?.based, work.covered)
   return answer
-}
+})
 const onlyAPerson = (): Refusal => refuse('not_allowed', 'Only a person can do this, on our own page')
-export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.ZodObject>(
+export function carry<K extends ActionKind, I extends Fields, O extends Fields>(
   action: Action<K, I, O> & ActionParts<I, O>,
-  handler: Handler<NoInfer<z.output<I>>>,
+  handler: Handler<NoInfer<I['Type']>>,
 ): Carried {
-  const run = async (work: Work, call: Call, input: z.output<I>): Promise<Answer | Refusal> =>
+  const run = (work: Work, call: Call, input: I['Type']): Effect.Effect<Answer | Refusal, Trouble> =>
     action.kind === 'person_only' && call.who.kind !== 'web'
-      ? (handler.byAgent?.(work, call, input) ?? onlyAPerson())
+      ? (handler.byAgent?.(work, call, input) ?? Effect.succeed(onlyAPerson()))
       : handler.run(work, call, input)
   return {
     kind: action.kind,
     read: (raw) => {
-      const read = action.input.safeParse(raw)
-      if (!read.success) return refuse('invalid', explain(read.error, Object.keys(action.input.shape)))
-      const input = read.data,
-        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Enveloped.parse(input)
+      const read = readAs(action.input, raw)
+      if (Result.isFailure(read)) return refuse('invalid', explain(read.failure, fieldNames(action.input)))
+      const input = read.success,
+        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = ownData(Enveloped)(input)
       return {
         envelope: { changeId, request, seen },
         input,
         wish,
         closes: handler.closes?.(input),
-        before: (desk, key) => handler.before?.(desk, key, input) ?? Promise.resolve(undefined),
+        before: (desk, key) => handler.before?.(desk, key, input) ?? Effect.undefined,
         wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
         run: (work, call) => confirmed(work, call, (its) => run(work, its, input)),
         asDraft: (work, call, why) =>
-          confirmed(work, call, (its) => handler.asDraft?.(work, its, input, why) ?? Promise.resolve(why)),
-        again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(doneBefore(did)),
+          confirmed(work, call, (its) => handler.asDraft?.(work, its, input, why) ?? Effect.succeed(why)),
+        again: (work, call, did) => handler.again?.(work, call, input, did) ?? Effect.succeed(doneBefore(did)),
       }
     },
   }

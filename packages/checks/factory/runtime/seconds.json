@@ -810,7 +810,7 @@
   "packages/checks/src/server/typed-pages.test.ts": 2,
   "packages/checks/src/server/typography-clients.test.ts": 9,
   "packages/checks/src/server/undo-keeps-others-work.test.ts": 2,
-  "packages/checks/src/server/undo-of-a-request.test.ts": 133,
+  "packages/checks/src/server/undo-of-a-request.test.ts": 253,
   "packages/checks/src/server/undo-over-servers.test.ts": 4,
   "packages/checks/src/server/undo-revision.test.ts": 3,
   "packages/checks/src/server/undrawn-diagrams.test.ts": 4,

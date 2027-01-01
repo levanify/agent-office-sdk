@@ -1,4 +1,5 @@
-import { duplicateKeys, refuse, type DuplicateKeys, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, duplicateKeys, refuse, type DuplicateKeys, type Refusal } from '@office/core'
 import { columnPosition, type Box } from './address.ts'
 import { pictureIn, shownValue } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
@@ -14,9 +15,9 @@ export interface Duplicates {
   readonly keys: readonly ColumnKey[]
 }
 export function duplicateRows(sheet: SheetReader, box: Box, options: DuplicateKeys): Duplicates | Refusal<'invalid'> {
-  const parsed = duplicateKeys.safeParse(options)
-  if (!parsed.success) return refuse('invalid', 'Choose between one and 64 key columns by letter')
-  const { keys, matchCase = false, headings = true, keep = 'first' } = parsed.data
+  const parsed = readAs(duplicateKeys, options)
+  if (Result.isFailure(parsed)) return refuse('invalid', 'Choose between one and 64 key columns by letter')
+  const { keys, matchCase = false, headings = true, keep = 'first' } = parsed.success
   const first = box.fromRow + (headings ? 1 : 0),
     last = box.toRow,
     count = last - first + 1

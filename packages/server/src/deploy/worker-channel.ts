@@ -1,48 +1,8 @@
 import { Buffer } from 'node:buffer'
 import type { Socket } from 'node:net'
 import { deserialize, serialize } from 'node:v8'
-import { z } from 'zod'
-import type { TaskName } from '../artifacts/workbench.ts'
+import { WrongMessage } from './worker-messages.ts'
 
-const tasks: Readonly<Record<TaskName, true>> = {
-  begin: true,
-  pdfFiles: true,
-  mergeFiles: true,
-  save: true,
-  send: true,
-  read: true,
-  compare: true,
-  compareFiles: true,
-  links: true,
-  cites: true,
-  cellHistory: true,
-  whoWrote: true,
-  entries: true,
-  marks: true,
-  write: true,
-  pdf: true,
-  picture: true,
-  view: true,
-  calculate: true,
-  goBack: true,
-  comeBack: true,
-  cut: true,
-  signatures: true,
-  countPages: true,
-  password: true,
-}
-export const request = z.strictObject({
-  name: z.string().refine((key) => Object.hasOwn(tasks, key)),
-  takes: z.looseObject({}),
-  pdfPages: z.literal(true).optional(),
-})
-const reports = z.array(z.string())
-export const response = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('made'), reports, made: z.unknown() }),
-  z.strictObject({ kind: z.literal('failed'), reports }),
-  z.strictObject({ kind: z.literal('refused'), reports, refused: z.string(), message: z.string() }),
-])
-export const greeting = z.strictObject({ kind: z.literal('ready') })
 const limit = 512 * 1024 * 1024
 
 export function send(socket: Socket, value: object): void {
@@ -57,9 +17,9 @@ export function send(socket: Socket, value: object): void {
   socket.write(bytes)
 }
 
-function report(error: unknown): void {
+export function report(error: unknown): void {
   process.stderr.write(
-    error instanceof z.ZodError ? 'Invalid worker message shape\n' : 'Worker channel could not decode a message\n',
+    error instanceof WrongMessage ? `${error.message}\n` : 'Worker channel could not decode a message\n',
   )
 }
 

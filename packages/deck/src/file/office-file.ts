@@ -1,6 +1,7 @@
+import { Result } from 'effect'
 import type { PictureCutter } from '@office/draw'
 import { refuse, type Refusal } from '@office/core'
-import { BrokenXml, isCompound, NotAnOfficeFile, readCompound } from '@office/ooxml'
+import { damageInWords, isCompound, readCompound, reading } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import type { TextFit } from '../model/read-body.ts'
 import { readDeck, type OpenedDeck } from './read-deck.ts'
@@ -31,15 +32,11 @@ function opened(bytes: Uint8Array, title: string): OpenedDeck {
   return streams === undefined || streams.has('EncryptedPackage') ? readDeck(bytes, title) : readPpt(streams, title)
 }
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
-  try {
+  const read = reading(() => {
     const { deck, notes } = opened(bytes, name.replace(/\.[^.]+$/, ''))
     return { snapshot: saveSnapshot(deck), notes }
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
+  })
+  return Result.getOrElse(read, (problem) => refuse('invalid', damageInWords(problem, name)))
 }
 const states: ReadonlyMap<string, NotCurrent['state']> = new Map([
   ['changed', 'out_of_date'],

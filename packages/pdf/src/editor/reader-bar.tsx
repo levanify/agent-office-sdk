@@ -1,7 +1,8 @@
 import { isRefusal } from '@office/core'
-import { BarGap, IconPress, Menu, printPictures, usePart, useRead, type MenuEntry } from '@office/draw/editor'
+import { BarGap, IconPress, Menu, usePart, useRead, type MenuEntry } from '@office/draw/editor'
+import { printPictures, asked, beginWith, notDone, type Asked } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Effect, Schema } from 'effect'
 import { pdfRender } from '../model/page-request.ts'
 import { canEdit, send, type Desk, type Mode } from './desk.ts'
 import { upload } from './format-bar.tsx'
@@ -9,39 +10,43 @@ import { largestZoom, smallestZoom } from './page-view.ts'
 import { PickPicture } from './pick-picture.tsx'
 import { MarkColour } from './selection-card.tsx'
 
-const picture = z.object({ picture: z.string() })
+const picture = Schema.Struct({ picture: Schema.String })
 const zoomStep = 1.25
 const zooms = Object.freeze([0.5, 0.75, 1, 1.25, 1.5, 2, 4])
 
-async function printAll({ host, count, sheets, report }: Desk): Promise<void> {
-  const { id, title } = host.view()
-  const pages = []
-  for (let page = 1; page <= count; page++) {
-    report(`Preparing page ${page} of ${count} to print…`)
-    const request = pdfRender({ page, scale: 1.5, intent: 'print' })
-    if (isRefusal(request)) throw Error(request.message)
-    const shown = await host.ask('fetch', { id, ...request }, picture)
-    const { width, height } = sheets[page - 1] ?? { width: 612, height: 792 }
-    pages.push({ address: `data:image/png;base64,${shown.picture}`, width, height })
-  }
-  report(undefined)
-  await printPictures(title, pages)
+function printAll({ host, count, sheets, report }: Desk): Asked<void> {
+  return Effect.gen(function* () {
+    const { id, title } = host.view()
+    const pages = []
+    for (let page = 1; page <= count; page++) {
+      report(`Preparing page ${page} of ${count} to print…`)
+      const request = pdfRender({ page, scale: 1.5, intent: 'print' })
+      if (isRefusal(request)) return yield* notDone(request.message)
+      const shown = yield* asked(() => host.ask('fetch', { id, ...request }, picture))
+      const { width, height } = sheets[page - 1] ?? { width: 612, height: 792 }
+      pages.push({ address: `data:image/png;base64,${shown.picture}`, width, height })
+    }
+    report(undefined)
+    yield* printPictures(title, pages)
+  })
 }
 
-export async function placePicture(desk: Desk, file: File): Promise<void> {
-  const { view, sheets, choose, choosing } = desk
-  const { page } = view.now()
-  const { width, height } = sheets[page - 1] ?? { width: 612, height: 792 }
-  const bitmap = await createImageBitmap(file)
-  const share = Math.min(1, (width / 2 / bitmap.width) * 1, height / 2 / bitmap.height)
-  const size = { width: bitmap.width * share, height: bitmap.height * share }
-  bitmap.close()
-  const box = { x: (width - size.width) / 2, y: (height - size.height) / 2, ...size }
-  const asset = await upload(desk, file)
-  const { revision } = desk.host.view()
-  if (!send(desk, 'Add a picture to a PDF', [{ edit: 'addPagePicture', revision, page, box, asset }])) return
-  choosing('edit')
-  choose({ kind: 'picture', page, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 } })
+export function placePicture(desk: Desk, file: File): Asked<void> {
+  return Effect.gen(function* () {
+    const { view, sheets, choose, choosing } = desk
+    const { page } = view.now()
+    const { width, height } = sheets[page - 1] ?? { width: 612, height: 792 }
+    const bitmap = yield* asked(() => createImageBitmap(file))
+    const share = Math.min(1, (width / 2 / bitmap.width) * 1, height / 2 / bitmap.height)
+    const size = { width: bitmap.width * share, height: bitmap.height * share }
+    bitmap.close()
+    const box = { x: (width - size.width) / 2, y: (height - size.height) / 2, ...size }
+    const asset = yield* upload(desk, file)
+    const { revision } = desk.host.view()
+    if (!send(desk, 'Add a picture to a PDF', [{ edit: 'addPagePicture', revision, page, box, asset }])) return
+    choosing('edit')
+    choose({ kind: 'picture', page, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 } })
+  })
 }
 
 function PageNumber({ desk, page }: { readonly desk: Desk; readonly page: number }): ReactNode {
@@ -97,8 +102,10 @@ function ModeButtons({ desk }: { readonly desk: Desk }): ReactNode {
             says="Add picture"
             shown="Picture"
             picked={(file) => {
-              placePicture(desk, file).catch((reason: unknown) =>
-                report(reason instanceof Error ? reason.message : 'Could not add this picture.'),
+              beginWith(
+                placePicture(desk, file),
+                () => undefined,
+                ({ message }) => report(message),
               )
             }}
           />
@@ -170,8 +177,10 @@ export function ReaderBar({
         says="Print"
         icon="print"
         onPress={() => {
-          printAll(desk).catch((reason: unknown) =>
-            report(reason instanceof Error ? reason.message : 'Could not print this PDF.'),
+          beginWith(
+            printAll(desk),
+            () => undefined,
+            ({ message }) => report(message),
           )
         }}
       />

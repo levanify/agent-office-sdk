@@ -3,7 +3,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { decks } from '@office/deck'
 import { loadFonts } from '@office/draw'
 import { at, attribute, checkPackage, everyElement, inflated, OfficePackage } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { fontFolder } from '../access/office-with-real-files.ts'
 import { TryDeck } from '../decks/try-deck.ts'
@@ -95,7 +95,7 @@ function saved(show: Show) {
   expect(bytes.readUInt32LE(4)).toBe(2)
   expect(bytes.readUInt32LE(8)).toBe(bytes.length)
   const offset = 20 + bytes.readUInt32LE(12)
-  expect(z.unknown().parse(JSON.parse(bytes.subarray(20, offset).toString()))).toMatchObject({
+  expect(Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(bytes.subarray(20, offset).toString()))).toMatchObject({
     asset: { version: '2.0' },
     accessors: [
       { componentType: 5126, type: 'VEC3' },

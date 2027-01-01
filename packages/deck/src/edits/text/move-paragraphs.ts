@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, everyElement, isElement, withChildren } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { aboutShape } from '../../model/shape-tree.ts'
@@ -13,14 +13,14 @@ export const moveParagraphs = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
   says: 'Move styled paragraphs with links. See Text format of Slide 1/Title 1 for indices.',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    paragraphs: z
-      .array(z.int().min(1))
-      .min(1)
-      .max(1000)
-      .describe('Consecutive paragraph numbers in the current text, starting at 1'),
-    to: z.int().min(1).describe('Final number of the first moved paragraph, starting at 1'),
+    paragraphs: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+      .annotate({ description: 'Consecutive paragraph numbers in the current text, starting at 1' }),
+    to: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
+      description: 'Final number of the first moved paragraph, starting at 1',
+    }),
   }),
   resolve: (deck, { at, paragraphs, to }) => {
     const place = textAt(deck, at)

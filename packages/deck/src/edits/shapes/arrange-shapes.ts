@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -20,16 +20,17 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'not_allowed'],
   says: 'Align to shapes or slide, distribute or reorder.',
-  input: z.strictObject({
-    shapes: z.array(At).min(1).max(1_000),
-    align: z.enum(['left', 'centre', 'right', 'top', 'middle', 'bottom']).optional(),
-    distribute: z.enum(['across', 'down']).optional(),
-    to: z
-      .enum(['shapes', 'slide'])
-      .optional()
-      .describe('Left out means the slide for one shape, and each other for several'),
-    order: z.enum(['front', 'forward', 'backward', 'back']).optional(),
-    read: z.enum(['listed', 'painted']).optional().describe('Read aloud first, as listed, or as painted'),
+  input: taking({
+    shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
+    align: Schema.optional(Schema.Literals(['left', 'centre', 'right', 'top', 'middle', 'bottom'])),
+    distribute: Schema.optional(Schema.Literals(['across', 'down'])),
+    to: Schema.optional(Schema.Literals(['shapes', 'slide'])).annotate({
+      description: 'Left out means the slide for one shape, and each other for several',
+    }),
+    order: Schema.optional(Schema.Literals(['front', 'forward', 'backward', 'back'])),
+    read: Schema.optional(Schema.Literals(['listed', 'painted'])).annotate({
+      description: 'Read aloud first, as listed, or as painted',
+    }),
   }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes)

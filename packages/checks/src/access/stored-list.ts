@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
-import { isRefusal, type ActionName, type Refusal } from '@office/core'
+import { giving, isRefusal, type ActionName, type Refusal } from '@office/core'
 import type { Reply } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from '../server/browser.ts'
 import {
   agentOf,
@@ -251,7 +251,7 @@ export const storedThings: readonly Stored[] = [
         [item] = listIn(
           await agent.do('fetch', { id: stage.file, what: 'draft', draft }),
           'clashes',
-          z.looseObject({ item: z.string() }),
+          giving({ item: Schema.String }),
         )
       return {
         draft,

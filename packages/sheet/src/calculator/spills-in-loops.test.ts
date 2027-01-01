@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { madeFile, opened, valueAt } from '../file/made-file.ts'
-import { startCalculating } from './calculate.ts'
+import { startCalculating } from './start-calculating.ts'
 import { worked } from './worked-workbook.ts'
 
 it('N10 starts a loop through a spill from the size and the numbers that the file keeps', () => {

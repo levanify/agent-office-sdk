@@ -1,14 +1,17 @@
 import {
+  type ActionName,
   actions,
-  sessionFor,
   artifactKinds,
   fileKinds,
+  jsonSchema,
+  ownData,
   previewMeaning,
   previewsIn,
   reasons,
-  type ActionName,
+  sessionFor,
+  taking,
 } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { problemsIn } from './strict-form.ts'
 
 const refusals = (): readonly string[] => [
@@ -34,10 +37,10 @@ export interface PublishedEdit {
   readonly does: string
   readonly role: string
   readonly refuses: readonly string[]
-  readonly input: z.ZodType
+  readonly input: Schema.Codec<unknown, unknown>
   readonly example: unknown
 }
-const inputOf = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
+const inputOf = (schema: Schema.Codec<unknown, unknown>): unknown => jsonSchema(schema, 'input')
 
 type Installed = Pick<ReadonlyMap<string, unknown>, 'has'> & { readonly get?: (kind: string) => unknown }
 export function publishedAction(
@@ -54,41 +57,42 @@ export function publishedAction(
   if (name === 'create')
     return {
       does: 'Make a ' + choices.join(' or '),
-      input: inputOf(actions.create.input.extend({ type: z.enum(choices) })),
+      input: inputOf(taking({ ...actions.create.input.fields, type: Schema.Literals(choices) })),
     }
   if (name === 'search')
-    return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
+    return {
+      does: action.does,
+      input: inputOf(taking({ ...actions.search.input.fields, type: Schema.optional(Schema.Literals(choices)) })),
+    }
   if (name === 'fetch') {
     const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
-    const id = actions.fetch.input.shape.id.describe(
-      'An ID we gave you, or the address of a file, review or approval.' + hint,
-    )
-    return { does: action.does, input: inputOf(actions.fetch.input.extend({ id })) }
+    const id = actions.fetch.input.fields.id.annotate({
+      description: 'An ID we gave you, or the address of a file, review or approval.' + hint,
+    })
+    return { does: action.does, input: inputOf(taking({ ...actions.fetch.input.fields, id })) }
   }
   return { does: action.does, input: inputOf(action.input) }
 }
 
+const Properties = Schema.Record(Schema.String, Schema.Unknown)
 function publishedReply(name: ActionName, installed: Installed): unknown {
-  if (name === 'session') return z.toJSONSchema(sessionFor(installed).reply)
+  if (name === 'session') return jsonSchema(sessionFor(installed).reply)
   const known = [...artifactKinds.filter((kind) => installed.has(kind)), 'folder', 'workspace']
-  const { type, objects } = actions.fetch.reply.shape
-  return z.toJSONSchema(actions[name].reply, {
-    override: ({ zodSchema, jsonSchema }) => {
-      if (zodSchema === type) {
-        jsonSchema['x-known'] = known
-        jsonSchema.description = 'One of ' + known.join(', ') + ', or a word we add later'
-      }
-      if (zodSchema === objects.unwrap().element && jsonSchema.properties !== undefined) {
-        if (!installed.has('pdf')) delete jsonSchema.properties['pdf']
-      }
-    },
+  const { type, objects } = actions.fetch.reply.schema.fields,
+    inObjects = objects.schema.members[0].value.ast
+  return jsonSchema(actions[name].reply, 'output', (ast, printed) => {
+    if (ast === type.ast)
+      return { ...printed, 'x-known': known, description: 'One of ' + known.join(', ') + ', or a word we add later' }
+    if (ast !== inObjects || installed.has('pdf')) return printed
+    const { pdf: _, ...properties } = ownData(Properties)(printed['properties'])
+    return { ...printed, properties }
   })
 }
 
 export class Contract {
   readonly #replies: ReadonlyMap<ActionName, unknown>
   constructor() {
-    this.#replies = new Map([...ActionNames.options].map((name) => [name, z.toJSONSchema(actions[name].reply)]))
+    this.#replies = new Map([...ActionNames.literals].map((name) => [name, jsonSchema(actions[name].reply)]))
   }
   check(name: ActionName, reply: unknown): readonly string[] {
     return problemsIn(this.#replies.get(name) ?? {}, reply, name)
@@ -110,7 +114,7 @@ export class Contract {
       ...(previews.length === 0 ? {} : { preview: { means: previewMeaning, kinds: previews } }),
       refusals: refusals(),
       actions: Object.fromEntries(
-        ActionNames.options.map((name) => {
+        ActionNames.literals.map((name) => {
           const a = actions[name],
             { does, input } = publishedAction(name, edits)
           return [
@@ -144,7 +148,7 @@ export class Contract {
     }
   }
 }
-const ActionNames = z.enum([
+const ActionNames = Schema.Literals([
   'search',
   'fetch',
   'download',

@@ -1,5 +1,4 @@
 import { defineEdit, undoWith, refuse, type Edit } from '@office/core'
-import type { z } from 'zod'
 import {
   LineMark,
   MarkUpdate,
@@ -9,7 +8,7 @@ import {
   type MarkupState,
 } from '../../model/markup.ts'
 
-export const underline: Edit<MarkupState, MarkupState, 'underline', z.infer<typeof LineMark>, MarkUpdate> = defineEdit<
+export const underline: Edit<MarkupState, MarkupState, 'underline', typeof LineMark.Type, MarkUpdate> = defineEdit<
   MarkupState,
   MarkupState
 >()({

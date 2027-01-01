@@ -1,4 +1,6 @@
-import type { FileHost } from '@office/core'
+import { beginWith } from '@office/draw/editor/effect'
+import { Result } from 'effect'
+import { readAs, type FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import type { PageEntry } from '../model/page-arrangement.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -26,10 +28,10 @@ function LabelPages({
   const [error, report] = useState<string>()
   const start = Number(first),
     padding = Number(digits)
-  const input = BatesInput.safeParse({ prefix, start, padding, pages: [...chosen] })
+  const input = readAs(BatesInput, { prefix, start, padding, pages: [...chosen] })
   const submit = () => {
-    if (!input.success) return
-    const reason = host.edit([{ edit: 'bates', ...input.data }], 'Assign Bates labels', revision)
+    if (Result.isFailure(input)) return
+    const reason = host.edit([{ edit: 'bates', ...input.success }], 'Assign Bates labels', revision)
     if (reason === undefined) close()
     else report(reason.refusal.message)
   }
@@ -102,7 +104,7 @@ function LabelPages({
             </button>
           </>
         ) : null}
-        {input.success ? (
+        {Result.isSuccess(input) ? (
           <>
             <p>
               {formatLabel(prefix, start, padding) + ' to ' + formatLabel(prefix, start + chosen.size - 1, padding)}
@@ -114,7 +116,7 @@ function LabelPages({
             Choose up to 1,000 unnumbered pages. Use letters, numbers, periods, underscores or hyphens for the prefix.
           </p>
         )}
-        <button type="submit" disabled={!ready || !input.success}>
+        <button type="submit" disabled={!ready || Result.isFailure(input)}>
           Assign Bates labels
         </button>
         {error === undefined ? null : <span role="alert">{error}</span>}
@@ -126,31 +128,28 @@ export function BatesEditor(props: Props): ReactNode {
   const [pages, list] = useState<readonly PageEntry[]>()
   const [busy, load] = useState(false)
   const [error, report] = useState<string>()
-  const toggle = async () => {
+  const toggle = () => {
     if (pages !== undefined) {
       list(undefined)
       return
     }
     load(true)
     report(undefined)
-    try {
-      list(await readPages(props))
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot read these pages.')
-    } finally {
-      load(false)
-    }
+    beginWith(
+      readPages(props),
+      (rows) => {
+        list(rows)
+        load(false)
+      },
+      ({ message }) => {
+        report(message)
+        load(false)
+      },
+    )
   }
   return (
     <>
-      <button
-        type="button"
-        aria-expanded={pages !== undefined}
-        disabled={!props.ready || busy}
-        onClick={() => {
-          void toggle()
-        }}
-      >
+      <button type="button" aria-expanded={pages !== undefined} disabled={!props.ready || busy} onClick={toggle}>
         Bates numbering
       </button>
       {pages === undefined ? null : <LabelPages {...props} pages={pages} close={() => list(undefined)} />}

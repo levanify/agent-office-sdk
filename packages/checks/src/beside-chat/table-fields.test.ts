@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -25,17 +25,17 @@ it('W03 enters a live total, follows a newly inserted data row and keeps the res
     ])
     const agent = await agentOf(boss)
     const read = async (cell: string) =>
-      z
-        .object({
-          objects: z.tuple([
-            z.object({
-              id: z.string(),
-              text: z.string(),
-              documentCell: z.object({ expression: z.string().optional() }).optional(),
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          objects: Schema.Tuple([
+            Schema.Struct({
+              id: Schema.String,
+              text: Schema.String,
+              documentCell: Schema.optional(Schema.Struct({ expression: Schema.optional(Schema.String) })),
             }),
           ]),
-        })
-        .parse(await agent.read(id, { what: 'object', place: 'table 1 ' + cell })).objects[0]
+        }),
+      )(await agent.read(id, { what: 'object', place: 'table 1 ' + cell })).objects[0]
     const paragraph = await read('B4 paragraph 1'),
       target = await read('B4')
     const { page } = await site.as(boss, '/files/' + id + '?place=' + paragraph.id, { width: 1600, height: 900 })

@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, record, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, record, refuse } from '@office/core'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { saysNo } from '../../changing/refusing.ts'
@@ -17,7 +17,7 @@ export const setStyle = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Change how cells look: font, fill, borders, number format and alignment. What you leave out stays',
-  input: StyleInput.extend({ range: RangeAddress }),
+  input: taking({ ...StyleInput.fields, range: RangeAddress }),
   stored: record({ sheet: SheetId, area: Area, change: StyleChange }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { range, ...said }) => {

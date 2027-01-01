@@ -1,6 +1,7 @@
-import type { FileHost } from '@office/core'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
+import { type FileHost, readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Effect, Result, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
 import { WidgetInput } from '../model/widget-design.ts'
@@ -13,38 +14,42 @@ interface Props {
   readonly hasFields: boolean
   readonly ready: boolean
 }
-const info = z.object({ fieldId: z.string(), name: z.string() })
-const response = z.object({
-  revision: z.int(),
-  objects: z.array(z.object({ pdf: z.object({ field: info }) })).min(1),
-  next: z.string().optional(),
+const info = Schema.Struct({ fieldId: Schema.String, name: Schema.String })
+const response = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Array(Schema.Struct({ pdf: Schema.Struct({ field: info }) })).check(Schema.isMinLength(1)),
+  next: Schema.optional(Schema.String),
 })
-async function choices(props: Props) {
-  const pages = await readPages(props)
-  const fields: z.output<typeof info>[] = []
-  const { host, revision } = props
-  if (props.hasFields) {
-    let after: string | undefined
-    do {
-      const part = await host.ask(
-        'fetch',
-        {
-          id: host.view().id,
-          what: 'object',
-          place: 'pdf.fields',
-          limit: 4,
-          ...(after === undefined ? {} : { after }),
-        },
-        response,
-      )
-      if (part.revision !== revision || host.view().revision !== revision)
-        throw Error('The PDF changed. Reopen Add field.')
-      for (const { pdf } of part.objects) fields.push(pdf.field)
-      after = part.next
-      if (fields.length > 512) throw Error('Too many fields in this form')
-    } while (after !== undefined)
-  }
-  return { pages, fields }
+function choices(props: Props) {
+  return Effect.gen(function* () {
+    const pages = yield* readPages(props)
+    const fields: (typeof info.Type)[] = []
+    const { host, revision } = props
+    if (props.hasFields) {
+      let after: string | undefined
+      do {
+        const part = yield* asked(() =>
+          host.ask(
+            'fetch',
+            {
+              id: host.view().id,
+              what: 'object',
+              place: 'pdf.fields',
+              limit: 4,
+              ...(after === undefined ? {} : { after }),
+            },
+            response,
+          ),
+        )
+        if (part.revision !== revision || host.view().revision !== revision)
+          return yield* notDone('The PDF changed. Reopen Add field.')
+        for (const { pdf } of part.objects) fields.push(pdf.field)
+        after = part.next
+        if (fields.length > 512) return yield* notDone('Too many fields in this form')
+      } while (after !== undefined)
+    }
+    return { pages, fields }
+  })
 }
 function placement(page: PageEntry) {
   const [x = 0, y = 0, right = 100, top = 40] = page.crop
@@ -64,7 +69,7 @@ const sides = [
   ['right', 'Right'],
   ['top', 'Top'],
 ] as const
-type Choice = Awaited<ReturnType<typeof choices>>
+type Choice = Effect.Success<ReturnType<typeof choices>>
 function DesignControls({
   host,
   ready,
@@ -90,7 +95,7 @@ function DesignControls({
       right: Number(right),
       top: Number(top),
     }))
-    const input = WidgetInput.safeParse({
+    const input = readAs(WidgetInput, {
       name,
       kind,
       required,
@@ -98,11 +103,11 @@ function DesignControls({
       ...(list ? { options: options.split('\n').map((s) => s.trim()) } : {}),
       ...(before !== '' ? { before } : {}),
     })
-    if (!input.success || items.some((item) => Object.values(item).some((value) => value === ''))) {
+    if (Result.isFailure(input) || items.some((item) => Object.values(item).some((value) => value === ''))) {
       report('Use a name beginning with a letter or digit, whole coordinates and valid options.')
       return
     }
-    const issue = host.edit([{ edit: 'formField', ...input.data }], 'Add form field', revision)
+    const issue = host.edit([{ edit: 'formField', ...input.success }], 'Add form field', revision)
     if (issue === undefined) close()
     else report(issue.refusal.message)
   }
@@ -206,16 +211,20 @@ export function WidgetEditor(props: Props): ReactNode {
   const [data, show] = useState<Choice>()
   const [error, report] = useState<string>()
   const [waiting, wait] = useState(false)
-  async function open() {
+  function open() {
     wait(true)
     report(undefined)
-    try {
-      show(await choices(props))
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot read PDF fields')
-    } finally {
-      wait(false)
-    }
+    beginWith(
+      choices(props),
+      (found) => {
+        show(found)
+        wait(false)
+      },
+      ({ message }) => {
+        report(message)
+        wait(false)
+      },
+    )
   }
   const start = data?.pages.find((p) => 'page ' + p.page === props.place) ?? data?.pages[0]
   return (
@@ -224,7 +233,7 @@ export function WidgetEditor(props: Props): ReactNode {
         type="button"
         disabled={!props.ready || waiting}
         aria-expanded={data !== undefined}
-        onClick={() => (data === undefined ? void open() : show(undefined))}
+        onClick={() => (data === undefined ? open() : show(undefined))}
       >
         Add field
       </button>

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { sectionAfter } from '../../model/sections.ts'
@@ -12,7 +12,7 @@ export const moveSlides = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Move slides in given order into the destination section.',
-  input: z.strictObject({ slides: z.array(At).min(1).max(1_000), where: Where }),
+  input: taking({ slides: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)), where: Where }),
   resolve: (deck, input) => {
     const slides = slidesAt(deck, input.slides)
     if (isRefusal(slides)) return slides

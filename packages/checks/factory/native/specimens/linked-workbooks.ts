@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { OfficePackage } from '@office/ooxml'
@@ -45,12 +46,12 @@ function reading(stored: number): Uint8Array {
 function refreshed(): Uint8Array {
   let revision = 1
   const context = shelfContext((artifact, address) => ({
-    artifact: ArtifactId.parse(artifact),
-    address: Address.parse(address),
+    artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+    address: Schema.decodeUnknownSync(Address)(address),
     revision,
     mark: 'v' + revision,
     old: false,
-    rows: [[{ kind: 'number', number: Amount.parse(revision * 21) }]],
+    rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(revision * 21) }]],
     shown: [[String(revision * 21)]],
     format: undefined,
   }))

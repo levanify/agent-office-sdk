@@ -1,23 +1,23 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, given, importCopy, textsOf } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { company, holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-const Line = z.object({
-  kind: z.string(),
-  text: z.string().optional(),
-  id: z.string().optional(),
-  request: z.string().optional(),
-  place: z.string().optional(),
-  type: z.string().optional(),
+const Line = Schema.Struct({
+  kind: Schema.String,
+  text: Schema.optional(Schema.String),
+  id: Schema.optional(Schema.String),
+  request: Schema.optional(Schema.String),
+  place: Schema.optional(Schema.String),
+  type: Schema.optional(Schema.String),
 })
-const selected = z.object({
-  input: z.tuple([z.object({ content: z.string() }), z.object({ content: z.string() })]),
-  model: z.literal('gpt-6.2-sol'),
-  store: z.literal(false),
+const selected = Schema.Struct({
+  input: Schema.Tuple([Schema.Struct({ content: Schema.String }), Schema.Struct({ content: Schema.String })]),
+  model: Schema.Literal('gpt-6.2-sol'),
+  store: Schema.Literal(false),
 })
 
 async function workbook(who: Caller) {
@@ -55,7 +55,7 @@ describe('selection access through the chat endpoint', () => {
     return (await answer.text())
       .trim()
       .split('\n')
-      .map((line) => Line.parse(JSON.parse(line)))
+      .map((line) => Schema.decodeUnknownSync(Line)(JSON.parse(line)))
   }
 
   it('U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]', async () => {
@@ -66,8 +66,12 @@ describe('selection access through the chat endpoint', () => {
       await boss.edit(selection.file, [{ edit: 'setCells', at: selection.place, values: [[21]] }])
       return { reply: 'Seventeen' }
     })
-    const data = selected.parse(inputs[0])
-    expect(z.array(z.object({ value: z.number() })).parse(JSON.parse(data.input[0].content))).toEqual([{ value: 17 }])
+    const data = Schema.decodeUnknownSync(selected)(inputs[0])
+    expect(
+      Schema.decodeUnknownSync(Schema.Array(Schema.Struct({ value: Schema.Finite })))(
+        JSON.parse(data.input[0].content),
+      ),
+    ).toEqual([{ value: 17 }])
     expect(JSON.stringify(data.input)).not.toContain('823')
     expect(lines.map((line) => line.kind)).toEqual(['request', 'error'])
     expect(lines.at(-1)?.text).toContain('The file changed')
@@ -111,7 +115,9 @@ describe('selection access through the chat endpoint', () => {
     )
     const cards = lines.filter((line) => line.kind === 'file')
     expect(cards.map((line) => line.type)).toEqual(['spreadsheet', 'document', 'deck'])
-    const [book, memo, deck] = z.tuple([z.string(), z.string(), z.string()]).parse(cards.map((line) => line.id))
+    const [book, memo, deck] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String, Schema.String, Schema.String]))(
+      cards.map((line) => line.id),
+    )
     expect(new Set([book, memo, deck]).size).toBe(3)
     const destination = idIn(await boss.do('create', { type: 'folder', title: 'Copies' }))
     const copy = async (id: string, kind: 'xlsx' | 'docx' | 'pptx') =>
@@ -119,7 +125,7 @@ describe('selection access through the chat endpoint', () => {
     expect(await cellsIn(boss, await copy(book, 'xlsx'), 'Sheet1!A2:B2')).toEqual([[9, 18]])
     expect(await textsOf(boss, await copy(memo, 'docx'))).toContain('Approved')
     expect(await textsOf(boss, await copy(deck, 'pptx'))).toContain('Next quarter')
-    const request = z.string().parse(lines.find((line) => line.kind === 'request')?.request)
+    const request = Schema.decodeUnknownSync(Schema.String)(lines.find((line) => line.kind === 'request')?.request)
     const pending = await boss.do('undo', { of: [request] })
     expect(pending).toMatchObject({ status: 'waiting_for_approval' })
     expect(await boss.approve(pending)).toMatchObject({ status: 'done' })
@@ -136,7 +142,7 @@ describe('selection access through the chat endpoint', () => {
     const lines = await ask({ selection, mode: 'edit', text: 'Use 29' }, () =>
       Promise.resolve({ reply: 'Updated', changes: [{ index: 0, value: 29 }] }),
     )
-    const request = z.string().parse(lines.find((line) => line.kind === 'request')?.request)
+    const request = Schema.decodeUnknownSync(Schema.String)(lines.find((line) => line.kind === 'request')?.request)
     expect(lines).toContainEqual(expect.objectContaining({ kind: 'file', id, place: selection.place }))
     const read = { id, what: 'history', limit: 1 }
     for (const who of [http, mcp]) {

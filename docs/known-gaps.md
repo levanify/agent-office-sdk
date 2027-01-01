@@ -44,6 +44,7 @@ The script `packages/checks/run/capabilities.mjs` reads this page and fails on a
 | K19 | An action in a file called `fetch.ts` | A rule takes it for the network function `fetch` |
 | K20 | `Object.freeze({ limit: 3 })` at the top of a file | It is refused as shared state |
 | K47 | `catch (e) { log(e) }` where `log` never returns | Refused, although nothing is lost |
+| K48 | `Effect.catch(work, on)` where `on` fails with the rest of the errors or reports them | Refused, although nothing is lost |
 | K38 | An edit that needs no fields, such as `recalculate`, with `record({})` | It does not compile |
 | K39 | `export function sql()` and `export { sql } from './table.ts'` in the folder that owns it | Refused |
 | K21 | One complete example of every package and every kind of file, with all twenty rules switched on | Our small editor ran with five rules switched off |
@@ -251,6 +252,12 @@ The random run of 30 December 2026 found them among 300 chains. They are as old 
 - When one person deletes all the cells of a chart and another changes its axis at the same moment, the numbers that the file keeps for the chart depend on who was first. The chart has lost its cells in both cases. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630133 --length 8 --only 3,4`.
 - Undo of a changed order of series can leave a different saved number in a chart that Excel made, where the saved number did not fit the cell. The cell is right. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630051 --length 30 --only 27`.
 - Undo of a changed axis can leave the name of one of our XML namespaces in a chart that Excel made. Nothing uses it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630137 --length 30 --only 19`.
+
+The random run of 1 January 2027 found three faults, two of them again, and the released 0.4.0 has them too. It does not count these chains as known.
+
+- A label that was set by hand on the point South stood on East after new cells were written with the categories in another order and the chart was pointed at them. This is the first fault above. In this chain one person also removed another series while somebody else coloured a point in it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3650110 --length 8 --only 0,1,7`, or with `chart-office --seed 3650110 --length 30 --only 0,1,7`.
+- Undo of a changed chart style can leave traces in a chart that Excel made: our XML namespace with a short note of ours, and new inner numbers for the two axes, the same in every place that names them. This is the fourth fault above. Play it with `chart-office --seed 3650073 --length 30 --only 21`.
+- When a chart on a slide becomes a treemap and this is undone, the slide names an XML namespace beside the chart and no longer at its top. Both mean the same, so nobody sees a difference. Play it with `chart-deck --seed 3650001 --length 12 --only 0,2,6`, `--seed 3650009 --length 12 --only 2,6,10` or `--seed 3650069 --length 12 --only 6,9`.
 
 ## A rare fault in a table of contents
 

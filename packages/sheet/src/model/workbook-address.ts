@@ -58,7 +58,7 @@ export const anchorFor = (book: WorkbookReader, address: string): UserText | und
     boxIn(sheet, { fromRow, toRow, fromColumn, toColumn }) === undefined
   )
     return undefined
-  return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
+  return UserText.make(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
 }
 export const addressOf = (book: WorkbookReader, anchor: UserText): string | undefined => {
   const named = readAreaName(anchor),

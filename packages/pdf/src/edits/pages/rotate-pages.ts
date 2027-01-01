@@ -1,6 +1,7 @@
-import { defineEdit, isRefusal } from '@office/core'
+import { defineEdit, isRefusal, ownData } from '@office/core'
 import { Turn, Turned, identify, type ArrangementState } from '../../model/page-arrangement.ts'
 import { pageEdit } from '../undo/restore-pages.ts'
+const readTurned = ownData(Turned)
 export const rotatePages = defineEdit<ArrangementState, ArrangementState>()({
   ...pageEdit,
   name: 'rotatePages',
@@ -12,6 +13,10 @@ export const rotatePages = defineEdit<ArrangementState, ArrangementState>()({
   resolve: (state, input, context) => {
     const pages = identify(state, context)
     if (isRefusal(pages)) return pages
-    return Turned.parse({ prior: pages.map(({ id, angle }) => ({ id, angle })), ids: input.ids, angle: input.angle })
+    return readTurned({
+      prior: pages.map(({ id, angle }) => ({ id, angle })),
+      ids: input.ids,
+      angle: input.angle,
+    })
   },
 })

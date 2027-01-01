@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { writtenInto } from '../../model/cell-writing.ts'
 import { linksReplaced } from '../../model/cited-again.ts'
 import { CellInput, CellLook } from '../../model/content-input.ts'
@@ -15,21 +15,25 @@ export const setTableCells = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setTableCells',
   says: 'Writes into cells of a table, or changes how they look: text, fill, borders and alignment',
-  input: z.strictObject({
-    expression: z
-      .string()
-      .min(2)
-      .max(256)
-      .nullable()
-      .optional()
-      .describe(
+  input: taking({
+    expression: Schema.optional(
+      Schema.NullOr(Schema.String.check(Schema.isMinLength(2), Schema.isMaxLength(256))),
+    ).annotate({
+      description:
         'For one cell use =SUM(ABOVE), =AVERAGE(B2:B4), =B2-C2 or arithmetic with COUNT, MIN, MAX and PRODUCT. Directions ABOVE, BELOW, LEFT and RIGHT use the same table. Send null to keep only the result. Send separately from content and style.',
-      ),
+    }),
     table: At,
-    cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'),
-    content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(),
-    style: CellLook.optional(),
-    linksMayGo: z.boolean().optional(),
+    cells: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(50)).annotate({
+      description: 'B2, A1:C3 or all',
+    }),
+    content: Schema.optional(
+      Schema.Array(Schema.Array(CellInput).check(Schema.isMaxLength(63))).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(5_000),
+      ),
+    ),
+    style: Schema.optional(CellLook),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table)

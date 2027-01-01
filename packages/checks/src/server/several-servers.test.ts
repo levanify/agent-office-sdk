@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { type FromServer } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Office } from '@office/server'
 import { Browser } from './browser.ts'
 import { changing, LivePerson, overTheWire, puts } from './live-person.ts'
@@ -40,7 +40,7 @@ describe('several servers on one database', () => {
       server,
       leaseSeconds: lease,
     })
-    const [port] = z.array(z.number()).parse((await once(child, 'message')).slice(0, 1))
+    const [port] = Schema.decodeUnknownSync(Schema.Array(Schema.Finite))((await once(child, 'message')).slice(0, 1))
     return { origin: `http://127.0.0.1:${port}`, process: child }
   }
   beforeAll(async () => {
@@ -60,7 +60,7 @@ describe('several servers on one database', () => {
     revision: number,
   ): Promise<{ readonly person: LivePerson; readonly revision: number } | undefined> => {
     const { json } = await new Browser(origin).post('/v1/ticket', {}, who.shows),
-      { ticket } = z.object({ ticket: z.string() }).parse(json)
+      { ticket } = Schema.decodeUnknownSync(Schema.Struct({ ticket: Schema.String }))(json)
     const person = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
     person.say({ kind: 'hello', id, ticket, revision })
     const first = await answer(person, 0, ['welcome', 'closed'])
@@ -68,7 +68,7 @@ describe('several servers on one database', () => {
   }
   const begins = async (title: string): Promise<{ readonly id: string; readonly line: string }> => {
     const id = await acme.boss.note(title, ['a'], acme.shared),
-      [line] = listIn(await acme.boss.read(id), 'text', z.object({ id: z.string() }))
+      [line] = listIn(await acme.boss.read(id), 'text', Schema.Struct({ id: Schema.String }))
     await place.database.ask('update artifact set server_until = null where id = $1', [id])
     return { id, line: line?.id ?? '' }
   }

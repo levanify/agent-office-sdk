@@ -1,30 +1,27 @@
 import { mergeJob } from '../define/merge-job.ts'
 import { pdfJob } from '../define/pdf-job.ts'
 import { delimitedOutput } from '../define/delimited.ts'
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
+import { byDefault } from '../define/by-default.ts'
 import { reads, taking } from '../define/action.ts'
 import { basis, id, page, version } from '../define/fields.ts'
 import { downloadReply } from '../define/download-reply.ts'
 
 const slideOutput = taking({
-  layout: z
-    .enum(['slides', 'handouts', 'handouts2', 'handouts3', 'handouts4', 'handouts6', 'handouts9', 'notes'])
-    .optional()
-    .describe('PDF layout. Speaker notes require editor access.'),
-  includeHidden: z.boolean().optional().describe('Include hidden slides. Otherwise only visible slides print.'),
-  numbers: z
-    .array(z.int().positive())
-    .min(1)
-    .max(500)
-    .optional()
-    .describe('One-based slide numbers in print order, without duplicates. Omit for all.'),
-  background: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .optional()
-    .describe('Replace the slide background with this solid colour.'),
+  layout: Schema.optional(
+    Schema.Literals(['slides', 'handouts', 'handouts2', 'handouts3', 'handouts4', 'handouts6', 'handouts9', 'notes']),
+  ).annotate({ description: 'PDF layout. Speaker notes require editor access.' }),
+  includeHidden: Schema.optional(Schema.Boolean).annotate({
+    description: 'Include hidden slides. Otherwise only visible slides print.',
+  }),
+  numbers: Schema.optional(
+    Schema.Array(Schema.Int.check(Schema.isGreaterThan(0))).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+  ).annotate({ description: 'One-based slide numbers in print order, without duplicates. Omit for all.' }),
+  background: Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/))).annotate({
+    description: 'Replace the slide background with this solid colour.',
+  }),
 })
-export type SlideOutput = z.output<typeof slideOutput>
+export type SlideOutput = typeof slideOutput.Type
 
 export const download = reads({
   role: 'viewer',
@@ -39,52 +36,51 @@ export const download = reads({
     mergeJob: 'editor',
   },
   input: taking({
-    delimited: delimitedOutput
-      .optional()
-      .describe(
+    delimited: Schema.optional(delimitedOutput).annotate({
+      description:
         'Spreadsheet CSV or TSV only. Choose the encoding and number convention. The format sets the separator.',
-      ),
+    }),
     id,
-    pdfJob: pdfJob.optional(),
-    mergeJob: mergeJob.optional(),
-    slides: slideOutput
-      .optional()
-      .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
-    format: z
-      .enum([
-        'office',
-        'pdf',
-        'png',
-        'jpeg',
-        'csv',
-        'tsv',
-        'ods',
-        'xls',
-        'xlsb',
-        'doc',
-        'odt',
-        'rtf',
-        'html',
-        'original',
-      ])
-      .describe(
+    pdfJob: Schema.optional(pdfJob),
+    mergeJob: Schema.optional(mergeJob),
+    slides: Schema.optional(slideOutput).annotate({
+      description: 'Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.',
+    }),
+    format: Schema.Literals([
+      'office',
+      'pdf',
+      'png',
+      'jpeg',
+      'csv',
+      'tsv',
+      'ods',
+      'xls',
+      'xlsb',
+      'doc',
+      'odt',
+      'rtf',
+      'html',
+      'original',
+    ]).annotate({
+      description:
         'Use ODS for a whole spreadsheet. Use XLS or XLSB for a whole spreadsheet or put a worksheet name in place. Use DOC, ODT, RTF or HTML for a whole document. Check conversion notes for unsupported features.',
-      ),
-    place: z
-      .string()
-      .max(2_000)
-      .optional()
-      .describe('One part of the file. A document PDF also takes pages in the order wanted, such as "pages 2-4, 6".'),
-    width: z
-      .int()
-      .min(64)
-      .max(7680)
-      .optional()
-      .describe('PNG or JPEG width in pixels. Height follows the page proportions.'),
-    numbersOnly: z.boolean().default(false),
-    toRefresh: z.boolean().default(false).describe('Only a person can ask for this, on our own page'),
-    revision: version.optional(),
-    draft: id.optional().describe('This draft instead of the file. "(draft)" stands in the name of what you get'),
+    }),
+    place: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+      description: 'One part of the file. A document PDF also takes pages in the order wanted, such as "pages 2-4, 6".',
+    }),
+    width: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(64), Schema.isLessThanOrEqualTo(7680)),
+    ).annotate({
+      description: 'PNG or JPEG width in pixels. Height follows the page proportions.',
+    }),
+    numbersOnly: byDefault(Schema.Boolean, false),
+    toRefresh: byDefault(Schema.Boolean, false).annotate({
+      description: 'Only a person can ask for this, on our own page',
+    }),
+    revision: Schema.optional(version),
+    draft: Schema.optional(id).annotate({
+      description: 'This draft instead of the file. "(draft)" stands in the name of what you get',
+    }),
     ...page,
     ...basis,
   }),

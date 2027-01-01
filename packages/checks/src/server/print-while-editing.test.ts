@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { pagesIn } from '../engines/read-pages.ts'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
@@ -7,11 +8,11 @@ import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, good, idIn, numberIn, type Caller } from './test-office.ts'
 import type { Reply } from '@office/server'
 
-const Tools = z.object({
-  result: z.object({ tools: z.array(z.looseObject({ name: z.string(), inputSchema: z.unknown() })) }),
+const Tools = Schema.Struct({
+  result: Schema.Struct({ tools: Schema.Array(giving({ name: Schema.String, inputSchema: Schema.Unknown })) }),
 })
-const Input = z.looseObject({
-  properties: z.looseObject({ format: z.looseObject({ enum: z.array(z.string()) }), place: z.unknown() }),
+const Input = giving({
+  properties: giving({ format: giving({ enum: Schema.Array(Schema.String) }), place: Schema.Unknown }),
 })
 async function bytesOf(reply: Reply): Promise<Uint8Array> {
   const answer = await fetch(idIn(reply, 'url'))
@@ -32,8 +33,8 @@ it('S16 T16 prints one whole version of a sheet while others edit it, repeats it
     const { acme, boss, mia, origin } = files,
       http = overHttp(await agentOf(boss), origin).caller,
       mcp = overMcp(await agentOf(mia), origin)
-    const { tools } = Tools.parse((await askMcp(origin, mcp.key, 'tools/list')).json).result,
-      input = Input.parse(tools.find(({ name }) => name === 'download')?.inputSchema)
+    const { tools } = Schema.decodeUnknownSync(Tools)((await askMcp(origin, mcp.key, 'tools/list')).json).result,
+      input = Schema.decodeUnknownSync(Input)(tools.find(({ name }) => name === 'download')?.inputSchema)
     expect(input.properties.format.enum).toContain('pdf')
     expect(input.properties.place).toBeDefined()
 

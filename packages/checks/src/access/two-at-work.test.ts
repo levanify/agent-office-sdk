@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import {
   agentOf,
@@ -19,8 +19,8 @@ import { goesLive } from '../server/live-person.ts'
 import { bytesAt } from './marked-files.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
 
-const Hit = z.object({ id: z.string() }),
-  Cells = z.array(z.array(z.unknown()))
+const Hit = Schema.Struct({ id: Schema.String }),
+  Cells = Schema.Array(Schema.Array(Schema.Unknown))
 describe('two organisations at work on one server in the same moment', () => {
   let its: RealOffice, acme: Company, rival: Company
   beforeAll(async () => {
@@ -65,7 +65,7 @@ describe('two organisations at work on one server in the same moment', () => {
           boss.do('download', { id, format: 'csv', place: 'Sheet1' }),
         ])
         for (const [what, reply] of Object.entries({ read, found, traced })) look(what, turn, JSON.stringify(reply))
-        expect(Cells.parse(read['cells'])[0]).toMatchObject([{}, { value }, { value: value * 2 }])
+        expect(Schema.decodeUnknownSync(Cells)(read['cells'])[0]).toMatchObject([{}, { value }, { value: value * 2 }])
         expect(listIn(found, 'results', Hit).map((h) => h.id)).toEqual([
           ...new Set(listIn(found, 'results', Hit).map(() => id)),
         ])

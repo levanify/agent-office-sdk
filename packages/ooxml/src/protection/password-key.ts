@@ -1,13 +1,16 @@
+import { Schema } from 'effect'
+import { NotAnOfficeFile } from '../xml/damage.ts'
 import { joined, type Bytes, type FileCipher, type HashName } from './file-cipher.ts'
 
-export class LockedFile extends Error {
-  readonly reason: 'wrong_password' | 'unsupported'
-  constructor(reason: LockedFile['reason'], message: string) {
-    super(message)
-    this.reason = reason
-  }
-}
-export const wrongPassword = (): LockedFile => new LockedFile('wrong_password', 'This password does not open the file')
+export class LockedFile extends Schema.TaggedError<LockedFile, { readonly brand: unique symbol }>()('LockedFile', {
+  reason: Schema.Literals(['wrong_password', 'unsupported']),
+  message: Schema.String,
+}) {}
+export const wrongPassword = (): LockedFile =>
+  new LockedFile({ reason: 'wrong_password', message: 'This password does not open the file' })
+export const lockedOtherwise = (message: string): LockedFile => new LockedFile({ reason: 'unsupported', message })
+export const unclearLock = (): NotAnOfficeFile =>
+  new NotAnOfficeFile({ message: 'This file is damaged. We cannot read how it was locked' })
 export function wideText(text: string): Bytes {
   const out = new Uint8Array(text.length * 2),
     view = new DataView(out.buffer)

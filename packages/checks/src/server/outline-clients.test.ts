@@ -1,36 +1,37 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { openFiles } from './changed-in-office.ts'
 import { installedOutline } from './outline-install.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, company, idIn, type Caller } from './test-office.ts'
 
-const target = z.object({ id: z.string().min(1), text: z.string() })
-const object = z.object({ revision: z.int(), objects: z.tuple([target]) })
-const heading = z.object({
-  id: z.string(),
-  depth: z.int(),
-  parent: z.string().optional(),
-  place: z.string(),
-  title: z.string(),
+const target = Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)), text: Schema.String })
+const object = Schema.Struct({ revision: Schema.Int, objects: Schema.Tuple([target]) })
+const heading = Schema.Struct({
+  id: Schema.String,
+  depth: Schema.Int,
+  parent: Schema.optional(Schema.String),
+  place: Schema.String,
+  title: Schema.String,
 })
-const outline = z.object({
-  revision: z.int(),
-  outline: z.tuple([
+const outline = Schema.Struct({
+  revision: Schema.Int,
+  outline: Schema.Tuple([
     heading,
     heading,
     heading,
     heading,
-    z.object({ place: z.literal('section 1') }),
-    z.object({ place: z.literal('Document') }),
+    Schema.Struct({ place: Schema.Literal('section 1') }),
+    Schema.Struct({ place: Schema.Literal('Document') }),
   ]),
 })
-const refusal = z.strictObject({
-  refused: z.string(),
-  message: z.string(),
-  old: z.array(z.never()),
-  tryAgainIn: z.undefined().optional(),
+const refusal = taking({
+  refused: Schema.String,
+  message: Schema.String,
+  old: Schema.Array(Schema.Never),
+  tryAgainIn: Schema.optional(Schema.Undefined),
 })
 type Request = { readonly id: string; readonly what: 'object' | 'outline'; readonly place?: string }
 type Read = (who: Caller, ask: Request) => Promise<unknown>
@@ -48,7 +49,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     await boss.edit(id, [{ edit: 'insertBlocks', where: 'end', blocks: [sales, profit, sales, profit] }])
     const index = new Map<string, number>()
     for (const position of [1, 2, 3, 4]) {
-      const [entry] = object.parse(await boss.read(id, { what: 'object', place: 'paragraph ' + position })).objects
+      const [entry] = Schema.decodeUnknownSync(object)(
+        await boss.read(id, { what: 'object', place: 'paragraph ' + position }),
+      ).objects
       index.set(entry.id, position)
     }
     expect(index.size).toBe(4)
@@ -74,7 +77,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       [4, 4, 'Profit', 3, 3],
     ]
     async function tree(operation: string, revision: number, expected: typeof before) {
-      const reply = outline.parse(await read(reader, { id, what: 'outline' }))
+      const reply = Schema.decodeUnknownSync(outline)(await read(reader, { id, what: 'outline' }))
       const [a, b, c, d] = reply.outline
       const entries = [a, b, c, d].map(({ id, place, title, depth, parent }) => [
         position(id),
@@ -93,7 +96,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       ['moved', original.b.place, 2],
       ['stationary', original.d.place, 4],
     ] as const) {
-      const reply = object.parse(await read(reader, { id, what: 'object', place }))
+      const reply = Schema.decodeUnknownSync(object)(await read(reader, { id, what: 'object', place }))
       const [entry] = reply.objects
       record(
         'inspect ' + name,
@@ -101,7 +104,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
         { revision: reply.revision, id: position(entry.id), text: entry.text },
       )
     }
-    const denied = refusal.parse(await read(stranger, { id, what: 'outline' }))
+    const denied = Schema.decodeUnknownSync(refusal)(await read(stranger, { id, what: 'outline' }))
     expect(denied.message).not.toMatch(/Sales|Profit/)
     record('outline denied', { refused: 'not_found' }, { refused: denied.refused })
     process.stdout.write('DO16_OBSERVATIONS ' + JSON.stringify(rows) + '\n')

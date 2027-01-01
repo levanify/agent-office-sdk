@@ -1,7 +1,7 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { foundWords } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { linesOfContents } from '../../model/contents-kept.ts'
 import { linksReplaced } from '../../model/cited-again.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -16,18 +16,15 @@ export const replaceText = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'replaceText',
   says: 'Finds words in the text, tables, headers, footers and footnotes, or in some places only, and replaces them. Their look stays',
-  input: z.strictObject({
-    find: z.string().min(1).max(10_000),
-    replacement: z.string().max(100_000),
-    in: z
-      .array(At)
-      .min(1)
-      .max(500)
-      .optional()
-      .describe('Paragraphs, tables or cells. Left out means the whole document'),
-    matchCase: z.boolean().default(true),
-    wholeWords: z.boolean().default(false),
-    linksMayGo: z.boolean().optional(),
+  input: taking({
+    find: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
+    replacement: Schema.String.check(Schema.isMaxLength(100_000)),
+    in: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500))).annotate({
+      description: 'Paragraphs, tables or cells. Left out means the whole document',
+    }),
+    matchCase: byDefault(Schema.Boolean, true),
+    wholeWords: byDefault(Schema.Boolean, false),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     if (!input.replacement.isWellFormed())

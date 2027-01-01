@@ -1,9 +1,8 @@
 import { workbookRegistration, type Refusal } from '@office/core'
-import type { z } from 'zod'
 import { compileRegistration } from '../calculator/registered-expression.ts'
 
 export const signatureOf = workbookRegistration.signatureOf
-export type Signature = z.output<typeof signatureOf>
+export type Signature = typeof signatureOf.Type
 export function registeredFormula(
   name: string,
   expression: string,

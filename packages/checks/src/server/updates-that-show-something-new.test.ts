@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises'
-import { isRefusal, type Refusal } from '@office/core'
+import { giving, isRefusal, type Refusal } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { decks, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   everybodyIn,
   agentOf,
@@ -24,7 +24,7 @@ import {
 } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-  Text = z.looseObject({ text: z.string() }),
+  Text = giving({ text: Schema.String }),
   all = { edit: 'updateLinks', links: 'all' }
 describe('an update of linked numbers that would show people something new', () => {
   let place: Place,

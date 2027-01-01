@@ -1,33 +1,34 @@
-import { z } from 'zod'
+import * as Schema from 'effect/Schema'
+import { listOf } from './ids.ts'
+import { oneBy } from './one-by.ts'
 import { taking, giving } from './action.ts'
 import { id, version } from './fields.ts'
 
-const action = z.literal('document.collapse')
-const update = { action, session: id, sequence: z.int().positive(), revision: version }
-const heading = z.string().regex(/^k_[0-9A-Za-z]+$/)
-const steps = z.discriminatedUnion('step', [
-  taking({ action, step: z.literal('start'), revision: version }),
-  taking({ action, step: z.literal('inspect'), session: id }),
-  taking({ ...update, step: z.literal('set'), headingId: heading, expanded: z.boolean() }),
-  taking({ ...update, step: z.enum(['undo', 'redo', 'close']) }),
+const action = Schema.Literal('document.collapse')
+const update = { action, session: id, sequence: Schema.Int.check(Schema.isGreaterThan(0)), revision: version }
+const heading = Schema.String.check(Schema.isPattern(/^k_[0-9A-Za-z]+$/))
+const steps = oneBy('step', [
+  taking({ action, step: Schema.Literal('start'), revision: version }),
+  taking({ action, step: Schema.Literal('inspect'), session: id }),
+  taking({ ...update, step: Schema.Literal('set'), headingId: heading, expanded: Schema.Boolean }),
+  taking({ ...update, step: Schema.Literals(['undo', 'redo', 'close']) }),
 ])
 export const foldCommand = taking({
   action,
-  step: z
-    .enum(['start', 'inspect', 'set', 'undo', 'redo', 'close'])
-    .describe(
+  step: Schema.Literals(['start', 'inspect', 'set', 'undo', 'redo', 'close']).annotate({
+    description:
       'start needs revision. inspect needs session. set needs session, sequence, revision, headingId and expanded. undo, redo and close need session, sequence and revision',
-    ),
-  session: id.optional(),
-  sequence: update.sequence.optional(),
-  revision: version.optional(),
-  headingId: heading.optional(),
-  expanded: z.boolean().optional(),
-}).pipe(steps)
+  }),
+  session: Schema.optional(id),
+  sequence: Schema.optional(update.sequence),
+  revision: Schema.optional(version),
+  headingId: Schema.optional(heading),
+  expanded: Schema.optional(Schema.Boolean),
+}).pipe(Schema.decodeTo(steps))
 export const foldScreen = giving({
   revision: version,
-  visible: z.array(heading).readonly(),
-  folded: z.array(heading).readonly(),
-  canUndo: z.boolean(),
-  canRedo: z.boolean(),
+  visible: listOf(heading),
+  folded: listOf(heading),
+  canUndo: Schema.Boolean,
+  canRedo: Schema.Boolean,
 })

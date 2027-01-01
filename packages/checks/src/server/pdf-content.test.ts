@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient, type actions } from '@office/core'
 import { openPdfSource } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { noise } from './noise-picture.ts'
 import { ordinaryPdf, protectedPdf, readingPdfs } from './ordinary-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
@@ -12,12 +12,16 @@ const bytes = await ordinaryPdf([
   ['Invoice for Harbour Cafe', 'Total due: 100 euro'],
   ['Terms for Harbour Cafe', 'Pay within 30 days'],
 ])
-const Shown = z.object({
-  line: z.object({ text: z.string(), size: z.number(), color: z.string(), bold: z.boolean() }).optional(),
-  picture: z.object({ box: z.object({ x: z.number(), width: z.number() }), angle: z.number() }).optional(),
+const Shown = Schema.Struct({
+  line: Schema.optional(
+    Schema.Struct({ text: Schema.String, size: Schema.Finite, color: Schema.String, bold: Schema.Boolean }),
+  ),
+  picture: Schema.optional(
+    Schema.Struct({ box: Schema.Struct({ x: Schema.Finite, width: Schema.Finite }), angle: Schema.Finite }),
+  ),
 })
 const markOnly = 32
-type Job = NonNullable<z.input<typeof actions.download.input>['pdfJob']>
+type Job = NonNullable<(typeof actions.download.input.Encoded)['pdfJob']>
 type Edit = Readonly<Record<string, unknown>> & { readonly edit: string }
 
 function trial(file: Uint8Array) {
@@ -27,7 +31,8 @@ function trial(file: Uint8Array) {
       const read = async (who: OfficeActionClient, page = 1) =>
         good(await who.act('fetch', { id, what: 'object', place: `pdf.content ${page}` }))
       type View = Awaited<ReturnType<typeof read>>
-      const shown = (view: View) => (view.objects ?? []).map((item) => ({ id: item.id, ...Shown.parse(item.pdf) }))
+      const shown = (view: View) =>
+        (view.objects ?? []).map((item) => ({ id: item.id, ...Schema.decodeUnknownSync(Shown)(item.pdf) }))
       const texts = (view: View) => shown(view).flatMap(({ line }) => (line === undefined ? [] : [line.text]))
       const idOf = (view: View, text: string) => shown(view).find(({ line }) => line?.text === text)?.id
       const edit = async (who: OfficeActionClient, make: (view: View) => Edit) => {
@@ -139,7 +144,7 @@ it('L09 splits and joins ordinary PDFs over HTTP with their text intact [cap:PD-
         const reply = good(await editor.act('download', { id, format: 'pdf', pdfJob }))
         const file = good(
           openPdfSource(
-            new Uint8Array(await (await fetch(z.string().parse(reply.url))).arrayBuffer()),
+            new Uint8Array(await (await fetch(Schema.decodeUnknownSync(Schema.String)(reply.url))).arrayBuffer()),
             undefined,
             undefined,
             pdfium,

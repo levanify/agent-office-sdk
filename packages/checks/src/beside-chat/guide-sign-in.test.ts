@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { signHostPerson } from '@agent-access/client'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { filesInGuide } from '../../factory/customer/guide.ts'
 import { version } from '../server/release-version.ts'
 import { holderOf, type Caller } from '../server/test-office.ts'
@@ -20,7 +20,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
       .update(guide.replaceAll(new RegExp(`(office-[a-z]+-)${RegExp.escape(version)}`, 'g'), '$10.1.0'))
       .digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
-  ).toBe('a5f561e709e0972e1cb4f803e94706dae5a0f63d81d026e6e99cae8c7afbb8aa')
+  ).toBe('040faaa96910e98dca3288287703ea9593f121fd6235a199169270b05ae0365a')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))
   try {
     const files = filesInGuide(guide)
@@ -42,7 +42,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
     })
     const link = new URL(stdout.trim())
     expect(link.origin + link.pathname).toBe('http://localhost:4310/')
-    return z.string().min(1).parse(link.searchParams.get('file'))
+    return Schema.decodeUnknownSync(Schema.String.check(Schema.isMinLength(1)))(link.searchParams.get('file'))
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

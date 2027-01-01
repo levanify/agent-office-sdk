@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
 import { PathInput, resolvePaths } from '../../model/motion-path.ts'
 import { buildTree, timelineOn } from '../../model/builds.ts'
@@ -9,11 +9,11 @@ import { numberOfShape } from '../../model/shape-tree.ts'
 import { At, changes, shapeAtAddress, slideAt } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const step = z.strictObject({
+const step = taking({
   at: At,
-  phase: z.enum(['entrance', 'emphasis', 'exit']),
-  durationMs: z.int().min(2).max(60_000),
-  delayMs: z.int().min(0).max(60_000).optional(),
+  phase: Schema.Literals(['entrance', 'emphasis', 'exit']),
+  durationMs: Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(60_000)),
+  delayMs: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(60_000))),
 })
 export const setBuilds = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -21,14 +21,12 @@ export const setBuilds = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Set builds or click paths. [] clears that list. Inspect a shape with /at 250 ms.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    builds: z.array(step).max(256).optional(),
-    paths: z
-      .array(PathInput)
-      .max(256)
-      .optional()
-      .describe('Straight segments from the original position. x and y are fractions of slide width and height.'),
+    builds: Schema.optional(Schema.Array(step).check(Schema.isMaxLength(256))),
+    paths: Schema.optional(Schema.Array(PathInput).check(Schema.isMaxLength(256))).annotate({
+      description: 'Straight segments from the original position. x and y are fractions of slide width and height.',
+    }),
   }),
   resolve: (deck, input) => {
     const slide = slideAt(deck, input.slide)

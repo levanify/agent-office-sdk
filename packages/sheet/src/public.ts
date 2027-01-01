@@ -13,7 +13,7 @@ import {
   resolveComment,
   putMarginBack,
 } from '@office/draw'
-import { startingToCalculate } from './calculator/calculate.ts'
+import { startingToCalculate } from './calculator/start-calculating.ts'
 import type { RustExports, RustHost, RustModule } from './calculator/rust-module.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {
@@ -218,7 +218,7 @@ export { whatIsLeft } from './changing/what-is-left.ts'
 export { contentIn } from './read/content-in.ts'
 export { emptyWorkbook, openSnapshot, saveSnapshot, tallyCells }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
-export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'
+export { readWorkbook, workbookFrom, type OpenedWorkbook, type ReadOptions } from './file/read-workbook.ts'
 export { leaveAsXls } from './file/write-xls.ts'
 export { leaveAsXlsb } from './file/write-xlsb.ts'
 export { leaveAsOds } from './file/write-ods.ts'
@@ -229,7 +229,7 @@ export { Workbook } from './model/open-workbook.ts'
 export type { SheetReader, WorkbookReader } from './model/workbook.ts'
 export { Merges, SheetMetrics } from './layout/sheet-metrics.ts'
 export { Lines } from './layout/lines.ts'
-export { sheetPages, type PrintOptions } from './layout/print.ts'
+export { sheetPages, sheetPagesFrom, type PrintOptions } from './layout/print.ts'
 export { panesOf, viewInstructions, type Pane, type SheetWindow } from './layout/view.ts'
 export { changedPlaces } from './read/changed-places.ts'
 export { checksOf, withoutSource, type Check } from './read/checks.ts'

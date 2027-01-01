@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
 import { setPdfLink } from '../edits/links/set-pdf-link.ts'
 import {
   changedRegions,
@@ -46,7 +47,7 @@ export function regionDraft(
       return page === undefined ? boxes.get(id) : { left: 0, bottom: 0, right: page.width, top: page.height }
     },
     get next() {
-      return LinkId.parse('l_' + order.next.slice(2))
+      return LinkId.make('l_' + order.next.slice(2))
     },
     supports: (change) =>
       change.before !== null || (data.entries.size < 4096 && Number.parseInt(pdfReference(change.id), 10) < 49999),
@@ -86,12 +87,12 @@ export function regionCommand(
 ) {
   let previous: string | undefined
   return (request: SetPdfLink) => {
-    const input = SetPdfLink.safeParse(request)
-    if (!input.success) return refuse('invalid', 'Enter a valid PDF link and destination')
-    const key = JSON.stringify(input.data)
+    const input = readAs(SetPdfLink, request)
+    if (Result.isFailure(input)) return refuse('invalid', 'Enter a valid PDF link and destination')
+    const key = JSON.stringify(input.success)
     const baseRevision = current()
-    if (previous === key && input.data.revision + 1 === baseRevision) return baseRevision
-    const ready = setPdfLink.prepare(state, input.data, { ...context, baseRevision })
+    if (previous === key && input.success.revision + 1 === baseRevision) return baseRevision
+    const ready = setPdfLink.prepare(state, input.success, { ...context, baseRevision })
     if (isRefusal(ready)) return ready
     const result = apply(ready, baseRevision, false)
     if (!isRefusal(result)) previous = key

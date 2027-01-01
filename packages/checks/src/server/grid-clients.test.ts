@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -39,13 +39,15 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setTableLayout' }))
       .operations?.[0]
-    const schema = z
-      .object({
-        properties: z.object({
-          move: z.object({ properties: z.object({ axis: z.object({ enum: z.array(z.string()) }) }) }),
+    const schema = Schema.decodeUnknownSync(
+      Schema.Struct({
+        properties: Schema.Struct({
+          move: Schema.Struct({
+            properties: Schema.Struct({ axis: Schema.Struct({ enum: Schema.Array(Schema.String) }) }),
+          }),
         }),
-      })
-      .parse(info?.schema)
+      }),
+    )(info?.schema)
     record(
       'discover table axes',
       { permission: 'allowed', axes: ['row', 'column'] },

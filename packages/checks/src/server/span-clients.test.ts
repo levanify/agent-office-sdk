@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -39,11 +39,14 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.mergeTableCells' }))
       .operations?.[0]
-    const fields = z
-      .object({
-        properties: z.object({ merge: z.object({ type: z.string() }), cells: z.object({ type: z.string() }) }),
-      })
-      .parse(info?.schema).properties
+    const fields = Schema.decodeUnknownSync(
+      Schema.Struct({
+        properties: Schema.Struct({
+          merge: Schema.Struct({ type: Schema.String }),
+          cells: Schema.Struct({ type: Schema.String }),
+        }),
+      }),
+    )(info?.schema).properties
     record('discover merge', ['allowed', 'boolean', 'string'], [info?.permission, fields.merge.type, fields.cells.type])
     const target = await inspect(table + ' A2')
     const tableId = (await inspect(table)).id

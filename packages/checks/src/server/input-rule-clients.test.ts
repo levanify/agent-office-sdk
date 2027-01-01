@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -16,7 +16,7 @@ interface Observation {
   readonly actual: unknown
 }
 const rules = 'Sheet1!@rules'
-const detail = z.record(z.string(), z.unknown())
+const detail = Schema.Record(Schema.String, Schema.Unknown)
 const outcome = (result: unknown): string => (isRefusal(result) ? result.refused : 'accepted')
 
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
@@ -58,7 +58,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const inspect = async (cell: string, as = client) => {
       const found = good(await as.act('fetch', { id, what: 'object', place: rules + ':' + cell })).objects ?? []
-      return detail.parse(JSON.parse(found[0]?.text ?? '{}'))
+      return Schema.decodeUnknownSync(detail)(JSON.parse(found[0]?.text ?? '{}'))
     }
     const totals = () => cellsIn(boss, id, 'Sheet1!E2:F3')
 
@@ -86,7 +86,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         ['inputRule', 3, 'checkbox', ['Sheet1!D2:D9']],
       ],
       listing.objects?.map(({ kind, text }) => {
-        const { number, allow, areas } = detail.parse(JSON.parse(text ?? '{}'))
+        const { number, allow, areas } = Schema.decodeUnknownSync(detail)(JSON.parse(text ?? '{}'))
         return [kind, number, allow, areas]
       }),
     )
@@ -94,7 +94,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     record(
       'bounds, prompt and message in effect',
       [[1, 20], 'fits', 'Within the limit', 'Above the limit'],
-      [units['bounds'], units['state'], detail.parse(units['help'])['text'], detail.parse(units['whenWrong'])['text']],
+      [
+        units['bounds'],
+        units['state'],
+        Schema.decodeUnknownSync(detail)(units['help'])['text'],
+        Schema.decodeUnknownSync(detail)(units['whenWrong'])['text'],
+      ],
     )
     record('choices from the other sheet', ['North', 'South'], (await inspect('C2'))['choices'])
     const box = async (as = client) =>
