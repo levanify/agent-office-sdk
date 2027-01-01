@@ -5620,6 +5620,11 @@
       "path": "packages/checks/src/decks/embedded-objects.test.ts",
       "before": "e2a9711a6e9fd5ec52788f55e714fdd78b87f6f02e925d1079891ade1a4a6fbb",
       "now": "2fdb580521874403813ea6a7caf8fe9dcd5a0e6d4aaee70e72fe28fde4c924bb"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/record-narration.test.ts",
+      "before": "32e4c55fbf72638a210e32ece8e87cec75812d7f4a769f09ac7957b16aeafd46",
+      "now": "79f9f5afdbde3bde5320a4ea91c2149b27d70fe8d48cc5cbcb4574e3954f0c86"
     }
   ]
 }

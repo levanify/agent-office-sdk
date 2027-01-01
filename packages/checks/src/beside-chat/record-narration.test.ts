@@ -27,6 +27,27 @@ async function prepared(site: Site) {
     let resume: (() => void) | undefined
     const tracks: MediaStreamTrack[] = []
     const contexts: AudioContext[] = []
+    const steps: string[] = []
+    const recorders: MediaRecorder[] = []
+    const { start } = MediaRecorder.prototype
+    MediaRecorder.prototype.start = function (this: MediaRecorder, slice?: number) {
+      recorders.push(this)
+      steps.push('start')
+      this.addEventListener('dataavailable', ({ data }) => steps.push(`data ${data.size}`))
+      this.addEventListener('stop', () => steps.push('stop'))
+      this.addEventListener('error', () => steps.push('error'))
+      start.call(this, slice)
+    }
+    const { decodeAudioData } = OfflineAudioContext.prototype
+    OfflineAudioContext.prototype.decodeAudioData = function (this: OfflineAudioContext, bytes: ArrayBuffer) {
+      steps.push(`decode ${bytes.byteLength}`)
+      const sound = decodeAudioData.call(this, bytes)
+      sound.then(
+        ({ length }) => steps.push(`decoded ${length}`),
+        (error: unknown) => steps.push(`not decoded: ${String(error)}`),
+      )
+      return sound
+    }
     const create = async (options: MediaStreamConstraints) => {
       attempts++
       if (options.audio !== true || options.video !== false)
@@ -49,6 +70,12 @@ async function prepared(site: Site) {
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: create } })
     return {
       state: () => ({ attempts, active: tracks.filter((t) => t.readyState === 'live').length }),
+      steps: () => ({
+        steps,
+        recorders: recorders.map(({ state }) => state),
+        sounds: contexts.map(({ state }) => state),
+        page: document.visibilityState,
+      }),
       set: (which: typeof mode) => {
         mode = which
       },
@@ -66,9 +93,18 @@ async function prepared(site: Site) {
     await source.evaluate((s) => s.close())
     await source.dispose()
   }
+  const panel = page.getByRole('region', { name: 'Narration', exact: true })
+  const heard = async () => {
+    await panel
+      .locator('audio')
+      .waitFor({ timeout: 8000 })
+      .catch(async (error: unknown) => {
+        const [shows, known] = await Promise.all([panel.innerText(), source.evaluate((s) => s.steps())])
+        throw new Error(`No audio came. The window shows "${shows}". ${JSON.stringify(known)}`, { cause: error })
+      })
+  }
   const revision = async () => (await boss.do('fetch', { id, what: 'outline' }))['revision']
   await page.getByRole('button', { name: /^Format \(/ }).click({ timeout: 8000 })
-  const panel = page.getByRole('region', { name: 'Narration', exact: true })
   const consent = panel.getByRole('checkbox', { name: 'Allow microphone for this recording', exact: true })
   const button = (name: string) => panel.getByRole('button', { name, exact: true })
   const start = button('Start recording')
@@ -76,12 +112,12 @@ async function prepared(site: Site) {
     await consent.check()
     await start.click()
   }
-  return { id, boss, page, status, close, source, revision, panel, consent, button, start, begin }
+  return { id, boss, page, status, close, source, revision, heard, panel, consent, button, start, begin }
 }
 it('D11 D12 asks for consent, stops a synthetic microphone, and keeps the narration with its reordered slide [cap:SL-45] [cap:SL-42] [cap:CMD-DECK-SET-MEDIA]', async () => {
   const site = await Site.open({ announced })
   try {
-    const { panel, status, close, start, begin, button, boss, id, revision } = await prepared(site)
+    const { panel, status, close, start, begin, button, boss, id, revision, heard } = await prepared(site)
     expect(await panel.count()).toBe(1)
     const before = await revision()
     expect(await start.isDisabled()).toBe(true)
@@ -91,7 +127,7 @@ it('D11 D12 asks for consent, stops a synthetic microphone, and keeps the narrat
     await panel.getByText('Recording 0:01', { exact: true }).waitFor({ timeout: 5000 })
     await button('Stop recording').click()
     await until(status, { attempts: 1, active: 0 }, 5)
-    await panel.locator('audio').waitFor({ timeout: 8000 })
+    await heard()
     expect(await revision()).toEqual(before)
     await button('Attach narration').click()
     const saved = async () => boss.read(id, { place: 'Slide 1/Narration 1' })
