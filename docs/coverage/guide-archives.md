@@ -128,7 +128,7 @@ e5916ab8016c300a833f9d35bbb7d9ff00b1caa00ef4b0ec32783111d7cddc20  office-sheet-0
 
 The guide was changed after that trial:
 
-- The example answers `/open-office`, where people come from the button **Sign in** of the Office server, and `signInUrl` names it. New sentences say how long the token in that address is good, that it works more than once, and who decides about administrators.
+- The example answers `/open-office`, where people come from the button **Sign in** of the Office server, and `signInUrl` names it. The token goes to the Office server in a form and never in an address. New sentences say why, how long the token is good, that it works more than once, and who decides about administrators.
 - `office-token.ts` can name an administrator.
 - New sentences say how to try a second person, how to try `dist`, that a file is closed after a reload, that the first file after a start opens slowly, what the twelfth archive is for, and that the links lead to files in the source.
 - The table for going online names `signInUrl`, and says that `office` in `office-token.ts` is the public address.

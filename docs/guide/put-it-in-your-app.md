@@ -170,6 +170,7 @@ A person who comes for the first time gets a space for own files in the organisa
 The page asks your server for that token. In your app, take the person from your own session. Here it is always Nia. Save this as `app-server.ts`:
 
 ```ts
+import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { office, officeToken } from './office-token.ts'
 
@@ -182,8 +183,14 @@ createServer((request, response) => {
       if (does === 'POST /office-token') { response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(token); return }
       const wished = URL.parse(asked?.searchParams.get('return') ?? '/', office)
       const place = wished?.origin === new URL(office).origin ? wished.pathname + wished.search + wished.hash : '/'
-      const enter = new URLSearchParams({ token, return: place })
-      response.writeHead(303, { location: `${office}/access/enter?${enter}`, 'cache-control': 'no-store' }).end()
+      const safe = place.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`), nonce = randomUUID()
+      response.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'origin',
+        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; form-action ${office}; frame-ancestors 'none'`,
+      }).end(`<!doctype html><title>Office</title>
+<form method="post" action="${office}/access/enter">
+<input type="hidden" name="token" value="${token}"><input type="hidden" name="return" value="${safe}"><button>Open Office</button>
+</form><script nonce="${nonce}">document.forms[0].submit()</script>`)
     },
     (error: unknown) => { console.error(error); response.writeHead(500).end() },
   )
@@ -196,9 +203,9 @@ Start it in a terminal window of its own, and leave it running:
 bun --env-file=.env app-server.ts
 ```
 
-`/open-office` is for people who open the site of the Office server itself, here `http://localhost:4200`. The button **Sign in** sends them there with `return`, the address that they wanted. Your server knows who they are and sends them to `/access/enter` of the Office server, with a `token` and the path of that address. Anybody can write a link with a `return` of their own, so the example sends the token only to the address in `office`, and takes nothing from a `return` that names another site.
+`/open-office` is for people who open the site of the Office server itself, here `http://localhost:4200`. The button **Sign in** sends them there with `return`, the address that they wanted. Your server knows who they are and answers with a small page. Its form sends a `token` and the path of that address to `/access/enter` of the Office server at once, and the person sees Office. The button is for browsers without scripts. Anybody can write a link with a `return` of their own, so the example sends the token only to the address in `office`, and takes nothing from a `return` that names another site.
 
-The token stands in an address here. It is good for one hour, as `office-token.ts` says with `seconds: 3600`, and until then it works more than once: whoever gets the address can come in as that person. So keep `cache-control: no-store` on this answer, and keep these addresses out of the logs of your server. The person stays signed in to the site for as long as the token is good. A smaller number of seconds makes both shorter.
+The token is good for one hour, as `office-token.ts` says with `seconds: 3600`, and until then it works more than once: whoever gets it can come in as that person. So never put it in an address, where the history of the browser and the logs of web servers keep it. Keep the headers of this answer, too. `no-store` keeps the page out of caches. `referrer-policy: origin` tells Office where the form comes from, and Office takes it only from an address in `alsoFrom`. The person stays signed in to the site for as long as the token is good. A smaller number of seconds makes both shorter.
 
 To see what somebody else sees, put another person in place of Nia, such as `{ id: 'user-8', name: 'Omar' }`, start `app-server.ts` again and reload the page. `{ id: 'user-9', name: 'Ada', administrator: true }` is an administrator, who finds the settings of the organisation in the site of the Office server. Who is an administrator is for your own server to say, from its own records. Never take the person or `administrator` from what the browser sends.
 
