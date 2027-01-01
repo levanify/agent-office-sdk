@@ -10,9 +10,11 @@ const words = Schema.Trim.check(Schema.isMinLength(1)),
 const list = taking({
   decided: calendarDate,
   reasons: Schema.Record(words, words),
-  firstFailure: Schema.Array(taking({ id: words, reason: words })).check(Schema.isMaxLength(67)),
+  firstFailure: Schema.Array(taking({ id: words, reason: words, sources: Schema.optional(digest) })).check(
+    Schema.isMaxLength(67),
+  ),
   sameTests: Schema.Array(words).check(Schema.isMaxLength(14)),
-  files: Schema.Array(taking({ path: words, digest, reason: words })),
+  files: Schema.Array(taking({ path: words, digest, reason: words })).check(Schema.isMaxLength(747)),
   moved: Schema.Array(taking({ path: words, digest, now: words, nowDigest: digest, reason: words })),
 })
 export type Exempt = typeof list.Type
@@ -43,6 +45,28 @@ export interface Spared {
   readonly firstFailure: ReadonlyMap<string, string>
   readonly sameTests: ReadonlySet<string>
 }
+const endsWithAChange = (reason: string): boolean => reason.startsWith('effect-')
+export const printOfSources = ({ sources }: Pick<Claim, 'sources'>): string =>
+  fingerprint(
+    sources
+      .map(({ path, digest: now }) => path + ' ' + now)
+      .sort()
+      .join('\n'),
+  )
+export const changedSince = (
+  { firstFailure, files }: Exempt,
+  { claims, files: now }: Pick<Seen, 'claims' | 'files'>,
+): readonly string[] => [
+  ...firstFailure
+    .filter(({ id, reason, sources }) => {
+      const claim = claims.find((one) => one.id === id)
+      return endsWithAChange(reason) && claim !== undefined && printOfSources(claim) !== sources
+    })
+    .map(({ id }) => id),
+  ...files
+    .filter(({ path, digest: fixed, reason }) => endsWithAChange(reason) && now.has(path) && now.get(path) !== fixed)
+    .map(({ path }) => path),
+]
 const twice = (names: readonly string[]): readonly string[] =>
   names.filter((name, at) => names.indexOf(name) !== at).map((name) => name + ' is exempt twice')
 const linkedIn = ({ sources, tests, retiredDeclarations = [] }: Claim): readonly string[] => [
@@ -65,12 +89,14 @@ export function exemptions({ reasons, firstFailure, sameTests, files, moved }: E
     if (!Object.hasOwn(reasons, reason)) errors.push(name + ' is exempt for the unknown reason ' + reason)
     return Object.hasOwn(reasons, reason) ? reasons[reason] : undefined
   }
-  for (const { id, reason } of firstFailure) {
+  for (const { id, reason, sources } of firstFailure) {
     const why = reasonOf(id, reason),
       claim = claims.get(id)
     if (claim === undefined || !seen.known.has(id)) errors.push(id + ' is exempt but not claimed')
     else if (claim.receipts.some(({ kind }) => kind === 'red'))
       errors.push(id + ' has a first failure and needs no exemption')
+    else if (endsWithAChange(reason) && printOfSources(claim) !== sources)
+      errors.push(id + ' changed after it was exempt')
     else if (why !== undefined) spared.set(id, why)
   }
   for (const id of sameTests) {
@@ -102,7 +128,12 @@ export function refreshed(decision: Exempt, { claims, files, changed }: Seen): E
     red = new Set(claims.filter(({ receipts }) => receipts.some(({ kind }) => kind === 'red')).map(({ id }) => id))
   return {
     ...decision,
-    firstFailure: decision.firstFailure.filter(({ id }) => !red.has(id)),
+    firstFailure: decision.firstFailure
+      .filter(({ id }) => !red.has(id))
+      .map((one) => {
+        const claim = endsWithAChange(one.reason) ? claims.find(({ id }) => id === one.id) : undefined
+        return claim === undefined ? one : { ...one, sources: printOfSources(claim) }
+      }),
     sameTests: decision.sameTests.filter(
       (id) =>
         !red.has(id) && claims.some((one) => one.id === id && !one.tests.some(({ file }) => changed.includes(file))),

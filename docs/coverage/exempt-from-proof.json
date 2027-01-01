@@ -131,167 +131,208 @@
     },
     {
       "id": "CMD-DECK-RENAME",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "a0b3c336c146f2702e55b57851fbc5d62d0da0ab0291168fc84cfca7999311b1"
     },
     {
       "id": "CMD-DOCUMENT-ADD-CAPTION",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "b11d24bd8a28fba5e51f1c4847209e64be1c795b4f88d613b19ecdf6c043cd9f"
     },
     {
       "id": "CMD-DOCUMENT-COPY-CHART",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "41e003940c524acc7949acc4107b32abcbeac7aaeac3379115e65b134118a7ef"
     },
     {
       "id": "CMD-DOCUMENT-CROP-PICTURE",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "9315d80768b634e775e4bbd6a34036e1a1d23bc44123b43788ec740df2e0ae4b"
     },
     {
       "id": "CMD-DOCUMENT-DELETE-BLOCKS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "5ac133ce4a59d1f59486fb6c60c1894fcdc59cfb1a8a15e7cc3ab60a547e067e"
     },
     {
       "id": "CMD-DOCUMENT-INSERT-TABLE-COLUMNS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "228760a95bbaf413821a8be00def746862d577dea866e7eae0970f2215cb9164"
     },
     {
       "id": "CMD-DOCUMENT-INSERT-TABLE-ROWS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "50fb7c4d1986de817ffc4f4a17f5355ab57b6cabf4d534cd607bbf7c385268b1"
     },
     {
       "id": "CMD-DOCUMENT-JOIN-PARAGRAPHS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "f856e14b8021e5e0d768abcf126775f3ce124740c81c9da16fe52d45d8b0cf92"
     },
     {
       "id": "CMD-DOCUMENT-LINK-TO",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "9b2aa0194c1e489f0f3cffacc96757081672a4629266648f75057ca74abc9169"
     },
     {
       "id": "CMD-DOCUMENT-RENAME",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "050daa0d6617f99f2e42eeeaf8d0c685bff9007dea76864bd2f47ed200527c37"
     },
     {
       "id": "CMD-DOCUMENT-REPLACE-PICTURE",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "c37ac279d2709f11c9ce3dcaf9b3c3803c219cefc45ff3ad3ec073108945b733"
     },
     {
       "id": "CMD-DOCUMENT-REPLY-TO-COMMENT",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "99a301e79f50dbc3ae6c93382a99a72e8e8bc9d60868c44f98706df025906e25"
     },
     {
       "id": "CMD-DOCUMENT-SET-PAGE-NUMBERS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "c21d3fbd1af0ff29b9e756f87b1a38887c5478094131bb2163aa5b83cb1203f4"
     },
     {
       "id": "CMD-DOCUMENT-SET-TEXT-STYLE",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "761d23c11c2dfd6aa72e76fd9b8a67c4f29892859f50ff4b809a23690b1f9c81"
     },
     {
       "id": "CMD-DOCUMENT-SPLIT-PARAGRAPH",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "1bc6c73b753d8e7880d8175eedba2cb18cac9075120dd69c90915e718d186f80"
     },
     {
       "id": "CMD-SPREADSHEET-ADD-SHEET",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "de5a385275493e96d15df0d71b13dac6a1b12fe34c303f2d4315dd11b03f8309"
     },
     {
       "id": "CMD-SPREADSHEET-DELETE-CELLS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "8bba537108f84c3e5e420f65319e5484d2eebab63eeab3f42e67a27cd9f5c9ab"
     },
     {
       "id": "CMD-SPREADSHEET-DELETE-COLUMNS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "db889c048ea4a8f208df320d4df02c1bd1201fcf1697beed98adc3416e1753d3"
     },
     {
       "id": "CMD-SPREADSHEET-DELETE-NAME",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "1c5ae5b82c016b293ac64af4ec9438dc638b13e312dc336a5c0cc7fe9695a07e"
     },
     {
       "id": "CMD-SPREADSHEET-DELETE-SHEET",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "b9fa1691a7ff563d657553f5837c06732fd611b65daad39934dab240c8399516"
     },
     {
       "id": "CMD-SPREADSHEET-FILL-CELLS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "5313ae9dc43923c146cc4cccec2841e33048d12c6a4b8a9616b2665245df5a7f"
     },
     {
       "id": "CMD-SPREADSHEET-GOAL-SEEK",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "f3067acebd1212045cd2890536a7434a1d8f9aa173278f16d5e0dc5422006c80"
     },
     {
       "id": "CMD-SPREADSHEET-INSERT-CELLS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "458105bf57c7f8300d62ea5096e0a91d7ebf462b2fb930232787cb7720a602f2"
     },
     {
       "id": "CMD-SPREADSHEET-LINK-TO",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "523918e05ece2eb943a7688731ac8c7409e73fee4aa6ef70f351a32fe6cbfa68"
     },
     {
       "id": "CMD-SPREADSHEET-MOVE-AXES",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "ef4cf997e659fe4ad37db5c89b7bc06e27dd036425e45041b383ab66a9f8670a"
     },
     {
       "id": "CMD-SPREADSHEET-MOVE-SHEET",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "e1a459dfb0c111a0c8668c180e9e7e4b667abaad5d6e7230bac32c8b32cc4185"
     },
     {
       "id": "CMD-SPREADSHEET-PROTECT-WORKBOOK",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "1cfb32bd60ab5663840e25c73d54e76162a1e0466c93237f6a7f1a9c2d812438"
     },
     {
       "id": "CMD-SPREADSHEET-REMOVE-LINK",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "727bc9da187911c0b962fa29145c46ebe7e67167a700401f74434dc92764decc"
     },
     {
       "id": "CMD-SPREADSHEET-REMOVE-TABLE",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "4c95dfd5c4f2a6af53845fd96115b30c7ff28115242676c21c1cb40ff1efdf90"
     },
     {
       "id": "CMD-SPREADSHEET-RENAME",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "564803cdc30c5a1ac9edb1eaa18e3ba222e4e06f845acef8b35527f6d8b64ba0"
     },
     {
       "id": "CMD-SPREADSHEET-RENAME-SHEET",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "828a74844e6a38172725db5feb69f0e0f477236d3d06baeaf910054716abff03"
     },
     {
       "id": "CMD-SPREADSHEET-REPLY-TO-COMMENT",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "99a301e79f50dbc3ae6c93382a99a72e8e8bc9d60868c44f98706df025906e25"
     },
     {
       "id": "CMD-SPREADSHEET-SET-ARRAY-FORMULA",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "30de9f02243327f2d18990ea0dedc5530ff5ddafff7c900ed3e4a1c90d8a5dca"
     },
     {
       "id": "CMD-SPREADSHEET-SET-OUTSIDE-LINKS",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "19796b7a470e152eb52951c151b14888429b1a2f31abb245230ad402eceeb155"
     },
     {
       "id": "CMD-SPREADSHEET-SET-REFERENCES",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "874e097ad0d85ec047b70a5db4ece03bd2fe152f483ba4931399741f9db1ecba"
     },
     {
       "id": "CMD-SPREADSHEET-SET-TABLE",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "017590dac70a86b2c11b0441b2f022258553907426fd5b47c3911cb43856b871"
     },
     {
       "id": "CMD-SPREADSHEET-SPLIT-TEXT",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "643a03144aec45fe7b20adacd41fe70943b216f30849a5c6c87d6380ea043b70"
     },
     {
       "id": "CMD-DECK-REPLY-TO-COMMENT",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "99a301e79f50dbc3ae6c93382a99a72e8e8bc9d60868c44f98706df025906e25"
     },
     {
       "id": "WORK-K4",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "865d67a88b9d45371013a11df154c200f36d0e8b3ec21c9070159ad95e7496cc"
     },
     {
       "id": "SH-08",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "5313ae9dc43923c146cc4cccec2841e33048d12c6a4b8a9616b2665245df5a7f"
     },
     {
       "id": "ACTION-SEARCH",
-      "reason": "effect-feature"
+      "reason": "effect-feature",
+      "sources": "4e608b237ff7488611140ffaed8553ab1ef3ac5c2d8ca00fc97612cd2905eb7b"
     }
   ],
   "sameTests": [
