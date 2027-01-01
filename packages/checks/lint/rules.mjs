@@ -1039,6 +1039,8 @@ export const rules = [
         return 'This compares something with itself. Say what it must be'
       if (/^(it|test|describe)(\.\w+)*\.(skip|only|todo|fails|skipIf|runIf)$/.test(name))
         return 'Every test runs, every time. Fix it, or ask for its line in the spec to be removed'
+      if (name === 'builtPage' && ts.findAncestor(n, ts.isFunctionLike))
+        return 'A build takes minutes beside other tests, and would use up the time of this one. Build the page at the top of the file'
       if (/^(it|test)$/.test(name) && !/\b(expect|judge)\w*\(/.test(n.arguments[1]?.getText() ?? ''))
         return 'This test checks nothing. Say what must be true'
       if (
@@ -1067,12 +1069,14 @@ export const rules = [
       "it('S01 sets a cell', () => { expect(save).toBe(save) })",
       "it('S01 sets a cell', () => { expect(cell()).toBe })",
       "it('S01 sets a cell', () => { expect(cell()).not.toBeNull })",
+      "it('S01 opens', async () => { expect(await open(await builtPage('app'))).toBe(1) })",
     ],
     right: [
       "it('S01 sets a cell', () => { expect(cell()).toBe(1) })",
       "it('S01 sets a cell', () => { expect(cell()).not.toBe(2) })",
       'for (const c of cases) it(c.covers, () => { judge(c) })',
       "it('S01 reads on', () => { reader.skip(4); expect(reader.at).toBe(4) })",
+      "const page = await builtPage('app')\nit('S01 opens', () => { expect(open(page)).toBe(1) })",
     ],
   },
   {

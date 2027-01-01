@@ -16,8 +16,10 @@ export function OurApp({server}){
 
 const Me = Schema.Struct({ person: Schema.Struct({ name: Schema.String }) })
 
+const appFolder = await builtPage('app', guest)
+
 it('U08 a page that names its own person never works as somebody else who is signed in to the server [cap:WORK-K2]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const company = await site.found(),
       { boss } = company,

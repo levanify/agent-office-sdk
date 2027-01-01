@@ -7,8 +7,10 @@ import { cellsOf, saved, toCell, until } from './hands.ts'
 import { guest } from './recovery-guest.ts'
 import { Site } from './site.ts'
 
+const appFolder = await builtPage('app', guest)
+
 it('E05 reconciles independent numeric edits after tab restart and removes the encrypted batch [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found()
     const id = await sheetWith(boss, 'Independent costs', [[10, 20]], shared)
@@ -49,7 +51,7 @@ it('E05 reconciles independent numeric edits after tab restart and removes the e
   }
 }, 120000)
 it('P03 leaves private edits sealed after file access is revoked [cap:SH-67]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const team = await site.found(),
       { boss } = team

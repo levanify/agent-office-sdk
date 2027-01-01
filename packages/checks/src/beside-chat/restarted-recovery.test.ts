@@ -10,6 +10,8 @@ import { cellsOf, saved, toCell, until } from './hands.ts'
 import { guest } from './recovery-guest.ts'
 import { freePort } from './site.ts'
 
+const appFolder = await builtPage('app', guest)
+
 it('E05 handles an independent cell and a paragraph collision after full browser restarts [cap:SH-67] [cap:DO-63]', async () => {
   const place = await makePlace()
   let office: Office | undefined
@@ -20,7 +22,7 @@ it('E05 handles an independent cell and a paragraph collision after full browser
       address,
       port,
       files: join(place.folder, 'files'),
-      appFolder: await builtPage('app', guest),
+      appFolder,
       tell: () => undefined,
     })
     office = started.office

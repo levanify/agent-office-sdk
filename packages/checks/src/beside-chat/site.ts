@@ -148,7 +148,7 @@ export class Site {
         const made = idIn(await boss.do('create', { type: 'spreadsheet', title: 'First work' }))
         await boss.edit(made, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }])
       },
-      { timeout: 120_000, interval: 2_000 },
+      { timeout: 30_000, interval: 2_000 },
     )
   }
   async stop(): Promise<void> {

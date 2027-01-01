@@ -55,8 +55,10 @@ export function OurApp({server}){
   </main>
 }
 `
+const appFolder = await builtPage('app', guest)
+
 it('T12 runs the same authorized margin report in a browser host and confirms retry history and undo [cap:SH-83]', async () => {
-  const site = await Site.open({ appFolder: await builtPage('app', guest) })
+  const site = await Site.open({ appFolder })
   try {
     const { boss, shared } = await site.found()
     const id = await sheetWith(boss, 'Report', [[10, 4, '=A1-B1']], shared)
