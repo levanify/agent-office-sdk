@@ -3954,7 +3954,7 @@
     {
       "path": "packages/checks/src/beside-chat/chat-build.test.ts",
       "before": "c119f40f6da8bf4e242e85391847342fc94e7e4f9900835f868d530b338a3ac5",
-      "now": "b888d082aa0d607060d5f176e460e246c70ec41b136bf06f7e363e2c9312d50f"
+      "now": "d8598cd23a6765dbc4d44f9488586507c3e7e00945a9d61e18e7815cd4b14c70"
     },
     {
       "path": "packages/checks/src/server/bun-deployment.test.ts",
