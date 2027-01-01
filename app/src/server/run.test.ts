@@ -8,15 +8,15 @@ const endOf = async (close: string) => {
     untilStopped(${close})
     setInterval(() => undefined, 1000)
     process.stdout.write('ready')`
-  const its = spawn(process.execPath, ['--no-env-file', '--no-install', '-e', program], { cwd: import.meta.dirname }),
-    ended = once(its, 'exit')
+  const its = spawn(process.execPath, ['--no-env-file', '--no-install', '-e', program], { cwd: import.meta.dirname })
+  const ended: Promise<readonly unknown[]> = once(its, 'exit')
   let told = ''
   its.stderr.on('data', (piece: Buffer) => {
     told += piece.toString()
   })
   await Promise.race([once(its.stdout, 'data'), ended])
   its.kill('SIGTERM')
-  const [code]: unknown[] = await ended
+  const [code] = await ended
   return { code, told }
 }
 

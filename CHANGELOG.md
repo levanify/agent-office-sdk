@@ -23,8 +23,16 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 ### Changed
 
 - The fixed part of an address has to be written plainly: `/v1/%6de` is answered with 404, and was read as `/v1/me` before. IDs may still be written with codes. A code that is broken, such as `/files/100%`, is answered with 404 too, where the app opened before and said that there is no such file.
-- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700, and an empty list gets the status 400 in place of 202.
+- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700, and an empty list gets the status 400 in place of 202. The answers of `/mcp` name their content type with `charset=utf-8`, and their fields stand in another order.
 - A cookie that names an organisation in quotes is not read any more. Our pages never wrote one.
+- Loading takes longer: the first script of our app is 138 KB compressed instead of 74 KB, `@office/core` needs about 0.05 seconds more to load, and an empty server about 25 MB more memory.
+- The words of an error about broken stored data are other ones: "Our own data has another form", with the field and never the value.
+
+### Fixed
+
+- A change that had begun when a program closed the office is saved. Before, one of several changes at the same moment could be lost.
+- If one part of the office cannot close, the rest is closed all the same, and `close` still rejects with the reason.
+- An answer that breaks off on the way is asked for again, and a file that was made, renamed or removed is no longer reported as failed then.
 
 ## 0.4.0
 
