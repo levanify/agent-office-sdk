@@ -122,9 +122,9 @@ export const accessIn = (owner: string): Effect.Effect<unknown, DatabaseTrouble>
   )
 
 const takenAgain = [
-  `delete from "grant" g using jsonb_to_recordset($1::jsonb -> 'places') x (o text, id text) where g.organisation_id = x.o and coalesce(g.workspace_id, g.artifact_id) = x.id and not exists (select from jsonb_to_recordset($1::jsonb -> 'grants') y (o text, at text, whom text) where y.o = g.organisation_id and y.at = x.id and y.whom = g.principal)`,
-  `update "grant" g set role = y.role from jsonb_to_recordset($1::jsonb -> 'grants') y (o text, at text, whom text, role integer) where y.o = g.organisation_id and y.at = coalesce(g.workspace_id, g.artifact_id) and y.whom = g.principal and y.role < g.role`,
-  `update artifact a set restricted = true from jsonb_to_recordset($1::jsonb -> 'places') x (o text, id text, restricted boolean) where a.organisation_id = x.o and a.id = x.id and x.restricted and not a.restricted`,
+  `delete from "grant" g using jsonb_to_recordset($1::text::jsonb -> 'places') x (o text, id text) where g.organisation_id = x.o and coalesce(g.workspace_id, g.artifact_id) = x.id and not exists (select from jsonb_to_recordset($1::text::jsonb -> 'grants') y (o text, at text, whom text) where y.o = g.organisation_id and y.at = x.id and y.whom = g.principal)`,
+  `update "grant" g set role = y.role from jsonb_to_recordset($1::text::jsonb -> 'grants') y (o text, at text, whom text, role integer) where y.o = g.organisation_id and y.at = coalesce(g.workspace_id, g.artifact_id) and y.whom = g.principal and y.role < g.role`,
+  `update artifact a set restricted = true from jsonb_to_recordset($1::text::jsonb -> 'places') x (o text, id text, restricted boolean) where a.organisation_id = x.o and a.id = x.id and x.restricted and not a.restricted`,
 ] as const
 const handedOut = [
   "update approval set state = 'expired' where state = 'waiting'",
@@ -158,7 +158,8 @@ export const closeRestored = (
           values: [last.number, last.print],
         })
       if (accessSince !== undefined)
-        for (const text of takenAgain) again += (yield* client.query({ text, values: [accessSince] })).rowCount ?? 0
+        for (const text of takenAgain)
+          again += (yield* client.query({ text, values: [JSON.stringify(accessSince)] })).rowCount ?? 0
       yield* client.query('commit')
       return { takenAgain: again, filesDeletedAgain: files }
     }),

@@ -31,7 +31,7 @@ export const writeOutside = Effect.fn('writeOutside')(function* (
 })
 
 const x =
-  'jsonb_to_recordset($1::jsonb) x (number bigint, what text, organisation text, about text, whose text, role integer, at timestamptz)'
+  'jsonb_to_recordset($1::text::jsonb) x (number bigint, what text, organisation text, about text, whose text, role integer, at timestamptz)'
 const files = `(select x.organisation, x.about from ${x} where x.what = 'file')`
 const again = [
   `delete from "grant" g using ${x} where x.what = 'grant' and g.organisation_id = x.organisation and coalesce(g.workspace_id, g.artifact_id) = x.about and g.principal = x.whose`,
@@ -51,7 +51,7 @@ export const takeAwayAgain = Effect.fn('takeAwayAgain')(function* (
   client: Connected,
   entries: readonly Entry[],
 ): Effect.fn.Return<Again, DatabaseTrouble> {
-  const values = [entries]
+  const values = [JSON.stringify(entries)]
   let access = 0
   for (const text of again) access += (yield* client.query({ text, values })).rowCount ?? 0
   for (const table of ['snapshot', 'review_item', 'draft_file', 'change'] as const)
