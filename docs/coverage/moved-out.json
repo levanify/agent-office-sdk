@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "24d71edd280a20865e16afd5f2751f89ceb3f757899b3a0dfe16ea90d3ebcba2"
+      "now": "230820ea165bbdfaa15bacf2f0fdbda1cbb77ac543c15559a246ab6459d6151d"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",

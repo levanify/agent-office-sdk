@@ -88,7 +88,7 @@ These results come from the build of 20 December. The files that real Office ope
 
 The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.4.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.5.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 

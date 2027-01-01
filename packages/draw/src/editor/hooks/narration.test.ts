@@ -42,13 +42,18 @@ async function preparing(never: 'stops' | 'decodes') {
   return steps
 }
 
-it.each(['stops', 'decodes'] as const)(
-  'D12 says after half a minute that there is no recording when it never %s [cap:SL-45]',
-  async (never) => {
-    const steps = await preparing(never)
-    await vi.advanceTimersByTimeAsync(29_999)
-    expect(steps).toEqual(['requesting', 'recording', 'preparing'])
-    await vi.advanceTimersByTimeAsync(1)
-    expect(steps).toEqual(['requesting', 'recording', 'preparing', 'unavailable'])
-  },
-)
+async function gives(never: 'stops' | 'decodes') {
+  const steps = await preparing(never)
+  await vi.advanceTimersByTimeAsync(29_999)
+  expect(steps).toEqual(['requesting', 'recording', 'preparing'])
+  await vi.advanceTimersByTimeAsync(1)
+  return steps
+}
+const givenUp = ['requesting', 'recording', 'preparing', 'unavailable']
+
+it('D12 says after half a minute that there is no recording when it never stops [cap:SL-45]', async () => {
+  expect(await gives('stops')).toEqual(givenUp)
+})
+it('D12 says after half a minute that there is no recording when it never decodes [cap:SL-45]', async () => {
+  expect(await gives('decodes')).toEqual(givenUp)
+})

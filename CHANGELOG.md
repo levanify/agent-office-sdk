@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 Office is built with [Effect](https://effect.website) now. Files, databases, settings, the HTTP and MCP tools and `@office/core` stay as they were. If you run our container, you have nothing to do. If your program calls `createServer` or `startServer`, read the breaking changes.
 

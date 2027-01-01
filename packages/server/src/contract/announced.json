@@ -1996,6 +1996,7 @@
   "refusal no_session": "2026-12-19",
   "refusal not_allowed": "2026-12-19",
   "refusal not_found": "2026-12-19",
+  "refusal other_request": "2027-01-01",
   "refusal password_needed": "2026-12-24",
   "refusal request_closed": "2026-12-19",
   "refusal server": "2026-12-19",
@@ -2008,7 +2009,5 @@
   "refusal wrong_password": "2026-12-24",
   "version 2026-12-19": "2026-12-19"
  },
- "able": {
-  "refusal other_request": "2026-12-31"
- }
+ "able": {}
 }
