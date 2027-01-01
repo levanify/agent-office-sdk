@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { run } from '../../factory/closed/programs.ts'
-import { argumentsFor, longestFirst } from '../../factory/runtime/execute.ts'
+import { argumentsFor, longestFirst, sharesModules } from '../../factory/runtime/execute.ts'
 import { InvalidRun, successfulRun } from '../../factory/runtime/junit.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
 
@@ -80,4 +80,27 @@ it('M07 validates the requested worker budget before capping it at the number of
   const files = ['packages/checks/src/access/slow-patterns.test.ts']
   expect(argumentsFor(files, 6, 'one.xml')).toContain('--parallel=1')
   expect(() => argumentsFor(files, 7, 'one.xml')).toThrow(InvalidRun)
+})
+
+it('M07 shares loaded modules only between engine tests that leave nothing behind', () => {
+  const engine = 'packages/sheet/src/calculator/sums.test.ts',
+    plain = "import { sum } from './sum.ts'"
+  expect(sharesModules(engine, plain)).toBe(true)
+  for (const left of [
+    "process.env['ZONE'] = 'UTC'",
+    'globalThis.fetch = other',
+    'vi.useFakeTimers()',
+    'spyOn(Date, "now")',
+  ])
+    expect(sharesModules(engine, plain + '\n' + left)).toBe(false)
+  for (const other of [
+    'packages/checks/src/server/doors.test.ts',
+    'packages/checks/src/beside-chat/panel.test.ts',
+    'packages/react/src/connection/file.test.ts',
+    'packages/doc/src/model/one.cases.ts',
+    'packages/sheet/src/changing/large-model-repairs.test.ts',
+  ])
+    expect(sharesModules(other, plain)).toBe(false)
+  expect(argumentsFor([engine], 1, 'one.xml')).toContain('--isolate')
+  expect(argumentsFor([engine], 1, 'one.xml', true)).toContain('--no-isolate')
 })
