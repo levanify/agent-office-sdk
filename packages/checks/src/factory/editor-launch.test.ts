@@ -7,7 +7,7 @@ it('R07 serves an editor address without a spare browser and shares a pending la
 import { chromium } from 'playwright-core'
 import { servePage } from './run/sheet-editor-page.mjs'
 let launches=0
-chromium.launch=async()=>{launches++;await Bun.sleep(40);throw Error('simulated unavailable browser')}
+chromium.launch=async()=>{launches++;await new Promise(go=>setTimeout(go,40));throw Error('simulated unavailable browser')}
 const served=await servePage()
 try{
  const result=await fetch(served.address)

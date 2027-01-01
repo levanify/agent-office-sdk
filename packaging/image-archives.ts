@@ -1,9 +1,20 @@
-import { cp, mkdir, readFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { extract } from 'tar'
 
 function record(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+async function cardIn(archive: string, stage: string): Promise<string> {
+  const folder = await mkdtemp(join(stage, 'card-'))
+  try {
+    await extract({ file: archive, cwd: folder }, ['package/package.json'])
+    return await readFile(join(folder, 'package/package.json'), 'utf8')
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
 }
 
 export async function serverArchives(out: string, stage: string, version: string) {
@@ -17,15 +28,13 @@ export async function serverArchives(out: string, stage: string, version: string
     const copy = join(stage, 'archives', file)
     await cp(join(out, 'archives', file), copy)
     const manifest: unknown = JSON.parse(await readFile(join(out, 'packages', name, 'package.json'), 'utf8'))
-    const entries = await new Bun.Archive(Bun.file(copy)).files('package/package.json')
-    const packed = entries.get('package/package.json')
+    const packed = await cardIn(copy, stage)
     if (
       !record(manifest) ||
       manifest['name'] !== id ||
       manifest['version'] !== version ||
       !record(manifest['dependencies']) ||
-      packed === undefined ||
-      !isDeepStrictEqual(manifest, JSON.parse(await packed.text()))
+      !isDeepStrictEqual(manifest, JSON.parse(packed))
     )
       throw new Error('Expected ' + id + '@' + version + ' in ' + file)
     const target = name === 'server' ? dependencies : overrides

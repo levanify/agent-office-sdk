@@ -1,6 +1,7 @@
-import type { Socket } from 'bun'
+import { once } from 'node:events'
+import { connect, createServer, type Socket } from 'node:net'
 
-type Link = Socket<undefined>
+type Link = Socket
 export interface Pooler {
   readonly address: (owner: string) => string
   readonly swaps: () => number
@@ -91,7 +92,7 @@ class Pool {
   }
 }
 
-export function pooler(database: string): Pooler {
+export async function pooler(database: string): Promise<Pooler> {
   const { hostname, port } = new URL(database),
     pools = new Map<string, Pool>(),
     poolOf = new Map<Link, Pool>(),
@@ -105,7 +106,7 @@ export function pooler(database: string): Pooler {
     if (letter === 'P' && name !== '') wrong.add(`the prepared statement ${name}`)
     if ((letter === 'P' || letter === 'Q') && ofOneSession.test(text)) wrong.add(text.slice(0, 80))
   }
-  const begins = async (client: Link, startup: Buffer): Promise<void> => {
+  const begins = (client: Link, startup: Buffer): void => {
     const words = startup.subarray(8).toString('utf8').split('\0'),
       its = new Map(words.flatMap((word, at) => (at % 2 === 0 && word !== '' ? [[word, words[at + 1] ?? '']] : []))),
       user = its.get('user') ?? '',
@@ -115,32 +116,27 @@ export function pooler(database: string): Pooler {
     users.add(user)
     pools.set(group, pool)
     poolOf.set(client, pool)
-    const server = await Bun.connect({
-      hostname,
-      port: Number(port === '' ? 5432 : port),
-      socket: {
-        data(link, bytes) {
-          const all = Buffer.concat([rests.get(link) ?? Buffer.alloc(0), bytes])
-          rests.set(link, all)
-          for (let next = cut(all, true); next !== undefined; next = cut(next.rest, true)) {
-            rests.set(link, next.rest)
-            pool.answers(link, next.message)
-          }
-        },
-        close(link) {
-          rests.delete(link)
-          pool.closed(link)
-        },
-      },
+    const server = connect(Number(port === '' ? 5432 : port), hostname)
+    server.on('data', (bytes: Buffer) => {
+      const all = Buffer.concat([rests.get(server) ?? Buffer.alloc(0), bytes])
+      rests.set(server, all)
+      for (let next = cut(all, true); next !== undefined; next = cut(next.rest, true)) {
+        rests.set(server, next.rest)
+        pool.answers(server, next.message)
+      }
+    })
+    server.on('error', () => server.destroy())
+    server.on('close', () => {
+      rests.delete(server)
+      pool.closed(server)
     })
     pool.joins(client, server)
     server.write(startup)
   }
-  const door = Bun.listen({
-    hostname: '127.0.0.1',
-    port: 0,
-    socket: {
-      data(client, bytes) {
+  const clients = new Set<Link>(),
+    door = createServer((client) => {
+      clients.add(client)
+      client.on('data', (bytes: Buffer) => {
         const all = Buffer.concat([rests.get(client) ?? Buffer.alloc(0), bytes])
         rests.set(client, all)
         for (let next = cut(all, poolOf.has(client)); next !== undefined; next = cut(next.rest, poolOf.has(client))) {
@@ -148,25 +144,30 @@ export function pooler(database: string): Pooler {
           const message = Buffer.from(next.message),
             pool = poolOf.get(client)
           if (pool === undefined && message.readInt32BE(4) === sslAsked) client.write('N')
-          else if (pool === undefined) void begins(client, message)
+          else if (pool === undefined) begins(client, message)
           else if (letterOf(message) !== 'X') {
             if (pool.isIn(client)) looks(message)
             pool.says(client, message)
           }
         }
         poolOf.get(client)?.flush(client)
-      },
-      close(client) {
+      })
+      client.on('error', () => client.destroy())
+      client.on('close', () => {
+        clients.delete(client)
         rests.delete(client)
         poolOf.get(client)?.leaves(client)
-      },
-    },
-  })
+      })
+    })
+  door.listen(0, '127.0.0.1')
+  await once(door, 'listening')
+  const own = door.address()
+  if (own === null || typeof own === 'string') throw new Error('The pooler has no port')
   return {
     address: (owner) => {
       const at = new URL(owner)
       at.hostname = '127.0.0.1'
-      at.port = String(door.port)
+      at.port = String(own.port)
       return at.href
     },
     swaps: () => [...pools.values()].reduce((all, pool) => all + pool.swaps(), 0),
@@ -174,7 +175,8 @@ export function pooler(database: string): Pooler {
     wrong: () => [...wrong],
     stop: () => {
       for (const pool of pools.values()) pool.close()
-      door.stop(true)
+      for (const client of clients) client.destroy()
+      door.close()
     },
   }
 }

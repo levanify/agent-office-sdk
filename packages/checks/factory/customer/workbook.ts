@@ -1,3 +1,4 @@
+import { run as ran } from '../closed/programs.ts'
 import { deepStrictEqual, match, ok } from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -45,17 +46,13 @@ const folder = await mkdtemp(join(tmpdir(), 'office-workbook-'))
 const run = async (...args: readonly string[]) =>
   (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, maxBuffer: 8e6 })).stdout
 const check = async (valid: boolean) => {
-  const child = Bun.spawn(
-    [process.execPath, '--no-env-file', '--no-install', 'check', '--no-script', '--all', '--no-pretty', '--threads=2'],
-    { cwd: folder, stdout: 'pipe', stderr: 'pipe' },
+  const { code, out } = await ran(
+    process.execPath,
+    ['--no-env-file', '--no-install', 'check', '--no-script', '--all', '--no-pretty', '--threads=2'],
+    { in: folder },
   )
-  const [exit, stdout, stderr] = await Promise.all([
-    child.exited,
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ])
-  if (exit !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(exit) + ' ' + stdout + stderr)
-  return stdout
+  if (code !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(code) + ' ' + out)
+  return out
 }
 const write = (name: string, data: string) => writeFile(join(folder, name), data)
 

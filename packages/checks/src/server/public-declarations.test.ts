@@ -1,7 +1,9 @@
+import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 
 it('V01 emits declarations for all ten public SDK entries under strict types [cap:WORK-H4]', async () => {
@@ -28,27 +30,13 @@ it('V01 emits declarations for all ten public SDK entries under strict types [ca
         ),
       }),
     )
-    const compiler = Bun.spawn(
-      [
-        process.execPath,
-        '--no-env-file',
-        '--no-install',
-        'node_modules/typescript/bin/tsc',
-        '-p',
-        config,
-        '--pretty',
-        'false',
-      ],
-      { cwd: root, stdout: 'pipe', stderr: 'pipe', env: { GOMAXPROCS: '2' } },
+    const { stdout, stderr } = await promisify(execFile)(
+      process.execPath,
+      ['--no-env-file', '--no-install', 'node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'],
+      { cwd: root, env: { GOMAXPROCS: '2' } },
     )
-    const [code, out, errors] = await Promise.all([
-      compiler.exited,
-      Bun.readableStreamToText(compiler.stdout),
-      Bun.readableStreamToText(compiler.stderr),
-    ])
-    expect(errors).toBe('')
-    expect(out.match(/error TS[0-9]+/g) ?? []).toEqual([])
-    expect(code).toBe(0)
+    expect(stderr).toBe('')
+    expect(stdout).toBe('')
     for (const name of modules)
       expect(await readFile(join(folder, 'packages', name, 'src/public.d.ts'), 'utf8')).toContain('export')
   } finally {

@@ -1,3 +1,4 @@
+import { Client } from 'pg'
 import { randomUUID } from 'node:crypto'
 import { addressesOf, CannotStart, migrate } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -13,11 +14,12 @@ beforeAll(async () => {
 afterAll(() => server.stop())
 
 const asked = async (address: string, text: string): Promise<readonly unknown[]> => {
-  const sql = new Bun.SQL(address, { max: 1 })
+  const client = new Client(address)
+  await client.connect()
   try {
-    return [...(await sql.unsafe<unknown[]>(text).simple())]
+    return (await client.query<object>(text)).rows
   } finally {
-    await sql.close()
+    await client.end()
   }
 }
 const passwordOf = (address: string): string => decodeURIComponent(new URL(address).password)

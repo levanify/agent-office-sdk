@@ -18,8 +18,8 @@ const bytes = Uint8Array.of(0, 127, 255)
 
 describe('files in a bucket', () => {
   let service: BucketService
-  beforeEach(() => {
-    service = bucketService()
+  beforeEach(async () => {
+    service = await bucketService()
     return () => service.stop()
   })
   const store = () => filesInBucket(openBucket(service.at))
@@ -107,7 +107,7 @@ describe('a server whose disk is lost at every restart', () => {
   let place: Place, service: BucketService
   beforeAll(async () => {
     place = await makePlace()
-    service = bucketService()
+    service = await bucketService()
   }, 60_000)
   afterAll(async () => {
     await service.stop()

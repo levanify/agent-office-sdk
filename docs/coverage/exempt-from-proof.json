@@ -1623,11 +1623,6 @@
       "reason": "accounts-left"
     },
     {
-      "path": "packages/server/src/deploy/rust-engine.test.ts",
-      "digest": "5cea672019d8365f6df12ac561d03d13e1d7a7f90b615768c5b3638bbffaaaa7",
-      "reason": "large-models"
-    },
-    {
       "path": "packages/server/src/deploy/rust-engine.ts",
       "digest": "01b3945c4dc7acb4a2939bbced48ce299109097ae735d0b66b64e217c84398b5",
       "reason": "rust-trial"

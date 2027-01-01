@@ -16,7 +16,7 @@ import {
 let place: Place, between: Pooler
 beforeAll(async () => {
   place = await makePlace()
-  between = pooler(place.database.owner)
+  between = await pooler(place.database.owner)
 }, 60_000)
 afterAll(async () => {
   between.stop()

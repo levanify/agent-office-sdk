@@ -1,4 +1,4 @@
-import { Database } from 'bun:sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -9,6 +9,7 @@ import { expect, it } from 'vitest'
 import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { overMcp } from './over-mcp.ts'
+import { smallService } from './small-service.ts'
 import {
   joins,
   principalOf,
@@ -30,12 +31,12 @@ interface Storage {
   readonly close: () => Promise<void>
 }
 const blob = (organization: string, name: string) => [organization, name, randomUUID()].join('/')
-function objects(db: Database): FileStore {
-  db.run(
+function objects(db: DatabaseSync): FileStore {
+  db.exec(
     'create table if not exists objects (tenant text, path text, bytes blob, written integer, primary key (tenant, path))',
   )
   const putAt: FileStore['putAt'] = async (tenant, path, bytes) => {
-    db.run('insert or replace into objects values (?, ?, ?, ?)', [tenant, path, bytes, Date.now()])
+    db.prepare('insert or replace into objects values (?, ?, ?, ?)').run(tenant, path, bytes, Date.now())
   }
   return {
     put: async (tenant, name, bytes) => {
@@ -45,51 +46,39 @@ function objects(db: Database): FileStore {
     },
     putAt,
     get: async (tenant, path) => {
-      const row = db
-        .query<{ readonly bytes: Uint8Array }, [string, string]>(
-          'select bytes from objects where tenant = ? and path = ?',
-        )
-        .get(tenant, path)
-      if (row === null) throw new Error('No object')
-      return new Uint8Array(row.bytes)
+      const bytes = db.prepare('select bytes from objects where tenant = ? and path = ?').get(tenant, path)?.['bytes']
+      if (!(bytes instanceof Uint8Array)) throw new Error('No object')
+      return new Uint8Array(bytes)
     },
     writtenBefore: async function* (tenant, moment) {
-      const found = db.query<{ readonly path: string }, [string, number]>(
-        'select path from objects where tenant = ? and written < ?',
-      )
-      for (const row of found.all(tenant, moment.getTime())) yield row.path
+      const found = db.prepare('select path from objects where tenant = ? and written < ?')
+      for (const row of found.all(tenant, moment.getTime())) yield String(row['path'])
     },
     remove: async (tenant, path) => {
-      db.run('delete from objects where tenant = ? and path = ?', [tenant, path])
+      db.prepare('delete from objects where tenant = ? and path = ?').run(tenant, path)
     },
     removeAll: async (tenant) => {
-      db.run('delete from objects where tenant = ?', [tenant])
+      db.prepare('delete from objects where tenant = ?').run(tenant)
     },
   }
 }
 
-function objectService(inspect: FileStore) {
-  const service = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    async fetch(request) {
-      const params = new URL(request.url).searchParams
-      const tenant = params.get('tenant') ?? ''
-      const path = params.get('path')
-      if (request.method === 'DELETE') {
-        if (path === null) await inspect.removeAll(tenant)
-        else await inspect.remove(tenant, path)
-      } else if (path === null)
-        return Response.json(
-          await Array.fromAsync(inspect.writtenBefore(tenant, new Date(Number(params.get('before'))))),
-        )
-      else if (request.method === 'PUT') await inspect.putAt(tenant, path, new Uint8Array(await request.arrayBuffer()))
-      else return new Response(new Uint8Array(await inspect.get(tenant, path)))
-      return new Response(null, { status: 204 })
-    },
+async function objectService(inspect: FileStore) {
+  const service = await smallService(async (request) => {
+    const params = new URL(request.url).searchParams
+    const tenant = params.get('tenant') ?? ''
+    const path = params.get('path')
+    if (request.method === 'DELETE') {
+      if (path === null) await inspect.removeAll(tenant)
+      else await inspect.remove(tenant, path)
+    } else if (path === null)
+      return Response.json(await Array.fromAsync(inspect.writtenBefore(tenant, new Date(Number(params.get('before'))))))
+    else if (request.method === 'PUT') await inspect.putAt(tenant, path, new Uint8Array(await request.arrayBuffer()))
+    else return new Response(new Uint8Array(await inspect.get(tenant, path)))
+    return new Response(null, { status: 204 })
   })
   const call = async (params: Record<string, string>, method = 'GET', bytes?: Uint8Array) => {
-    const reply = await fetch(new URL('?' + new URLSearchParams(params).toString(), service.url), {
+    const reply = await fetch(new URL('?' + new URLSearchParams(params).toString(), service.origin), {
       method,
       ...(bytes === undefined ? {} : { body: new Uint8Array(bytes) }),
     })
@@ -118,18 +107,19 @@ function objectService(inspect: FileStore) {
       await call({ tenant }, 'DELETE')
     },
   }
-  return { files, stop: () => service.stop(true) }
+  return { files, stop: service.stop }
 }
 
-function storage(place: Place, setup: Setup): Storage {
+async function storage(place: Place, setup: Setup): Promise<Storage> {
   if (setup === 'folder') return { files: place.folder, inspect: filesOnDisk(place.folder), close: async () => {} }
-  const db = new Database(join(place.folder, 'objects.sqlite'))
+  const db = new DatabaseSync(join(place.folder, 'objects.sqlite'))
   const inspect = objects(db)
-  const service = setup === 'customer' ? undefined : objectService(inspect)
+  const service = setup === 'customer' ? undefined : await objectService(inspect)
   return {
     files: service?.files ?? inspect,
     inspect,
     close: async () => {
+      await service?.stop()
       db.close()
     },
   }
@@ -232,7 +222,7 @@ async function reopen(web: Browser, id: string) {
 
 async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
   const place = await makePlace()
-  let backend = storage(place, setup)
+  let backend = await storage(place, setup)
   let office = openOffice(place)
   try {
     const [database] = await place.database.ask('select current_database() as name')
@@ -267,7 +257,7 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
     const id = await create(web, origin, team.boss)
     await office.close()
     await backend.close()
-    backend = storage(place, setup)
+    backend = await storage(place, setup)
     const stored = await Array.fromAsync(backend.inspect.writtenBefore(team.id, later()))
     expect(stored.some((path) => path.startsWith(team.id + '/' + id + '/'))).toBe(true)
     await start()

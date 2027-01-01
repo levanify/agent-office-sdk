@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -27,7 +28,7 @@ it('V11 gives each packaged file worker its own capped offline service and priva
   const source = await readFile(new URL('../../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
   const { services } = Schema.decodeUnknownSync(
     Schema.Struct({ services: Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Unknown)) }),
-  )(Bun.YAML.parse(source))
+  )(parse(source, { merge: true }))
   for (const name of ['first', 'second']) {
     const slot = services[name]
     expect(slot).toMatchObject({

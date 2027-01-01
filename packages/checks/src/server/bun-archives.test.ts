@@ -85,19 +85,12 @@ it('V01 packs every public module with declarations and dependency notices witho
     await mkdir(bin)
     await symlink(process.execPath, join(bin, 'bun'))
     const env = { PATH: bin, TMPDIR: folder, HOME: folder }
-    const build = Bun.spawn([process.execPath, '--no-env-file', '--no-install', 'packaging/packages.mjs'], {
-      cwd: folder,
-      env,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    const [code, out, errors] = await Promise.all([
-      build.exited,
-      Bun.readableStreamToText(build.stdout),
-      Bun.readableStreamToText(build.stderr),
-    ])
+    const { stdout: out, stderr: errors } = await run(
+      process.execPath,
+      ['--no-env-file', '--no-install', 'packaging/packages.mjs'],
+      { cwd: folder, env },
+    )
     expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
-    expect(code).toBe(0)
     expect(out.trim()).toBe(`Packed ${names.length} packages into packaging/dist/archives`)
     for (const name of names) {
       const archive = join(folder, 'packaging/dist/archives/office-' + name + `-${version}.tgz`)

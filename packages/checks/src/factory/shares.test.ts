@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -58,7 +59,7 @@ it('M07 runs every test each night on GitHub without write access, and asks at t
           }),
         }),
       }),
-    )(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/nightly.yml'), 'utf8'))),
+    )(parse(await readFile(join(ourRepository, '.github/workflows/nightly.yml'), 'utf8'))),
     { share, together } = workflow.jobs
   expect(share.strategy.matrix.share).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   const commands = share.steps.flatMap((step) => step.run ?? []).join('\n')

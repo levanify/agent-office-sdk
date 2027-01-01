@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -40,7 +41,7 @@ afterAll(() => docker('rm', '--force', container))
 
 it('V01 calls a new database ready only when it answers over the network, as its first server does not [cap:WORK-H4]', async () => {
   const compose = await readFile(new URL('../../../../compose.yaml', import.meta.url), 'utf8'),
-    [, ready] = Schema.decodeUnknownSync(probe)(Bun.YAML.parse(compose)).services.database.healthcheck.test
+    [, ready] = Schema.decodeUnknownSync(probe)(parse(compose)).services.database.healthcheck.test
   await expect.poll(() => inside('pg_isready -q && ! pg_isready -q -h 127.0.0.1'), { timeout: 30_000 }).toBe(true)
   expect(await inside(ready)).toBe(false)
 }, 60_000)

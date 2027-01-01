@@ -87,10 +87,11 @@ export async function installedOutline(check: (read: Read) => Promise<void>) {
 
     await writeFile(
       join(folder, 'run.mjs'),
-      `import {inspect} from './consumer.ts'
+      `import {text} from 'node:stream/consumers'
+import {inspect} from './consumer.ts'
 const result=await inspect(async body=>{
   console.log(JSON.stringify(body))
-  return JSON.parse(await Bun.stdin.text())
+  return JSON.parse(await text(process.stdin))
 },JSON.parse(process.argv[2]))
 console.log(JSON.stringify(result))
 `,

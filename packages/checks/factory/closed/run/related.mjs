@@ -1,16 +1,18 @@
 import { readFileSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
+import { createRequire } from 'node:module'
+import { relative } from 'node:path'
+import { importsIn } from './imports.ts'
 
-const root = process.cwd(), { files, changed } = JSON.parse(readFileSync('.closed/dependencies.json', 'utf8'))
-const readers = new Map(), todo = new Set(files), affected = new Set(changed)
-const parsers = new Map(['ts', 'tsx', 'js', 'jsx'].map((loader) => [loader, new Bun.Transpiler({ loader })]))
+const root = process.cwd(),
+  { files, changed } = JSON.parse(readFileSync('.closed/dependencies.json', 'utf8'))
+const readers = new Map(),
+  todo = new Set(files),
+  affected = new Set(changed)
 for (const file of todo) {
-  const parser = parsers.get(file.split('.').at(-1))
-  if (!parser) continue
-  const imports = parser.scanImports(readFileSync(file, 'utf8'))
-  for (const { path } of imports) {
+  if (!/\.[jt]sx?$/.test(file)) continue
+  for (const path of importsIn(file, readFileSync(file, 'utf8')).all) {
     if (!path.startsWith('.') && !path.startsWith('@office/')) continue
-    const target = relative(root, Bun.resolveSync(path, dirname(root + '/' + file)))
+    const target = relative(root, createRequire(root + '/' + file).resolve(path))
     if (target.startsWith('../')) throw new Error('Dependency outside the closed copy')
     const dependents = readers.get(target) ?? new Set()
     dependents.add(file)

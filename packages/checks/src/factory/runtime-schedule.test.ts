@@ -16,7 +16,7 @@ import { appendFileSync } from 'node:fs'
 const step = process.argv[1].split('/').at(-1)
 if (step === 'lint.mjs') appendFileSync('budget', String(process.env.GOMEMLIMIT))
 appendFileSync('steps', 'start ' + step + '\\n')
-await Bun.sleep(300)
+await new Promise((go) => setTimeout(go, 300))
 appendFileSync('steps', 'end ' + step + '\\n')
 `
     const parts = ['types.mjs', 'rules.mjs', 'lint.mjs', 'format.mjs', 'capabilities.mjs'].map((part) => scripts + part)
@@ -69,10 +69,10 @@ import { expect, it } from 'vitest'
 it('M07 confirms isolated execution', async () => {
   const id = ${id}
   appendFileSync('steps', 'start ' + id + '\\n')
-  if (id < 2) await Bun.sleep(300)
+  if (id < 2) await new Promise((go) => setTimeout(go, 300))
   else {
     writeFileSync('ready-' + id, 'yes')
-    for (let n = 0; n < 150 && !existsSync('ready-' + (5 - id)); n++) await Bun.sleep(20)
+    for (let n = 0; n < 150 && !existsSync('ready-' + (5 - id)); n++) await new Promise((go) => setTimeout(go, 20))
     expect(existsSync('ready-' + (5 - id))).toBe(true)
   }
   appendFileSync('steps', 'end ' + id + '\\n')
@@ -110,7 +110,7 @@ import { appendFileSync } from 'node:fs'
 import { it } from 'vitest'
 it('H14 visits a pane',async()=>{
  appendFileSync('launches','open\\n')
- await Bun.sleep(500)
+ await new Promise((go) => setTimeout(go, 500))
  appendFileSync('launches','closed\\n')
 })
 `

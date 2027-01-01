@@ -1094,7 +1094,7 @@
     {
       "path": "packages/checks/src/server/bun-archives.test.ts",
       "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
-      "now": "e61c1fa6091655f72bde2707d62dd0e9723ac8b36521308ef1221ed74f1290fb"
+      "now": "1504de8452e56ebb8573517274b50a4d375128e51d0ef4dd04eb49a98d4f7cbb"
     },
     {
       "path": "packages/checks/src/server/bun-assets.test.ts",
@@ -1159,12 +1159,12 @@
     {
       "path": "packages/checks/src/server/hosting-parity.test.ts",
       "before": "7d73966cafdc793d8538a37b4c670ee93155a9696653d6ab770bba15ef746935",
-      "now": "e46200df04e34b60e8fc54b1daf165be2136450f5ad39121a311da5509814075"
+      "now": "94f921abcdae889b1e4146ed89c0dbd1c19b611e3e0ad06083e9bfa7fed84acb"
     },
     {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
-      "now": "e651ee27237fea951b9bf34568df9972479c2d1e5a84eb61d30a2b7ed3dae166"
+      "now": "cbe6c0e95b009fa88ce0e53cee191ff126061ab04cff8eea990fcf5e5ef7425a"
     },
     {
       "path": "packages/checks/src/server/locked-copy-clients.test.ts",
@@ -2489,7 +2489,7 @@
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
       "before": "5b2be28fd3c1245c2a2b15d2afb2bf4cacbad014b286f2c6b20d8653ea8c39fe",
-      "now": "ad40206bfa543c9d3690f2e63eb56c055fdf14d4301cf15ab796dea2805b2b52"
+      "now": "ff06aa9f1b334674679f7704bdadf1cddd965930934b0d21b73a8f5ddce8c700"
     },
     {
       "path": "packages/server/src/deploy/worker-retry.test.ts",
@@ -3984,7 +3984,7 @@
     {
       "path": "app/src/server/worker-settings.test.ts",
       "before": "5c32f80e36dc184df7c9dc22603edc8cb4543a0be75ac1336aacec5cd1c02e6b",
-      "now": "d7f576b6f9112721d0dd636bd812d41d80540c5516c90f80423301f0997105a9"
+      "now": "6f179feac3c5ce1bda2c6bd48940e8e0a2abb74d69a113d90619703f45708f80"
     },
     {
       "path": "packages/checks/src/server/tab-policy.test.ts",
