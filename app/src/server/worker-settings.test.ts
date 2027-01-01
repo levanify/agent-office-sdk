@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { CannotStart } from '@office/server'
 import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
@@ -8,7 +9,7 @@ it('V01 starts with the required worker isolation declared by Compose and reject
   const compose = await readFile(new URL('../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
   const server = Schema.Struct({ environment: Schema.Struct({ OFFICE_ISOLATED_WORKERS: Schema.Literal('required') }) })
   const { services } = Schema.decodeUnknownSync(Schema.Struct({ services: Schema.Struct({ server }) }))(
-    Bun.YAML.parse(compose),
+    parse(compose, { merge: true }),
   )
   const accepts = async (settings: Environment) => {
     const environment = {

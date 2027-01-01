@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -22,9 +23,8 @@ const workflow = Schema.Struct({
   jobs: Schema.Struct({ static: job, tests: job, build: job, check: job }),
 })
 const jobs = async () =>
-  Schema.decodeUnknownSync(workflow)(
-    Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8')),
-  ).jobs
+  Schema.decodeUnknownSync(workflow)(parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8')))
+    .jobs
 const commandsOf = ({ steps }: typeof job.Type): readonly string[] => steps.flatMap((item) => item.run ?? [])
 const manifest = async () =>
   Schema.decodeUnknownSync(Schema.Struct({ scripts: Schema.Record(Schema.String, Schema.String) }))(

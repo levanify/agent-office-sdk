@@ -17,8 +17,10 @@ export function allTests(place: Place): readonly string[] {
 export async function relatedTests(place: Place, changed: readonly string[]): Promise<readonly string[]> {
   const files = allTests(place),
     script = '.closed/related.mjs',
+    scripts = ['related.mjs', 'imports.ts'],
     inputs = join(place.folder, '.closed/dependencies.json')
-  await copyFile(new URL('../closed/run/related.mjs', import.meta.url), join(place.folder, script))
+  for (const name of scripts)
+    await copyFile(new URL(`../closed/run/${name}`, import.meta.url), join(place.folder, '.closed', name))
   try {
     await writeFile(inputs, JSON.stringify({ files, changed }))
     const { code, out } = await runClosed(place, ['bun', script])
@@ -27,6 +29,6 @@ export async function relatedTests(place: Place, changed: readonly string[]): Pr
     return files.filter((path) => selected.has(path))
   } finally {
     await rm(inputs, { force: true })
-    await rm(join(place.folder, script), { force: true })
+    for (const name of scripts) await rm(join(place.folder, '.closed', name), { force: true })
   }
 }

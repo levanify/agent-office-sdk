@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { BucketAt } from '@office/server'
+import { smallService } from './small-service.ts'
 
 interface Stored {
   readonly bytes: Uint8Array<ArrayBuffer>
@@ -19,7 +20,7 @@ const refusal = (status: number, code: string): Response =>
   new Response(`<?xml version="1.0"?><Error><Code>${code}</Code></Error>`, { status })
 const inXml = (text: string): string => text.replaceAll('&', '&amp;').replaceAll("'", '&apos;')
 
-export function bucketService(): BucketService {
+export async function bucketService(): Promise<BucketService> {
   const objects = new Map<string, Stored>(),
     asked: string[] = [],
     faults: Fault[] = [],
@@ -41,33 +42,29 @@ export function bucketService(): BucketService {
       `<ListBucketResult><IsTruncated>${String(all.length > keysOnOnePage)}</IsTruncated>${contents.join('')}</ListBucketResult>`,
     )
   }
-  const service = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    async fetch(request) {
-      const url = new URL(request.url),
-        key = decodeURIComponent(url.pathname.slice(bucket.length + 2)),
-        bytes = new Uint8Array(await request.arrayBuffer())
-      asked.push(`${request.method} ${key}`)
-      const fault = faults.shift()
-      if (fault !== undefined) return refusal(fault, fault === 403 ? 'AccessDenied' : 'SlowDown')
-      if (!(request.headers.get('authorization') ?? '').includes(`Credential=${accessKeyId}/`))
-        return refusal(403, 'InvalidAccessKeyId')
-      if (request.headers.get('x-amz-content-sha256') !== createHash('sha256').update(bytes).digest('hex'))
-        return refusal(400, 'XAmzContentSHA256Mismatch')
-      if (!url.pathname.startsWith(`/${bucket}`)) return refusal(404, 'NoSuchBucket')
-      if (key === '') return pageOf(url.searchParams)
-      if (request.method === 'PUT') objects.set(key, { bytes, at: new Date() })
-      if (request.method === 'DELETE') objects.delete(key)
-      const found = objects.get(key)
-      if (request.method !== 'GET') return new Response(null, { status: request.method === 'PUT' ? 200 : 204 })
-      return found === undefined ? refusal(404, 'NoSuchKey') : new Response(found.bytes)
-    },
+  const service = await smallService(async (request) => {
+    const url = new URL(request.url),
+      key = decodeURIComponent(url.pathname.slice(bucket.length + 2)),
+      bytes = new Uint8Array(await request.arrayBuffer())
+    asked.push(`${request.method} ${key}`)
+    const fault = faults.shift()
+    if (fault !== undefined) return refusal(fault, fault === 403 ? 'AccessDenied' : 'SlowDown')
+    if (!(request.headers.get('authorization') ?? '').includes(`Credential=${accessKeyId}/`))
+      return refusal(403, 'InvalidAccessKeyId')
+    if (request.headers.get('x-amz-content-sha256') !== createHash('sha256').update(bytes).digest('hex'))
+      return refusal(400, 'XAmzContentSHA256Mismatch')
+    if (!url.pathname.startsWith(`/${bucket}`)) return refusal(404, 'NoSuchBucket')
+    if (key === '') return pageOf(url.searchParams)
+    if (request.method === 'PUT') objects.set(key, { bytes, at: new Date() })
+    if (request.method === 'DELETE') objects.delete(key)
+    const found = objects.get(key)
+    if (request.method !== 'GET') return new Response(null, { status: request.method === 'PUT' ? 200 : 204 })
+    return found === undefined ? refusal(404, 'NoSuchKey') : new Response(found.bytes)
   })
   return {
     at: {
       bucket,
-      endpoint: service.url.origin,
+      endpoint: service.origin,
       region: 'auto',
       accessKeyId,
       secretAccessKey: 'only-for-tests',
@@ -84,6 +81,6 @@ export function bucketService(): BucketService {
     fails: (...more) => {
       faults.push(...more)
     },
-    stop: () => service.stop(true),
+    stop: () => service.stop(),
   }
 }

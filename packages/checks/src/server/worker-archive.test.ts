@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { execFile, spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -59,7 +60,9 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
     await run(process.execPath, args, { cwd: folder })
     const archive = join(folder, `packaging/dist/archives/office-server-${version}.tgz`)
     const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')
-    const config = Bun.YAML.parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'))
+    const config: unknown = parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'), {
+      merge: true,
+    })
     const worker = Schema.Struct({ command: Schema.Array(Schema.String) })
     const { services } = Schema.decodeUnknownSync(
       Schema.Struct({ services: Schema.Struct({ first: worker, second: worker }) }),

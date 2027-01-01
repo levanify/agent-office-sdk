@@ -1,12 +1,11 @@
+import { smallService } from '../server/small-service.ts'
 import { chromium } from 'playwright-core'
 import { expect, it } from 'vitest'
 
 it('M07 finds AAC sound in Chrome on a Mac and not on Linux, which is why GitHub leaves the movies with sound out [cap:SL-65]', async () => {
-  const server = Bun.serve({
-      port: 0,
-      hostname: '127.0.0.1',
-      fetch: () => new Response('<!doctype html><title>Formats</title>', { headers: { 'content-type': 'text/html' } }),
-    }),
+  const server = await smallService(
+      () => new Response('<!doctype html><title>Formats</title>', { headers: { 'content-type': 'text/html' } }),
+    ),
     chrome = await chromium.launch({ channel: 'chrome' })
   try {
     const page = await chrome.newPage()
@@ -21,6 +20,6 @@ it('M07 finds AAC sound in Chrome on a Mac and not on Linux, which is why GitHub
     expect(writes).toEqual({ pictures: true, sound: onAMac, recording: onAMac })
   } finally {
     await chrome.close()
-    await server.stop(true)
+    await server.stop()
   }
 })

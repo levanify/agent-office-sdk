@@ -37,6 +37,7 @@ it('V01 installs only the server dependency graph from offline Office archives [
   try {
     await cp(join(root, 'packaging'), build, { recursive: true, filter: (path) => !path.endsWith('/dist') })
     await symlink(join(root, 'app'), join(folder, 'app'))
+    await symlink(join(root, 'node_modules'), join(folder, 'node_modules'))
     await mkdir(join(dist, 'archives'), { recursive: true })
     await writeFile(join(dist, 'THIRD-PARTY-LICENCES.txt'), 'test notices')
     await pack('server', "export {title} from '@office/pdf'", { '@office/pdf': version })

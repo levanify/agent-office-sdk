@@ -20,33 +20,16 @@ it('V02 signs the example of Amazon with the signature that Amazon gives for it'
   expect(its['authorization']).toContain('34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7')
 })
 
-it('V02 signs a name with unusual letters as another S3 program does [cap:WORK-H1]', async () => {
-  const keys = { region: 'auto', accessKeyId: 'some-id', secretAccessKey: 'only/for+tests' },
-    heard: { readonly url: string; readonly time: string; readonly print: string; readonly said: string }[] = [],
-    service = Bun.serve({
-      hostname: '127.0.0.1',
-      port: 0,
-      fetch: (request) => {
-        const its = (name: string): string => request.headers.get(name) ?? ''
-        heard.push({
-          url: request.url,
-          time: its('x-amz-date'),
-          print: its('x-amz-content-sha256'),
-          said: its('authorization'),
-        })
-        return new Response('its bytes')
-      },
-    })
-  try {
-    const other = new Bun.S3Client({ ...keys, endpoint: service.url.origin, bucket: 'office' })
-    await other.file("files/auth0|org:1@x.y/a_1/(1)'.xlsx").arrayBuffer()
-    const [{ url, time, print, said } = { url: service.url.href, time: '', print: '', said: '' }] = heard,
-      now = new Date(time.replace(/^(....)(..)(..T..)(..)(..Z)$/, '$1-$2-$3:$4:$5')),
-      own = signed(keys, { method: 'GET', url: new URL(url), print, now })['authorization'] ?? '',
-      signatureIn = (text: string) => /Signature=(\w+)/.exec(text)?.[1]
-    expect(signatureIn(own)).toBe(signatureIn(said))
-    expect(signatureIn(own)).toMatch(/^\w{64}$/)
-  } finally {
-    await service.stop(true)
-  }
+it('V02 signs a name with unusual letters as another S3 program does [cap:WORK-H1]', () => {
+  const saidByAnother = 'e5545f5fa5d99081427dd65aace5564dd254adf395d0fe901559ee7abb5ea409'
+  const own = signed(
+    { region: 'auto', accessKeyId: 'some-id', secretAccessKey: 'only/for+tests' },
+    {
+      method: 'GET',
+      url: new URL('http://127.0.0.1:4599/office/files/auth0%7Corg%3A1%40x.y/a_1/%281%29%27.xlsx'),
+      print: 'UNSIGNED-PAYLOAD',
+      now: new Date('2027-01-01T10:46:46.000Z'),
+    },
+  )['authorization']
+  expect(own).toContain(`Signature=${saidByAnother}`)
 })

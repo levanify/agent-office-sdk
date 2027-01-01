@@ -4,6 +4,7 @@ import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/pro
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { create } from 'tar'
 import { about } from './about.ts'
 import { script, withJs } from './compile.mjs'
 import { buildEngine } from './engine.mjs'
@@ -189,13 +190,16 @@ const types = await declarations(config)
 for (const name of names) await build(name, types)
 for (const name of names) {
   const folder = join(out, 'packages', name)
-  const entries = (await inside(folder)).map((path) => {
-    const key = relative(folder, path).replaceAll('\\', '/')
-    return ['package/' + key, { data: Bun.file(path), mode: 0o644 }]
-  })
-  await Bun.Archive.write(join(out, 'archives', `office-${name}-${version}.tgz`), Object.fromEntries(entries), {
-    compress: 'gzip',
-  })
+  await create(
+    {
+      file: join(out, 'archives', `office-${name}-${version}.tgz`),
+      cwd: folder,
+      prefix: 'package',
+      gzip: true,
+      portable: true,
+    },
+    (await inside(folder)).map((path) => relative(folder, path)),
+  )
 }
 for (const [name, file] of vendored) await cp(join(root, file), join(out, 'archives', name))
 await rm(types, { recursive: true })

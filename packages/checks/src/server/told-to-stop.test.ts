@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url'
 import { scratchDatabase } from '@office/server'
 import { Schema } from 'effect'
 import { expect, it } from 'vitest'
+import { Client } from 'pg'
+import { smallService } from './small-service.ts'
 import { testDatabase } from './test-office.ts'
 
 async function freePort(): Promise<number> {
-  const probe = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() }),
-    { port } = probe
-  await probe.stop(true)
-  return port ?? 0
+  const { port, stop } = await smallService(() => new Response())
+  await stop()
+  return port
 }
 const shut = /^(ECONNREFUSED|ConnectionRefused|ConnectionClosed|ECONNRESET)$/
 const whenShut = (error: unknown): 'shut' => {
@@ -52,9 +53,10 @@ it('V01 finishes a change that waits for the database when the server is told to
     server = begun(),
     ended = once(server, 'exit'),
     reported: string[] = [],
-    own = new Bun.SQL(database.owner, { max: 1 })
+    own = new Client(database.owner)
   server.stderr.on('data', (part) => reported.push(String(part)))
   try {
+    await own.connect()
     await expect.poll(() => healthOf(address), { timeout: 60_000, interval: 200 }).toBe(200)
     const key = (await readFile(join(folder, 'files/owner-key'), 'utf8')).trim(),
       signedIn = await fetch(`${address}/access/signin`, {
@@ -82,21 +84,18 @@ it('V01 finishes a change that waits for the database when the server is told to
       changeId: 'g1-written',
       edits: [{ edit: 'setCells', at: 'A1', values: [[120]] }],
     }
-    await own.begin(async (tx) => {
-      await tx`select id from artifact for update`
-      waiting = send('edit', change).then(({ status }) => status, whenShut)
-      await expect
-        .poll(
-          async () => (await database.ask("select 1 from pg_stat_activity where wait_event_type = 'Lock'")).length,
-          {
-            timeout: 10_000,
-          },
-        )
-        .toBeGreaterThan(0)
-      server.kill('SIGTERM')
-      await expect.poll(() => healthOf(address), { timeout: 10_000 }).toBe('shut')
-      expect(server.exitCode).toBeNull()
-    })
+    await own.query('begin')
+    await own.query('select id from artifact for update')
+    waiting = send('edit', change).then(({ status }) => status, whenShut)
+    await expect
+      .poll(async () => (await database.ask("select 1 from pg_stat_activity where wait_event_type = 'Lock'")).length, {
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0)
+    server.kill('SIGTERM')
+    await expect.poll(() => healthOf(address), { timeout: 10_000 }).toBe('shut')
+    expect(server.exitCode).toBeNull()
+    await own.query('commit')
     expect(await waiting).toBe('shut')
     expect(await ended).toEqual([0, null])
     expect(await database.ask('select revision::int from change')).toEqual([{ revision: made.revision + 1 }])
@@ -113,7 +112,7 @@ it('V01 finishes a change that waits for the database when the server is told to
     }
   } finally {
     server.kill('SIGKILL')
-    await own.close()
+    await own.end()
     await database.drop()
     await rm(folder, { recursive: true, force: true })
   }

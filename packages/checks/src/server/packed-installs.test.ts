@@ -1,3 +1,4 @@
+import { create } from 'tar'
 import { execFile } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -35,10 +36,14 @@ describe('Installs from our packed archives', () => {
       const text = JSON.stringify({ name: `@office/${name}`, version, dependencies })
       await mkdir(join(out, 'packages', name), { recursive: true })
       await writeFile(join(out, 'packages', name, 'package.json'), text)
-      await Bun.Archive.write(
-        join(out, 'archives', `office-${name}-${version}.tgz`),
-        { 'package/package.json': text },
-        { compress: 'gzip' },
+      await create(
+        {
+          file: join(out, 'archives', `office-${name}-${version}.tgz`),
+          cwd: join(out, 'packages', name),
+          prefix: 'package',
+          gzip: true,
+        },
+        ['package.json'],
       )
       wanted.set(
         `@office/${name}`,

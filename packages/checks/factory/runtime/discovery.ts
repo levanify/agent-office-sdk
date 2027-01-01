@@ -4,6 +4,7 @@ import { availableParallelism, loadavg } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { record } from '../expanded/assess.ts'
 import { fingerprint } from '../expanded/catalog.ts'
+import { importsIn } from '../closed/run/imports.ts'
 
 function buildersIn(repository: string, files: ReadonlySet<string>): ReadonlySet<string> {
   const builders = new Set<string>(),
@@ -21,10 +22,7 @@ function buildersIn(repository: string, files: ReadonlySet<string>): ReadonlySet
           continue
         const suite = readFileSync(join(repository, file), 'utf8')
         if (fingerprint(suite) !== digest || !suite.includes(title)) continue
-        const loader = file.endsWith('x') ? 'tsx' : 'ts'
-        const { imports } = new Bun.Transpiler({ loader }).scan(suite)
-        if (imports.some((item) => item.kind === 'import-statement' && item.path === './' + basename(path)))
-          builders.add(path)
+        if (importsIn(file, suite).named.includes('./' + basename(path))) builders.add(path)
       }
     }
   }

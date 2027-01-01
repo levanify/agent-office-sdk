@@ -41,7 +41,7 @@ const trace = {
   arch: process.arch,
   cpu: cpus()[0].model,
   cores: cpus().length,
-  runtime: Bun.version,
+  runtime: process.version,
 }
 const screen = await servePage(undefined, 'doc')
 try {
