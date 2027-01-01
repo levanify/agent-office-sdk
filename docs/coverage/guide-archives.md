@@ -126,10 +126,34 @@ e881318e56fb53d0a451110089c4e96a874c478452ffe5e8e8807fb6c4ab5364  office-react-0
 e5916ab8016c300a833f9d35bbb7d9ff00b1caa00ef4b0ec32783111d7cddc20  office-sheet-0.4.0.tgz
 ```
 
-The guide was changed after that trial:
+The guide was changed after that trial, so a second one followed:
 
 - The example answers `/open-office`, where people come from the button **Sign in** of the Office server, and `signInUrl` names it. The token goes to the Office server in a form and never in an address. New sentences say why, how long the token is good, that it works more than once, and who decides about administrators.
 - `office-token.ts` can name an administrator.
 - New sentences say how to try a second person, how to try `dist`, that a file is closed after a reload, that the first file after a start opens slowly, what the twelfth archive is for, and that the links lead to files in the source.
 - The table for going online names `signInUrl`, and says that `office` in `office-token.ts` is the public address.
 - The sentence about the name beside the changes of an agent says what the history shows.
+
+Later that day another fresh agent received only the changed guide and the twelve archives built at `4aeb3849c`. It copied the code of the guide by a script and changed nothing in it, apart from the changes of person that the guide asks for. It installed 55 packages, and the type check found no errors in 1,171 files. In a real Chrome 159 the sheet opened with 120, 80 and 200. A change to 150 gave 230 and was still there after the page was loaded again. A second person could neither read nor change the file, over HTTP and over the live connection, and neither could an administrator. The page kept working as Nia in a browser that was signed in to Office as the administrator. The button **Sign in** of the Office site led through `/open-office` back to the file, and a `return` to another site ended at the start page of Office. The history of Chrome held no token, and neither did any file of its profile in plain text. All of this except the second person and the administrator was repeated with the production build and `vite preview`. An agent changed the sheet, and `takeBack` worked. Nothing blocked the page under the content policy of the guide.
+
+It found nothing wrong in the parts that it followed. It had to guess the address of a file on the Office site, how to try two people in one browser, where `office.takeBack` comes from, and how the agent makes a change. The guide does not say that `vite preview` passes on `/open-office` too. It did not try the container, `https`, public addresses, PDF editing, documents, decks, a token that runs out, a read-only agent, the variables for the look, or another browser.
+
+These values identify that trial. The first is of the guide with its real version numbers.
+
+```text
+e37da5367d4c28f67d5c69f14339452db95f584c6afd458902bccd63677a2dec  put-it-in-your-app.md
+e964f32ff662e7e381350d2c1aceea6bfbc109248dd838c4a12a803d4b1dfb9d  agent-access-client-0.5.0.tgz
+7c932bd8b350cdcf2ebdc9036a358536d44541dbc1053522f43a1e4f35be1e4f  agent-kit-product-0.2.0.tgz
+3c7f3db6a211496c39570c2bcf926ebb554279f4877cdf008f577aa783bc87d2  office-core-0.4.0.tgz
+27f8712292257dc64bf0e4b75b224263c22b96dee47dcd453f8c621bbe8b17ce  office-deck-0.4.0.tgz
+974b6f445e3c4e9dd0ebe9dd341759059520e564c3c4d95fda46806daa4bb0ea  office-doc-0.4.0.tgz
+c77632eb19acdf7c4bcc08d5a6a3145122d2086c67541963957e638c4e87d528  office-draw-0.4.0.tgz
+f970d6a43bf128a4f517712649124defef38b66eb8870debb551cc70b1253282  office-office-addins-0.4.0.tgz
+51bfb058ecd5999e84598134cdb05fccb29e01139166dbc890ada662deaffc19  office-ooxml-0.4.0.tgz
+9747c2c8f54bb879417c617e03605e20f0d5e7225cd5b12e8f01fad87934f1f0  office-pdf-0.4.0.tgz
+c44111feb3af18f0ba01d3d8e447fcf9f7a8c764520741271e3fbcf222ce3f1b  office-react-0.4.0.tgz
+0afd4ad0930dc0e1bb1869f442f2da8e202d0746169fcc6c476ee4806beafdd4  office-server-0.4.0.tgz
+8774f3423351750722d16e3bdf0befc319ac6cddd3cec17b2271e7e9b88f1c68  office-sheet-0.4.0.tgz
+```
+
+One change of `@office/react` came after that trial, in `0e2c80b22`. It touches three files of the connection, and the guide uses none of it. A page that loses the connection in the middle of the answer does not ask for the same new workspace again.
