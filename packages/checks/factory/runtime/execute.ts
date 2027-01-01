@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,14 +7,19 @@ import { run, type Ran } from '../closed/programs.ts'
 import { InvalidRun, nativeResults } from './junit.ts'
 import { problemsIn, type Problem } from './problems.ts'
 
-export function argumentsFor(files: readonly string[], workers: number, output: string): readonly string[] {
+export function argumentsFor(
+  files: readonly string[],
+  workers: number,
+  output: string,
+  sharesModules = false,
+): readonly string[] {
   if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6)
     throw new InvalidRun('Choose test files and one to six workers')
   return [
     'test',
     '--no-env-file',
     '--no-install',
-    '--isolate',
+    sharesModules ? '--no-isolate' : '--isolate',
     '--parallel=' + String(Math.min(files.length, workers)),
     '--timeout=30000',
     '--reporter=junit',
@@ -35,15 +40,20 @@ const alone = new Set([
   'packages/sheet/src/changing/large-model-repairs.test.ts',
 ])
 
-type Kind = 'alone' | 'task pane' | 'browser' | 'ordinary'
-const sizes: Readonly<Record<Kind, number>> = { alone: 1, 'task pane': 8, browser: 8, ordinary: 16 }
-function kindOf(file: string): Kind {
+type Kind = 'alone' | 'task pane' | 'browser' | 'ordinary' | 'engine'
+const sizes: Readonly<Record<Kind, number>> = { alone: 1, 'task pane': 8, browser: 8, ordinary: 16, engine: 32 }
+const inAnEngine = /^packages\/(core|ooxml|draw|sheet|deck|doc|pdf)\/src\/.*\.test\.tsx?$/,
+  leavesSomething = /process\.env|globalThis|\bvi\.|\bmock\b|spyOn|setSystemTime/
+export const sharesModules = (file: string, source: string): boolean =>
+  inAnEngine.test(file) && !alone.has(file) && !leavesSomething.test(source)
+function kindOf(root: string, file: string): Kind {
   if (alone.has(file)) return 'alone'
+  if (inAnEngine.test(file) && sharesModules(file, readFileSync(join(root, file), 'utf8'))) return 'engine'
   if (file.startsWith('packages/office-addins/src/')) return 'task pane'
   return /^packages\/checks\/src\/(beside-chat|access|factory|speed)\//.test(file) ? 'browser' : 'ordinary'
 }
 const mostAtOnce = (kind: Kind, workers: number): number =>
-  kind === 'ordinary' ? workers : kind === 'browser' ? Math.max(1, Math.floor(workers / 2)) : 1
+  kind === 'ordinary' || kind === 'engine' ? workers : kind === 'browser' ? Math.max(1, Math.floor(workers / 2)) : 1
 
 interface Group {
   readonly kind: Kind
@@ -56,19 +66,38 @@ export function longestFirst<G extends Pick<Group, 'files'>>(
   const lasts = ({ files }: G): number => files.reduce((sum, file) => sum + (seconds[file] ?? 1), 0)
   return groups.toSorted((a, b) => lasts(b) - lasts(a))
 }
-function groupsOf(files: readonly string[], workers: number): readonly Group[] {
-  return [...Map.groupBy(files, kindOf)].flatMap(([kind, its]) => {
-    const size = Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers)))
-    return Array.from({ length: Math.ceil(its.length / size) }, (_, i) => ({
+export function spread(
+  files: readonly string[],
+  size: number,
+  seconds: Readonly<Record<string, number>>,
+): readonly (readonly string[])[] {
+  const lasts = (file: string): number => seconds[file] ?? 1,
+    groups = Array.from({ length: Math.ceil(files.length / size) }, () => ({ total: 0, files: new Array<string>() }))
+  for (const file of files.toSorted((a, b) => lasts(b) - lasts(a))) {
+    const open = groups.filter((group) => group.files.length < size),
+      lightest = open.reduce((least, group) => (group.total < least.total ? group : least))
+    lightest.total += lasts(file)
+    lightest.files.push(file)
+  }
+  return groups.map((group) => group.files.sort())
+}
+function groupsOf(
+  root: string,
+  files: readonly string[],
+  workers: number,
+  seconds: Readonly<Record<string, number>>,
+): readonly Group[] {
+  return [...Map.groupBy(files, (file) => kindOf(root, file))].flatMap(([kind, its]) =>
+    spread(its, Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers))), seconds).map((group) => ({
       kind,
-      files: its.slice(i * size, (i + 1) * size),
-    }))
-  })
+      files: group,
+    })),
+  )
 }
 async function sideBySide(
   groups: readonly Group[],
   workers: number,
-  does: (files: readonly string[]) => Promise<void>,
+  does: (group: Group) => Promise<void>,
 ): Promise<void> {
   const waiting = groups.filter((group) => group.kind !== 'alone'),
     running = new Map<Promise<void>, Kind>(),
@@ -81,13 +110,13 @@ async function sideBySide(
         await Promise.race(running.keys())
         continue
       }
-      const work: Promise<void> = does(group.files).finally(() => running.delete(work))
+      const work: Promise<void> = does(group).finally(() => running.delete(work))
       running.set(work, group.kind)
     }
   } finally {
     await Promise.allSettled(running.keys())
   }
-  for (const group of groups) if (group.kind === 'alone') await does(group.files)
+  for (const group of groups) if (group.kind === 'alone') await does(group)
 }
 
 function checked(result: Ran, raw: string, group: readonly string[]) {
@@ -120,29 +149,36 @@ export async function execute(
   const suites: Element[] = []
   const total = { groups: 0, tests: 0, failures: 0, broken: false }
   try {
-    await sideBySide(longestFirst(groupsOf(files, workers), seconds), workers, async (group) => {
-      const output = join(folder, String(total.groups++) + '.xml')
-      const seconds = Math.floor((deadline - performance.now()) / 1000)
-      if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, 1, output), { in: root, minutes: seconds / 60 })
-      if (shows) process.stdout.write(result.out)
-      const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
-      let report
-      try {
-        report = checked(result, raw, group)
-      } catch (error) {
-        if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
-        const found = problemsIn(raw)
-        goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
-        total.broken = true
-        return
-      }
-      const failed = report.tests.filter((one) => one.state !== 'passed').length
-      if (failed > 0) goesOnAfter?.(problemsIn(raw))
-      total.tests += report.tests.length
-      total.failures += failed
-      suites.push(...elementsOf(readXml(raw)))
-    })
+    await sideBySide(
+      longestFirst(groupsOf(root, files, workers, seconds), seconds),
+      workers,
+      async ({ kind, files: group }) => {
+        const output = join(folder, String(total.groups++) + '.xml')
+        const seconds = Math.floor((deadline - performance.now()) / 1000)
+        if (seconds <= 0) throw new InvalidRun('Test process timed out')
+        const result = await run(process.execPath, argumentsFor(group, 1, output, kind === 'engine'), {
+          in: root,
+          minutes: seconds / 60,
+        })
+        if (shows) process.stdout.write(result.out)
+        const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
+        let report
+        try {
+          report = checked(result, raw, group)
+        } catch (error) {
+          if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
+          const found = problemsIn(raw)
+          goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
+          total.broken = true
+          return
+        }
+        const failed = report.tests.filter((one) => one.state !== 'passed').length
+        if (failed > 0) goesOnAfter?.(problemsIn(raw))
+        total.tests += report.tests.length
+        total.failures += failed
+        suites.push(...elementsOf(readXml(raw)))
+      },
+    )
     if (suites.length === 0 && total.broken) throw new InvalidRun('No group of tests gave a usable report')
     const xml = writeXml(
       element('testsuites', { tests: total.tests, failures: total.failures, skipped: 0, errors: 0 }, suites),
