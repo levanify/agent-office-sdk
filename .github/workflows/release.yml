@@ -100,6 +100,9 @@ jobs:
       - name: Make a draft
         run: |
           node packaging/release-text.mjs "${TAG#v}" > notes.md
+          # Somebody without a terminal makes the tag on the page for a new release. That release is empty: take it away, and keep its tag.
+          empty=$(gh api "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name == env.TAG and .assets == []) | .id')
+          if [ -n "$empty" ]; then gh api --method DELETE "repos/$GH_REPO/releases/$empty"; fi
           gh release create "$TAG" --verify-tag --draft --title "Agent Office SDK ${TAG#v}" \
             --notes-file notes.md files/SHA256SUMS files/office-*.tar.gz files/archives/*.tgz
       - name: Download the draft and compare
