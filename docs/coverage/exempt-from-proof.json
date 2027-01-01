@@ -599,7 +599,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "769a7510579a21e265711a35ec2cf934c4e50eab75b0a05418093029d3654782",
+      "digest": "9491eb8844320aea30d8d2a05fd35169095e3d543b3328eb5cdeebcce403690f",
       "reason": "accounts-left"
     },
     {
