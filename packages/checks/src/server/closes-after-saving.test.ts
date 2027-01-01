@@ -10,7 +10,7 @@ afterAll(async () => {
   await place.drop()
 })
 
-it('V01 saves three changes that had begun when a program closes the office, also when it closes it twice', async () => {
+it('V01 saves three changes that had begun when a program closes the office, also when it closes it twice [cap:WORK-H4]', async () => {
   const office = openOffice(place),
     acme = await company(office, 'acme'),
     ids = await Promise.all(['A', 'B', 'C'].map((title) => acme.boss.note(title, ['a'], acme.shared))),
@@ -40,7 +40,7 @@ it('V01 saves three changes that had begun when a program closes the office, als
   }
 })
 
-it('V01 tells the program when a part of the office cannot close, and still closes the database', async () => {
+it('V01 tells the program when a part of the office cannot close, and still closes the database [cap:WORK-H4]', async () => {
   const connections = () =>
     place.database.ask(
       "select application_name from pg_stat_activity where datname = current_database() and application_name like 'office-%' and application_name <> 'office-verification'",

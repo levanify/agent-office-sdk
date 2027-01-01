@@ -11,7 +11,7 @@ import { asItCame, DiskRefused, isClash, onDisk } from './trouble.ts'
 
 const fullDisk = (): Error => Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
 
-it('V02 says by name that the disk refused, with the words and the code of the disk', async () => {
+it('V02 says by name that the disk refused, with the words and the code of the disk [cap:WORK-H1]', async () => {
   const full = fullDisk()
   const refused = await Effect.runPromise(Effect.flip(onDisk(() => Promise.reject(full))))
   expect(refused).toBeInstanceOf(DiskRefused)
@@ -20,14 +20,14 @@ it('V02 says by name that the disk refused, with the words and the code of the d
   expect(refused.stack).toContain(full.message)
   expect(isClash(refused)).toBe(false)
 })
-it('V02 gives a program with promises the error of the disk itself', async () => {
+it('V02 gives a program with promises the error of the disk itself [cap:WORK-H1]', async () => {
   const full = fullDisk()
   await expect(promised(() => onDisk(() => Promise.reject(full)))()).rejects.toBe(full)
   expect(await promised(() => onDisk(() => Promise.resolve('here')))()).toBe('here')
   const neverFails: Effect.Effect<string> = asItCame(onDisk(() => Promise.resolve('here')))
   expect(await Effect.runPromise(neverFails)).toBe('here')
 })
-it('V02 names the disk in every step of the files and of the list outside, and keeps its own error for promises', async () => {
+it('V02 names the disk in every step of the files and of the list outside, and keeps its own error for promises [cap:WORK-H1]', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-disk-'))
   try {
     const inTheWay = join(folder, 'a-file')

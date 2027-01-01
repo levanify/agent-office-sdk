@@ -140,7 +140,7 @@ describe('a sheet on paper', () => {
     })
     expect([pages.count, cells(pages, 1).includes('A1')]).toEqual([2, true])
   })
-  it('S16 refuses to draw more pages than anybody prints', () => {
+  it('S16 refuses to draw more pages than anybody prints [cap:SH-80]', () => {
     const book = writtenWorkbook({ sheets: { Plan: { A1: 1, CZ1048576: 1 } } }),
       message = 'This would take 240306 pages. Choose a smaller range'
     expect(sheetPagesFrom(book, { fonts })).toEqual(Result.fail(new TooMuchToDraw({ message })))

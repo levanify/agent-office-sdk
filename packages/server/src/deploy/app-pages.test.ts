@@ -16,7 +16,7 @@ async function statusOf(path: string): Promise<number> {
 }
 
 describe('the folder of the fonts', () => {
-  it('V11 gives a font, also when its name is written with codes', async () => {
+  it('V11 gives a font, also when its name is written with codes [cap:WORK-H4]', async () => {
     expect(await statusOf('/fonts/Carlito-Regular.ttf')).toBe(200)
     expect(await statusOf('/fonts/Carlito%2DRegular.ttf')).toBe(200)
   })
@@ -31,7 +31,7 @@ describe('the folder of the fonts', () => {
     './Carlito-Regular.ttf%00',
     '%zz',
     '',
-  ])('V11 gives nothing outside of it for %s', async (path) => {
+  ])('V11 gives nothing outside of it for %s [cap:WORK-H4]', async (path) => {
     expect(await statusOf(`/fonts/${path}`)).toBe(404)
   })
 })

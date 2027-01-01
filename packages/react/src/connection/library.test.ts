@@ -40,7 +40,7 @@ function shelves() {
   return { life, made, broken, library: new Library(wire, new Scope()) }
 }
 
-it('G07 says that a file was made, also when a folder above the open one cannot be read afterwards', async () => {
+it('G07 says that a file was made, also when a folder above the open one cannot be read afterwards [cap:WORK-K1]', async () => {
   const { life, made, broken, library } = shelves()
   const path = library.path.of('a_1')
   life.follow(path.subscribe, () => undefined)

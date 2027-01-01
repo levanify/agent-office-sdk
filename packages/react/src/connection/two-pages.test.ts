@@ -28,7 +28,7 @@ function sharedStore() {
   return { page, saved: () => saved }
 }
 
-it('E05 saves what was typed in two open pages of one person once each, and says in one of them that it cannot keep it on this device', async () => {
+it('E05 saves what was typed in two open pages of one person once each, and says in one of them that it cannot keep it on this device [cap:DO-63]', async () => {
   const server = new SmallServer(),
     store = sharedStore()
   const first = await open(server, 'ana', { recovery: store.page() }),
@@ -60,7 +60,7 @@ it('E05 saves what was typed in two open pages of one person once each, and says
   }
 })
 
-it('E05 brings back once what a closed page had typed while another page stays open', async () => {
+it('E05 brings back once what a closed page had typed while another page stays open [cap:DO-63]', async () => {
   const server = new SmallServer(),
     store = sharedStore()
   const stays = await open(server, 'ana', { recovery: store.page() }),

@@ -20,7 +20,7 @@ const endOf = async (close: string) => {
   return { code, told }
 }
 
-it('V01 ends with 1 and says why when the office cannot close, and with 0 when it can', async () => {
+it('V01 ends with 1 and says why when the office cannot close, and with 0 when it can [cap:WORK-H4]', async () => {
   const broken = await endOf("Effect.die(new Error('The database does not close'))")
   expect(broken.code).toBe(1)
   expect(broken.told).toContain('The database does not close')

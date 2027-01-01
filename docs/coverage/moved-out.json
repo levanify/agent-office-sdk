@@ -539,7 +539,7 @@
     {
       "path": "app/src/server/pdf-provider.test.ts",
       "before": "980eb1d0bf613b35b61f3d576d4edf96a3a33b258376f500155e661e4f1e53e3",
-      "now": "4b03cf364b2d96654579077705851f45c54c53bd3f0e7235ec8bb68551bd219b"
+      "now": "bbe686dec43458872cbe0455642b9dc6226699f11c97644c25dc15a7d05712f6"
     },
     {
       "path": "app/src/server/run.ts",
@@ -739,7 +739,7 @@
     {
       "path": "packages/checks/src/beside-chat/fixed-selection.test.ts",
       "before": "50110b4e09280620b72676bc5f713b8c87ad919c1ba3216a165221a259b670bc",
-      "now": "64ab902b4636be3e8e57166406c2930cb754a91c3515201d256df43b44e3939d"
+      "now": "a966b8bb0e92d05910ddf2a083022d3efbcdaf6b43004fecaab935aac457122a"
     },
     {
       "path": "packages/checks/src/beside-chat/form-field.test.ts",
@@ -749,7 +749,7 @@
     {
       "path": "packages/checks/src/beside-chat/guest-names-the-person.test.ts",
       "before": "c4c66ac9b12db5eb6488e901dfa0415b13d137bf78717c69feb981d265ed27e8",
-      "now": "fa2f39fed95c0b225d4499a235fdb3f2a798fec66f835bb531c3266052b3d5e8"
+      "now": "d23f399f482c85c5cd0db80faa518482b6c4f78014cffdc0ce6f0d2c946955aa"
     },
     {
       "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
@@ -894,7 +894,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-placement-ready.test.ts",
       "before": "4646cdaafb66acd9d510a5b68d95305460f28a6cb83a0ce5271e78b28a365585",
-      "now": "fc07183ccc41486dd54637d8a8869df54980206ee05fbf52bee9c23a0c1bf2d9"
+      "now": "aa7a6a8e3030434db51ab55e1573947230921df261b9f69142d97d815890561f"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-previews.test.ts",
@@ -939,7 +939,7 @@
     {
       "path": "packages/checks/src/beside-chat/qualified-selection.test.ts",
       "before": "0aff814c5c86f1bf7e63c0970b7432e3f8a2b43e59800af183c1cbcce2bfcd7f",
-      "now": "d41027ce95bff832f57a93d7eac8bbf0aabfb8db813d555b39d7249b67e7b097"
+      "now": "1942caaf0618864543c1c8f4a1891dbe72e8b9da17062e495cc7efa8fc00c103"
     },
     {
       "path": "packages/checks/src/beside-chat/rate-clock.test.ts",
@@ -959,17 +959,17 @@
     {
       "path": "packages/checks/src/beside-chat/selected-text.test.ts",
       "before": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
-      "now": "9502fb39faf682f508ae9fb5e188af7d3b166fadb70aca94e2325ed36e68defc"
+      "now": "80ca658610bcdd42ed15f307f73ab751070cda55946f46682a671f3a8c20741c"
     },
     {
       "path": "packages/checks/src/beside-chat/selection-revision.test.ts",
       "before": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
-      "now": "4f943342e95cfc1b71aa86a64f4de722384c1d668cb619a2863df168b3a7792c"
+      "now": "e7a6da42ebb71fde64550a03afc5fccf8c45ab31777543ada9180196d0c42657"
     },
     {
       "path": "packages/checks/src/beside-chat/selection-save.test.ts",
       "before": "caeafc6e96cba860433f8166c7e55a1d6ac2223419335c2e22b7419c91de5d13",
-      "now": "e7419d24886c4afacb7fa81d925416aeebc67e43abf53d87dbc8696ffe7f8f6e"
+      "now": "71dbfca00135fd8ba7f7889aa449cb2a2e237b318c269221e67914f344551ee9"
     },
     {
       "path": "packages/checks/src/beside-chat/site.ts",
@@ -999,7 +999,7 @@
     {
       "path": "packages/checks/src/contracts/one-version-back.test.ts",
       "before": "73bf62a6b12d410bb75e806338e2def9fd1ec09e4cdf8338012c07d75c02212c",
-      "now": "0d9a8d4bdfe34ab0a12bf6bd2bba28da9466d02382e7dae6f5050f6e1ff1b6d3"
+      "now": "220a844dcca1fedea8a61e0f2b858be35143681d9d6a0462d8e6f0183b53aa76"
     },
     {
       "path": "packages/checks/src/engines/write-policy.test.ts",
@@ -1094,7 +1094,7 @@
     {
       "path": "packages/checks/src/server/bun-archives.test.ts",
       "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
-      "now": "e16d3cad12cd8a7237da2981d6d23d9b8efb3de42cbceeae8bd4394a35d98f54"
+      "now": "f7a5cd53203cb249bdf8483862021d34df3837fe09d4276bffed414dfe5ed1e0"
     },
     {
       "path": "packages/checks/src/server/bun-assets.test.ts",
@@ -1109,12 +1109,12 @@
     {
       "path": "packages/checks/src/server/bun-folder-refusals.test.ts",
       "before": "8273c9e63bdd9ced36bbaed627ccf33a95cbf3b5cf793894e1f3b0ab9ec08e08",
-      "now": "1534d7d5625c2d4fe7e76259ca7caf4fdb3654b0a85c8c30593382a43870524c"
+      "now": "0774626d888f3ac6af4a88069068487a6eb1e6c0286ef5d53018c03c99328849"
     },
     {
       "path": "packages/checks/src/server/bun-news.test.ts",
       "before": "80ece84c6235ad45a261d8ec69e3d1e6c5d483232bb63fa73efe26b6d2d1dea6",
-      "now": "cd9fcfe1ba18ce95750ce24a3ad72283250ad6a7ab129a73773e5c09a46b46e5"
+      "now": "888e770be167cd0cbf59a5389bb5ff856b94dd67b256a83e4fdfc840b8dfdf42"
     },
     {
       "path": "packages/checks/src/server/bun-revocations.test.ts",
@@ -1134,7 +1134,7 @@
     {
       "path": "packages/checks/src/server/document-signatures.test.ts",
       "before": "6513df27a17446af3f32747cd562970a561c9790d0b65398e633e326a7171ae6",
-      "now": "efb59b5daf5844e7fb9082f288638c4769f55724fb054b490ada851805f03dd4"
+      "now": "0e88ecea2f308240c95e4b4fa7acf873bf0d5a8d9eec3943cb219e3a88e5b9fc"
     },
     {
       "path": "packages/checks/src/server/drafts-over-files.test.ts",
@@ -1149,22 +1149,22 @@
     {
       "path": "packages/checks/src/server/fragment-clients.test.ts",
       "before": "1b733bdf52802cee58a1d1bcad2e01323cf83a1e64baf6014c7fc3c8df944776",
-      "now": "b497364f300012dbe37a55d10e130012eeb351150cf240bf56997210e9dab4dd"
+      "now": "101c7dc6f5779d26e726a2b14f990634880694744b5be8ec2e45b7b8eb594de9"
     },
     {
       "path": "packages/checks/src/server/guide-archives.test.ts",
       "before": "2af43bd473b5d9422ff8a1bd0f59189abb1abdd4ac06834138247f24f79a7749",
-      "now": "fbbd0a2d1360be09a79926583b3dd947b193735725a3cea2ac41c3865e236742"
+      "now": "949af02bba66aba884ade50d4e7df6c27dd07b048f54cfdd6ee54e873c99d9c4"
     },
     {
       "path": "packages/checks/src/server/hosting-parity.test.ts",
       "before": "7d73966cafdc793d8538a37b4c670ee93155a9696653d6ab770bba15ef746935",
-      "now": "a8f86be2bf087f333e3606e6d32b135afdf4372d2d5aa333bf23fb94457563a6"
+      "now": "e46200df04e34b60e8fc54b1daf165be2136450f5ad39121a311da5509814075"
     },
     {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
-      "now": "5a0bde89ec73b1505ea9acc15625e6d20911e8052da97c83f53b4f090c0d2639"
+      "now": "e651ee27237fea951b9bf34568df9972479c2d1e5a84eb61d30a2b7ed3dae166"
     },
     {
       "path": "packages/checks/src/server/locked-copy-clients.test.ts",
@@ -1204,12 +1204,12 @@
     {
       "path": "packages/checks/src/server/pdf-pages.test.ts",
       "before": "e99c185524a14dea43fe01f2b04171dcb45f20a7c96155fb65fa16149ecba68c",
-      "now": "3fb9b1279e56e5a7bc3d4673061c13095cee1aad09adc62225ea21a42dde992e"
+      "now": "f209074fdc7622fc538927bd99d2ae4d999f68dea980bba24c73bc7673e999b7"
     },
     {
       "path": "packages/checks/src/server/pdf-previews.test.ts",
       "before": "1360f26ba455ba8d781712669e14653d351434cf50477f195f7fa9d045ce55e8",
-      "now": "cb385e9073d9630b8cdc4c33de429b81b56d008ed94a5f8fc3c3370d1772af2e"
+      "now": "cda639e9c356f1687d87cd617a5837a501a7ce7e415b52e82e274fda3d3c9222"
     },
     {
       "path": "packages/checks/src/server/pdf-rotation.test.ts",
@@ -1239,7 +1239,7 @@
     {
       "path": "packages/checks/src/server/publication-clients.test.ts",
       "before": "454959f77464551ff4bd8d768496bbcb99299fdbce313533b33cd4aa3a7fca64",
-      "now": "165c5e4f359003160272b5af98497e36f19214c992cb94bff8e7b7b6634b382b"
+      "now": "6e9ca10520d0b2ec035ef45750e7f7b5b278c02c5963c25621e8b525e7fc89bb"
     },
     {
       "path": "packages/checks/src/server/range-policy-calculation.test.ts",
@@ -1254,7 +1254,7 @@
     {
       "path": "packages/checks/src/server/range-policy-live.test.ts",
       "before": "4b6f85d6f907f7263b4cc65f4c7b76461c2951f524d4c3ce772e53016c4d1163",
-      "now": "c77812e940ec5639cbb30d66f40c0a160bbb13905d0986ad1d3286cf5c52f92b"
+      "now": "5b6f0d78cd00936cadcc60a9c1e36d012827c2d331681df342286ef8bb9e1a3a"
     },
     {
       "path": "packages/checks/src/server/range-policy-private.test.ts",
@@ -1299,7 +1299,7 @@
     {
       "path": "packages/checks/src/server/subject-index-clients.test.ts",
       "before": "e23d8d8808e50d20399af89a57eabe0603d36a7dd0ca0b682daf183d7281a65a",
-      "now": "5341162a2034a754c04a32d09c0ca8bf44bd96a96f1cb50e3367a2226f440b82"
+      "now": "de355dd14fd7a32613635da02b684bc82c54d6c22581673f61001a48a3516a5b"
     },
     {
       "path": "packages/checks/src/server/task-states.ts",
@@ -1309,7 +1309,7 @@
     {
       "path": "packages/checks/src/server/template-clients.test.ts",
       "before": "87f30104404f9ca2567cf82db6a3ed6bb7fd4a4b8c141c860e83abd955e6a4c4",
-      "now": "f4f036b3fa35969b5ea9334600274824cd7f09e2e1defa92f0b1a88594d3f771"
+      "now": "37d8f7deda10e3a0a49b277c4daa8d946ff342d9cba333d8920fbe04c442ccef"
     },
     {
       "path": "packages/checks/src/server/too-large-files.test.ts",
@@ -1334,7 +1334,7 @@
     {
       "path": "packages/checks/src/server/word-field-clients.test.ts",
       "before": "eb9b10137d88ff223524d994946966b465371a6aee4bf14310abd54ed18533cb",
-      "now": "bbbfd5efc5413a149a8697e498f47c03f736373584860de5a6262d3c54a9d2e7"
+      "now": "d56b8cf892dc7ae0e566a755acac8564e043b615e64ddb19b4d45db47c80c382"
     },
     {
       "path": "packages/checks/src/server/worksheet-report-clients.test.ts",
@@ -1344,12 +1344,12 @@
     {
       "path": "packages/core/src/actions/create.ts",
       "before": "6d4912b4555ac57502e74cc4cfdd1fb77911ae8a6c5c97f00a44ca3924b55e3c",
-      "now": "ee902208bfa7425da32fe6b13b639b07f52562938f09d3574aceccefb532e307"
+      "now": "7f5e7b898343676f0f4c340e505a0775f6b34619e18854c87084571dcc993888"
     },
     {
       "path": "packages/core/src/actions/download.ts",
       "before": "c8da12e870cd3b2be24dba0cbff3a76a77b669ab0191e55a79e39082fcbac8b4",
-      "now": "a93f71a09afcc748225289b3c99e8e85c5a4a184ddd98332c08ee2edc7daa61e"
+      "now": "770e359a0544ee640d1ed2bdc02dd13e239d7888ab68dbbb9315157bc255cf82"
     },
     {
       "path": "packages/core/src/actions/edit.ts",
@@ -1359,12 +1359,12 @@
     {
       "path": "packages/core/src/actions/fetch.ts",
       "before": "1901d77e44519dc8169b835057d1cc879104b3f212834f98de43ee9b4de9a1f8",
-      "now": "1b8886fc620e2309a3372fb89499b7e9e90a5ccc38f9c4f8adb3360d8aff3049"
+      "now": "1592bcc16188366980e8aab209287838b14bf0b3f4f0a888c2b78b2974c68951"
     },
     {
       "path": "packages/core/src/actions/session.ts",
       "before": "39bac05da449eee68053fa8e0cbb7da8cd39bfc631b421ae8a49dd4419371ca4",
-      "now": "15faf1d95ac7030cb345374acfd4c9f0d863d71d93a043c6d3a3cbdd8b738e4f"
+      "now": "d4ffb8ac54ef0bd28b1da97371e0411f0644e2770d206271ef924000e133e940"
     },
     {
       "path": "packages/core/src/define/fetch-reply.ts",
@@ -1374,7 +1374,7 @@
     {
       "path": "packages/core/src/define/fields.ts",
       "before": "63770fcd0efb4f734d3768812f95614f1de02e101b646551b2fb0787013ddf91",
-      "now": "892d3b589ec25209f7c2d8d718caebbd69354a0afb5dfe22c1db871a0d7b2d4b"
+      "now": "202c1cea3dc24b28049fb7cd1a37a35719c83253c389d21137adde87be1f98b7"
     },
     {
       "path": "packages/core/src/define/file-formats.ts",
@@ -1394,7 +1394,7 @@
     {
       "path": "packages/core/src/public.ts",
       "before": "1e065382e686cb61bfad66597c30be8afbe26d2b353ed51ba004034ea1485c40",
-      "now": "af07cee5ef41a6289c7f5e6246e2d801a53b7009d61beb98e37ce11bd7c48a27"
+      "now": "ddad3ca2c932b41190ba048cf2b61c4c5af9a5f60dad435c6a74b384e8244c60"
     },
     {
       "path": "packages/draw/src/editor/hooks/place.ts",
@@ -1514,7 +1514,7 @@
     {
       "path": "packages/react/src/connection/library.ts",
       "before": "84725c99b02b17a36abf9c3ccbd77fb0022fad05a4beff122d3d03598f98c477",
-      "now": "3259daa8355eb93d9ba5b6adfadb485e7b023eea5ed342eb9173dee4685639f3"
+      "now": "c27c615333c931d7d4ec348d1fe4560ce7dad45f0382939d9a0d41d2961e3be5"
     },
     {
       "path": "packages/react/src/connection/open-files.ts",
@@ -1529,7 +1529,7 @@
     {
       "path": "packages/react/src/connection/undo-lifetime.test.ts",
       "before": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
-      "now": "f34dadb7a31bd2b68ecb151f96dd39c7c6f9374238fa2871a4f6215f4c300498"
+      "now": "93ee18ccd0d77cfa3c7e0b055fa9035f4ac9cb9a4470cab9851512487278cdb2"
     },
     {
       "path": "packages/react/src/controls/kind-icon.tsx",
@@ -1549,12 +1549,12 @@
     {
       "path": "packages/react/src/files/folder-inside.tsx",
       "before": "e35d7fbe6176b69a0e61ef215d5ed0966a995e2861a8c1736e1e006ca6a6c082",
-      "now": "5b4e85e71fbb8c563fc64fb208e9dc3b232ff223798ff8c4c4611285da03905b"
+      "now": "1e830181f5a22680edb30fc6f283645131ac348c15486a30cb5337d8a8307615"
     },
     {
       "path": "packages/react/src/files/new-menu.tsx",
       "before": "7ab57e001532af5ebbf7bbcac044d46076e7d3be39fe0362b662bd860ff48bf6",
-      "now": "40dce10bc71dea13a6fa9797d34a49caef28375bfb35de86f00cd33e15612f70"
+      "now": "9cbea771b18563657f8ed04c1ea6bf957cd04998c2c1632e0335f06b31c42268"
     },
     {
       "path": "packages/react/src/hooks/page.ts",
@@ -1584,7 +1584,7 @@
     {
       "path": "packages/react/src/workspace/file-screen.tsx",
       "before": "1bd0af0947b3ebe33f803376c9c0a49fef7d21cae0823d6eb268020298b50fb5",
-      "now": "417590158a74077c59afe7a238ac56c342e935d09cfd9718a707d5a30ca5de17"
+      "now": "5fe6078a061c91dd752a4f23baf2e90d67765e5d631af4cdd0f6996243e25e99"
     },
     {
       "path": "packages/react/src/workspace/office-workspace.tsx",
@@ -1594,7 +1594,7 @@
     {
       "path": "packages/react/src/workspace/openers.ts",
       "before": "dee8e26978d9a4c0e77827fecdac5bdf9f08cb41c84af54b8248877c8dc4e173",
-      "now": "18ecf8c1d786a96d35ce357270432733c7292091d7e485fcaa10c179c6f93591"
+      "now": "4e2edbc5acebaaeca4c844808f05ff1a4bf6655caf32ae244ec013303605761f"
     },
     {
       "path": "packages/react/src/workspace/other-screens.ts",
@@ -1614,32 +1614,32 @@
     {
       "path": "packages/server/src/actions/create.ts",
       "before": "a9abe37f1b488dc4150ec51a162d37711266f16eedf734503914ad7b2f637c19",
-      "now": "11d2bf3103485ec3866294595ef8bbed027a33a280674ec55aa1a5730def8501"
+      "now": "081f83b3c6c1845662d4d0905959b11bb7c42fb41875ecbe06fc4b32797ba784"
     },
     {
       "path": "packages/server/src/actions/download.ts",
       "before": "9a4bd193db30b6c1c60d67901ed2cdf47e11d24fbbf1844b66adcfa884f56194",
-      "now": "14e0d7b7e5d2dae13a004eb3c6b2244dcc5052ef65672f89cecaf203959a0fe0"
+      "now": "de1a3e66a4248814441d42646efc345b86449d71af961f4b65cb4076a233faa3"
     },
     {
       "path": "packages/server/src/actions/edit.ts",
       "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
-      "now": "5902e12cb78914ded867e9812a35bccc93dc73eaa381cf40e4a53ee7e2d78b11"
+      "now": "0fad560da00221050f4f5413589fd1d30c6c1d8d276567537e7a99c459cef846"
     },
     {
       "path": "packages/server/src/actions/fetch.ts",
       "before": "4b2e19ebe7314ab24a972e01accddd9891b4144c7d8a39618ba8ff8ce5c7d5a5",
-      "now": "dfa8f92ef788199f16ef6209c620e4e6c216d964c3dc38405367c665eaa90635"
+      "now": "6b898eca068123f6351f767ab25d4542fdd2ef0e07fa2919104ad9d5eca19c64"
     },
     {
       "path": "packages/server/src/actions/file-reading.ts",
       "before": "2edd702c437c6f06727e9efcb819cd3b5da940955730cf932d07892ea16f5218",
-      "now": "5b38f95a7b65798ae6a7304447c14b5b58ce1ebf7583d5bf9c123fa9a465c7dd"
+      "now": "f6bd373bddfd8e254df23684a17c26ce6e9b876c4b16e8bf2d542ed34261464a"
     },
     {
       "path": "packages/server/src/actions/handlers.ts",
       "before": "ca3a4b19fa5c0bb8a84689934217eda53813f82e3c1007ddf67a91b26dc78298",
-      "now": "dba592fc7c9c174506ee8dc4af3ced8f8ac9b1fbd88e64fc0d08bcb8ec365129"
+      "now": "964d483c0d342f70a8518ed9ed5ee1e5e1795dd0f1223a74c65cfe07e1a9a3f2"
     },
     {
       "path": "packages/server/src/actions/locked-files.ts",
@@ -1649,7 +1649,7 @@
     {
       "path": "packages/server/src/actions/moving-files.ts",
       "before": "0d9e0da44831f6e4f785b233da963e96804833db4d8209ea020e7b6281530f07",
-      "now": "f97f770c88c7cbb080f81999faf7cce54fe91ee0c5a8a1481d1430d0ad4d67dc"
+      "now": "3140f4c82f00a51c1d3b692573e539a78bf39985d6084753365f2cf9c5b338a2"
     },
     {
       "path": "packages/server/src/actions/perform.ts",
@@ -1659,32 +1659,32 @@
     {
       "path": "packages/server/src/actions/restore.ts",
       "before": "c9fd7b6f134ac740703264ac67b26e5c123d8e22898a5d56e9b7b3df4ab7f4c6",
-      "now": "f175dc67cc4961789f84dd7bc3e05de30d593219fa4eed5e6f287d3305413313"
+      "now": "0fa5eee14d9627108d4728d2f52c8ec55e5940a6a4c925df076820a9e2319310"
     },
     {
       "path": "packages/server/src/actions/session.ts",
       "before": "33d898c198e6453e289459458815c140e83256449bf98404f38df4d82c72d0fb",
-      "now": "ec6b1b7935474c2fb651e3d02f5e2169de4c68ed9649110f620250d80be32e18"
+      "now": "3aa804d8f00893c3b57b1843cf70381336ab1a097218c3be8d4f19d5fba31487"
     },
     {
       "path": "packages/server/src/actions/share.ts",
       "before": "ea8cc6cab2168bc91a83e555ae7f60a47ffb44e750cd6eab35d8f4e33250972a",
-      "now": "038f3c4bd988ac3e1165780c7f1743f53bb7b8d49577abad7c8ee3c8434915cf"
+      "now": "e910d61772ed64d1e351c301a1974cadf2639dd0aa1da6bf5745c981ecb2d645"
     },
     {
       "path": "packages/server/src/actions/undo.ts",
       "before": "7737385a8317390c071e7f8801eabf2ab88e418e71be6d5850697b62160f39d4",
-      "now": "542953c6b608c24d64131385c186fcfb78203202b2d4491db097eab3cfce686a"
+      "now": "ea00a79db904da0f5dd1b39d7c65a15f11469247c38f98165d541d12c6a0e704"
     },
     {
       "path": "packages/server/src/artifacts/file-tasks.ts",
       "before": "25d7a857ce0faa90a92f3058692ba4d57f66595512dcfec518333317cd7793ae",
-      "now": "d9b828d9bc00ca00bc9f08c40d3babbcafeac8eece91f663591d95bfa0ba99db"
+      "now": "979364db6eb19e326b700e8352a268a84202e45ccd801379b5d5f3a958bbcc90"
     },
     {
       "path": "packages/server/src/artifacts/open-file.ts",
       "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
-      "now": "bbfd754dc1f2756e99588f572ebad25d84f0e1ba7ad8f86cc9ebd1e3c4a38fa6"
+      "now": "7b3ee9aeabcf24524739aaef23ba6776edacd447b270b7fd4f54fe4fc71a69be"
     },
     {
       "path": "packages/server/src/artifacts/pdf-files.ts",
@@ -1694,7 +1694,7 @@
     {
       "path": "packages/server/src/artifacts/save.ts",
       "before": "61750f4a332251d55deca2ff15f8fb8459423fa204820bc609e88213e26d5c75",
-      "now": "54dfc6a93685f811a15054abb78b01d2694bc9ce0c87ae8df25a1fef8d0b8d52"
+      "now": "c11d86b8f31d310e8ca4a1a7e11d180e3a0ec9940291041ea461bc64fb7d0b6f"
     },
     {
       "path": "packages/server/src/artifacts/served-type.ts",
@@ -1704,7 +1704,7 @@
     {
       "path": "packages/server/src/artifacts/workbench.ts",
       "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
-      "now": "fb55de0db96a5e17614fdb70f6c62723e30ecddb2d5825628f9971f2936f9c59"
+      "now": "043dbd4f489727c49f029f5e5a5943030cfa6a402cf8aa9f15d5f9db13c84530"
     },
     {
       "path": "packages/server/src/contract/announced.json",
@@ -1714,12 +1714,12 @@
     {
       "path": "packages/server/src/contract/published.ts",
       "before": "03d678797b2779a0f21f9f95c3a06f35bdf51872b524991af2a85e3553b0dccd",
-      "now": "c831f794c1d6546acb404d33312dee24a073d5ea5e3420a8146b556dcf62ef66"
+      "now": "b8f5e1d6d686409329e13001d80b713834cfca45c0ed8a1d2baee956efdbcf8e"
     },
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "938134ba07bfc2747107de3d56b2314830b579aae35e8ef3a131f90b6e56bfd1"
+      "now": "24d71edd280a20865e16afd5f2751f89ceb3f757899b3a0dfe16ea90d3ebcba2"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1759,7 +1759,7 @@
     {
       "path": "packages/server/src/deploy/worker-channel.ts",
       "before": "72946e171467dc244169135ae8ff7de0873499cf207edd16ed41c961ea719e23",
-      "now": "2e66ea6b015007eeeae4b9fa03ddf39663e8a54dfaea3c1bc58b3f002aadb9a0"
+      "now": "dfdea628aa6e2ae8afd2277c5b3199de36ed940b2e890fd42b99d76b661f8b45"
     },
     {
       "path": "packages/server/src/deploy/worker-pool.ts",
@@ -1784,7 +1784,7 @@
     {
       "path": "packages/server/src/http/http-door.ts",
       "before": "5f7f0e20ea31ab72117fc527c2e9e29a1e828107164ead266fe9361b9b390ad1",
-      "now": "feca2001625d2f1e739cec66b01d92a1ea57a3f7cf33ae83ad2e7bd3dc4ff996"
+      "now": "4c00c80807ed12f8d9499ad748f8bf34992088a2fabcb00496f7c8b3f57e8234"
     },
     {
       "path": "packages/server/src/http/password-routes.ts",
@@ -1794,7 +1794,7 @@
     {
       "path": "packages/server/src/mcp/tool-list.ts",
       "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
-      "now": "0d62b69429fd6efb707d956dadd1e4dc78f1ad3fffd0a5f3c5a9c455aa039665"
+      "now": "b8aa3c662e7b1ad25b28e66ae7a7e9a76c556a12c1aa806168bac8d9996b9e87"
     },
     {
       "path": "packages/server/src/public.ts",
@@ -1834,7 +1834,7 @@
     {
       "path": "packages/sheet/src/read/for-role.ts",
       "before": "e61acd7acd0e0f52b5b64cc8a769c9635b79109aeb9a94973aa0efe413998867",
-      "now": "f4c092ac248c1aaf1d2a82055d5dc823c2fca8223f548805df3286db6b4b3a61"
+      "now": "2d0697d0edd9e1f17d648474d6c25cd2496e9ca3cf6355496fd53009b88a7123"
     },
     {
       "path": "packaging/about.ts",
@@ -1929,7 +1929,7 @@
     {
       "path": "packages/sheet/src/file/write-workbook.ts",
       "before": "6e37342339c20168fa1240c3f0f8ffe17f6258d8eafdc61929ed3b1337ac84b1",
-      "now": "e67b623bb61eed2b0ab6c4577327fb111f0fac197e6eaadbc87f4629417f34de"
+      "now": "bd4e1b0e0e0680e563be43bc9afe5a536c56c410e931a8d86126c0c42a45ee00"
     },
     {
       "path": "packages/sheet/src/formulas/dates/day.ts",
@@ -2064,7 +2064,7 @@
     {
       "path": "packages/sheet/src/calculator/chart-cells.ts",
       "before": "7f89041f97a1a5a24ca4a171a4b3b1c6f4a9d042b234a3e0175fdcfe39ac67c1",
-      "now": "234c8c6dcf2c68993534a2f9cc081996a2985855e1dfd32aab5751732e768689"
+      "now": "5e8681aee19b74887c9d5412c96a5f0d2bb9bd6094a6c18507d8c6fb4538d383"
     },
     {
       "path": "packages/sheet/src/file/write-drawings.ts",
@@ -2074,12 +2074,12 @@
     {
       "path": "packages/draw/src/charts/looks.ts",
       "before": "7457321e2c3be992dec02f6e99727af1e52e22a2a18f83112ff74667fc58f8fd",
-      "now": "6452ba69dc53aa756323f37cbd7b795356f2b3495e9bc134c9d53fb7b85ab169"
+      "now": "db40c7a8968b2c68764ff8fba7244c04bf9a223a6c08867f0d6489dff27d8952"
     },
     {
       "path": "packages/draw/src/charts/treemap.test.ts",
       "before": "aa704c861bad22ce896dfbaffa00055f110343c337efcdcc13f9a57066fccec8",
-      "now": "7a46eac89230f2932e9f48f3ab1f9c3f1b51cc10f093331ca044bf9a6df1456b"
+      "now": "5a7f17e4ecef968e21ffeac6cb3f810eb0d3d5fb92483c45b6af3b804d954f23"
     },
     {
       "path": "packages/deck/src/read/read-deck.ts",
@@ -2094,7 +2094,7 @@
     {
       "path": "packages/draw/src/edits/chart/set-series.ts",
       "before": "dde8004afcb2aca5e3965347f63899bcaff51d25090f7774a2f70b54e350fdbe",
-      "now": "2240ea76baceeb0a918b60a29b8ae4b200462aa15de54f64f77e86d7b36aeb5d"
+      "now": "3fe8f0ff69f65938a1397459dcb4f8723483f089ae19c04281ed5fec9ef12cf1"
     },
     {
       "path": "packages/sheet/src/edits/drawings/add-shape.ts",
@@ -2109,17 +2109,17 @@
     {
       "path": "packages/sheet/src/edits/sheets/copy-sheet.ts",
       "before": "25e3cefaad7105fef6540e3c2412f0c263890ff1af682cc74305186f136618ae",
-      "now": "3e665c5b633157a6e86d46e28dc5af13b91babe445449c7f6d9fac0c5fd88c4c"
+      "now": "0ee4a7514af7071948261cbc8f06e8e9af2de63a4425450028c870bf94032467"
     },
     {
       "path": "packages/sheet/src/edits/columns/insert-columns.ts",
       "before": "105333fb0778ff137e9a7a83d1f1f3c80240621beeb776640e3fcb87504a193c",
-      "now": "484aa9d30d8002077d2d5806617bef7d891d490e7213721f49a999458b9d37ca"
+      "now": "c978b2b255aaeacdaad96c43de232db717854c0d058178cc152dd2feb722122b"
     },
     {
       "path": "packages/sheet/src/edits/rows/insert-rows.ts",
       "before": "53c374f1b27710b1f583fb500452a7129699660a34c129a4da183e322ba6ed63",
-      "now": "c77c0bf3ec0df8c323f74e0da5fbc22d872c35adbbdecc938f0a1c17a33ba8e5"
+      "now": "efaceac1ea9db78625ec7d1a06a37cc75426c8e09d8d057bc0f1abe23a5912ea"
     },
     {
       "path": "packages/sheet/src/file/unknown-parts.ts",
@@ -2139,12 +2139,12 @@
     {
       "path": "packages/sheet/src/edits/cells/set-cells.ts",
       "before": "e6db46eb9221cddab5906726c1a141c15ddd9863a0bd4b9b67654de39709b3bf",
-      "now": "938bc4bf1b30ffaf33dfcbb5c02cf269eb30a99e3e1d86848cf547436d32bc81"
+      "now": "0cb46f6b16ed8e4682e8ea30d5df5a73133a4bd2a08bfd28aa5a67693bd9fe0a"
     },
     {
       "path": "packages/sheet/src/edits/data/set-conditional-formats.ts",
       "before": "3a7c8b7dafe43d66b563f6d46abeaa82793ad7e606887755d01bf4e34ad2a0db",
-      "now": "49a0c20261e39dda40e1ee1d76038ae92905f0f0792aa68e947e59cfff12a484"
+      "now": "d8c1da46981180d6c1364fdd9e43bfb3591e47abc7c8e2e3a1fa86c06f6d0028"
     },
     {
       "path": "packages/sheet/src/changing/touching.ts",
@@ -2154,7 +2154,7 @@
     {
       "path": "packages/sheet/src/model/sheet-parts.ts",
       "before": "963e5c4aba03b754247a42f8f0e66c235baa8d1624f75ad407655dae1ec37a5e",
-      "now": "5987343c5d79765d5b8c4205f872b3271e20a013b1d509fa59533e972484c2b8"
+      "now": "414835b7cc02fef2f70cf357037e770cc1bf8d01212a572dd7d865c4224470c9"
     },
     {
       "path": "packages/sheet/src/layout/data-bars.ts",
@@ -2164,12 +2164,12 @@
     {
       "path": "packages/sheet/src/changing/format-rule-input.ts",
       "before": "4cfc2ee6a00e8f07384aaace22b3d75da71a174f82daa9ed488fc5179ca3310f",
-      "now": "c98b59bc1ffbf6218f377c69a9d275147f417234389ea79fd6ac38ceeb2e6141"
+      "now": "b65e8d839b684b81f13f750f99d989d3be2e5ebd73c6e547f6ef57e1b9f93096"
     },
     {
       "path": "packages/sheet/src/file/format-rules.ts",
       "before": "a373256f102b01244d894a53c1412f317fd78e18dad979bbf72af3c8433f2126",
-      "now": "9b9fbd50a9bcb1adccd97501c797773ed348f00d7041e9d3909fdf5d64ea1a73"
+      "now": "955789bf621cc81b4a6e561ac119a0c1e087bbb3c359c289f71dea71c4d43ff8"
     },
     {
       "path": "packages/sheet/src/file/write-sheet.ts",
@@ -2179,12 +2179,12 @@
     {
       "path": "packages/sheet/src/file/read-workbook.ts",
       "before": "c4f9e27157d59e798967abffdb231387f51a6b2e6435cd06a0d5b9f1d7774431",
-      "now": "bf2cbc12eaac5c2c412034e849163edeaa0319c740a42eba43f88befbd0daf52"
+      "now": "b008de8396617c16a8d8f565a6bb8cf890ce6fa4bf16614ab49899c789b82e07"
     },
     {
       "path": "packages/sheet/src/calculator/table-looks.ts",
       "before": "23c64cc5f0df6c6daef7f8e4d629eba414d239cdc14109373c6fe5a73794b003",
-      "now": "bf017d6827125d613b7f99b0375394fc35d13a65761197d1da8ac3edcda6a8c8"
+      "now": "bd1faa3561346cedf2ec0e7eab588d40e686b608c7bcdd84454cb400f1c8d34c"
     },
     {
       "path": "packages/sheet/src/read/cell-reply.ts",
@@ -2194,27 +2194,27 @@
     {
       "path": "packages/core/src/define/cell-reply.ts",
       "before": "1a768561b53f6f57fbe0f7bfe0203a89cdea6ef2f648f26920573b8450f6bbf8",
-      "now": "2e7e7bf604a9dcdffbc0b4e5bf2b24ed9827f4f161305edebd9fa209e30e12d2"
+      "now": "f8ed47d519d619a841b6a53c6334d307b469cd9f217f547369f2aa61ddd96bfa"
     },
     {
       "path": "packages/sheet/src/edits/names/set-name.ts",
       "before": "abb6e2cf5245bdfbd36e7428e694a40d2032f4f8b7279a0743a3a6b691b93a20",
-      "now": "9974c829b7ecf7d3318828cd6be624191a628d662ecdd8394e96df2545e66059"
+      "now": "7da6d2764a652efd362286993f25317a4188ae3b1420004a8c98a28d4addbdb2"
     },
     {
       "path": "packages/sheet/src/calculator/error-flow.ts",
       "before": "f3c35e6912ad3b2633cbb68be2fee5d7cc3fd2086288274ed259f7657727baa7",
-      "now": "ffc2ff4a501543ba083ca5774405710544c86111c31f25b10dd9b0ac4fd428ae"
+      "now": "63719d0a0f76e47825c6373af337782bc91a5c4751fde3bb8b07a1b9ff3fb444"
     },
     {
       "path": "packages/sheet/src/edits/tables/set-pivot.ts",
       "before": "cebb18310340b62fb2da428025ba643565a960c315759bd92af561e815f50cfe",
-      "now": "53c3b2f88b2fb89b092ad22fe24c18522c62405d1dc17b7f44a3207b5d92e877"
+      "now": "b614fad3328a070620fef0b3b3136c2ab9486fe76fd73ff434cf0aa78fb95190"
     },
     {
       "path": "packages/sheet/src/editor/pivot-panel.tsx",
       "before": "9882d0062b09f65103492cde380c34825f2175499ecbb731a4dd9f4006f9f039",
-      "now": "432a4f06cbdf03946df4fafa2586cea9799d1eacf1b15b2038ff9d8f8249db2b"
+      "now": "92c3626e3e99d985ead1864f92215da88d6038ec606d3932b16eefddb5e1fe63"
     },
     {
       "path": "packages/draw/src/charts/new-data.ts",
@@ -2224,27 +2224,27 @@
     {
       "path": "packages/sheet/src/model/pivot-status.ts",
       "before": "e3de31145c2f1eec7888a855c95c90c8ec205488f3f3f51d1bd10a18c917bc20",
-      "now": "376dc414f119ee4c1481f4393def021f775c4e615b63003b0c25ca675d27534f"
+      "now": "6deb78e165d5ff8f4452db910cadfcda27c1c661799681d1ab9d78201817bb68"
     },
     {
       "path": "packages/sheet/src/edits/sheets/set-sheet-view.ts",
       "before": "d795eccfe044783184ad0d539d03b2c8b17fee21dfc6e7874802ed13d7da4ac4",
-      "now": "bfe1959d451a5f291ea9b722b75914c5f461cb9740143eec6d96b9a2fb2855fc"
+      "now": "835de1b1d21437a829e8567361101392d9bc45ca62e39362437fa2812d67d3fd"
     },
     {
       "path": "packages/sheet/src/edits/look/set-size.ts",
       "before": "a9a7eef97f9188a4c0b440cc0f6564e17fa390045011c9b4134673d0254480da",
-      "now": "a9a7eef97f9188a4c0b440cc0f6564e17fa390045011c9b4134673d0254480da"
+      "now": "dd945d878d40ac66b5e584709aa3c51ebc97472a2a071be9bb899a520e0c812d"
     },
     {
       "path": "packages/sheet/src/edits/data/set-sparkline.ts",
       "before": "54670b723507a9b402b78a53cfe9f3b720ef19b0ba768008c78d7b67a345def3",
-      "now": "98db781e6d227081984b42d16b484a7be3a6640346734f4a0d9217d5d730a0fb"
+      "now": "bf618f17c49d807ccba2ab25812f6caf50ebe7840ff8460ffce2c0cb02673cde"
     },
     {
       "path": "packages/sheet/src/edits/drawings/place-on-sheet.ts",
       "before": "ff5f53a954ba42eb7361825535624bcc25606d846cc574f686f6a8d3b27c37c8",
-      "now": "5034e8ba3744d1af0ec90e90c0a9a739ee4cdf31d05e6cd1d75643f9da7019f4"
+      "now": "8a19c0cdccc5b1472824a447709d101c2e62762778ecce32682e053cee0b2876"
     },
     {
       "path": "packages/sheet/src/read/read-workbook.ts",
@@ -2254,7 +2254,7 @@
     {
       "path": "packages/sheet/src/public.ts",
       "before": "b5a96dd29229980f6ed827b61c33dc17e27134f14651c2c905930622442158bc",
-      "now": "8f70bda103e5cf0856cd46d7903b4d299a11799cb74bb11bc511823a5d64c919"
+      "now": "1e0453bf810f35ab27ccc1a715ccc6023d527ff2a953b0e0d608c41f78908890"
     },
     {
       "path": "packages/draw/src/sdk/office-session.ts",
@@ -2269,27 +2269,27 @@
     {
       "path": "packages/sheet/src/model/pivot-source.ts",
       "before": "be668c8297f4206a9b4296a24b974c8f2f21e6e6ca4ae4065c4cb65af15fdf1f",
-      "now": "a57dc72e61d4f70e55a7f912f1b5a388f90910f13834c639cd547849096bf7bc"
+      "now": "4d5664696e88a2b866880ead3a3efc1397492716d307657b961d014e4bc30e8f"
     },
     {
       "path": "packages/sheet/src/model/pivot-report.ts",
       "before": "fea008143e20781e52d771702b185700f5b60aee28cdada36f28a650f1a353d6",
-      "now": "62d0d3e76b42a6e5afb192df2ca2cbd5ab53bee4523356ee5134fcbbc8739ffc"
+      "now": "3b2ea5f89aa379de950d7595c244a409d4afb080c6fe971a0fa15987ad514483"
     },
     {
       "path": "packages/sheet/src/file/read-pivots.ts",
       "before": "42a929219056eb462367bc70c8e55cc1031c2ff4a934b56262b62049bf62b153",
-      "now": "eae6845c262b8e0d72b63d0dff0fedd49b118c1dcbebb45298d99b29b35861bd"
+      "now": "76d8b0db7814fb2ec6d534b9abf256ee65a5e64e9ce48c3561f00feccdb5491b"
     },
     {
       "path": "packages/sheet/src/file/write-pivots.ts",
       "before": "50dd1a76941b442bd0546a0172303ec68ba9869d44ef147414ea1aa510616f59",
-      "now": "36d4b0645550123639a4163d63b9902bdf6813a0149102b416c4ad7cfea04dc8"
+      "now": "f4d3c34fe0abf1e8aa3c76f107c7ebf02515323a29ac761c621232680ea1f36a"
     },
     {
       "path": "packages/sheet/src/file/pivot-cache.ts",
       "before": "27777a56409a6b5acae8c2d8b30a3db6d326690b43472332ec57c195fd201b48",
-      "now": "b5d01d9f249c6e554dfb81ef4e9575c09361692383c937009295c79cf8143cec"
+      "now": "919d9afd2074e8f58680ed850e188248b866ebc5d34597d5a1891f022c14b493"
     },
     {
       "path": "packages/checks/src/engines/pivot-session.test.ts",
@@ -2314,7 +2314,7 @@
     {
       "path": "packages/server/src/deploy/spreadsheets.ts",
       "before": "d9707d8d3c6103314ebc5221f12a17fb35c89a4a3f53dea4576d157d3fa2e7f5",
-      "now": "1bb2ef81c01d3f731a2f5b35594b67e2a148b5c9b2d05f04a5b4adf9e2719afc"
+      "now": "1e71eb94d39247a7b3ffca53a3bd1c449325c936dd592db817604e12fd6c3b01"
     },
     {
       "path": "packages/sheet/src/changing/merging.ts",
@@ -2324,7 +2324,7 @@
     {
       "path": "packages/sheet/src/changing/writing.ts",
       "before": "8e9df7ec15fcf7a2c8c02d5515c4e379e39adb66dc5c5048e1472e6b95f61d5e",
-      "now": "6749abc379c86660cad5e47bb998b4e2f79dc4a0eefe70fe5e2b0f785c8de075"
+      "now": "b615f3b31581cf1acf4f69a6af465b253dc6f5f1e4744e2d6922ac2329f59d30"
     },
     {
       "path": "packages/sheet/src/calculator/result-states.test.ts",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "20a79695d08748218f00614bd68ec3eaa99285cf3044cfe43c266e6198a32044"
+      "now": "6fa638f0bc253a42838b285727ca6798751de0064fb68210b81e094c2781c898"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2379,7 +2379,7 @@
     {
       "path": "packages/sheet/src/file/office-file.ts",
       "before": "31bf6b77bd087abf9461147100a2c6e7b4319b391bb354a2743edd60fa0b3987",
-      "now": "efac7a9047fc72476bb67377bbba8ef0b97f2496ee0d7e58d6bc4e2ac1b47409"
+      "now": "7665ca60d24132b40236cf410f835f2f722ee5d39408ce000cdcb0af857c89bc"
     },
     {
       "path": "packages/doc/src/read/read-part.ts",
@@ -2424,12 +2424,12 @@
     {
       "path": "packages/draw/src/changing/chart-source.ts",
       "before": "fa69bb16a66138af7eb5c58d5d24da807053b7299618b54da23efd1d98c88f6d",
-      "now": "7d96566808e9ae626e6d05814b15f938d577ab16028cbd30d7d853ab815848e7"
+      "now": "f5e47d585ce27d6d3394290068593c1ca943c863c58cdff9821856c8ba7b2ffe"
     },
     {
       "path": "packages/draw/src/changing/charts-made.ts",
       "before": "513eed9b677a5f80d26d211bfb0f39072a6199fecedf2b93723cd2f0650dffcd",
-      "now": "1f6c76e7f8a4da2782266fbf067af9c1f9e8b671de1b9d340067d760aea07674"
+      "now": "fde8d06a9fc226155d6416231a35bd59dce5e6d1d248e48885136d45e302d6f5"
     },
     {
       "path": "packages/sheet/src/calculator/formula-tree.ts",
@@ -2489,12 +2489,12 @@
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
       "before": "5b2be28fd3c1245c2a2b15d2afb2bf4cacbad014b286f2c6b20d8653ea8c39fe",
-      "now": "2900415cca02a740cd78d070f39a4ec3f7bb7c235258186b65ee0d16d70ddece"
+      "now": "ad40206bfa543c9d3690f2e63eb56c055fdf14d4301cf15ab796dea2805b2b52"
     },
     {
       "path": "packages/server/src/deploy/worker-retry.test.ts",
       "before": "205890946056684f40e4b6a9f907cdbc4eef478adb86e68ee9e61a9e8bc1d98b",
-      "now": "3f8ea141e7f840ac1a3a7069108233bbb20fd4c8534ff9c2abb95efea84174bd"
+      "now": "1887bbc84254b03b5782c4c4e62a94dd398c927426a46c3585154991c13f67b6"
     },
     {
       "path": "packages/server/src/deploy/worker-service.test.ts",
@@ -2524,7 +2524,7 @@
     {
       "path": "packages/sheet/src/file/sparklines.ts",
       "before": "baa7eeef708886553450444f5863d29633249955e625b622be2c572a67f5aed7",
-      "now": "263cde8d5f4a7cf14abd6532a6c099594aed81a2f47d29425633e659592428e1"
+      "now": "9de8edb6be89c355da9795b237a9158d47e017a93844eeb97afbc9bbe800b0a3"
     },
     {
       "path": "packages/checks/src/engines/inline-trends.test.ts",
@@ -2549,7 +2549,7 @@
     {
       "path": "packages/sheet/src/calculator/formula-shape.ts",
       "before": "bb9831e261a21861b780264f6dc4c604345adfae6cdb6d5acb31aedde5c34644",
-      "now": "52c577ac942a5426d7b00943d7b8a0152f4f39655bdbe43e87cda8d547d8c0af"
+      "now": "34df5b6ed89a5709837d00ac439a1f97123cd6b5471f1a5e7a5802da0fb494fb"
     },
     {
       "path": "packages/sheet/src/file/stale-lost-links.test.ts",
@@ -2559,22 +2559,22 @@
     {
       "path": "packages/sheet/src/calculator/formula-text.ts",
       "before": "bd71fc1b8b5f7c4341f1cc98ed4c7da2e35580639c5726c3ee38c0e89ebc9505",
-      "now": "6563a3bb6bedc2e8396c36b4562a004c9901e3844dcacf0dac5621f3faff0e6d"
+      "now": "3845c1ce90d9714c61b8edf070df1d4e23791d9f170d5c28f3c95e7f0da94944"
     },
     {
       "path": "packages/sheet/src/edits/cells/merge-cells.ts",
       "before": "c6c6c3a371e8433e806d54a9a2f2589e2c9075872a05ef7afa49ed47fca78acf",
-      "now": "fe229fc3c35b82665156ef822053678ef14254d7801394f65f70fefbfe7c902a"
+      "now": "afe7c9a0616c9954b2faa9de3f649d9d50b422dabde4d357f1af598572b7118c"
     },
     {
       "path": "packages/ooxml/src/public.ts",
       "before": "187d56bc30b35b070a00f5e68ec388920bb80ad2cb929da3e5effd666798127b",
-      "now": "b520c81f1028b3f18612a5eec38a394b115a8bb3ffa527ac9eb082f2c7817564"
+      "now": "67f7c5e09058ef2f6a8e2d50a0bdbec063e22b60feac0a66a0d0d2cd7a4eeac7"
     },
     {
       "path": "packages/ooxml/src/package/office-package.ts",
       "before": "c159f2bca0a12b3ac092a8408908dc6a700d2e38ed5a9eacd9d00d8fa5fbc34f",
-      "now": "03fa051fc7637c27a6ec0bd0f0a3d0c499bc5373d8593de3323decbc3bec21bd"
+      "now": "b27ea0931eb9d29bfbf456bc4c5ba122ba7f69976aef62498b66a567acb9e1a1"
     },
     {
       "path": "packages/sheet/src/file/twin-rows.ts",
@@ -2609,7 +2609,7 @@
     {
       "path": "packages/server/src/artifacts/requested-files.ts",
       "before": "337641ebecfc839e6773b6ec1bf5037e5407ee1b4e5c9884250ac1614fe26e30",
-      "now": "e94f2d57b003fe352239455e90e75c2998d46ceb56cac7b2b5ea7922248ec31e"
+      "now": "f36da25ff41bb4969f9b450961002a9ac7a43d6d7a53147ab3941e266664f4af"
     },
     {
       "path": "packages/sheet/src/calculator/trials.ts",
@@ -2659,7 +2659,7 @@
     {
       "path": "packages/ooxml/src/check/check-package.ts",
       "before": "46fbd0a62d7c4bc84723396746da39bc31a59d6e36d3f46da4e7623e84caf54a",
-      "now": "c06c76bd7097f824502c6c27b8c1ca843f98cc5e99ff76390a02c5ea23e9c6b7"
+      "now": "400bd022bdd827949ea3809e15a42882a3e9a98ad2e8b3bdfbad178e783540d9"
     },
     {
       "path": "packages/sheet/src/calculator/named-in.ts",
@@ -2689,12 +2689,12 @@
     {
       "path": "packages/sheet/src/calculator/filtering.ts",
       "before": "e848f95658fd29b114824421da5559ff6d8462cc6bbb06c4e4ef3be665aebc2e",
-      "now": "306e0b0ac76a922a45b451c44b5446760e2ba3324cd69bffc444d7021a451c6b"
+      "now": "038eeaaa15c593a4422bebb3b9eb8d3d5dd6b803464ea006094da3d08a94b996"
     },
     {
       "path": "packages/server/src/artifacts/prepare-change.ts",
       "before": "59aa13fd2d4df4395999e0a026dba4b6121b392c49ccb64925b8655bdfc83d98",
-      "now": "0a015b3c1da8d7ec8ac1b7c606fb1cb8d6a4dedc5586e5d2c1eb6d39e91c7638"
+      "now": "cc6ed374ebbf3e6995afe287effaa217050d162bf53c7bf39fe151847bc14923"
     },
     {
       "path": "packages/sheet/src/read/content.ts",
@@ -2724,7 +2724,7 @@
     {
       "path": "packages/checks/src/server/presence-clients.test.ts",
       "before": "d0450ec45785f80e3892425ce82e2f62d0fcb1f1b2633410e636ee573c771ce5",
-      "now": "daf95f3de9d23f9a7b0b381068c305378838315c0f2ef5eed237efd4be47c043"
+      "now": "6c12bbd637ee652f75d32830b4789f7d42ab2a3765f6d1957dacef69ec6d7ef8"
     },
     {
       "path": "packages/checks/src/server/installed-selections.test.ts",
@@ -2739,12 +2739,12 @@
     {
       "path": "packages/sheet/src/read/places.ts",
       "before": "89c2da07eca40e191401c92a8f0ef73baf884e5a83c40f8548475590ab1f1902",
-      "now": "54ed08b3195a1ff85d3dcf343d09aaea78eec80c0cd5aef73449fa732ef6bc33"
+      "now": "2a9f31708380608132b16739bead291b221676c909c060c29d51d4f825d3c9ce"
     },
     {
       "path": "packages/sheet/src/file/read-ods.ts",
       "before": "2410586ad457293a2f0fca34b4011a5250175445537bf580bc8a038f63675714",
-      "now": "92475347c466dc8e7a45b9bf3bd973dbf150c1440210fb962fa698fe15a55432"
+      "now": "261ca2377e9f0851511fc95ffbd3fd5b5601b116e52976ec57ec19749d5446ff"
     },
     {
       "path": "packages/sheet/src/file/write-ods.ts",
@@ -2759,7 +2759,7 @@
     {
       "path": "packages/draw/src/editor/hooks/media-player.ts",
       "before": "97f9cf1ca90cab18c3fc217b1a906fca6fba39f9bac20ad620e68440ba81f1a7",
-      "now": "32741330ec62b7362f3986ce7b7adaf32e7ee0d08ff8e4e52d91ed78100b2f06"
+      "now": "3e2937871660433d5b24b3d7afd278def97227261e91a5bdb4c73547ffac17d7"
     },
     {
       "path": "packages/checks/src/beside-chat/audio-track.test.ts",
@@ -2774,12 +2774,12 @@
     {
       "path": "packages/sheet/src/file/read-xls.ts",
       "before": "1945d7fbe698221bd6a7bfde5bb3e4ae6e717d17f96639fd77b9ecc098559454",
-      "now": "750e6e0b81c6f4b31194f2b4c6483cf78ef112e5205a6fc2177176680f31ea24"
+      "now": "22c9b5ed7feaa696425bd3469c5ef0666c300031756d6a96405eadb480fce410"
     },
     {
       "path": "packages/sheet/src/file/xls-container.ts",
       "before": "d41e608d5a79a1f34c9cd8b48531cb3b345e6a36dbd3e62727bbc16de6669f8d",
-      "now": "b05a56786def4ad400dce38a162d0f850759ce6fa2ab643de2f17d051eecfb61"
+      "now": "4322f0a3f4877271b513ecfaf6a6b66ee33340e151782b81fcf8bebc77853672"
     },
     {
       "path": "packages/sheet/src/file/xls-expression.ts",
@@ -2819,17 +2819,17 @@
     {
       "path": "packages/sheet/src/file/xls-dimensions.ts",
       "before": "313390c46bebac57a76565eae0117bf70896cbfda89502e478956ebac05ef4c9",
-      "now": "6cdc1952ebdf8e104172666fc65c133668320228ae4fdc2b3cc55b325f9c87fb"
+      "now": "4bf3659c0622303ead700e8ca62d4eabf550ee4252e20354ef95df8b482bb0e9"
     },
     {
       "path": "packages/sheet/src/file/binary-lines.ts",
       "before": "e4896b2cd7678e8153aa2a2a155b5b6918c22f3a4fbc7fda78676eb9a840b756",
-      "now": "af7601a0cf49c7ac43d8b6962d5fa96e8ace315da2a2fb0eda0b909fae6c828c"
+      "now": "d6bbc71a673e467bd9c8358abf7c20e89db94d286cec8746f0eaad68d76462c8"
     },
     {
       "path": "packages/sheet/src/file/formula-reads.ts",
       "before": "819c93bf92c0e104a9bde44ac178e9542a02cf6e847b7907c53b38bde351e758",
-      "now": "0c74293e103e9f785fe67c9fedfb40fdd493667ad255455960f39f5bb8d2e0a7"
+      "now": "45e0ac0f5aad53bdb464fb84b21a28f4dee5852647ff2411f27a2df6d4a26652"
     },
     {
       "path": "packages/sheet/src/file/affected-cells.ts",
@@ -2839,7 +2839,7 @@
     {
       "path": "packages/sheet/src/file/read-xlsb.ts",
       "before": "621728244ef5e0b7c3864c926ca68ad465051943a4194df8a7e62f72cd6895a5",
-      "now": "044e0d27657de44fbbf75cf539319bc3839a97b2433f65ea5806e52ec7ffff96"
+      "now": "a9b6ab608bd0141a74a7d260b2e0fac475de5bafdb54f9652f98d7dd0529242b"
     },
     {
       "path": "packages/sheet/src/file/xlsb-sheets.ts",
@@ -2849,7 +2849,7 @@
     {
       "path": "packages/sheet/src/file/xlsb-records.ts",
       "before": "247ad7966b07b4deb9eb313b4093955ab4e76d13cb9cefdc4312ffa7f3f5ce7f",
-      "now": "adc75e50054c2cb4b35de38291ba586d4ff0801e43cedfaadf2f262151bd9002"
+      "now": "7d5cb8cfcad5ee673205add90f927526d59ec38ad152a62ceb1131bb20c4e366"
     },
     {
       "path": "packages/sheet/src/file/write-xlsb.ts",
@@ -2859,12 +2859,12 @@
     {
       "path": "packages/sheet/src/file/xlsb-names.ts",
       "before": "dad643d83b84cc5a09c77c1911f4757dfd058e412a14c5da802313804e3360ff",
-      "now": "f4dc7243013c9b9785701f8273b84e84c52253390272c48870fa66ece340c1f6"
+      "now": "21b700ec5a869f587030ad52582b995362c1fcb194e3793078fb71a25707a6c9"
     },
     {
       "path": "packages/sheet/src/file/xlsb-appearance.ts",
       "before": "9f7132aac8b28d574cb4c036fa5d3434749fab89c58966241d4481871daec5be",
-      "now": "da69044148c6a801bfcfd52350195d75748854ba4cdf6424a3ef06bceec3416e"
+      "now": "0a9b78571e11ecac87355949dcdcc83721f86c5d861570d574f23969fdb13a64"
     },
     {
       "path": "packages/checks/src/engines/legacy-dimensions.test.ts",
@@ -2874,7 +2874,7 @@
     {
       "path": "packages/draw/src/editor/hooks/video-poster.ts",
       "before": "ee6e4a9dc4c56b1fbdfcd2b372f53b6db289cf45ae5cde397f622aad6f3a50b2",
-      "now": "dd8311f11ab4b26f64a20e4a0a1671971906b7b3cf110c2b85c5178f75bb86ae"
+      "now": "922bd3eb154b64b77a800ce8653a0c94e4443eff82f7c4e12b21c6efd055f3a9"
     },
     {
       "path": "packages/checks/src/server/documents.test.ts",
@@ -2884,7 +2884,7 @@
     {
       "path": "packages/deck/src/read/fits-no-more.ts",
       "before": "49a586c3afe2332f7306633845a27956162af4b2688487a7699787d13e731e0a",
-      "now": "ee86a22953e16e8e67cf1f0e1ebebf35efc6e73687af6e4fab965fd23fa2e4ef"
+      "now": "134d02c37cdf0012044875db49bc7b51cde1315317e911e5114edd34bba9b95b"
     },
     {
       "path": "packages/draw/src/public.ts",
@@ -2894,7 +2894,7 @@
     {
       "path": "packages/draw/src/changing/chart-step.ts",
       "before": "6eb212ac2c263f9bc6cfda97417037a58d0f8dbc999935d258bff3cf0f8be8e1",
-      "now": "c4f266e0afec6d3c420b506552902e7f1e2e455689402087ca92c0084eb1b1a7"
+      "now": "069f178258fdcac95a7bc6bfbd08fe27022b0251be8eb2a8be964a5e08494862"
     },
     {
       "path": "packages/deck/src/read/shape-words.ts",
@@ -2904,12 +2904,12 @@
     {
       "path": "packages/sheet/src/edits/cells/copy-cells.ts",
       "before": "723dc6a83069846e336cc8d56cbfac8f84ded36b6b21d4e3852f670bbf5bd678",
-      "now": "c04bf26fb752f010f1e304c05151f0a4dc3ffb41e6c468ae70e89853b90ea399"
+      "now": "f731f91d896920032e4d1104b584a590cce7bc191d6ffa9ac534cf014149d21a"
     },
     {
       "path": "packages/doc/src/model/carried-anchors.ts",
       "before": "29fbbe01e7b27126d35638cf66e3620940db2a67eec90a694c6696d987419e75",
-      "now": "5a42dee223e50a8de339c1c946d17d6c7a46f5dfe0cf54545ee4bacbf66319c0"
+      "now": "9820667dabc5da9fbb941a242486868b83e78ecbe3708873760eff7676ce1606"
     },
     {
       "path": "packages/doc/src/model/comment-marks.ts",
@@ -2919,7 +2919,7 @@
     {
       "path": "packages/doc/src/returned/anchors.ts",
       "before": "be5dcc48059e450b33e60393be50086e65dbb2a8424e961fc03bb0cf77ad5225",
-      "now": "bc5d358059221e6bd41233b1acec85eafd3b469fa949f00e02480a21d8deab83"
+      "now": "cb385132ab407969021caf138516d72dede66733abde8197a1d25a0ae205a6bf"
     },
     {
       "path": "packages/doc/src/file/shown-anchors.ts",
@@ -2934,12 +2934,12 @@
     {
       "path": "packages/checks/src/server/packing-a-copy.test.ts",
       "before": "3e8486d923aa3b1ff65fda7bde7900ba78ed04d7507b55519e0f68757b6dced9",
-      "now": "e5b7d68926d3b9ec55d6a39d562dc8d495bc39f8af9203294e351b1370104eb7"
+      "now": "2b366132daf67aec821d5a05872e2e20acc0c88bec4c00b9b30e371738685bdc"
     },
     {
       "path": "packages/deck/src/model/changes.ts",
       "before": "b679a76c7675c228968764580bfb48bde445a6a1f2cc59f58c395b8f40f0b7ca",
-      "now": "d758dd691239c8f080f1566a6b3f0b2d40a7841a67b584a2d3137faccc5b411f"
+      "now": "655cdf090af614498a02b32f36f8e8403ffed280558876fcf454c4fb05293671"
     },
     {
       "path": "packages/checks/src/beside-chat/task-keyboard.test.ts",
@@ -2965,6 +2965,2661 @@
       "path": "packages/server/src/artifacts/change-conflicts.ts",
       "before": "e051cc447cf8d22a5fd58eada447b102ce5532cf75489ac8e8b7881f3b7aabed",
       "now": "d0e7498b9b5b75985adfa780eb6ed1804f04d0d8f4c6306c01fe7612266e06a4"
+    },
+    {
+      "path": "packages/checks/src/server/consumer-archives.test.ts",
+      "before": "fd26396b347c13781e2020b29c8966d736d4c65ce07747cb32b93f0c480bd6e1",
+      "now": "d3750607d8afb9bdad9f83ade9a52258e22b8d9638c9ddbd3a19482e85431238"
+    },
+    {
+      "path": "app/src/server/openai-chat.test.ts",
+      "before": "f8769843f501407cfe459bcc2652d18b30e0deb38a8d84d328bc64e84d0832ae",
+      "now": "54b852ba079d197a8b15401a176aa1cbcb3b2f7210ea961da5990337910a15b8"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/move-series.ts",
+      "before": "4b83ba2082db46c59624a56f229791b2f2eff4489be1775b7cb15d05ae1285fa",
+      "now": "0d0b6649cd42a6970dcba2489ac19148a33759d60a0bb73ead521192dde914e8"
+    },
+    {
+      "path": "packages/draw/src/charts/kept-in-newer-kinds.test.ts",
+      "before": "0c31bc58809e68db76652ebca5977c16371d0d9ee8a75e873d1fb9fd764591cd",
+      "now": "401e0421035aeed0fcd762b485c0adc7e739f4b060b17b2566c12604ae06869c"
+    },
+    {
+      "path": "packages/sheet/src/file/gauge-cells.test.ts",
+      "before": "d7416b7218d2b9da79faf8fa0d9a53bd626bd1efff8e3eea2c5ed81491532a05",
+      "now": "dcedb056e59def2b6669cfabab8954fc70ac744e7002e64440532aec26da6639"
+    },
+    {
+      "path": "packages/draw/src/charts/radar.test.ts",
+      "before": "46653abf6116f2a11bdc59bda9dfefba14035064f906c0d77c7f10c7e56056a1",
+      "now": "821054d66abc87045770b15a399271d9f1b4c6750f342ce2b6e765cba8cfea78"
+    },
+    {
+      "path": "packages/deck/src/model/charts.ts",
+      "before": "e9c89f572b610895410db725ddaa929e8ff75e60735c497e5152e4ba59c2f2a9",
+      "now": "5f9692a031b8f5989d57b63ad36a8a467102e1dc788dd555e9c75e03cbd53d03"
+    },
+    {
+      "path": "packages/deck/src/returned/taken-chart.ts",
+      "before": "11b5c650ab8e7ad7e7fb45d46e62dfb043c054fd6025c534ec3d30535c801a3a",
+      "now": "0052eb2ed150759adaa0b8e1f1d2bc473a9fe950c965d15435ab124fc1b4ae88"
+    },
+    {
+      "path": "packages/draw/src/changing/chart-shelf.ts",
+      "before": "c684a5f8d1944db042c000ffbdf8957d1d38d221e48d33b9f2c4ce1b5fc8d553",
+      "now": "e86bce807ada8c663b6c027632a7b7f94f56d89c005e3c25d5093171335bfb72"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-changes.ts",
+      "before": "da2a19c1557eb91e1315a90022f1fb47bff8b0ba139cd46f0f9771bade90ce55",
+      "now": "991f71e975768ae780ade687a5da2e5dd587d7ee670df7c22ab9e2b6c70b0c44"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-files.ts",
+      "before": "f713165438bf1bd73f4b0b37359eec5093096e25a484b69a982b667c1afe8bcb",
+      "now": "86426996bd9e4b81b2a6547bb4763ae97f79a0830a2877c117e50d31be9721f4"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-graphic.ts",
+      "before": "e413a73770ca3f41ee1ba7851b75e52aa8012876e54e75ce536ac2699c1752c0",
+      "now": "810d11fa0020e99f8745079681e8e7935ae9098031a4248a1eed737bca062e71"
+    },
+    {
+      "path": "packages/draw/src/charts/has-charts.ts",
+      "before": "a977987376cfa7a75cf028efafc88484f8346db48c6e9c72d68af60dabd11e67",
+      "now": "e26eeac193da73c1b631e089e93306128231098c4c77da0a83441d0352652eda"
+    },
+    {
+      "path": "packages/sheet/src/changing/book-charts.ts",
+      "before": "783bedb3d775d8de81185561a1d305f5200f83fe39fbae67655376d5716a34f1",
+      "now": "83a7614d9ee02415199f67d74c4b373c2799ba67e2c5e844df8e4c31aa68949f"
+    },
+    {
+      "path": "packages/sheet/src/file/read-drawings.ts",
+      "before": "a9231cfb4b38a9ff4d336a8bee34a730064d329b0ff346b1137a1df26b826cf0",
+      "now": "ca939f47eff76cd2b5bc4096681a6663d2ac4dd8dac37a5a539da5c848d80822"
+    },
+    {
+      "path": "packages/doc/src/model/doc.ts",
+      "before": "59ce46da8cf63536c9981b2618a5c905b40058f4cdcf203889c0c7994ad0462a",
+      "now": "8a0cf6c079f60a2f26eed9e3f776c5449f1d783effd3010f7b6d8368d0dc3b2a"
+    },
+    {
+      "path": "packages/draw/src/charts/embedded-workbook.ts",
+      "before": "7973fbdaf584434db64f4061221baba790adeb50432934c81973b8c6a36d6d8a",
+      "now": "79079dba908977dafb6a3d531e13f471fd759bcd3e490acf1a0d3696d6007af9"
+    },
+    {
+      "path": "packages/sheet/src/file/chart-data-sheet.ts",
+      "before": "4fcfe8d77f5c82e7a250bba04b014e42bd3a13dd4e00347b7abf139f6a4107c6",
+      "now": "1617f71f985fc9d5bfed37bba954645c790430028dd2d49916aed3192a25e331"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/vector-editor.test.ts",
+      "before": "6994dab60cb7b8b8a3a56b5ee50dc939e7e194477f024e55dc5769a52db48849",
+      "now": "edbbb51cfdb2199dc7e643dbf8bcec215740a8ceb08594c722b268be25239169"
+    },
+    {
+      "path": "packages/checks/src/charts/host-commands.test.ts",
+      "before": "e2ed80efb179fb5a947572f4bd34a65d72253e4524e2317d803d57c9bcd56873",
+      "now": "b68d5715f0db5a4e8b8ece72e07289bd9c331e7b7fe0c4ecfee1055f5f5b676c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/connector-panel.test.ts",
+      "before": "262e04df40a5d24d4d049aefad91743e6e5d0cda7f945a76d5a658a4a53a4470",
+      "now": "c910363b379b91f0cc9ed3d5722b041d71502ec739147cfcb8c62405b7bbdd03"
+    },
+    {
+      "path": "packages/checks/src/decks/vertical-writing.test.ts",
+      "before": "729ffb54835c4fbad9821dc1f9ac0b79e2179ba3867498c69e953ddb2ff01ad8",
+      "now": "415ff2694fb73823042ec20cdb2aa8e7d1de7d124df8323d94c9513b87e82ead"
+    },
+    {
+      "path": "packages/checks/src/decks/fit-floor.test.ts",
+      "before": "caaaedd95dbaaea2786f5a5f0971e09bcc1660a5d6071f52d0bc5deb74c29dc1",
+      "now": "9eee4fa7c7e490dfa5b0607189e03e11f99e6f17a29c67b350cf4e3209e9de32"
+    },
+    {
+      "path": "packages/checks/src/decks/path-transfer.test.ts",
+      "before": "8591f6188adf7cef4d2ae3a720e21badb41c8c82da90dd8a69b5a37f147b96e5",
+      "now": "34bd075f11deca43998bc396d12d9efc79a961aab164841571a2144ea50669be"
+    },
+    {
+      "path": "packages/checks/src/server/writing-clients.test.ts",
+      "before": "845469cbc5abbb83c817b5834df53fa06d10c4fb2ef58407272955d85b5a1376",
+      "now": "f30d5ce13752ab02330982447cf4b8aa937756b1d4005134f325ef98d441bf98"
+    },
+    {
+      "path": "packages/checks/src/server/fit-clients.test.ts",
+      "before": "dad5bd5b735b9801fb32354928bab9647d48664c1fa901b3d0904739e7e2472e",
+      "now": "d216e349706bb441b35c9bbd44d448307c8da914046fb53af1ae3ccff0c82ca1"
+    },
+    {
+      "path": "packages/checks/src/server/warp-clients.test.ts",
+      "before": "9934c11e45cbe9267b5b29f821661759f73383d9a48bc9ed70ba66f818037a0d",
+      "now": "a7d1366cb0a721973a7d665d3e517fe03e0e5f4a4c7ece6776e1094169789b94"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/add-shape.ts",
+      "before": "29a95f25860d5f64013729ef9afd6b3c0395412b7e6b33756de9132df9eec0d9",
+      "now": "8f65b7af0f47d8fba019f316eba26443617ee30558fe85ee39b906d4284bcd95"
+    },
+    {
+      "path": "packages/core/src/define/connector-fields.ts",
+      "before": "ccf7482ac2582c3b6269a42c3038881370fd9e3c6b2db3ab952988f4181f5fc2",
+      "now": "4762c06c4d781c711b9eb806509d7af3f626ba747d6fab6a027c2d54080553d9"
+    },
+    {
+      "path": "packages/deck/src/model/connector-ports.ts",
+      "before": "f7d7641b88ce785f6aaabbd31327159947900919a13c9b10064c1feac106b768",
+      "now": "a57c52795c929fa1c9bc69992ee2307befaf2b8975220bc023c69d142e4b3d3d"
+    },
+    {
+      "path": "packages/deck/src/model/shape-look.ts",
+      "before": "47a442bc60f3118582612e1fa3d7efe5ee5f3800c4df9206563c76f5d7fc24c2",
+      "now": "59f1952ede5d90bad196da4f7901e8ad6a11d4ff4c230572fba960e0bad6414b"
+    },
+    {
+      "path": "packages/deck/src/model/shape-gradient.ts",
+      "before": "32708446e624c59e8e10e742539dd91ab2f4943e695cd48b82a4b7fd8f9f61ca",
+      "now": "ce46204c67dd281fe3a3f8426b7556839103d037ebbe07507cdfc9ceebc6ff7a"
+    },
+    {
+      "path": "packages/deck/src/file/own-data.ts",
+      "before": "bdc1b29a44d97defa757df55d8054a7ccba055fd10fc6c6c9510c16a09da4f26",
+      "now": "f85da782d5b5f2502ebf518eba5ffc0c71cd29864795a9eda676de04a443bd25"
+    },
+    {
+      "path": "packages/deck/src/file/read-deck.ts",
+      "before": "f31a17d5538d44d07087908bd2463559467a5be7ee17a5a1872a8c4b9e902492",
+      "now": "57e2ef5590f5ad3a1b570809acb870370f7d8b79a4336697137de7c23a385075"
+    },
+    {
+      "path": "packages/deck/src/model/shape-tree.ts",
+      "before": "efe051ccca38836357c276802c919ea522926025cecdca8ec1a37f75f54b2c93",
+      "now": "111b73203b2f17840a2bcb09ff974fd13d194116a80eff9a22f3beb50cd9c5bc"
+    },
+    {
+      "path": "packages/deck/src/model/text-warp.ts",
+      "before": "3e7dd77ca4ca28f4b24c37ea70c580cb0553d89ab65f0a1eb51b9dc6f08870ab",
+      "now": "5e4b560a0ce9aa2e501b810b9ec8f87f74b2a95ddc8b42a9bca34b131fcd7d6c"
+    },
+    {
+      "path": "packages/checks/src/server/slide-clients.test.ts",
+      "before": "fb87eef1d7d311fb93222599cc66b4b28907af6356bb714f506d90b800a85358",
+      "now": "8d3ee4568a74f91db7425bd5f23769fb2b9d8eb9d59da4ba822ad1c090f00096"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/add-slide.ts",
+      "before": "77db5ce1aee811a553485399952514ba33e78da0c7246989afca56257983dfdb",
+      "now": "7e35e82a590ba52d8a309c696b4a8dd5fefb7c1faf6209e1e1a9d5cad4e9a15c"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/delete-slides.ts",
+      "before": "e97d039ba399f40df40678d76382b04c5986c609bcc1c9aa538f0c8116e57f09",
+      "now": "fe781d70327b89ea8451a0303a19f7ebc1b43d6d47ca99c023b14a4f51710577"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/duplicate-slide.ts",
+      "before": "284182898a2bc3fde1601e018bbf8399cc263a4bb9ada90836245b353730da24",
+      "now": "e8f79495ab55cf7138a3a334ee2f3ea7916164d8870a1d3c67abb5a9e5d8faa4"
+    },
+    {
+      "path": "packages/deck/src/model/carry.ts",
+      "before": "75683e450b1293f40f81ace5a765c4969f97ea085289527abb848f46e7f55fd3",
+      "now": "c17cc5caf810a208278d68de514831f55153b7da7c93e5d3a36e5525118297cb"
+    },
+    {
+      "path": "packages/deck/src/model/slide-copy.ts",
+      "before": "a7087305b2742f519f9d144d617e7007e66f713878f3a223d1859df28dc22761",
+      "now": "203d4609f34d5c22286d56279224e29ab16c4504fa23efecf66335ac18e4fcae"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/move-slides.ts",
+      "before": "b614a4a21dc18e5670d7dc6f5939acd03ad968b6e7b9a45f0af87621f0748e53",
+      "now": "55973eb01754f372fb5c752170c07010cc16dd113a03fadccb2ee669ba7c9911"
+    },
+    {
+      "path": "packages/checks/src/server/find-clients.test.ts",
+      "before": "77a46b4ba3c81c8e908c308bfb060fb80335acb8eb9a8324c5463786a8edd0ed",
+      "now": "55535ce0804911053979c816bca5d05d09312cbf35de8850ac3b676fc3ac14c2"
+    },
+    {
+      "path": "packages/deck/src/editor/raw-edits.ts",
+      "before": "0dc23b10a1ba0625f628049e4c76a87eb878828ef5736dacba8eb58b646daa91",
+      "now": "4970962f9b89b7a89795b3e59f4d2d9482bcc288cf029ab18dfc903380bf43c7"
+    },
+    {
+      "path": "packages/deck/src/model/words-to-replace.ts",
+      "before": "664a907c192154a7ca7b469710da9c9b25271640ee3612cec6dd6e58684b17f0",
+      "now": "53f99ed3c81f120484c1ee27bef34568ccc700b2e0e3b9e2c60bcbfd4ec4c348"
+    },
+    {
+      "path": "packages/checks/src/decks/background-object.test.ts",
+      "before": "70030e5457a83bd8dd07cd807e8273f1e64ca5e94bb6afe0e1335a241fcfbf42",
+      "now": "c55c32c0b3af65823a61f463b895504d9472d6f93eae8dde9788d5f68dcdc3f9"
+    },
+    {
+      "path": "packages/checks/src/server/fill-clients.test.ts",
+      "before": "f217fc8afb056d7d3a6d493940d135583705b5cd826f58abc428d5c012db0a55",
+      "now": "a17f66f19795da8e7ac403e90e2a3540fddd51c4bbd5a205f3355b16f1b118f2"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-background.ts",
+      "before": "252de84372590188e32dfcb1a2b02c9e332a9db8c463e93ff92534f88c31cbfe",
+      "now": "b38747180606a102845ca1523da7fc3729082c25bbf1752d181bbed66df01b90"
+    },
+    {
+      "path": "packages/checks/src/decks/chart-replacement-notes.test.ts",
+      "before": "27f38aa6d6cb83c9db3aba935f66b65f63ea36b1009703ed1ec8242287b460a2",
+      "now": "db0237ffe6b123218d472c9b6c9f3f1a087d0beaae6bd1e01db27a08065c0761"
+    },
+    {
+      "path": "packages/checks/src/decks/chart-link-moved.test.ts",
+      "before": "a6bfe8dcc560b3bb2b2b9e80c7cbe3b0c66c1c0113bd88d500c5107fa4810101",
+      "now": "e13c3a5cd495da5ca73857d4d3419f567b2cba761f8a500ce3208aa8e9c4458c"
+    },
+    {
+      "path": "packages/checks/src/server/number-clients.test.ts",
+      "before": "aebcc3381d83eb49a5ec5c879e30f3052c631b6464fe30a39f935817cb2a9055",
+      "now": "4e24d24a99b76bf31415f0d21db7a153b142f9a3ed8da220e6eb30a5dbba5e93"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-footer.ts",
+      "before": "ff5895fa07aa4d3125440cfee3dc25e78506925d11ac6a780364ca861ba81115",
+      "now": "f329607a55b4d698a3972b18d9a8170f5e86c06bf1a952d1c791407771263167"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "before": "951e7a4c0c2a6ad30fb315afc94e5b32e6c1f5177eb6a1baf682ba5a9486e62f",
+      "now": "f5903916a66da074da03469de063f58469f60603e0e4ccc783a7a747e6b53e5a"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-notes.ts",
+      "before": "cb920e8e8cdcc57ead8b03a4a2d77f2862c374f224ac97d6d9627909608a0ac9",
+      "now": "983aff1384334751f59cc5748a1b6c85b6da5260a786472be2d509087f2c2722"
+    },
+    {
+      "path": "packages/checks/src/decks/list-geometry.test.ts",
+      "before": "796833db3bff226b6d57afa6fbfa170dcf44a6dca3a91586c366dcadb56226c3",
+      "now": "4170eca4eb265aa78cb63dd9ecda80c89575151a902cc490054c26f9e2d38479"
+    },
+    {
+      "path": "packages/checks/src/server/slide-list-clients.test.ts",
+      "before": "6e0be23a15de315ba5c2322a00a579eaed990c9ffcb591f36303b6d31866d6ab",
+      "now": "2a97ead96e0e0d7427e4cc09e57dc1b996e266db8ca8dacf3fe3daf05570c6df"
+    },
+    {
+      "path": "packages/deck/src/edits/text/set-paragraph-style.ts",
+      "before": "2aee153b16575c41a23156e5591104ce9e3c1ea4e135e09f8e0e6fe4c3ea0b59",
+      "now": "a002940ea14eb91916afb78634d8642757821f571a0db778e0780d9e33df0a3a"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/effect-panel.test.ts",
+      "before": "3f60eaee2108a31b29cf47f1b13c71281a8f4a99526d8bc16776dcf17bfa9cb7",
+      "now": "0c9a22fba25bdc22c067f53fead82c114aa0f248a477414c22e3db242842a2e5"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/gradient-panel.test.ts",
+      "before": "4914392879146fe2f72f53ea5149693dcb7d7c9fdba4108e2b97dee44b1a19ce",
+      "now": "8a8e8d3bdfcd4890ce30fc14ecd6a8c04d368115488d2be5030b288f6b3ee49c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/gradient-opacity.test.ts",
+      "before": "ca466fe42b512460f5227cdd7fd6699a2f7538d04e205bb629667126af991738",
+      "now": "39756af71c01462317e75758889ff0a1e0e0187b99a8c5aa9d767c555d1e9d6c"
+    },
+    {
+      "path": "packages/checks/src/decks/fit-width.test.ts",
+      "before": "d95012d3078e96b352f7ed47979693b4b91a048b247678d53fb81840cc2acd3b",
+      "now": "a5a1884da62773fc52ad7a5404a86a60406506114f913d221642e924d523bfa0"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/set-shape-style.ts",
+      "before": "cf47d34c6efee06f5afe4c12c9d703c3794be7a9a9d6ed5a34b38bc36bcc020b",
+      "now": "94f6e536f9faaab1a3c0512bde6d3e79bef2ad1a45463fa931dbe837aae22870"
+    },
+    {
+      "path": "packages/core/src/define/picture-placement.ts",
+      "before": "785591fd29793231d14f8da0ee0d745cfeed199329705c1f6e96e2ca299f1c84",
+      "now": "8262f2544cc1538cc78190494301388f6f45c2d4f97d55107f57dd5f1a6fb145"
+    },
+    {
+      "path": "packages/deck/src/model/picture-effects.ts",
+      "before": "9be1a5d54264961f270a1caeb58baff3d2c0c36234f0e13bf8f9891ced18151e",
+      "now": "976c1852ea5917a0517dd97f77f96c6eb3b1964ace3ca18647cd17c25dc0330a"
+    },
+    {
+      "path": "packages/core/src/define/shape-inspection.ts",
+      "before": "ff6afb20c533fdfeb40fb6fdaa62b3e185961d7084d4664451bdcb035f32b71f",
+      "now": "89d62e52522a9dd33f6d81922cd5b1454d3c228153da528d6213fc4a2f206f96"
+    },
+    {
+      "path": "packages/core/src/define/shape-paint.ts",
+      "before": "6f951dd82228829ae5bb28a16aba5d13d83d4aa9150f9d8c8048c4a9458546fd",
+      "now": "84e422e69062260dcd13117b950f321288c0b6021c70c7aa6f3dce82d8487b5a"
+    },
+    {
+      "path": "packages/checks/src/server/skipped-clients.test.ts",
+      "before": "aced530aad9ee96954b786c043d0f7719d0e63d80bbe56f5059ec7dcb8853a9f",
+      "now": "989299ec66b2218f5c74ad55fc389d5ca4fbd3502bfbaa319c7e841fd2e1bc2d"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-slide.ts",
+      "before": "ed52f71a6c8aa62a902f0efc828040c4e7d08a46d9d628f19cc92984f3721ee0",
+      "now": "01581dfd29cbd1bd58bf089500734691d382081b705e059b7c0a2834ac79ed06"
+    },
+    {
+      "path": "packages/deck/src/editor/presenter.tsx",
+      "before": "6f62953cb77936ca32f1c02182dbc0036a58641241545c94038dfcc47cc13f8f",
+      "now": "645e40be04b27525325f4c7a6f434bbc5ee1a1b1dc84c281b2e10091f1d4ef51"
+    },
+    {
+      "path": "packages/deck/src/returned/taken-slide.ts",
+      "before": "cb52cf2c3492b289e980256af1d873fb97eb5fd1263479e29db281d8bf6916e7",
+      "now": "1c2f19f60908057787be15c2f48a9ed583168f8b4d7d0569d28bea3f1c35ef6a"
+    },
+    {
+      "path": "packages/draw/src/editor/hooks/audience-window.ts",
+      "before": "07ca9d0324f6b96002263e31394fea83f63cd52dbf483ac96eb4dc4b5c96fe2f",
+      "now": "0dcd1ce53d3822b26ef260b8b1af4d764a35130a1c763bff5aab5448d3d61ab7"
+    },
+    {
+      "path": "packages/core/src/define/build-fields.ts",
+      "before": "437ad62db94702be8e0a74d8cac6608bedf2de9645e99f280a0cb4dac9a85ad5",
+      "now": "8d1d88d41800c93df2a7ebca317e7f75766c653caca93cb8fc6d82e313c166f9"
+    },
+    {
+      "path": "packages/deck/src/model/pair-shapes.ts",
+      "before": "d24448e75788dd104791cb8ea4afd98dd4975bff9f10eff5d4d9b781a6989c85",
+      "now": "b12a0d003bdf53180b5c1232c50543d0d6f5704c609e7300c5726de06fb2d306"
+    },
+    {
+      "path": "packages/deck/src/editor/morph-panel.tsx",
+      "before": "aa1bf3625ad82f69ad854af2c1faef760798da329be70a04ee7164c4641db19c",
+      "now": "d233bf43ae7d5b90f8717db2b6a6d0c9762a717d425be3007a399370b3760c3f"
+    },
+    {
+      "path": "packages/checks/src/decks/title-typography.test.ts",
+      "before": "69c6f9d0f2c8da8cfbd5d0e31e6d08909ace7414e857f7f785030f4120a3c54d",
+      "now": "40397a4933e2d158fd33f076a8027684147f03f90479940acf5aa177bf42e870"
+    },
+    {
+      "path": "packages/checks/src/server/typography-clients.test.ts",
+      "before": "82a2a7c69439db6b15a7b4774e3bb775d617f227504333eb34b895b4837a665c",
+      "now": "85efd8d1e948239036f5bb2b1944ac7691a65e6c636d3b5302b26465d37faa92"
+    },
+    {
+      "path": "packages/deck/src/edits/text/set-text.ts",
+      "before": "98d066da9941093763cfb03a4a32f15958ba311fb6cd9be98e7400e5192ca3e9",
+      "now": "87e8178afa4405335d0b1b4624be00ed65aa7ecb21cea265046c86f9245a77af"
+    },
+    {
+      "path": "packages/deck/src/model/style-input.ts",
+      "before": "05563a081d4e8a0728aa63b7f797b670457c6253eb62cf72ef4cc1863a0493b1",
+      "now": "26079a3fa6fdf574a891960c76485ebdcfbc3e3dae13c7a5e25d556fab660acb"
+    },
+    {
+      "path": "packages/deck/src/edits/text/set-text-style.ts",
+      "before": "e541d305aee9a1febadcb392a1cf3b18d6e62b6bb7da65019a67708a82c207f9",
+      "now": "a28c80d6a9fda0af4e9e4bd3fa7ad941a81d90074358f9bac5da4f534bffaa05"
+    },
+    {
+      "path": "packages/doc/src/edits/notes/add-footnote.ts",
+      "before": "bc9dd47b07bc75ed33dc12bc45b5d6eb28308ff1c9ecc969e3695e076a39158a",
+      "now": "c343135066b420c45d720be233bc7430c7f89454e50b119c903d0a140bf6d117"
+    },
+    {
+      "path": "packages/doc/src/model/notes.ts",
+      "before": "2db8dd43a4fd0940150695aacb7d471cce72d66e399b9ab2bc4b13a1001e4915",
+      "now": "2c0190d06751b6f17bb11c22c49c36331bcffa2b439cb76d9ed400085fed1305"
+    },
+    {
+      "path": "packages/core/src/define/document-note.ts",
+      "before": "4ab097a8f3bba5cfad97d30fee0c806b005b18f2e79d6fecf9222078abdc1bbd",
+      "now": "3371a03e63f7c021a0175ece740b06bd3ad72a1d3cd0d3bc917e438f84212f7b"
+    },
+    {
+      "path": "packages/doc/src/read/nested-grids.test.ts",
+      "before": "d07a4ccac77c0d08b6b1733c759753f4e53cfce183936bb4c33d8d8479a83482",
+      "now": "0e8d745703825ffddeada9e9c6e79b05b95684c03053d58a57106e4a8e5705cb"
+    },
+    {
+      "path": "packages/checks/src/contracts/publication-inspection.test.ts",
+      "before": "97811af0b46b1097cd1327b447f717f688622c04a486ecdefb5504460d1375dd",
+      "now": "f8de7a18cb014a0a2f499b227c70453364c8ae4bd3034bff931426316d54eab1"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/set-bibliography-source.ts",
+      "before": "1960db0e3b7382d886ffbe570e837b09da35b9c74225ad7a2f204741afc3f77f",
+      "now": "a676f28d547d5769a9c1bfaa0b5e1abbc489acbdfa8f557824f6f461db3aad02"
+    },
+    {
+      "path": "packages/core/src/define/publication.ts",
+      "before": "3e62d42a290b0d96c5e979890fcb02f9697e16c271fa0aef11c9c3a4a82d19e3",
+      "now": "a64c9cf1499d841fb2cb6b4bf2a5027d00c1eaac3325bbda0c93bf2debc5b4e1"
+    },
+    {
+      "path": "packages/doc/src/model/publication.ts",
+      "before": "1df030a7a0057ff1ea11b4a8c340f31cc734aabe57936b57164ccabef8af4b9e",
+      "now": "babef7dba266293e39c74a7080a51536b20e5bdb114b5e34ed349f12f6534e42"
+    },
+    {
+      "path": "packages/doc/src/editor/reference-dialogs.tsx",
+      "before": "6a68f2e5683ec8121d9209ada55600d0bc5f7fdae66b4998fbc199d20c5b807f",
+      "now": "86fef31c7563dcdafa92338c0b820cdac241304492c1b4f9468130155d5b36aa"
+    },
+    {
+      "path": "packages/doc/src/edits/notes/set-footnote.ts",
+      "before": "d29c1d42874737c9bb9ab07f13b48db5fa263344607b84d945f8fea5d4568de2",
+      "now": "af76863319bd0b63cf7f3e82b6d82cf0bb9267f3dfa2a1f819257a3701081673"
+    },
+    {
+      "path": "packages/checks/src/server/watermark-clients.test.ts",
+      "before": "a17c898f517b392390200e74756dcd1810f86ec82f34b80acab3bf5f8583df00",
+      "now": "5d397bd9f33f12981ab3957ed7f4c03bde05be109b94cd39ac28bc19561dc870"
+    },
+    {
+      "path": "packages/doc/src/edits/sections/set-header-footer.ts",
+      "before": "01288013edde4764140fb4ab75168bbea4fc802dc1f0cd6d2ab098925644d778",
+      "now": "4e1e27f02590c86b6dedc3b59e5132cde6cbc34736b3c2a8e5afb7a0ed717c19"
+    },
+    {
+      "path": "packages/doc/src/editor/put-files.ts",
+      "before": "9d0e3d66255a7c5cb65076eb8f8eec9698213e6ab3ad600e05c1c4b10f528012",
+      "now": "30f24441630c5e07fd44a8703a0aeda1656f390575b94d8233b6d1bafe90ab4f"
+    },
+    {
+      "path": "packages/doc/src/editor/watermark-panel.tsx",
+      "before": "42971b308ce3393ae0cf720148ca1eb5443063c8c124a2647530bc81d0370bf2",
+      "now": "626ffcf0af6cac05e56b5341a2f711759548d507f3c8e5956e08c95109dc6a3b"
+    },
+    {
+      "path": "packages/doc/src/model/watermark.ts",
+      "before": "c1f7a35f096c258bca5038a9e32047010dbb54dbbb89987dcb4326d83fb14ebb",
+      "now": "01b00d14af9b51dfd5007aa82f29127a4f5c8ce6901b0528879a29bff368fc5f"
+    },
+    {
+      "path": "packages/checks/src/contracts/named-style.test.ts",
+      "before": "b816b3a843fb721ca5a31a8979f75191b2631a09e0a41c00fbed960d089cbe40",
+      "now": "36a5e752d6840ddf7d805f269e88ac0c6d2aff7578bc7b6d685030c8259e3a58"
+    },
+    {
+      "path": "packages/checks/src/server/frame-clients.test.ts",
+      "before": "2a94d7739fc5e89f41cbaf44aff0fda2347ce8426e94c5733408189008f960a6",
+      "now": "bd993f63d4a2d4b94ea53cabbfcfb9e7a9c0877b9f9ae5ae3e6407e268bfd666"
+    },
+    {
+      "path": "packages/doc/src/edits/sections/set-section.ts",
+      "before": "f3b011b4a620dbea975fe4f4f1abcaf581fd12f1b1fa895ac2256b7eb429fcf0",
+      "now": "b2f8f100aebd59f7afc06b4b99bc38c6971ddaea368c51e6cd2b83acc3977a47"
+    },
+    {
+      "path": "packages/doc/src/model/page-frame.ts",
+      "before": "ab3d0be20d01f50aaad81ad8a3eae715485d28892a1978e6d02aab949ccb708d",
+      "now": "052b86c84040fea0e28ac35f897025c3104772b4e696c7b92665b1b5fe474609"
+    },
+    {
+      "path": "packages/doc/src/editor/word-break-panel.tsx",
+      "before": "12d72f957df25e8bc2c7b06b08371c05ff00a8291ae271f70205c42a1c8a9a73",
+      "now": "08a84b5b324943389c93975ab98d75a4f53ea6d613e98364320eb758c03af0f0"
+    },
+    {
+      "path": "packages/checks/src/server/sheet-policy-clients.test.ts",
+      "before": "827a333bdd81a60c2e7e1ea4a9a926ef8fa464364dae965083a83d6fd7ffa605",
+      "now": "df7a9e2a045605c04a8251992ffd52e6d2b0679dc3c52811f32e75bb4dcb6043"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/protect-sheet.ts",
+      "before": "42d0ec7d8dc699e993b1abdf82507c75d49966ced4e8d0b9ea31ece43a644ab2",
+      "now": "c0f5f08ac1b99d52c45b8075b72f528dbdfdc9552b130f1522e896ddb65f2c07"
+    },
+    {
+      "path": "packages/checks/src/engines/inspect-formats.test.ts",
+      "before": "9b1a0c339edf1d176841a10fd2cacd370b17034cb76b47c1bcf3f9f64067e1ed",
+      "now": "1a25d32679c67e7bd69e84bd22258c87ed84bd4c209beb5a84464e2835b5d246"
+    },
+    {
+      "path": "packages/checks/src/engines/signed-bars.test.ts",
+      "before": "5a4f3dcab10c2aff42d06781b3be3d0c585335357fc3c0a200934e2432cdbfd1",
+      "now": "6411075f25eb018f8cce86e94fa9ff076ea14d3ab0b40ca2559242fa15e44afc"
+    },
+    {
+      "path": "packages/checks/src/server/conditional-clients.test.ts",
+      "before": "249a3fa085696643b2089b4eb2039ba2f61890dfd8364d7be12fb558e87bc338",
+      "now": "cadd5553d30d195ade66f0987fa6f76f128b04b5a7cdd81be557b98772ccffd1"
+    },
+    {
+      "path": "packages/sheet/src/calculator/conditional-styles.ts",
+      "before": "ca16219b44a0ad1399d5e94d3b16f9f79ec7780d6ecf8d433111e64d725a961f",
+      "now": "d385934c2d79e159cd02f8d5622cedb8b9b9f984cd8164a073bdf19af16528ec"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/set-filter.ts",
+      "before": "d58e70a160f0d9f5c21a47169cbe8f41cf00a4ad441192fc2fa54dfb923e0a8e",
+      "now": "143ea00c08cb22ce521b2f46c43fdffcad80fb601c9ea3e71f0d9502f2847e06"
+    },
+    {
+      "path": "packages/sheet/src/changing/step.ts",
+      "before": "e72640d73a1b47ec1fb0fd035a62bdb26651e27c48d3bb43dcd10f259d07d269",
+      "now": "c8b2fe9f016b9f5b678eb1461e8f441ef1bb9f1758d0501b2a0f9b09343c3d2a"
+    },
+    {
+      "path": "packages/sheet/src/file/column-sizes.ts",
+      "before": "7cd2f264cf756e5e615f5d411ff0145241059416f6dc4c4726e95680c6513bbd",
+      "now": "8a464d38571c155f7e70079ffaca062a2d7f3bb9d153296b03f1f698e1554b0e"
+    },
+    {
+      "path": "packages/sheet/src/file/filters.ts",
+      "before": "dfb1c4a883c8b0c2f0df50db867c7d59e7b7ca5d1b87e145538dacefc2fc971e",
+      "now": "8448003106db5288bf32650a4df63d4a5a3adb4966e567fb22f8c23a1129bd33"
+    },
+    {
+      "path": "packages/sheet/src/edits/look/set-hidden.ts",
+      "before": "7fb43a27d5d3335afc2be336e115aebf0338495f7f07189edd5152634db80f69",
+      "now": "0bfe59d590c686421dbbe31865ca1a80f3c02e7658ebe3c108cf7362e5da7c25"
+    },
+    {
+      "path": "packages/checks/src/server/input-rule-clients.test.ts",
+      "before": "fa6aec018ca2cf08a4ba8b4d72d8bd3a02c585941e822efa8750bb17cf22e102",
+      "now": "4d17d7e01a0abaaa30b268743a46575496370ae0a9db5b2d8c55f79d0197d6fe"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/set-input-rule.ts",
+      "before": "7baded8bee285e8b55f717fc9af3c58320f7aecebbe9522b6c02c1e14a9bfb17",
+      "now": "9e8ecb67f67a9e5e69f1c0804a8c6745c7dba33a79a54cfed9cce90de064e103"
+    },
+    {
+      "path": "packages/sheet/src/changing/input-rule-input.ts",
+      "before": "5518c68d7a18a1ba5200558e231ed0a00f2128a932a7c2971e8700b5641eff71",
+      "now": "6190fb117bbc34c7b4b92a23d3aa91fa907291e42fbf20d599cd8469938ecbf7"
+    },
+    {
+      "path": "packages/sheet/src/file/input-rules.ts",
+      "before": "95d50b0432bcf3c6423f2ab916a3ede9ede615991f445eab50e958b74aad8bb4",
+      "now": "95a94e53db819984146e5ebe7a156211da8033d447890931285d39055a64cce7"
+    },
+    {
+      "path": "packages/checks/src/server/cell-note-clients.test.ts",
+      "before": "4746b4940e34c82070ba2d45e7a948661fbe15980c2f90b2d3efdca84a33bf18",
+      "now": "0b3db8124e15986f834b6279b8c102ea44d0b43a9e3ad68d5daf21fd5a65d628"
+    },
+    {
+      "path": "packages/sheet/src/edits/cells/set-note.ts",
+      "before": "6ca25e3864f75792662171517b60ee9b41b387bd1bd996ebb72097c3c4913a07",
+      "now": "391edb5d29394bafe0fcaee20b9a34c36d377b9ddea246ace433bfbcd0c49d92"
+    },
+    {
+      "path": "packages/sheet/src/file/notes.ts",
+      "before": "0c1855bad1315354acd8d111b8795659af311e84bf7b1e7555f30bda12cea466",
+      "now": "6a27023c23c0a37d4a1d9006128016967d43ed2ae24bc3f081f995586295a09f"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pivot-periods.test.ts",
+      "before": "740fe86697e7f1fcbbaf80b78ce77ea497ce47a3f6d5a1cc608981386342c39c",
+      "now": "9682bb534935e552b0288db44d8efe4d2bcd7724476e7587de944f7ac5c92bb5"
+    },
+    {
+      "path": "packages/checks/src/server/pivot-clients.test.ts",
+      "before": "c05018c7d789b60dde25b1985ff6edbe582be978cbba41057269290f6f436cb2",
+      "now": "e589b5b581a4e5edabe16853bacf7b5127c19c96363ace2e96c8406a190c9852"
+    },
+    {
+      "path": "packages/checks/src/server/timeline-clients.test.ts",
+      "before": "93bec4c3b43d85a021f7a0b95b8471d7c4e29baff14e8810c6da8c3a181d2e82",
+      "now": "104a811dca7ffc8223d92be3681dbbe4d6d2b50f29621080bcdd1fc852c1d66a"
+    },
+    {
+      "path": "packages/sheet/src/editor/pivot-analysis.tsx",
+      "before": "27449b5bb2bc271ddfb50e26df3db15ef9bd846b1fd2fd79594a08a6801fa223",
+      "now": "736a2fd74a0bacb9d0a07cdf68e204738de89c56891f75980420a7f2d454831c"
+    },
+    {
+      "path": "packages/sheet/src/changing/pivot-window.ts",
+      "before": "f7bfeb04fb829e6af5b512c34abe2514d744f1f798806ba2aeffa5e038b05c80",
+      "now": "80400790db6c23c68e8e12e4c134a60da7d41801e1c1aeed6eababe62b29cb1d"
+    },
+    {
+      "path": "packages/sheet/src/changing/pivot-output.ts",
+      "before": "fe341326b029c1e3a4cdef692a70ba965b4e72d459e69dbd7eb208aa0ef05fb3",
+      "now": "9e221d71b65890635d700a86be11258b4b4284a11cbc46915224a83f34b663f6"
+    },
+    {
+      "path": "packages/checks/src/server/scenario-clients.test.ts",
+      "before": "51f34cd9b24c6d4c439ac76692063b7e68a07a48d7eb941d61e72e1de2bcf541",
+      "now": "05a456a184d8e536ebef8d4db1a05563f602b4ea6b4f057c8576de68f2d96ac4"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/set-scenario.ts",
+      "before": "f5afc5837e38748f8af3cc78c1625ed1a3dcac89fa19c6b838a77878011ae7d9",
+      "now": "5c644aeaa3e5535f45466b7a8c4217009b90cf1246cd1714f07ff2385a396bd3"
+    },
+    {
+      "path": "packages/sheet/src/file/scenarios.ts",
+      "before": "e0cea572a9aa828ed96503279234e55a7089e48b812a652d4c1a978e2b536388",
+      "now": "37af8ff7eec5eebc0158f53dc7c3664b67f80b7f311cb9caddfe434e60d15f80"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/set-sensitivity-table.ts",
+      "before": "48b04a554d195762f34db2f0d51b35931c07984374e7df57f806ac3ef92be3b0",
+      "now": "bb3ff07dee6b32d46ed702191e7dcb578aaf7213c3a9a1d2efdd2d1b330cdb72"
+    },
+    {
+      "path": "packages/sheet/src/changing/historic-row-order.test.ts",
+      "before": "288cf9df9dda8310b77080836a9da8ad81061819b86fec7f222d5a850b5f33a7",
+      "now": "7659603a0cff33f30c34c8ae4e81657ff547f83f504d7fca55a368424353fbfb"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/sort.ts",
+      "before": "53c43c76882058edb453aec1377791f2336655e70b903e0a55c5203aba1b3016",
+      "now": "08b17026c5ae58ba8f4f56be567dd85950d6a843e1894858c81410712a3ee6ef"
+    },
+    {
+      "path": "packages/checks/src/engines/box-snapshot.test.ts",
+      "before": "9a1cb3f35aa912da94ca3ee48a947fb3fbf5582bdb96ce01bb98c04aa5472e13",
+      "now": "2d45b7411c0d6ef2fc4267e93dc105b5931f1a56a463199e2206bbc2a3a96f6f"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/move-sheet.ts",
+      "before": "90635cc9d4fa57c3e34d896a286921403d9ad2ca0b64bedb034bb7c8f2b78eb1",
+      "now": "173f8ce4729d7b9785d00b05773c9d35e37830ac2a0ae296e209e76ff0af43c1"
+    },
+    {
+      "path": "packages/sheet/src/changing/copy-sheet.ts",
+      "before": "31493a3658255650e4401d00d823b1cc4c9efcdfc3580dd91921a031861c69e0",
+      "now": "f4002e22199b679c0e600331e8f5da444002c751835f5f2e5d8ea1c29dad4dfe"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/add-sheet.ts",
+      "before": "5c6f62556550fcca8573ef80e122007dd43b266580f6c5df82b6d501e3244146",
+      "now": "6983e04b796ad208496d61991ab2114149dbe2d4f981090d8ef216fca60ca7c7"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/delete-sheet.ts",
+      "before": "a0ebca80e98296b4d5006a36d749c7b50053335e3a17e4b16156326710877f25",
+      "now": "f77efd1b012b979e9e30e7133262553fadb89f87f73d0c12b651af1c9712d44d"
+    },
+    {
+      "path": "packages/sheet/src/changing/sheet-inputs.ts",
+      "before": "cd00aecfc86f3b926474a60c5c2f1399ee56e0c8ca3596f70cdb439c00e2c8ff",
+      "now": "4c5066cee22f4240a398d8b84021528a97b617b8da40652293b66a210f0d659d"
+    },
+    {
+      "path": "packages/sheet/src/edits/look/move-axes.ts",
+      "before": "32be0e798ee61c83acafe2ca8317ff5a33db68b30eb77fbb1c88cfc941b3df5b",
+      "now": "21432dc3edea6cef9cd5ad0b8aa6a29eaddc5a1a9c84641e616d250644727a9b"
+    },
+    {
+      "path": "packages/sheet/src/edits/rows/delete-rows.ts",
+      "before": "dccf362d713227d02e2a4fec7930dc6f3ded1a41111e5c2831808750d19d8429",
+      "now": "6c9e18211a3872171cf64d5d5b6d1285975bdbe298fc952672fc292f89ba8970"
+    },
+    {
+      "path": "packages/sheet/src/changing/rotate-axes.ts",
+      "before": "150abc72055e1f51fba85d118cdd8aa46f0bdf553e9e667334ebbc62cd7c6a6c",
+      "now": "b7ae593c519a46c505eafa2c97386737e359c41d558ca18a8f97bf29f5f3dc7e"
+    },
+    {
+      "path": "packages/sheet/src/edits/columns/delete-columns.ts",
+      "before": "b3046c9fe14730eb3aff1249f86e5e1503e0e37e0caf22dafa5090de3bcf9e67",
+      "now": "c7990b82a08668ff98cf58b4c2f659e2dbcfe187de891a0959a7de70bd326ca2"
+    },
+    {
+      "path": "packages/sheet/src/changing/pivots.ts",
+      "before": "b9c9aab37e4e7dae1378fa4bcc7a5b7052d94bace329c86ef375d07da675d974",
+      "now": "7a89f735b71462cdfa62af5755d177d95c7b12c0554bb5e1a1b67011ae019949"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/quarter-drill.test.ts",
+      "before": "2c6435af0742ad1788c0f48a28ddbae0e0a9e4b92f054a668633a984934e47d6",
+      "now": "2a39ad785025991278d1b8831990b090c0723e4682f9c9b2fb1f0903717d8807"
+    },
+    {
+      "path": "packages/checks/src/server/quarter-drill.test.ts",
+      "before": "57ff6c8e88e80255861a4d5bf4b49a789d6836b9dbce469a27361c87d9998a80",
+      "now": "eb782be29867e1b86cf4a3de44842634d3ad871b8a1d84f47c9a01e10bfc3c38"
+    },
+    {
+      "path": "packages/sheet/src/read/trace.ts",
+      "before": "c6751294d2e9c7c2c29580e0fd480ab5056c87f4316f0c92ca691e4580e4f98e",
+      "now": "e1518e7eda4f3d89baceeacb825203f83366d30a1903e3a1996ac750b10de4ac"
+    },
+    {
+      "path": "packages/sheet/src/read/trace-cursor.ts",
+      "before": "f2fef54aad85814c2436899b9984f43ea996bda1f1b50887c448cfc9ebb3289d",
+      "now": "bb5b641a194a5823a68e186171c9ee2fc632825faf997c7ad620ee1c91265cbd"
+    },
+    {
+      "path": "packages/checks/src/server/measure-clients.test.ts",
+      "before": "bf4463d806dd976c68c6f54e9d33e2efa6fa50b98b636929c0ccb2d541e1c886",
+      "now": "8c2007d438bb3070cef500f861ca951477e02d7297a46505354f0e696dfe9d02"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-measures.ts",
+      "before": "af864cdba52d11e9a12085bbbfbe735bb300654fef8c4c1105a914a12cfccec3",
+      "now": "f96f5b92330b25aa656a8e7fd85f11a5978d7cc1606544754b3b7cf358e00133"
+    },
+    {
+      "path": "packages/checks/src/server/slicer-clients.test.ts",
+      "before": "981918d8e71005c464f293bfc409bb5455ff56ffbbdad9259cb3956eac53cf0f",
+      "now": "108e2c9d8a8a0d97afb00beb6f8f03d65b5c6593795c7085d2c385fed2a90125"
+    },
+    {
+      "path": "packages/checks/src/server/derived-clients.test.ts",
+      "before": "1fd5d3435c74923d8c1f1132a6c583f75c7284c12ea19a0cbc59fae0323ae850",
+      "now": "5969f48acdfe5f601d6e75ce4c79ee1426dfe71e2d5b1753e5aa11a3feee0935"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-expression.ts",
+      "before": "c1526fb4dc43357c1e0aed5d42260d10bdc39f359942d038a13968d5bf8af018",
+      "now": "827681ca396e01e8c6d7544fc8ed83f1306016d886f49399b9f64247f264d751"
+    },
+    {
+      "path": "packages/sheet/src/changing/pivot-formula.ts",
+      "before": "ff63a6e0502e1766123d74852e277749df50c65baa2cd46047a61226cbd59d75",
+      "now": "f48cbc83b3ae6ba474536c97bf4f358c37bfa2b66c5ea8f15116ac2c125697dd"
+    },
+    {
+      "path": "packages/react/src/connection/call-lifetime.test.ts",
+      "before": "084789a99f4ed4f3bf304ab7b858592cefb1a8764503434132fdb77b5c89b2fd",
+      "now": "8b6ba86a412a9ed33567feb4d91c394599de99a36da2aaf21d3e15b800092728"
+    },
+    {
+      "path": "packages/react/src/connection/delayed-failure.test.ts",
+      "before": "489c4b173689e47cc64350e1278b44d34f846d43e7f719123592e907a784ddb7",
+      "now": "cf22f9e5b51d448736b9ca57e0f291b359cb2c65d89e67866f5dc730802abb7f"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/chat-embedding.test.ts",
+      "before": "b22fcbb1e836d245669a6e3c27a299198dfb0b0fde2bfd75603a2c6b51c131d6",
+      "now": "c1fac2b29f20b67bf9aa89405d2202a850fc39b52021355a091120cf9113f178"
+    },
+    {
+      "path": "packages/checks/src/server/formula-discovery.test.ts",
+      "before": "db3bc69dc616027412c6acd59dda5ff5982b0f54cbebb0133c09e790a25edebc",
+      "now": "7712776c09afc4ebb1a7130a21f412340ff3ddff8dc3e32ecb624ea3b9732616"
+    },
+    {
+      "path": "packages/checks/src/server/installed-products.test.ts",
+      "before": "2ec87166f53baf0320c3d75161ed909873ea9bf2b79da03e7b005f848036d63c",
+      "now": "739c49a7e291b6ab8c33469f85192d11ed0fbeb1912c69fd8efeb1839add38b8"
+    },
+    {
+      "path": "packages/react/src/workspace/board-registration.test.ts",
+      "before": "0902977875d42b18bcedc81077d5673b102d133a8dcc56099cfa8c5f6583a4ad",
+      "now": "b5630f97c1335f6d655f17e5dcd743255f9473370d59cb99f9d00bd776bbbe5b"
+    },
+    {
+      "path": "packages/sheet/src/file/sheet-view.ts",
+      "before": "5eeadf97d477ea39b6d0d86704ec5b27cf052be330d2b7632983a4765c1d7178",
+      "now": "e290f449f3cefd47f00169b3375192110b4d57bac5207f5354d3cd04ada6bc3a"
+    },
+    {
+      "path": "packages/sheet/src/edits/look/set-group.ts",
+      "before": "4d59f23fc0e57ee8104ef713a5e5c8c93b0a34eb7043abf747c131628d302312",
+      "now": "ed2d06d7b75d4f0f13f72e7be56021c18e0e9b4bdc1355a32d3e5b2e7bff9593"
+    },
+    {
+      "path": "packages/sheet/src/changing/paste.ts",
+      "before": "96e4acdcbfdba310bf2acdecf408d76e079a33def007f052d550b0b4ab1bc678",
+      "now": "a3b61725e6b7011350c7b04656467f0ca2ad0d50a8864195ff1a31024bf0d223"
+    },
+    {
+      "path": "packages/sheet/src/edits/look/set-style.ts",
+      "before": "c2f7caceeb053031841a1fe32375f13c7d84703af0ae38e8ace39ff36dc183fa",
+      "now": "a9a6c6fea2814d15a120cd5ed969db1fe0be29dc6638349624bff9b308f8202a"
+    },
+    {
+      "path": "packages/sheet/src/edits/cells/set-hyperlink.ts",
+      "before": "f8c544b1520e5b1acc0452cdc828866f41b4a7d48da15310a6e1fb9896f15437",
+      "now": "9433f576e985d06067c0ccbafc72d2ce6894f09120f3d8f896ccd7aaa3886438"
+    },
+    {
+      "path": "packages/sheet/src/changing/became-values.ts",
+      "before": "7e50a4f36c7e2d31d11ef3ae3f8cc04699277fa7bbc0620bf6e5caf32c67e0d4",
+      "now": "b0fda41f7ce6f8f4ea6fe7ad6aed8b9cbc0fdc4d6c91b545fb3a150ceee6741a"
+    },
+    {
+      "path": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "before": "8dafff7c48bd0b75c216455ed11b44c88d6cabbb128a5b6c40e0f0b964de00e5",
+      "now": "42540aee0c279b20f558d5277bd65dfb67d77cb8d653d092c16c149cf61806ff"
+    },
+    {
+      "path": "packages/sheet/src/editor/personal-filters.ts",
+      "before": "64d446ed208a87a4f2d9c99ccd3058f9c3d9629122584802c694ce7e2e4b590d",
+      "now": "98f0921bf2ae9d2e14f4b886fcb2437c86e928d3f755068ca3cafa391f9b86f9"
+    },
+    {
+      "path": "packages/sheet/src/editor/account-filters.tsx",
+      "before": "25ff9fe10b1b462928a4fa2fe239c30eb27d8fd128d25b63e76a5187c5e475da",
+      "now": "31ef8d3ad1a8bd1f58f1bcaf3395566d581bb5e4529ba93462fea95392fa122a"
+    },
+    {
+      "path": "packages/core/src/define/filter-session.ts",
+      "before": "10ed775bcb407a2ec9b4ae4b2642125afaded7f78dd209182b55df3a76e78e5f",
+      "now": "cb463d7f5dbfc0aebd711db68992216a2b46a85ff8c940e9366faa6cd7c52007"
+    },
+    {
+      "path": "packages/core/src/define/sheet-requests.ts",
+      "before": "33b329c016b6715f372309b078ece82aefefde279a6328c6ac01cb9a0f6c507c",
+      "now": "07e300796fdaa46258c84e70ee738f215a1f8fbe571e0ad70427447cba33dcd4"
+    },
+    {
+      "path": "packages/server/src/actions/sheet-filters.ts",
+      "before": "b7edee9c9abcbc0cd12cab21ecb37dbd4e67b977702bbf2c23046a6ac71d229e",
+      "now": "9d13e3458798a74ea951040caffbefde509bad690d81e49267c9d0b5ebaff611"
+    },
+    {
+      "path": "packages/server/src/store/sheet-filter-view.ts",
+      "before": "fc9dabab32a85c673d23c3120c11718b5d01063ef23808e7a513a9b0f3ea3154",
+      "now": "b24ff55ababb415a06cafaef100969a37a52532c5bd42781fb93a44cdad6b5a2"
+    },
+    {
+      "path": "packages/react/src/connection/file-connection.ts",
+      "before": "f71b49be22d3bdb40c8fb34d3ceff7359454d227e4016da9e5385a7b56988093",
+      "now": "9bc47638939df1798a30049edf02f29b762962c58ef73f49246ad950df6eee30"
+    },
+    {
+      "path": "packages/draw/src/editor/hooks/tab-preferences.ts",
+      "before": "daf081ab8c5b32d5caf4a3a4a37193a346578641120d0f85fd9c9f4b50a12f09",
+      "now": "3c8b84120db6c10d366535234977687d76c1d9b73b3ca56a350c286ecdfbd329"
+    },
+    {
+      "path": "packages/sheet/src/edits/tables/set-table.ts",
+      "before": "861a4ac715c0fda18b44b8e966c52f71c741cd8a3a2561093b4ea3d0eb87fe73",
+      "now": "14ad52f1ede91894c72b124aeb11d834bf02a779c8391e10e1c4bb8b3b70aa13"
+    },
+    {
+      "path": "packages/sheet/src/file/rich-errors.ts",
+      "before": "63de0ef41ae4cb1afafff35c799baf6ffaee8f13cae01905916874e10c50e54a",
+      "now": "83743b3b730c84d120dc51693b105b62d23c89a657eb62071eea3bf3cc587a85"
+    },
+    {
+      "path": "packages/core/src/define/spill-address.ts",
+      "before": "6fcfa7b42937bd9bb3288e2c3cd48e198b7f20542732f35ecc31fa814facc7e2",
+      "now": "06752eb7e541895d1ea84853f6f353b0707e868e96c5736928c17df6dde65a94"
+    },
+    {
+      "path": "packages/core/src/define/sheet-address.ts",
+      "before": "ca2333b60b0f525e3659d14e30f760487d0a8c78677c7fec1730199b464e1f25",
+      "now": "06819d7c410345d3f0e4061f4c7d28608522841d5d860031d0ce0b93fc9138a7"
+    },
+    {
+      "path": "packages/sheet/src/edits/names/delete-name.ts",
+      "before": "4b6593f068c8600d44a88fd0aa6956b1075cfc103e6ba81e536c1a2a47904514",
+      "now": "a13415a7c27e88a6e5b5e708ef3e07524ea6f6bebef480b7332ba2c51f2688c2"
+    },
+    {
+      "path": "packages/sheet/src/calculator/seed-wrap.test.ts",
+      "before": "1733970c0e4e1d83f4a8f6045f628aeb237a5c4079b2e4e812521566ac8ee5b8",
+      "now": "a744ee2f669a3d21466601bf9dc6d418840fcaad8dc6d0049219afe116fff072"
+    },
+    {
+      "path": "packages/sheet/src/edits/calculation/recalculate.ts",
+      "before": "e952f568ab2e9395363d74690bb4522ee66afb9a901fabc4237d204614122b45",
+      "now": "696a48ed8749d9fa420b5c2abc7269e5c2f2ca90729dfac6e6611dac3945c839"
+    },
+    {
+      "path": "packages/sheet/src/model/random-seed.ts",
+      "before": "9f8b0a622ded0d5ac433af5928c01134ade5cae83da1d16a22c66a37db98ac04",
+      "now": "dad606427938eaf2503d16196f49f20159975280fd368be025db84cfe6d9c717"
+    },
+    {
+      "path": "packages/sheet/src/model/workbook-address.ts",
+      "before": "90ea66e5b1296187604d1d390fc027f5f293eb003cdd6a353d4ee702abcae466",
+      "now": "d11d8a79feeb13d9283b7df704110e797755a9056fa972d44f6c6bbd2afc493b"
+    },
+    {
+      "path": "packages/sheet/src/edits/calculation/set-calculation.ts",
+      "before": "65b8f93979cf844bbfb1a69c72b69f9c002005a75ed62ca2aab32ae92f0b91cc",
+      "now": "eddf143089f8965bbf3890b5a5042deee8de718dfca8ad9776d48026f7b602e4"
+    },
+    {
+      "path": "packages/sheet/src/edits/calculation/set-array-formula.ts",
+      "before": "cc6cd1405a32e296889b1470781eb1bae9667d064e28527edbc769a2604ea6cb",
+      "now": "c8352e904e5e305220e536c8ed11169f608be5aa31e43af853149c1270ca4bd5"
+    },
+    {
+      "path": "packages/core/src/define/fixed-array.ts",
+      "before": "80a21d056e712123e0548a51f5406f377a466da0a4323e56dc434c6911a84207",
+      "now": "250572d7eade42e72f85f23bfef77d82aef52fcdf7dbd19a7af5a7a7b6ec03a6"
+    },
+    {
+      "path": "packages/core/src/define/named-function.ts",
+      "before": "00a7ba2ac3e0fe778c749567e9704c4450dbf5c9d36918ef7bc058b09770359a",
+      "now": "601c7ce6e08473018ee21ed91103768d00adc883db346d4c3bec14a7290e976a"
+    },
+    {
+      "path": "packages/sheet/src/editor/import-function.tsx",
+      "before": "67d6c0331ac9d9d410010fe607bc61b96bb1b0b6ee5e7b2e94c4d50b5789dbcf",
+      "now": "9f84b8aaf7be31fb7146fb504722f0c44edc952d64c28c74566bef29821e2de9"
+    },
+    {
+      "path": "packages/sheet/src/read/named-functions.ts",
+      "before": "f5dc7b5d0fe5b47e452e3860d0af46fcbdb3a63c66e9fbbd488b4a849ca7dc77",
+      "now": "5529fc89115752f95fa8781cfb843127db9720fd4b13c5ac20cd73f11b72ba18"
+    },
+    {
+      "path": "packages/sheet/src/editor/choose-file.tsx",
+      "before": "edfac3fb3f4c71ac4944c860ccf21929827e41668eb67a748549c1bdc9fa7a09",
+      "now": "55aaf55b1f4781933a487362fff38be52acd8c9a2a97cfb0de6051bc692c0a9f"
+    },
+    {
+      "path": "packages/checks/src/engines/cycle-solver.test.ts",
+      "before": "ed40ea675f5b31ee076e2322ee31b039b18ed0c5b95325b163f4b929a3e6ee74",
+      "now": "29203a85af48f4ca08264c1472aa7384142155a580d2ba64a694ce59cff7aeee"
+    },
+    {
+      "path": "packages/core/src/define/cycle-report.ts",
+      "before": "c0213978210689589fe3c56b5701b6a7eb2bc6375c3e01954ec0c02d0810c7e7",
+      "now": "95d98a37677ab4418addfe64c87a94d71b5940598cdee880a6fb4f7f77a8bb98"
+    },
+    {
+      "path": "packages/sheet/src/file/ods-calculation.ts",
+      "before": "45628b46e06935d5dd4232f59dfdf8e4de849f1d3650873d5c951131d322036d",
+      "now": "8fc7c62d6fa027170afc0376bdfaee4f60917217482bb9802107c50b09eba434"
+    },
+    {
+      "path": "packages/sheet/src/read/expression-steps.test.ts",
+      "before": "581b64e2153c12ad4b86efd12cb97c7e3634e5d872968a0a1b8d617d4c78fa2f",
+      "now": "76fed74da89279e3a2a596c62d30398275fdf020fc9d861d8d8ebe5744819911"
+    },
+    {
+      "path": "packages/sheet/src/changing/linked-cells.ts",
+      "before": "50a7ca14e8fc237aaed537ec43db89ff0a5b7f312ba19a77155509ef4d17215d",
+      "now": "ed5dcb21f1d8860f832294573e84edb9c00af801cfed2e3a291e8e6f056c6af8"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/set-outside-links.ts",
+      "before": "1bbeff8c363f35def68a22e5e45c0fd521ea12f6e7884ada708a4072b0a7d6a7",
+      "now": "3ef9f4195bcd480c00626c469740b7bd664e3d4ef9fd9926c6c313c345f7b5fa"
+    },
+    {
+      "path": "packages/sheet/src/changing/outside-books.ts",
+      "before": "b5c2da0a83138e93d47a9ba1edd14948744168015363348e6fcc0816ac1a4243",
+      "now": "3d0dd6455f9be1de504d920e525bf25726a7e6f3af937864e5162ab8d370ce83"
+    },
+    {
+      "path": "packages/draw/src/editor/hooks/link-states.ts",
+      "before": "93f8c033699e73d0e33be700cbcb3e6b735503c61d6932e5240a54119f47206e",
+      "now": "13b36e3319bd846a4424953ac387bdd67827d59df002b81ffb900fcb603c66a8"
+    },
+    {
+      "path": "packages/draw/src/changing/link-updates.ts",
+      "before": "0e24ee1a07e9c0fae2a263db07a65e2288ff80a040baff6d8cfd6dcb6a63c575",
+      "now": "7e550995f25f69c1fba4d87dfa7eaa2fb79ef0e076b4ea297d91e7725081e216"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/chat-build.test.ts",
+      "before": "c119f40f6da8bf4e242e85391847342fc94e7e4f9900835f868d530b338a3ac5",
+      "now": "b888d082aa0d607060d5f176e460e246c70ec41b136bf06f7e363e2c9312d50f"
+    },
+    {
+      "path": "packages/checks/src/server/bun-deployment.test.ts",
+      "before": "2b12c8a457ace2712006da3f11db443523fdd73e4c69c8c0331c04fd2de51772",
+      "now": "fb3c94ede3def4ea98d61ee52797b9a38a84f1c31e139602779027451560ade6"
+    },
+    {
+      "path": "packages/checks/src/server/bun-listener.test.ts",
+      "before": "c00a31a9f8a479948fd8b85b654cde03fd0eead56c99daed80e4494f3d4feb85",
+      "now": "a52b343a2937d21d22b0ed3ce6030fb77b0f838b56c30c1ea56b0f5eae3aac9c"
+    },
+    {
+      "path": "packages/checks/src/server/bun-postgres.test.ts",
+      "before": "123b482b399735dcb8584e251f1e73de2b70b5dc3b143b82d31720e652913b43",
+      "now": "9f1f506e6b84d88a9b5e6ed4e201f4eecbabfc908b9b5b175af45abcaf512b6b"
+    },
+    {
+      "path": "packages/checks/src/server/bun-executable.test.ts",
+      "before": "a993a38029af03586d258cf398ff393118da8e171d1761a0ed38c7c137023aaa",
+      "now": "a2f498b0396048441d3478b481737be3ddcee8c251f1cf5520cdbecd9d1a10cf"
+    },
+    {
+      "path": "packages/checks/src/server/bun-upload.test.ts",
+      "before": "241af13ec5d1a8cf9e4856c92c1ebb42c60831ac8f5cd3dff60efc6e56bda349",
+      "now": "ba10892aa4ec4f2f96d7ec8f63ace825a2f035b5962db852d904447825f2e109"
+    },
+    {
+      "path": "app/src/server/worker-settings.test.ts",
+      "before": "5c32f80e36dc184df7c9dc22603edc8cb4543a0be75ac1336aacec5cd1c02e6b",
+      "now": "e26c359d1f0f586709c4cdb88d6b06612a9a9f2b24708de747725fa9a7f90209"
+    },
+    {
+      "path": "packages/checks/src/server/tab-policy.test.ts",
+      "before": "397cb02c4924faaa1b6cc6155efa313fdcedfbbd7af56820a34292acaa7d450d",
+      "now": "9a332bd3fb76f7f5f810513005f20ec1c1a87c8dc8894d42654e250b3aa784c4"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/protect-workbook.ts",
+      "before": "bab4df54ac64522b459ead3dc9579bff3c6854f7d45f16abc71473f05cc52d31",
+      "now": "e25ca687b190f2344b51de140e60518373b6147a16f63047a4fce7ad331f1f2c"
+    },
+    {
+      "path": "packages/sheet/src/changing/recording.ts",
+      "before": "43691a4961abeb9b548ab707fbff1b73543f705f265db37544a1f5a488f80eb9",
+      "now": "47e45558a4ed4ac8a2ce76db0c9dded38b5e8eae59bcf7943f45e4fff24d8a30"
+    },
+    {
+      "path": "packages/sheet/src/changing/take-back.ts",
+      "before": "22463459452672d26b99bc9e4f442452cdf4282798188d6ba7bea8f518cb4726",
+      "now": "35ec3203f5e6e90033a3d376517756a91be9ffb6fa87bde6ab8e9e110a848416"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/revise-sheet-policy.test.ts",
+      "before": "7dfde795a96b3526dda5bc3af7086169d38124b5a61ddaf1ff22a4095a33520a",
+      "now": "baf6901538d2ee79563e1f72de5aca4c14e4fc564af4df2b8d17061c95721413"
+    },
+    {
+      "path": "packages/sheet/src/editor/protect-dialog.tsx",
+      "before": "70cf4ddb27da3df45646f5f8157e2ed706157853a9f8d4c128f8c1fc28c6ae0f",
+      "now": "52adbfec25eedeb2faff72a50b387a9ee98b0e43abd4c48dbdfaf1858f6057fb"
+    },
+    {
+      "path": "packages/server/src/live/shared-selections.ts",
+      "before": "fe0bd3522738cb56963b30ea206e287645171ef4371666f407a8c0502f4c0b40",
+      "now": "b04c0ad606da1018b53ec920dbd6ee6c825a6ea5b52fa9cbe3a600e5c4c47351"
+    },
+    {
+      "path": "packages/sheet/src/changing/password-hash.ts",
+      "before": "1e7c86bfb8d6e33daa7bc3bd0db5bb72a07838d6bf8cd6884bc4bb8ce0bf603d",
+      "now": "c91f169e78eb70dcff237db60d5d69f6ebc41a87dfc669067c29c7214260e81c"
+    },
+    {
+      "path": "packages/sheet/src/changing/range-policy.test.ts",
+      "before": "1f7b06c9fca3edfad57b8c3f72df19be7323c49e0380bba4e190200f3613fb3f",
+      "now": "6d35302babe84cfa00a15c45760bae451acd230cbd94956f6554211f5baa2207"
+    },
+    {
+      "path": "packages/sheet/src/changing/range-policy-pending.test.ts",
+      "before": "61c547452a83b5f7424434cbf1ab2758f9d39517d90c2cecdf71a40263fdd528",
+      "now": "51821ef4cf2b1d2844d758067ea05f7f657e1c93ba20bdf77772b2ef58ceb858"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/range-permissions.test.ts",
+      "before": "63ab872bc133068cf1b52a813d1f7364660e2a38b51a2d7f306da3e8b2b4be2f",
+      "now": "a68a3132e33736ed053f0dc3542d8f257ab693c7092f48ee09ee80c112dda68a"
+    },
+    {
+      "path": "packages/checks/src/server/range-access-clients.test.ts",
+      "before": "8bafb2fb52ca1e8ad9d8da6c1646333bd8dbf9e2aa4a28537ae93a26a0b3fd77",
+      "now": "85dd57d7812b8d92604d5a45c669e318ba14e601dbaf728622e477d98fa4fb02"
+    },
+    {
+      "path": "packages/sheet/src/model/range-policy.ts",
+      "before": "2e5fbf372b1625516ea777aadf62c5f1a1dd00fe91f32013ca5f6f3ac8f4cc9e",
+      "now": "533964cd30c3a405b9a33f2d208adf68d9f37b22eeb4ebc0c2bdae2e49f7cfb1"
+    },
+    {
+      "path": "packages/sheet/src/edits/sheets/range-policy.ts",
+      "before": "d38eb2a64fbc8b6a9ce6c6ee196c333f804f8dde2cce9885edff12f97290bfb3",
+      "now": "52a11972a630c04c3db905e0ec1c2bd2ab015e6a1ef2658b0113b44b6e60e0c5"
+    },
+    {
+      "path": "packages/sheet/src/changing/authorize-ranges.ts",
+      "before": "e548da18e3e934b4d58d23d703830493f0ac86f92b8e28890725197ffebd2bcd",
+      "now": "b212493ffb9cbe6473a872d748aad4cd073d40ddda32d6af715115c03105a889"
+    },
+    {
+      "path": "packages/core/src/define/edit.ts",
+      "before": "0c2abe03a703c63479a4dcebec7ff00ac96b33282b74002e88e83a0039039eef",
+      "now": "414b2d8687c96d838eb01680b4d538a982504abba3aac6b3e133a25ea571d285"
+    },
+    {
+      "path": "packages/server/src/artifacts/edit-principal.ts",
+      "before": "02c6a7cf932799067d0307e0d27ea421e5412773c9417f004ce2f9a24914b950",
+      "now": "6df706ed51b2c83fa32c375a601db1fadb6c5f030c9058dc484981334523c505"
+    },
+    {
+      "path": "packages/react/src/connection/local-guard.ts",
+      "before": "8c24e3a700e11a0a8f2b644907d0258fa3082e3360e244b5bb288fe3e7a40482",
+      "now": "352992cc73d66c39669e858257d1a555ee8d3e150be512b07b3e30098e795ba6"
+    },
+    {
+      "path": "packages/react/src/connection/file-session.ts",
+      "before": "71a5d9e517cf62bf4d901c36dab50ad66331037d2ff3200cc63c3f3f9470dbda",
+      "now": "ddcc62109b14cffc56b11c53aa6c24dd2c3c3114a2fced4181b4580755ead670"
+    },
+    {
+      "path": "packages/server/src/live/live-change.ts",
+      "before": "43599b80ca90b5b7b1f5396a5cf966903f99e41afb024f3829f1ce25efeeefe9",
+      "now": "c0082a3c5005a17310f88cf2126e939eb028f530561121e4df81085f2342520a"
+    },
+    {
+      "path": "packages/core/src/messages/file-host.ts",
+      "before": "cae9b73b5873f31a7c790965e03a16f84ecd2d743a047cbf2445ba16f483bacb",
+      "now": "0dc66e0e9c28ab6f265d5ebc3e0e5fcb48bd61214f7be93165dc96437963100d"
+    },
+    {
+      "path": "packages/react/src/connection/wire.ts",
+      "before": "f8f7585db35492b35ed63f55bc8c0b5de1d4c8761f6240776aca3c44785cffc7",
+      "now": "fe9a51550344a75e5d36474df62ad9ab73f3d2f364d516ec42311649bc66b040"
+    },
+    {
+      "path": "packages/server/src/http/file-routes.ts",
+      "before": "58275ce300c91724c2049258549b601ba85bdebca8592802f34e72f9f446dd53",
+      "now": "edf9c7a247946197563500a48dee742006cef40b997744bdfacdab22fb925fbe"
+    },
+    {
+      "path": "packages/server/src/actions/reviewing.ts",
+      "before": "6ed257e19b59b0dd8a6d4d6aaf6295b76567ede475e117c3231de03353d183ea",
+      "now": "776f84489289591b854df12c945505e3d44525072db1d2e0cc253892bbd78f58"
+    },
+    {
+      "path": "packages/server/src/actions/merge.ts",
+      "before": "6ee86d87a8628cd30845051d990f3e8308318d0769dce8184210a6c0149862b5",
+      "now": "a7171aade5913cf6ae8659df9148a6a2bca95e91f62ec268f7c7060167d1a717"
+    },
+    {
+      "path": "packages/server/src/artifacts/merging.ts",
+      "before": "9d1d4f276260835ea15591597889257d3ef7cf8a5717b7d8d8a4b9476798fd83",
+      "now": "401326a5a205a1cd389b078ee821e265eb5d5bdaf65739ae4b62e8671f8b40a0"
+    },
+    {
+      "path": "packages/checks/src/decks/chart-data-read.test.ts",
+      "before": "57838d84c7916e62c99eb9dad500e7fc855a26f749c8bbd8e56d9189353c2369",
+      "now": "9c1ca70f2edd3cb9296f30ca59b4cb00904f232f80b274bb0e6df64cb71100d6"
+    },
+    {
+      "path": "packages/checks/src/decks/financial-chart-inputs.test.ts",
+      "before": "dc5d0555fd7db11cbafc1df7b58a206148e6985edf8a277c25018a9ebbb94c3b",
+      "now": "d0bbb09170eb982bdd736d057d27a6f7bd203b1f8291f84109796eefa41abf8d"
+    },
+    {
+      "path": "packages/checks/src/server/heading-depth.test.ts",
+      "before": "5b40b41e2145eda76dc6eabb5a09f72b4c1313887e2161dd79e3e30c04f9f272",
+      "now": "ba41381a44538e6a2931d9a5a1f8b77ac80fb77ce8f9068e17b110b752ec19b8"
+    },
+    {
+      "path": "packages/checks/src/server/discussion-scope.test.ts",
+      "before": "739d070299c4f0e7b2f0777d9e3984e18872cefc007354b88529e7f03ba8e307",
+      "now": "a5212e84e6a5de915e11e15bbc1d0cfb62e474033eb77eb7c6f073af54ee863d"
+    },
+    {
+      "path": "packages/checks/src/contracts/deck-addresses.test.ts",
+      "before": "51fc60fa96923520ebe4d240a173c06ab7b2179b8e9da8493b3640e5bce5539e",
+      "now": "58479e8031200df6fba13354788687cdbea238ad7482626ae3948e0a72465534"
+    },
+    {
+      "path": "packages/checks/src/engines/fit-address.test.ts",
+      "before": "3bc5261555bbb1ee476a16980142a4b068cefa593b472212ec050627fdb86f62",
+      "now": "8737552a3aea3ced646b21fbbff0eaa2fb201d31dc4466d9979fdb7aa93c27d9"
+    },
+    {
+      "path": "packages/checks/src/server/named-revision.test.ts",
+      "before": "e048aaf0be5b9f5a38ad4bd105fc2bb2cf2deb6c4b78bf218345818aab28d7b2",
+      "now": "9c1f09e3c8510a62ab2fe5198dcefdd50bc82751771a7c24c009911f86e54362"
+    },
+    {
+      "path": "packages/checks/src/server/shifted-targets.test.ts",
+      "before": "cb7cf4494d5ab78496273178c7c7ccb458c9f3c0f3c8003fcdee2d17c6a6b581",
+      "now": "a134faead5202001c9e8881ae5d7dc23e0c4466cd905e01982f7a2be9f75e6ba"
+    },
+    {
+      "path": "packages/checks/src/charts/office-axis-ids.test.ts",
+      "before": "28489c04b133788b9d21702834d6993be1fda0d307dea565eb9490a8bcfdf8ff",
+      "now": "b9f75a34f224e0345399177ae3a946a50638079dbc3d856f890f8127ca9b0c0c"
+    },
+    {
+      "path": "packages/checks/src/charts/marks-and-identity.test.ts",
+      "before": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5",
+      "now": "540f8073c9775adeab8240146b5f43233947b574a670a93903727eefd57e385d"
+    },
+    {
+      "path": "packages/server/src/actions/takes-in-words.test.ts",
+      "before": "82bb5b9043d53b89fc62294044ecf643c3371c580b1258d19ad7f63ed06744a6",
+      "now": "9592815ab11389488ec357bfcf0a9506537d10847318bbd6a5390626a9223124"
+    },
+    {
+      "path": "packages/server/src/actions/catalog-descriptions.test.ts",
+      "before": "b32ad1b9dcbcb34e66b5df8e8751f71af6ec7cfcb1bac574188e0ef3816a2733",
+      "now": "bd8c4aec87175de8eb9554c01f9a23e7ed84da3df01253786ac2d53bec425b81"
+    },
+    {
+      "path": "packages/server/src/actions/catalog-aliases.test.ts",
+      "before": "9aa5b405b3d0e7518bfea3919424d88f0a5ee475f2010f6a8015f26b29ea954b",
+      "now": "cb728a08dd88cd0deaf493d0a8206a405c31dabdd2b15c37524abdffab7774b8"
+    },
+    {
+      "path": "packages/server/src/actions/catalog-bounds.test.ts",
+      "before": "bbb29f9354839ba09d6be5053aeeb9331d68a5f7efd684bf6d659d6b976f6e0b",
+      "now": "37903143cd542124017dd0563c2baf5030063c9b894bfd506f0568720c7a4a5f"
+    },
+    {
+      "path": "packages/checks/src/server/chart-guidance.test.ts",
+      "before": "032bd7e00b03349c0c02d21f072ba47a1e842fad63ca91fb25604392004b39f6",
+      "now": "75697933f0b527b6e58c194ab3f7ef543b8be75bbd8b8388cbc46fed919a7fa9"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/word-reference.test.ts",
+      "before": "a650ad9f1b40eb5c03c2dc7fa9a157e2825d6e41d71d0681c3e8f1a5eba81205",
+      "now": "523ec10bc61190a5ddc3a4a1e313d2c1d3096e3a60fda01371bda27a62cfd5f6"
+    },
+    {
+      "path": "packages/doc/src/model/reference-numbers.ts",
+      "before": "b0e72dc077a0e8d7b5c70651d0cab2deca52bbefa8748f0ebc4eb8f95fb96227",
+      "now": "84ca12bf289ce18dd2eb1c6533bf7d150ae481a6e89ceef2fe09a0662dbce26a"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/add-reference.ts",
+      "before": "b0da9aa1c30424c4ea697cfcdfda4eb36923f216976005310291d3d1d17f9a2a",
+      "now": "a272576da36e2c207628eaacf37b1770f642fb36c5911f95ab832af9d09bf06e"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-navigation.test.ts",
+      "before": "f18339232fa2e252b7675b6f0d977e325572c65b41b90e4b19e7b6630b79a3ec",
+      "now": "cd034bda5eda9fbd59b7c137ab76b72431b925570ca1454527aec52a3679524e"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-tools.test.ts",
+      "before": "0a30cb1d6640ac0710142cc2bea26a21ab5ce28e321074ab8b59fc46391ee690",
+      "now": "e2350e2b97e357415bfe414f40e68497cd0552e81863225d472cf752310a4a24"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-links.test.ts",
+      "before": "262c2d4b9639e92d252ceb37d5503f389d4deabfad4a837698fb2501357dfb55",
+      "now": "52c0b17d37c6defe1c27b72886c5c5778e9df118ea65ed720432c1e967f2c73b"
+    },
+    {
+      "path": "packages/pdf/src/file/edit-catalog.test.ts",
+      "before": "b53d7a6592c526a9e12503f924757088ee408e65fb495140b115c6dcd06becf6",
+      "now": "a8aaac462997ebb859f46340641ba0937251a1a6e777aa15846f09ffe4db89a2"
+    },
+    {
+      "path": "packages/checks/src/charts/bridge-inputs.test.ts",
+      "before": "8fcdfbdbfd19c13c291ee7b9259740bbc4f126c4903d5e6f1a425f43494af956",
+      "now": "7ffd70b46a1e4c9c05b435b0039bfb2b6e9b0ef55ea051c7c594ca6ad09d9c63"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/code-sample.test.ts",
+      "before": "49a4eb92f773aec6025dc2219ec0441177a1d5309aafe46b819bb37c295dbeda",
+      "now": "259000f4bf29a4dd78b1caa3e928b3a1ae3c20559d5248c64092d801b7761a66"
+    },
+    {
+      "path": "packages/checks/src/server/code-clients.test.ts",
+      "before": "785f285b17e80541556c9cc97b4b175ada6aaa7acf2be42583913e2a35930a4f",
+      "now": "81e8b6b460f02769e2417b643a510b96cd3b1e87e6a02945090d505cafc32a71"
+    },
+    {
+      "path": "packages/doc/src/editor/html-blocks.ts",
+      "before": "7a97988052a424c0c437803e6baf3d9961527dbfcc52e6523c50fd5b6ea93618",
+      "now": "e5e31f2025fcdd7f32a31a9d9d2692265c4e03ed423f7553b7db8c0b5caedbcc"
+    },
+    {
+      "path": "packages/doc/src/edits/text/set-text.ts",
+      "before": "aea6e0e6c97a3d85f068717dc630f2e1db1ca09bfa51753d6f482fd5d941c6b7",
+      "now": "dc3bfd1e3d3609b1e3f989a972edac156aeaaa7bdade3d1cd88f38018d470907"
+    },
+    {
+      "path": "packages/doc/src/model/code-sample.ts",
+      "before": "a84ca378004d30fe60adf8e4d76b4cab08daa79fd0c336743e27ec6c1883b8ab",
+      "now": "0a7a2aba47dbdbf29289809663b977a63177a6be6cb4b21668659d8cff03e10d"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/list-levels.test.ts",
+      "before": "0c54fda1e6a686222464f266303e127b93740d4d05f9c59633975724aef72cef",
+      "now": "12b2f6a8ff12c56d9f0f996c5d0deb0483be726c9460f9b221bb7a014e9edf2f"
+    },
+    {
+      "path": "packages/checks/src/server/list-clients.test.ts",
+      "before": "934f82f1c4062c59df9a0693a5cbf6637ab2f698fe9e3700b128b169dbce7d0d",
+      "now": "9e9508390d4cd150c19caf54a434d90dad2ecbfbf0bc61ebfd5303b37898a8f7"
+    },
+    {
+      "path": "packages/doc/src/edits/blocks/set-list.ts",
+      "before": "0d1ad282b64195f256e3b30553fba39ec5e68d4b445f0aa1afaf4643e21ffc16",
+      "now": "f7ad28ea5dcba2e49f18c5131360b7570f924af594cf785084cb850de4338854"
+    },
+    {
+      "path": "packages/core/src/define/task-reply.test.ts",
+      "before": "b0afa23ad9342025323596e8dcf44eea5afe62fd4926c9f97b6b07fbaef932c6",
+      "now": "045b1f9a4feb4a0187768f9157ef6f20988e833065feed89490cb9e0255a7c91"
+    },
+    {
+      "path": "packages/checks/src/server/task-clients.test.ts",
+      "before": "01d0dd5c23e66203b00090c0c528230337ef88f0b379a07b57a179af9c440ff2",
+      "now": "20f9d1c1426071a123076a0fbcc111ca46ef144375b9a0b1af448a268ac0c272"
+    },
+    {
+      "path": "packages/checks/src/server/document-tools.test.ts",
+      "before": "c8c1e7c10d2ce39b3d3c4ac1fce4011a067a2aab9db798bd2a0519a1057397b5",
+      "now": "2616d6385ae38bce2096a6b350387f1c98cb0a54390c85e2bb490a736959a7a0"
+    },
+    {
+      "path": "packages/checks/src/server/fold-clients.test.ts",
+      "before": "824ef47ab9a9b0cb7bb45c31616bcb9b7aa1dcacb48eb6e427572e287414bf6d",
+      "now": "6425c5e8808719d0fae8f581c087e333cfa437c88c4b401edf69fb5dfc99b177"
+    },
+    {
+      "path": "packages/core/src/define/fold-session.ts",
+      "before": "302de7726c57ec3fe28dbb0c7ff0fc12f2f97c4b1cbca973f19587c2fe4aac45",
+      "now": "dc9fa3b9b121f85aaf593909e02f59a17ea762d4e819aab1d06b2689b88adaeb"
+    },
+    {
+      "path": "packages/server/src/actions/fold-sessions.ts",
+      "before": "769a2a6861d38c91a587047b82dd596ac142dbe801f17c0d52cf8141eaa10963",
+      "now": "1140f0337276e56c35ced54d9d7a4e7789b79853503d7f4243271557867e4e6d"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/update-contents.ts",
+      "before": "11df84a925cd9761226bdf182b8147b537d27e9c1b02d5b33e226066ce2161e5",
+      "now": "4502471ea3828c2d459b20ffeea2c17110717b3b8edcfa9931bcbb30bf39eb52"
+    },
+    {
+      "path": "packages/doc/src/model/charts.ts",
+      "before": "5588c0907fed18c42fd63ea524fc3a780d852f513a1ecae811a68229b1b883e6",
+      "now": "5fb8e1904d74225b229a2ea87553b8c0748064ba62d3d99c49f1c252fccc3172"
+    },
+    {
+      "path": "packages/doc/src/model/making.ts",
+      "before": "6decd8eea3652d8480cdbb7b8cb8d5cdbf3f3ee0065c5e5a4de6541cfd622712",
+      "now": "089ba285c4b07066f1fd84b58d8116832ac4c2072cff7412504bb5a824ee4b01"
+    },
+    {
+      "path": "packages/doc/src/model/targets.ts",
+      "before": "c1da824f4a5fed267c943655113a7f56a2427a477794fd625be954b50a2f349c",
+      "now": "4e8b1b78f9c2e83f933f1f5c42bb5dbca377bd2656c6b21598d312bb0d344220"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/duplicate-headings.test.ts",
+      "before": "bb1106ae8ecb8d1717315a841c8093d446928abaa2c3e7990e34f89c4be88cd5",
+      "now": "311b3ab336950da8589a2d2643813cc3f8f1893d2093dfdf14601963f9e506d8"
+    },
+    {
+      "path": "packages/checks/src/server/outline-clients.test.ts",
+      "before": "252a34e3e079999391e78d6d2fc1c9d93b754afc6025176a6e8077c95f59155b",
+      "now": "c5d9cdeb0b6e198f3e8c21e5cb60b8f5f4e8bba613826950a4b31b64738c604a"
+    },
+    {
+      "path": "packages/pdf/src/file/layer-command.test.ts",
+      "before": "47fcaa49a204db9e9d164f27ef8e6c3ef4ceb5be7bd07a290b2c650aec7a62e0",
+      "now": "efbbcbf4982d8e530a7a88447da4beb7e77d6dc3f8c4d39109e2741d59eb76b9"
+    },
+    {
+      "path": "packages/pdf/src/file/registered-stories.test.ts",
+      "before": "ec1065986835e8c7742c09ba968c62424276511ea386ea0109319692e2f232c5",
+      "now": "9405d75c45e4769f0ce3f70a6bd312e6cbf3cb1934c6fe7406412ce62e1f2ef3"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-stories.test.ts",
+      "before": "0c4663e6ffdf47a71ed402261514438926238cb996bc18aff9e364aee2524d92",
+      "now": "063942e87e3c78df71110309158810d10addb82cc0e2719eab560aa4c46a27a1"
+    },
+    {
+      "path": "packages/react/src/connection/acknowledged-edit.test.ts",
+      "before": "4b024906196bdcd5ceab388e1f701f2f136dca78be3385c2dd734d0ba1423a56",
+      "now": "9bc818f60c4a66fbae33acd8644f672ffc2ee5de63f75c7d1ef821ef7e7755a7"
+    },
+    {
+      "path": "packages/pdf/src/file/registered-imports.test.ts",
+      "before": "60cc8d560c579142645b1ac43a25280e5115b2903496f40950e0a5cc1ba2bf36",
+      "now": "13cd6f81593a8a1e71ef3b29a1b1bf2b93b4039e99b5aebbcc90b866818459fc"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-imported.test.ts",
+      "before": "72bb549dd32e2071db34a2b2e423cd7700384d5b1e173d1d18f8cdd7c763e666",
+      "now": "1f8f77a80323ab645772d763fb37072141093f21ce701e9d79a516e597513c38"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-images.test.ts",
+      "before": "fa23851eacc110435b385672f80635ff7d87ac5b7c9852f7845dded5a2a930e8",
+      "now": "ddd1488e48056f3ea9c5c6681861d42d9b13f153ee88f521fdf2cab7a93e7751"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-socket.test.ts",
+      "before": "b992594a5485164e85fac1f893b6dc7850e5f7ddbd0c34ef6425361189806ddd",
+      "now": "d05fe64a516ebef8450a7f7c991350443217796ba35e604ad6d4735a63cabf11"
+    },
+    {
+      "path": "packages/sheet/src/layout/scroll-rows.test.ts",
+      "before": "e9dbf13e417da63fe9c7d546b46a7238ff08e34ffc73786e162f1c3d400dbb9a",
+      "now": "946858b4b8e954d843d0f8e840d039e678523de0104cc5373e7d9382ffdc60ca"
+    },
+    {
+      "path": "packages/sheet/src/layout/upcoming-chart.test.ts",
+      "before": "f8ac05219ce988d89e64bdc7ccebef49eb530d201e11b413f6ad61519eaa6ced",
+      "now": "69379637060d1107560be7295959d858d40517f58a6389e4ab719a3a0c4f46f6"
+    },
+    {
+      "path": "packages/sheet/src/layout/discarded-chart.test.ts",
+      "before": "b9f979734f219057678a412be91e9d44a14f2933b594be3b781836f3f1be8eb2",
+      "now": "5e5e962f9a4c53f91e34eb12f0a2b8672914ea73a6316069edec9b71e52284c0"
+    },
+    {
+      "path": "packages/checks/src/contracts/react-consumers.test.ts",
+      "before": "905932dca6b9f7b9d4e2f36102f6ee73a26dfe47bf31213ff4c55c21e9882418",
+      "now": "2fc0594cf0fb92dbbd9bbb4fae905084e5f369b0c77356bb161744379b3f0789"
+    },
+    {
+      "path": "packages/checks/src/contracts/history-display.test.ts",
+      "before": "ffd1405a5bede55b12f503d671a9d98c6ba0185af4dbd47254283368fcd41440",
+      "now": "14c87d23263ac72e0cc907dcf6b726474bbc9c7cf18221f7ee46c7268a304059"
+    },
+    {
+      "path": "packages/checks/src/contracts/session-display.test.ts",
+      "before": "67a941e76262dfe3c3de715e615fa5c660868bfd284156082727c90456fce42a",
+      "now": "fd21918a4062692155c58e23e380e1229a3db5c40ec23688e158066e172d6849"
+    },
+    {
+      "path": "packages/checks/src/contracts/dated-picture.test.ts",
+      "before": "feecb62c4f1ebbfa5d7b8ba8bfc4a7e426045cbd7666dafb57c0ada6242640fc",
+      "now": "a342d243660953fe7ba00b89eb4b520358608808c281d3682f5fbe33098e08f7"
+    },
+    {
+      "path": "packages/checks/src/factory/edit-wording.test.ts",
+      "before": "67c3b7f642a73cf94f93a38ef1774f14c296c91ef0d90f82b83cf957c34affbd",
+      "now": "705715b35dd3b8ee83840269d0c8719a393fef8d211239d78bb1d34f3c930cb9"
+    },
+    {
+      "path": "packages/checks/src/factory/session-wording.test.ts",
+      "before": "6319a2dc9a10d630b40f26f547fef39291d19cc815386c97fe60fdcc21c8ce5d",
+      "now": "d4a1454acfe20906ac4b54ed400157f29caa799504e135d9f14fc3da0b3978a9"
+    },
+    {
+      "path": "packages/core/src/define/presentation.ts",
+      "before": "dc5fe66376271357f2410ae123c5ebbf4d306968a52553c9835f765a4964cbb1",
+      "now": "fbf2df798544116993128a2c5e0195484dd4c5f0578a8d1eae7a3d9ae4ea4ac1"
+    },
+    {
+      "path": "packages/deck/src/editor/presentation-session.ts",
+      "before": "4fb5874d0c17f4067c1441d23230ee25600c87b2500b21a129128c54dd3056f1",
+      "now": "1e72e1fa7c9a99bcf456724ecf5a6efe05dca5f5ee00a20e073256517cf97ca5"
+    },
+    {
+      "path": "packages/deck/src/editor/remote-show.ts",
+      "before": "ee4f4c98b665078b19a7cae3f30c84eae33c95ab2ff561b015f16585c3b3280a",
+      "now": "117ec77f50f55d81e18a3341c80ea33ac02dd3c00c6790df4a2af5d61c1cb622"
+    },
+    {
+      "path": "packages/core/src/define/pdf-navigation.ts",
+      "before": "2d1e8657163a85ba8bca699d526175903d3291a80b3150b8d28d97f8978dfa03",
+      "now": "920241176e12160ce5f0bbae65da587a7aa91378cae461fc47af112acdcad6da"
+    },
+    {
+      "path": "packages/server/src/actions/pdf-sessions.ts",
+      "before": "5fe1a8ab2cf5755fb81bda3783afb983d8ce24a920badfd3b379384f992d0905",
+      "now": "d293582e371efc919e09ba04f9c459ff1356a781745f62686843c9af5f632a72"
+    },
+    {
+      "path": "packages/server/src/live/rooms.ts",
+      "before": "eabe322956617219975e4e039624a0e8cb8fb492d47c1acc1301b5e4f52ce1ac",
+      "now": "91cb35786d051854a195716d7411327a8f1c95efea9ec07d825bc2db896dbb8b"
+    },
+    {
+      "path": "packages/server/src/access/single-use.ts",
+      "before": "0732df5647384fe9a55f0fa36f290772eda5f1b3949c6aac0fde67076b2dba42",
+      "now": "eeb43ef20c2a3c41e4f98beabc3e4931f09d9b8c32b5de14dc183516ebdd2097"
+    },
+    {
+      "path": "packages/checks/src/server/line-clients.test.ts",
+      "before": "162d551e2dc9bfd8d878343962ef91019fd24070fa3eec0545a73b639767214d",
+      "now": "9845cee1c9993dc927102cd7ede4445362edf5d8f5c61ae44ef6bef99f221b56"
+    },
+    {
+      "path": "packages/doc/src/edits/text/set-paragraph-style.ts",
+      "before": "a56c8f6fbc93c6b957985a941a8723e8295d54f284b993ce84b4a38732b7faca",
+      "now": "0e09a6670ffbbf29bd125c674b9811f3fea15d15669ef94b8e12429f307a0058"
+    },
+    {
+      "path": "packages/checks/src/server/grid-clients.test.ts",
+      "before": "6ef7731e247a63e7bff6e6e457ec7eac5766e0a57d0b66453688e1d429015d65",
+      "now": "47fe5b84dc7dd17bfe02e82aed7a6a536e494e4527786af350d21008cf424e51"
+    },
+    {
+      "path": "packages/doc/src/edits/tables/set-table-layout.ts",
+      "before": "624c030ba10e2cca73340da8231c498b231624b22d72eb7e6b8d0024036652b1",
+      "now": "7359ecddb65c55528b2a4a5d1655b1a07d0665174cbf8c98576f2611c658e38c"
+    },
+    {
+      "path": "packages/doc/src/model/address.ts",
+      "before": "e9660886ada4bc96bebec9f0700230ed889414d68169b3022912506de1056237",
+      "now": "c922b312d04c12c4231273cfc21655a9e9c4bba3055c63a38d2b9dbb27119f11"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/live-slide-sheet.test.ts",
+      "before": "d33bbfa245a9a60a0d6d050e910c6d310ff0b5f3113810f31a00641de87505e1",
+      "now": "1a3e2ae7215c0c88dd5ffbac48c62e8bd2e3861f2ae57d944b8ee8797a039ebc"
+    },
+    {
+      "path": "packages/deck/src/model/other-deck.ts",
+      "before": "d514e80a7ffd6161c0ac79c058e50d11f69498550102bf006693eed99e13af8e",
+      "now": "809f9223cad54fbce77cd2da997086e3d3a05397d64038c98281fddd9556f911"
+    },
+    {
+      "path": "packages/checks/src/server/size-clients.test.ts",
+      "before": "109224315b37aff485348329b91e460dd56898342e5efdc2207b533688d0e0d9",
+      "now": "79beb38d5f1375fd6f699ec93e4c6d90bc86726451542ac044826469842f333b"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-slide-size.ts",
+      "before": "714d5aa802ede1a15613d4cfb24058f6c2a1c99c67f4a6c80e7fd45ca961e0f6",
+      "now": "2893a51aa4b5b67e87ba37ad8f8edae96851a718d6936a823133f55e1aafbfa4"
+    },
+    {
+      "path": "packages/deck/src/model/notes.ts",
+      "before": "b28f88139464ccc781989d908c1522791a073257dcaa6ba3861f022eeec675e8",
+      "now": "8a9ef79bcf0532c593d79bff2096184b6bf02ae556fef499ae698fbe36746f71"
+    },
+    {
+      "path": "packages/deck/src/read/seen-changes.ts",
+      "before": "b4a4da970413bd4ad3a6833f82e34ac5d1e7de6c75b34c8c9f273ec1f9365314",
+      "now": "7b6c194994fef9ff4d55470cb00a3225fef4aeeca10353714d112d7f7582a8c5"
+    },
+    {
+      "path": "packages/core/src/define/document-cell-reply.test.ts",
+      "before": "cfbd1f3bd4bf05e37708b416e7add8cf479336889bbf627c03ac4523a4be5339",
+      "now": "c352b3043cb6f61bedbc8b90336958a23dc5e71d82d3d0c0ab6cbaa39d104c84"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/merged-cells.test.ts",
+      "before": "b9a1df26bbb13338c3093b36b72fef3e8a930dab0d56ff4e311a7b50c87572c1",
+      "now": "2e4c69e930c4bad081cf2aab010d638c4b9a443eda950e6d902038aef7855c2f"
+    },
+    {
+      "path": "packages/checks/src/server/span-clients.test.ts",
+      "before": "be5e582f206e17fc1a40466b1a0153ed4ae5258459442d910de75d633d3cdf13",
+      "now": "337511c8f5ffec896e88871ccc01effa3fe2a258ac56fe535314fccfd539e294"
+    },
+    {
+      "path": "packages/core/src/define/document-cell.ts",
+      "before": "2bf9a13048a4ca1294cd4dd04f2d80e0142109c3bbeb0330688305bf2b135e87",
+      "now": "2c2564c622ea464876cd26c846af335a1a0cecc570abdca9d4fd49006b7293ad"
+    },
+    {
+      "path": "packages/doc/src/edits/tables/merge-table-cells.ts",
+      "before": "16837c986fb682146b44c90cff1d3154ffba21a7af8ab9de3c4813a0940c95ec",
+      "now": "5a3afe20c4a96944e35b1dd5f4b675748448d3e224deb8a2838f6a44d99bbf4f"
+    },
+    {
+      "path": "packages/checks/src/server/table-layout-clients.test.ts",
+      "before": "55b52fa458b6c0cee075869d6bb0eae5edfd38cb09a48e3ab7f5a83455114d08",
+      "now": "196dc66cb60d559748aef0ba93c15fd08f4611fe83380c8f1039d931f935425f"
+    },
+    {
+      "path": "packages/checks/src/server/group-history.test.ts",
+      "before": "4c99da45a26a0bef344c2d216cbc419f7e006c23b739aec2ffac7b9a38067569",
+      "now": "0689c7a4a6d2214e74a03055919d4b4baface9962c0fae7f7c8d348858f9e7df"
+    },
+    {
+      "path": "packages/core/src/actions/undo.ts",
+      "before": "8e64b89f25389432dada2eba443dba8f73b7baf58dbd2f8f53aaa3aaa7a6774d",
+      "now": "2ce502e31a385f71b812548bb829fa28b652b844d75eeb4e4c8686941818c812"
+    },
+    {
+      "path": "packages/checks/src/server/nested-clients.test.ts",
+      "before": "2a566b31fac25204fbe1ab43fe990a66bcd7c1b7a0091d8fd949d78c4a386427",
+      "now": "f6e5203baa034087d401749cc1dd66edc106e8accc7ceb77aa6366c77bd5ce5a"
+    },
+    {
+      "path": "packages/doc/src/edits/tables/add-table.ts",
+      "before": "2a88cad7c1580cbdad3f35342c97bec9d8040d5dcb677d19bd42467f273b1a84",
+      "now": "d8bb7d9259962a4bc8176d859e2f30cc4a79288dec9d5497934717320b293a65"
+    },
+    {
+      "path": "packages/doc/src/edits/blocks/insert-blocks.ts",
+      "before": "b245eaa44b148959ea59a4eb4d4824976d17baa6643a332fbce5361798e21ca4",
+      "now": "52a307db52ae33a542850d6a694c0184d6ab91c4f473f4c861524ff932073d85"
+    },
+    {
+      "path": "packages/doc/src/edits/blocks/move-blocks.ts",
+      "before": "9b0b6d217c6efce0ae294b5b3572a6a719772e7995306a832dba7d7fecceaa67",
+      "now": "8809b83415b4ad9bbb06f69b4849b1c7cffde520906af0a72712dac894ad2d75"
+    },
+    {
+      "path": "packages/checks/src/server/theme-clients.test.ts",
+      "before": "30e6bc5b11c439e7d1bb2e438b91d7e24921bca0f14d3614bbc06f41fb0bd390",
+      "now": "9170ea69aac6c83cba35a1ffaac5f34adb73ea1069cac3313b26237beeaef5c7"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-theme.ts",
+      "before": "48d60e799f05d3047c5e00fa0a3e5a74e5be2aae4d71ab7ee306480af88bc954",
+      "now": "b14d795bf024313121cd7b01f7998c089074b3a31e6feb8552b1368b971f9f39"
+    },
+    {
+      "path": "packages/deck/src/editor/theme-panel.tsx",
+      "before": "a30dfa8d902c3de9cb4e61664fbf3227c5e81d19f85e1433dad787faea5371c3",
+      "now": "64e9bbed1a057157c9fc5f8aff1dccf1232264ab3c145f7c7221b0c34dc66cf3"
+    },
+    {
+      "path": "packages/deck/src/model/theme-tokens.ts",
+      "before": "9e8484fab44a48fddc58c9d606b2c88c4ca531974d46f8a79998a40cf693e23a",
+      "now": "62b70deedbea68f915289da0c3482cc3630642c87a11581aca4e085d13be1028"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/sort-table.test.ts",
+      "before": "93c47dc21f30cceccf0193d65d52aae8ebf04070c65e4acaf20a9e54546bde09",
+      "now": "e6887642148ed93539b30db96ed744d7062c7ee8ca1220417689e087185db2f5"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/settled-sort.test.ts",
+      "before": "2d4a2b18ad4169dff99bbb286db988c97ee408706f4b1d2f43731392c083c3f1",
+      "now": "1b893f5827df48c299d6c18651afcfce51f8eb39bf18dc5b60fe266a183eb126"
+    },
+    {
+      "path": "packages/checks/src/server/sort-clients.test.ts",
+      "before": "b7d01d5397df59147aeb66ef4f0a6eb2b1c1d95ba6158f046d2ba94c36a0a3cf",
+      "now": "a33ae25d11062d33c281ba55a31254d93e23aeaf0d4b0683912ef77f360e1c79"
+    },
+    {
+      "path": "packages/doc/src/model/table-sort.ts",
+      "before": "607ae7dc49984ebd9cbef11343eb257350f79642cc74b76ac7c65618c4899025",
+      "now": "028e7fb63cd882cdb2d4f1aab2bde02ff2df5956390bf9aa205e7b9850ae6f2d"
+    },
+    {
+      "path": "packages/react/src/connection/office.ts",
+      "before": "83ce378bac50e9a2f1fd7acb700a0e45a6cd6bf488580e2d23a4524ef59159da",
+      "now": "e22c9a28155b0b6b161b7056f2abc6cd662b33caf161a2d0cbf5a7e52ff6f80b"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/diagram-panel.test.ts",
+      "before": "0d0634842875ab4ab097e8ba5ffa1fb1689784ed72f83baae6ecbb013927632c",
+      "now": "78f514b75f3cfee55e086820c00cb5c988682790528e3944e167ac72073e4b72"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/delete-shapes.ts",
+      "before": "90a0cbbd6181bd823de3469d02f25340b011a4c1d06377d51f400e2e0fab7cdb",
+      "now": "d7bf84562947c7a6889791cf2e7b8baa8051e7640b7c47dbb0546367a6463f64"
+    },
+    {
+      "path": "packages/deck/src/model/diagram-tree.ts",
+      "before": "9c723d4f3be37d91ad4e72ae3c8e8e925e05d5e8813372a23560db7d470426ba",
+      "now": "f7ce1f4808d3eb49e0523f262f95334c4631193bf39fb22ccba6419e29d9e396"
+    },
+    {
+      "path": "packages/deck/src/public.ts",
+      "before": "d17e1380a65e4ac79a47f999fef3e8cef33cddb9b9a73522907b2932718ba7f6",
+      "now": "88081c6889eb57236644d8d38f5f765dcb80fca6d4fc50b9bc58b02cf3be129c"
+    },
+    {
+      "path": "packages/draw/src/model/diagram-tree.ts",
+      "before": "5034da5c4116dd2cc57c9ed9df186c09b31931ca1c5d3d278bf954b5b622fa22",
+      "now": "27573d989ba25d4bd6b1160f36ba51a997f17f0f48b54a3545c2b2903677a8ee"
+    },
+    {
+      "path": "packages/checks/src/server/design-clients.test.ts",
+      "before": "a847a6fafdac14588478d6d3e892b993addd83f3436e8d7619f2540d6c1c41ba",
+      "now": "f4c23008c6708cc49e767e8ce775fc426be3f293330f0fba9fbc4e7fe6085a44"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-design-layout.ts",
+      "before": "cc8f531c7cb442239b93366ee83964ddf94bdda58d3238e502ab0753f0ec6532",
+      "now": "2ff2ab9162ee9db7c339d1bf21965a6b04dd129552ae0331c8a7016484af59bc"
+    },
+    {
+      "path": "packages/deck/src/editor/design-panel.tsx",
+      "before": "9b109d2ceb1db9556107f6104b4196b0a59b338440d8c0582e35c581d1faac95",
+      "now": "696348c4757b0a9efcea38d664e46d02f8264fc697b02d5d691f6f7996cdb89a"
+    },
+    {
+      "path": "packages/deck/src/model/design-placeholders.ts",
+      "before": "a6ebea780063e2a80dabd36aa816d00dbb52f516254fae2852ec8b898cf0c2dc",
+      "now": "371662eed111028f68133208273a81d3329a9c43d74c64ff6d23241ecb7ac1e4"
+    },
+    {
+      "path": "packages/sheet/src/file/threaded-comments.ts",
+      "before": "497e5f51733ceb23b2e859f711d01f669554a983c8cc0d81db1ae7a7fe4679e9",
+      "now": "a1b461d923c0942d337414d525ea9e627301844dfab319d826683d3e0138e564"
+    },
+    {
+      "path": "packages/draw/src/edits/margin/add-comment.ts",
+      "before": "0209b7f9132efdd9d00f2d987ff51cd4f568f5e4e290b584b5be91dbd6e76cb6",
+      "now": "2c253cac75714ec400b686e0de18bf1971d4efae47d0a0ddf545f0453d1d9131"
+    },
+    {
+      "path": "packages/draw/src/edits/margin/reply-to-comment.ts",
+      "before": "4acac88b62f6c3374f023159a7147ede4334a36d1a82b5ea8b112736378b284d",
+      "now": "42eceb9ae977cc480e768055a9b5a2989fd34750411b5d839ae4303ae97e6c30"
+    },
+    {
+      "path": "packages/draw/src/edits/margin/resolve-comment.ts",
+      "before": "c71fe6c16801525093271de8fbaaff272281a04be211441b27203f667ff07404",
+      "now": "640df3830aff328be508dc40d6e724efbdab1574c83ea606bd236b2b70f711d8"
+    },
+    {
+      "path": "packages/sheet/src/changing/chart-edits.ts",
+      "before": "36002d553555a092859dd85bfabcb49f5edb67aa5de354babbcc497fcd6e6581",
+      "now": "2c702e0b79d942bae1796932ed275f0e6514cfb0763b4f4483e2d1322559dcf8"
+    },
+    {
+      "path": "packages/checks/src/server/recovery-clients.test.ts",
+      "before": "87e7bcf632a30c261cbd91cd9a7d91a313a2b2c31a3f84fce410a36221b15f4c",
+      "now": "f0b1f8879d05f67fd8530cf9fd256f92261584c8165c12b2222f7cb1d40888b6"
+    },
+    {
+      "path": "packages/react/src/review/history-panel.tsx",
+      "before": "83575d5100d82191901702889265449d7a3d5b0a2a440bfd78b9cc119ff26a92",
+      "now": "4182561a8d04707fe9a6d26cb7e703f86bd24c945e488a0af4dab439233fbdf6"
+    },
+    {
+      "path": "packages/react/src/connection/papers.ts",
+      "before": "6039c5914dc4b754284a0ca106f02ed20662ce39f3ae016d6b9f150aa656c278",
+      "now": "d74bc0aa8216bfd0834b4ef2f63c40a3b48a84cdd34d8f2c81cf34588d781690"
+    },
+    {
+      "path": "packages/server/src/artifacts/way-back.ts",
+      "before": "8cb2fec213ef2da397da835eceb565bde434e55352d0019dd703e96276d53dd4",
+      "now": "2ae419011ac6f870ee6a9390cc47d897f96bfe9379756727832bb4a394fa393a"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/path-panel.test.ts",
+      "before": "9d1927962ae15fe19cdc0ae395b565e8441a14b9114d4863b6826fc4ae1232a6",
+      "now": "40872f8b7cdd7eb0d92c5830f00b1b033d835bc6ae5513a822094e1a54c6b40a"
+    },
+    {
+      "path": "packages/core/src/define/table-field-reply.test.ts",
+      "before": "0b1574f1dbbad344ecc30b849c97ccbeac2b0bd4065a5f43da3c8eac240615b4",
+      "now": "4371a9e9812448d6f016239d2e99e41d3a5af7fd8e793f1376eeedccf01f9db5"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/table-fields.test.ts",
+      "before": "942657d3100dc4ac7e0438030f32c7518e85c3d96fd54ff88842dad3b3d5074e",
+      "now": "3a6629055a3dcdce41b5ce5f559a69a41320edb57bdc568cebed4d5f4ff50584"
+    },
+    {
+      "path": "packages/checks/src/server/field-clients.test.ts",
+      "before": "dcbc03fa1a2fe5973305b9088d747ba7191a9035b72a3895881cbb0ab17948b6",
+      "now": "86d3ba2bca97a2b7ad5223c5c68f3ddec8fda5f5efac0b62d878569e15daeee2"
+    },
+    {
+      "path": "packages/doc/src/model/steps.ts",
+      "before": "fa7adf2fc88774468134961d889d46b867447b84b0b8b2971fb14b47d6bad1f5",
+      "now": "a61032ab5762121b4afacea6f3b141c170234f0c4d34987c05b1c3c5a3512230"
+    },
+    {
+      "path": "packages/doc/src/edits/tables/set-table-cells.ts",
+      "before": "9362273a29631382f33ac83ef8dedc500d5eed20fd3249acae891f6c4d6cd310",
+      "now": "0df76a9a92860f7b55e3768d088ba16202a4b70279c4f46d6af1f12494de8c02"
+    },
+    {
+      "path": "packages/doc/src/file/read-comments.ts",
+      "before": "6ae406624186c25641446f529181ff6fce002aeb891ef60767621d035f013475",
+      "now": "ab72f8c5bc2a662c69bc07c64e8ad22c111e095c72306d8d7110da84da2a8054"
+    },
+    {
+      "path": "packages/draw/src/changing/margin-asks.ts",
+      "before": "7048ebb2ee407bca3abaa2e3b06bf5e629abe0e173ebbba79da7c6c830d776c1",
+      "now": "f88a5c9a8bf6a439462672561f6e3add4837a5a2475d912b2e4f3fb44de8e6be"
+    },
+    {
+      "path": "packages/draw/src/changing/margin-changes.ts",
+      "before": "3b974c3db262bfcfa979cc2d78ed1469ef9bcae3615491e0710d891c7b014321",
+      "now": "ccb32476e10576bf391e2e3598aac9a0841aa4f4d09e7a9166be06cf16852672"
+    },
+    {
+      "path": "packages/checks/src/server/section-clients.test.ts",
+      "before": "1b1eb1bf51ff5dbb37a2eef2dba67b019d1316af2a8ac1f0e01a383bb1aeb703",
+      "now": "3d5ab63a4bac9a77d155e9b2f0b3c4a50efa996fb3da284a518d8042df5aab6c"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-section.ts",
+      "before": "9f1f29b525dbbf85ed57cb18c0e8a7b39c6f9463e0b045a70a944ea61ebd2775",
+      "now": "61cec25e39090007d6915c44fbb0dd8d313188fb0f126c3b9ebd65cb7af951d1"
+    },
+    {
+      "path": "packages/deck/src/model/slides.ts",
+      "before": "b48ac850d3be7c15914a38c63e01496641a0f0bbccccd538080a60bddf5c5a7f",
+      "now": "76c001ae901795814ab44603364871679ed5e6ae3807668f6c73792e7dc086bb"
+    },
+    {
+      "path": "packages/deck/src/returned/taken-slides.ts",
+      "before": "737a8b8124030dfd5632619a9b86cc8952695a7de61e0eebdd77fd97ba2a56f0",
+      "now": "385e280d77bf002dae563f106b7291a765b88e2b39164e5b48bf0f38aa850281"
+    },
+    {
+      "path": "packages/deck/src/model/sections.ts",
+      "before": "cf9a801bc1d1e1123b786568166f8a611fcdf8499bebaaee2ee4f830d410e3c6",
+      "now": "3171ed5294bf695ecf60da6a89ae67fbd16ba65445a5f5b01ee1d8c6e2e21aaa"
+    },
+    {
+      "path": "packages/checks/src/engines/model-view.test.ts",
+      "before": "ee12ff441351cb135ce9dea1a4de47b3b4168f04cb3908c19b765abb9c7a67a3",
+      "now": "ff96c686d07d72816a50974aa955dc8fd7f9c0363597a2f1c89c6e13441c4a82"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/model-view-panel.test.ts",
+      "before": "90290a9c1116d0ec6f335ff6982f59a68d33a8558e4441afc39d63da56fce1ca",
+      "now": "a93cc9e46502e84e3c90d3813de7f5727bf9269b199f39b25f439c27276426cc"
+    },
+    {
+      "path": "packages/react/src/connection/value-pages.ts",
+      "before": "e82e52b66bd61252dbb97e598c3890f6c9909c5ebb319e2de3ea5dc3566d540e",
+      "now": "66ccb2b6f936a66c4002bf71257e78612748f090420e373db167c68300b39e30"
+    },
+    {
+      "path": "packages/server/src/actions/author-history.ts",
+      "before": "faf58050465b2aea19020cdff3d93f2e2752e2631c3d6e18d69636155484e3d0",
+      "now": "4bdb2e88d4203250ceffd82888c42c6cdf308c6ca10876c45dde0675a3efc2a9"
+    },
+    {
+      "path": "packages/server/src/artifacts/keeper.ts",
+      "before": "4388e1865e48507823bded991e9cb1c2ea63bd65ed33d99f57c9dee731b26adf",
+      "now": "6053377e6e9baec210d530f3a5ca02af41f1f8637db4f38608cc9abc047085fc"
+    },
+    {
+      "path": "packages/server/src/artifacts/worked-out.ts",
+      "before": "930ea8a2d1d3591c6409b3356bf4513ac19950eb72530b48d92e4a3c3e783702",
+      "now": "be29b4859f5bc0011a1d8c24f789af8a1f257469d9d6d0e84e5dcbe8d00807c3"
+    },
+    {
+      "path": "packages/server/src/artifacts/source-files.ts",
+      "before": "13ff26744862c1d655c91529100cb8ea36dc8bd3633a31686a7dc1c60dff62f8",
+      "now": "ce5a1f69ef7223baeb8041db75ea2e3c34644daab0642a481a5052e4cf8a979b"
+    },
+    {
+      "path": "packages/server/src/artifacts/trails.ts",
+      "before": "80c04ca0d4a7f520c8ba7032aa288bf818ffe099e820c4b1a768893515ba44e8",
+      "now": "9167f3a01bd055960cb8797d3e7444f72d260713716fb6375c2d46694775c7ea"
+    },
+    {
+      "path": "packages/server/src/artifacts/who-typed.ts",
+      "before": "7bf4f41dc0f2c98a059a9a214eaf705411e216e2eb7f269db88d39d1f9be52ab",
+      "now": "fc400e32fd8623db53717f6345e12f4ee18d2ccd857f9983753b3cf6a8f99fb7"
+    },
+    {
+      "path": "packages/server/src/store/source-file.ts",
+      "before": "b291d50a1de6105c9690ea7c720f33947f5bc65edf3e18dcab8c50e919643ddc",
+      "now": "b07ee6b77eddc7f6c56b3093ad67d92a77adaae2721b0c8d66b75b16330138a2"
+    },
+    {
+      "path": "packages/server/src/store/source-use.ts",
+      "before": "abaa575b1b047cde6d3b47216c6526d9b931a4ab4f1438d329277422fbd9fc33",
+      "now": "9c7b3fff45cde2a98d5d64aa7d553f72b83a61e81a213bfd9f3b68696f98ef89"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/table-grid-panel.test.ts",
+      "before": "8102c0cb014a0d58260040ecd6481007d87aa05f62e8d80fc720ca010dc1c976",
+      "now": "6270ee2312ad386c506a75238cdfc2f3f9e482b7541845d7a974e1a88dc4e02d"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/table-style-panel.test.ts",
+      "before": "aaa55c0b20c3c877c549a40273c2a6d2d07b9dbf9043c9fd0905865b45ebb41a",
+      "now": "38bd36f08a2d75b643ece0bc6944d7e3060729fa5db04957f46e5e526adc5a66"
+    },
+    {
+      "path": "packages/react/src/connection/recovered-edits.test.ts",
+      "before": "cd37c01b8408ebe51126c4cd1b8f55a3b740ca3bd9f3206dd2ca970ab6b55c3d",
+      "now": "c61babfe5aea25f5cd9ef472d8dec3fb71370fdc70f0f04bdcfa719b2fa772ac"
+    },
+    {
+      "path": "packages/react/src/connection/recovery-boundaries.test.ts",
+      "before": "07a9218c65175e8ca52a828f4fe47da84fd4fef00f50dde2d2f927e7c52a5f8f",
+      "now": "7b1c29e1dec3d7cdcb489b44d6d4f98d4cd70fa6b4326c7e5454c935c1b78cc3"
+    },
+    {
+      "path": "packages/react/src/connection/unavailable-recovery.test.ts",
+      "before": "21d9d7ee0e1763432a8056300b2dc6f92cde45221b3b7da96f4910a047849221",
+      "now": "3e1b3df18b9d0b5db9d7992334308d0d09c3c9db9e275d399ec8383df76a73fb"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/add-chart.ts",
+      "before": "e276d3c75ddccf3e1ad6892ee2d04c234b8c966f129b448c8bbebd80ef252dfe",
+      "now": "ac8a9273521aa3b366f16ad8d8a037c524d75cee659fee42d26fb157632ce2b6"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/table-conversion.test.ts",
+      "before": "841c9a75257ee0afca4384a56cebaa7417338309f1adb46b724a523184f161a8",
+      "now": "8ad920cf2bfca39701a46721df350d6bf88fc248e0042889c53fa8ac0b2f0f8e"
+    },
+    {
+      "path": "packages/doc/src/model/table-conversion.ts",
+      "before": "c4b4e3bda3918838d8119d906e3f79a634f463f105b2212836840b873ce85925",
+      "now": "f16790ae4767d0a70323d104ffbfe8409403d253c294ec0319fca4881eacd6de"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-slide-numbers.ts",
+      "before": "722b6124dc44e8774bf33fd46031f31114f7efe41b7a4512f3db869447165b79",
+      "now": "3a7ea11b088d686434b042158f5c8dd460aca073d9a78b602df46e5c377a1f64"
+    },
+    {
+      "path": "packages/deck/src/returned/taken-design.ts",
+      "before": "08cbab8b0e084c190c3611614cbd719118f935137135f4ada5b6cb9c110325a6",
+      "now": "c337e1a304589911ac0e8d7546c8694564a51fef52472a9bc296635e041bbed5"
+    },
+    {
+      "path": "packages/deck/src/file/snapshot.ts",
+      "before": "dcd1f11a78c65948fae1e9935442045bd41ccd6280da3cfbc0e3c46ad937115c",
+      "now": "c0703704a6714184f5f2913d73dd751cace326e871ad3b1493258f7507ef46bf"
+    },
+    {
+      "path": "packages/sheet/src/editor/drawing-panel.tsx",
+      "before": "d98fc38bbe48db3c4eda38f707c4dbb55b50a36f278b206511656a54e746b46d",
+      "now": "87db3910ec949df1bc211755bfd5f63d119e294c5ca677f8449296935721e348"
+    },
+    {
+      "path": "packages/sheet/src/edits/chart/move-chart-to-sheet.ts",
+      "before": "eb77d2e78ede63354fd48b32d463a031beb91a6dda5024cea1c30f52cad57620",
+      "now": "985e41be667b520e093313ec40fb2ace8535c84361fb53ba75828dd68acebaea"
+    },
+    {
+      "path": "packages/sheet/src/edits/drawings/delete-shapes.ts",
+      "before": "1dfc474fde9a615725aa865827c1de119e9b232210bb2aead2606d15d89f92ee",
+      "now": "6dee32a3864a6e9945cb75ffb3fc29a65917a30280a58e8fa4c77a4d56329d8a"
+    },
+    {
+      "path": "packages/sheet/src/returned/came-back.ts",
+      "before": "8fe29bea4c7ccb102cb6a6767ccc5b91de0f9131c7995f142a4c0711adf9afa2",
+      "now": "2c11435e45abc18c8e5cf5ed799670147b977f12403c6f47b9e08f2cd8758a92"
+    },
+    {
+      "path": "packages/sheet/src/file/clean-copy.ts",
+      "before": "ac977215fbfb0f1dc9b3d976ef54a810c9f1439ef701fd3aa9982f7d25cfe65d",
+      "now": "2e6497d2643e933ee866f919fe6dbf0df8fcefcc48b9ca3a8203ac28d5905d01"
+    },
+    {
+      "path": "packages/deck/src/model/text-part.ts",
+      "before": "de0a4245555f0d2a379374d7d5c391b2606c4ba01e6502ad1870a16ff2cf2f0a",
+      "now": "80f15743efd8a5e49f0e02b729e8fa0265b5d7f6db88f88f1293d363b4c81e10"
+    },
+    {
+      "path": "packages/doc/src/model/picture-wrap.ts",
+      "before": "85fe061daa8853142ffe577215cbc3e2d3fa11e1e3a6291e117124f010931ddc",
+      "now": "153d68d24752a55bd5dfc68d71e8d39fbbd0f637242d44e649165b293e461114"
+    },
+    {
+      "path": "packages/doc/src/edits/pictures/set-position.ts",
+      "before": "8998e3fb25dfe5b5143137e66f386083fcdf24b845cd17f98b9f69d20080820e",
+      "now": "b326def13b35652409027913965c6f43317d0a4e863e812d361c770760a196d7"
+    },
+    {
+      "path": "packages/core/src/define/document-picture.ts",
+      "before": "e315005bf313485f8a5f28350deac062b8fe12fcdbcfb35e76a376c999e7b828",
+      "now": "44bcd6c8e2187b9d95190ef712394eed0de3fd485ddd66528b9082835e28837d"
+    },
+    {
+      "path": "packages/doc/src/public.ts",
+      "before": "65ae6b9b5faa5387f74773ab5f7bc96a41c5d309106fd2a76e025b967c47db9d",
+      "now": "797c7e55e7e5ece353a1be1343b503c73dc27926cd54bc769b4a8580f51857f3"
+    },
+    {
+      "path": "packages/doc/src/file/odt-package.ts",
+      "before": "2ff91a8f6c11f7b896a91cc2c86f48c65b68220b0b3842f87aa4a2bdf90f16b1",
+      "now": "a46639953b8015ac0386896f208aad642d869f988fea542e8400ed214f54ee5c"
+    },
+    {
+      "path": "packages/doc/src/file/office-file.ts",
+      "before": "1c86672ad20c37b1b93c493497d8620856fc5dcb1f0957d4fcb4e1704e61f444",
+      "now": "ff2299699328a0c9d83fcdf3b4cf05ebace6c39435466ecff1e50637910eba15"
+    },
+    {
+      "path": "packages/doc/src/file/read-odt.ts",
+      "before": "3b0e267efeab590edf24d6a188d6c2ecd9d6818af37ee3aed42babdd439b385a",
+      "now": "9186394ffad07777aa903a3e64f2cef830b1c4c784f78e54ded80c2fd142c9fe"
+    },
+    {
+      "path": "packages/ooxml/src/package/open-document.ts",
+      "before": "831c1d1d97a292351add4b5d9723ec862f76ff6e7845a54b4ea81fb4826935ac",
+      "now": "ae4e8f07a49637410980b5c683b2c9e60cf05611c8f9d9c59dc1c21ad3399227"
+    },
+    {
+      "path": "packages/doc/src/file/empty-document.ts",
+      "before": "5ce51ecc95031a79cbaf5096b6aacd95c09309e5e7f0760c9617f2d03165ddab",
+      "now": "fb3b136f4a2a5aa2a65eff6895874194d8fc6bb35cfbedc15421a11b62c6867d"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/ods-exchange-panel.test.ts",
+      "before": "b21f83503b78f8aa83feaeb6beef5d99312c466fe26b15723d81cce25015a179",
+      "now": "26976d3bf78766f0afd70917acd8d32a3a8411b9fb0a094484f3543af0c6a8fd"
+    },
+    {
+      "path": "packages/sheet/src/file/ods-formulas.ts",
+      "before": "83ceaa3f1631e2e827770946f096b8529efcee0b352aa346de1f71e2e41b49bf",
+      "now": "c0356c99574bf741ababdc2048182e156d0bffc3cacc6fcfa0a1c3759557647a"
+    },
+    {
+      "path": "packages/sheet/src/file/ods-package.ts",
+      "before": "249e412c4977d3f03374de46336d0170a5629a777ac4d7257a3511f06fa29aff",
+      "now": "bbf99ef2cb4081fb7ce4f04df9cc96dc04fe5f45b39d731794f5fcb69e8fdcff"
+    },
+    {
+      "path": "packages/react/src/review/downloads.tsx",
+      "before": "f0d0335af42800aec8a9b838c65f4e6159c0e268c5b0dd04172e6d79f3e1d2b7",
+      "now": "d27e96a547b26f69aef71caabc4adb7c03616972b491e87b83078d47c1bb8f27"
+    },
+    {
+      "path": "packages/sheet/src/file/read-ods-layout.ts",
+      "before": "a973bde15981f2db20424f4d1ea1bdb829ff2bea448706ad9b18e87af93108d1",
+      "now": "14322e24db291c757fc9a7cf4ce6f3624e5925f5fb839ef1585802b36bbd1ba2"
+    },
+    {
+      "path": "packages/core/src/define/download-reply.ts",
+      "before": "b3e7aa8689f69fdc113b82383c72ec191535e14b361edc9c166d341ef90828ea",
+      "now": "e3a353d1f3e33bac25cb651723d87dca6a4191fd38f87be2090cefcf8c325c5b"
+    },
+    {
+      "path": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "before": "b166cf48e7b351ef8d739310711a18b9187fdba14e2f32f3b057015532fbd75c",
+      "now": "8b74b83e425193ee1e6341115364576e225144e9d27742f902afcb8d54070c8f"
+    },
+    {
+      "path": "packages/deck/src/file/office-file.ts",
+      "before": "2744eb4e71a36a59179cbab52e5a5cecee58b15bcb4dac29bf2d9d2e9ff407f6",
+      "now": "ff5e7ad5f43d924a939332c15d33c3d8db3d5152eefc17a2ea93584074d3cfe0"
+    },
+    {
+      "path": "packages/sheet/src/file/csv-text.ts",
+      "before": "42fa9192607753ec704344721a1d64b44f9ff1c733ea31d3aab8c15b933cc743",
+      "now": "6fafb5df078424dcd867041284cd8ac3fbab3e104353db5e24064c261aeccef2"
+    },
+    {
+      "path": "packages/sheet/src/file/csv.ts",
+      "before": "0b6e0ab19391f536039684bff2e940115110b27289775566bb7d5fb15aea7678",
+      "now": "733d3dc941f8dfb0e064bf1f089b7442326d72aa67caf24ce13cfe32d641ee15"
+    },
+    {
+      "path": "packages/core/src/define/delimited.ts",
+      "before": "5a22b0a99fd6ddca933742e76f92a147b6131660209ae21646702f362b2f0c89",
+      "now": "0fb02aa7ee250e4414f4e508760fed3bf02e30bb8810d1a489ae58c67b805154"
+    },
+    {
+      "path": "packages/react/src/files/use-files.ts",
+      "before": "2c1226a2b2aa58d76adb6470ce17ce16044fbbd628759eb26b7a39368f107b09",
+      "now": "149f575d18ee1898f880d1bd224de3f0229dbb88b6c95ee0841850a70da030a1"
+    },
+    {
+      "path": "packages/core/src/define/create-reply.ts",
+      "before": "747cde76623aa08575c6bf26d1a01f4bb7d1b15c14bddcbc06604ddc06451cd7",
+      "now": "edf8a7ad12d457a68a6826bb45b824a806ebd9a405d3fcc9acfadde5b0446703"
+    },
+    {
+      "path": "packages/deck/src/edits/text/move-paragraphs.ts",
+      "before": "9515a64e7e1f9e524c1d015476ff920dc41ae56bd7303874efa28547a7ac2ebe",
+      "now": "1144ac433e1476d4ab4fa938503addcd41227612355873b7c883c51567e34d5e"
+    },
+    {
+      "path": "packages/sheet/src/calculator/cell-inputs.ts",
+      "before": "cfdd1870aea2752e2056d0559b8f2ddeccf919d9b953625060e945aefbac4668",
+      "now": "1b952b56355771875ea2569042d1a20c7b982600d83c9afa07af3bcac44d20ab"
+    },
+    {
+      "path": "packages/ooxml/src/xml/element-end.ts",
+      "before": "36f1b0fd4d304d62eab8a4476f891a78596252c16958f622b7d16912533dacca",
+      "now": "0e3ea5805a79645c67041c13a9e496a8913e1b090a2d77bb3895358fb1cb49bb"
+    },
+    {
+      "path": "packages/ooxml/src/xml/whole.ts",
+      "before": "028400a5a8c9b0a36333dfe0b088c1b3b11652720861dd73baeeec82126efc15",
+      "now": "30808e44166add58af61a025b5e44418d502e612e4cb92eb55fd6469fc8cf139"
+    },
+    {
+      "path": "packages/sheet/src/calculator/formula-stored.ts",
+      "before": "fd190cfd731447f26ebb3d5788a812a8ee95c483256145e4d5f739389f368aa7",
+      "now": "d031cfead195c578a1e6bf0a1d590677d76907775521bd5c8f4264008d0ee3ae"
+    },
+    {
+      "path": "packages/sheet/src/calculator/table-words.ts",
+      "before": "f4fc7d5d3ca786b0ec476442f0976f18cef88061b9e20ee93cc102154d0fdade",
+      "now": "f9a683c726456ea8ad502af28b4b70b21dc2cc4cfb628c389788ae378022123b"
+    },
+    {
+      "path": "packages/sheet/src/file/colours.ts",
+      "before": "17e4eedd3a65222024c4aabb0ec757b34d96860c11e683c72c8c40ea50809dd2",
+      "now": "7dd56adf4d3317c7f7d4bfcab7341c0fee6ea80b3697f2693d4aacc5fdaadafe"
+    },
+    {
+      "path": "packages/sheet/src/file/links.ts",
+      "before": "5cd29116f6b9bbb01377c83159aecd4b714820490872ef9ff4dfd01e5d7af37f",
+      "now": "fbec01be63925121472dd993344bdabb36a17cc5f58022608db85ffc06b04fdb"
+    },
+    {
+      "path": "packages/sheet/src/file/names.ts",
+      "before": "e768ee8e75af0ed5e7d7e7cbcd9cdb860a9e5c0a74051623bdff9f060b9315f2",
+      "now": "1e80b2c2215281317b15246de3cb696fddc3c32214940e5a8e5ae728d069feda"
+    },
+    {
+      "path": "packages/sheet/src/file/object-previews.ts",
+      "before": "d2b7da32e4931b5a140fa273d577686c2a94e3bfd7bcea2ad1d1f9349d00836b",
+      "now": "d2c1a878b68ebfadde2334fd440ad6d925d23156bf3f4832d5263658cd665be5"
+    },
+    {
+      "path": "packages/sheet/src/file/opened-file.ts",
+      "before": "d270a0dc1b18ea66d3a85d2fa6df49692b2206d7fd5a0e6b815e4d75e2a03406",
+      "now": "3c1d7f4f491b7cc4420c3c8bd851097f8dab63c06d29e8c71a5c75598af8535d"
+    },
+    {
+      "path": "packages/sheet/src/file/rich-text.ts",
+      "before": "1b688f37ebe295f7dfe9cf73ed578fd830aeee7cf1ce53960b21da5847592f6b",
+      "now": "f2a68f960e5c2eee1290c694d579726d38b35277f6451ecc294236c7d3b8e1c1"
+    },
+    {
+      "path": "packages/sheet/src/file/theme.ts",
+      "before": "ae24663a72d0c6170fc81d039b1f57d67443a6c43572f395f2fbd1f3a250c984",
+      "now": "9539a086f340cf25e5ef0667667152bdcb7a3df5b234e6ec13238e60cbe05645"
+    },
+    {
+      "path": "packages/core/src/define/document-drawing.ts",
+      "before": "cff582c02d9237e7bdf645eaf0abf6cb7a89734fcdcefd9cdf0447dd1cf106c4",
+      "now": "9e2d30fbfc5f03797e00785061c9bc4902863f0b1acffdbe4f8a4172ac3be622"
+    },
+    {
+      "path": "packages/doc/src/model/canvas-shapes.ts",
+      "before": "87b15995568863c29444ed557e0e23d1906708c1df1e93d6a8740586dcdb3f1b",
+      "now": "d9f807181661f48eae24622e682c0306b1d36e88b8fe9fafea36dcddb478214d"
+    },
+    {
+      "path": "packages/doc/src/model/word-drawing.ts",
+      "before": "e3f0780c2e9a8343a98cbb39f4ef079a2b059bf4d03d8c2d241467b385f31fd6",
+      "now": "f99c21fc80179239e82320d8b29b1066027f32d337649f1e81ae84e3bb3a147f"
+    },
+    {
+      "path": "packages/doc/src/edits/pictures/drawing.ts",
+      "before": "df1cb36c941e2341922a0f5e02c86d6164f8294f467b910176a6d63a377abc9d",
+      "now": "6befe5551bb37cdc7c96586980358d4b0d74f7849c131f4411dc802fd27f5cdb"
+    },
+    {
+      "path": "packages/doc/src/file/read-document.ts",
+      "before": "106201230ae18eb02cf176997d552eec4c6aa8e5d396db61f677e51935808ec7",
+      "now": "0bd60604ffb4b08e9337cc394b2ea8248cff675ad927e8add9de9bd76a66cb1d"
+    },
+    {
+      "path": "packages/checks/src/decks/copy-format.test.ts",
+      "before": "adea5f3ff755d1679c2b7a83d443ebcbe8d252c6bd4349b0b5282c5f694c9cfb",
+      "now": "6dfe9e1a4435f3c7105b7d9c560e2f8a018743d202c3d14ea462a1de405e07fb"
+    },
+    {
+      "path": "packages/checks/src/decks/format-boundaries.test.ts",
+      "before": "2e7f1b09c108cef75ff6fd636e1ccffedf64b9a21be3f35af0adb7745ae814a0",
+      "now": "fdb8559fea16476913fe2324d893b2cc961c8b09bd1381936cff68688602a616"
+    },
+    {
+      "path": "packages/checks/src/server/format-clients.test.ts",
+      "before": "ed70be484f10bf734b67f4557a3cb1db0ae7344e173b60850a8da525c0f04c8f",
+      "now": "fc13b7f5f163ee752ab5fe20015e5259ddcca5454e0786663b811ea055d5629d"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/copy-format.ts",
+      "before": "3a54410dcdb1deb13658e8da23754b67d16f824cb00abf8451a0592ae615c02b",
+      "now": "53330e8cea2d504aba7014306746f316b240896bee27b3b1437ad0ca1b4ad1c5"
+    },
+    {
+      "path": "packages/doc/src/model/word-hierarchy.ts",
+      "before": "6b8fc893d2caf98aa452924b45366d00520127a16febca9d3b33bd77695d2403",
+      "now": "cbc1c2ce24e0e204a063dd2b8cfabd3878c73fe7467e8a2b001a17ff1c35fb1c"
+    },
+    {
+      "path": "packages/doc/src/edits/pictures/diagram.ts",
+      "before": "5701eee0740bc59caa71f754a28fc68530b61724ce32f37fe93caf63c5f623d9",
+      "now": "de4f7193eea1fa62c4c917f8bd7ee216edb24a3a8b04b4efd91ee376dac68bd4"
+    },
+    {
+      "path": "packages/checks/src/decks/proofing.test.ts",
+      "before": "e514e5a93587678447e2a40b2341c504a445f6fd172f54eeae30b7763572fa33",
+      "now": "9158f2bbae4ebae19919f6a93164bd7a3dc19efc058e67f62c3dc0bc7d6dd734"
+    },
+    {
+      "path": "packages/checks/src/server/proofing-clients.test.ts",
+      "before": "50c2e101edcc4e7c817d89a6f214d7d3b4f35c463687145fbc11e1aed67a4efa",
+      "now": "fcb4496b5044ec0b91c8be16c5655399d67e73efffa5dba703284a3e8fed9fdb"
+    },
+    {
+      "path": "packages/deck/src/edits/text/apply-proofing.ts",
+      "before": "5b505dbdfc6399f0247c50ef98a25144b77921460d9e188e0f34be73e8468cd3",
+      "now": "968ac52b242a3e653595d8f18fdeb90bf98df820d24f42dfd768a67d9c7f0bf2"
+    },
+    {
+      "path": "packages/deck/src/edits/slides/set-builds.ts",
+      "before": "661d6c4497fdf008c1aaa3e77577ac6a9240affe724bc922acaa42441f5dc113",
+      "now": "ba2e5661d4ce7857c7e2527f927af5215ca6746671c10fd5e15a9d5d09b75646"
+    },
+    {
+      "path": "packages/deck/src/model/motion-path.ts",
+      "before": "6ac8684f1923f5f4916a0acc5061551a50d38d920ce2604073436be42c904584",
+      "now": "ab25a33f1beab1ad23f54549be97701feae77ef86f4fb8ce73987e7ac672e8b9"
+    },
+    {
+      "path": "packages/deck/src/editor/motion-path-panel.tsx",
+      "before": "3a9e63df6c9c76eae831e572000ebd71df75405b5be2f89be503ec463d264738",
+      "now": "75450173a02cf2e6fea223cfe07267d2c306a75af540807898a718fa8038acbf"
+    },
+    {
+      "path": "packages/doc/src/edits/charts/add-chart.ts",
+      "before": "35c87c37f4f3b256eb1605ee673920068171546e5bc3c60414d151b2ca1b08a8",
+      "now": "393f8462bb5311bfff5a869dfb06275be837321902e212d8558cb8c8cfaa9185"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-data.ts",
+      "before": "71b68585f58d75089aa5c6694332ac33b3f5f9ed9618dad785479abf774d4b15",
+      "now": "95a72688027a54145534570453b95e7776d61361b5e3880f6e3aca5d3b2c7db2"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/live-word-sheet.test.ts",
+      "before": "1f5c2531bdd586fdb7a8086d7471b03296ea2a6b780eb9fc08a53900caa2be58",
+      "now": "48f9cff8a4a9704c528cf641893ea164fa6ed3c16fa2260ebe44e9a21c40c86e"
+    },
+    {
+      "path": "packages/doc/src/model/content-input.ts",
+      "before": "951893895a8fe93a9e461ce687a651b9d25c1f980c459ad69b4b201c1f151576",
+      "now": "b238950be3945ef47a0ffdece641d9d4d32e6bb55a7772a138674a71537f188b"
+    },
+    {
+      "path": "packages/doc/src/editor/spreadsheet-finder.tsx",
+      "before": "f51fad2f64fc82def48d552258d6f82dd20f608c4f499fb9a35259bc517c5737",
+      "now": "1e172e211aa73f0a6d5afbb0e4aa482a6ba5e4b7f90cb72ead449d55ff122411"
+    },
+    {
+      "path": "packages/draw/src/changing/table-source.ts",
+      "before": "57d19f414bf8c618984f295700332c24c9991da712b6de69edafaf922e2d104b",
+      "now": "f22e0001f264b71f3d3517df44d40a7895a4358d02fd6a9396521e201fa1fc47"
+    },
+    {
+      "path": "packages/draw/src/editor/sheet-preview.tsx",
+      "before": "6597a7928bdd215d9bef56b3e4833ebe649f8af2841d8ceb71f4443c62689059",
+      "now": "5cc6f5e91149bb9acdf846b5a77e9a84ae9d3891e137007e30b0168dfbd239f6"
+    },
+    {
+      "path": "packages/react/src/workspace/slide-sheet.tsx",
+      "before": "c09ecf4e6f2802ca4ffe50c834a2503722cae8d1b55d5dc2a806a77d62ff0fd5",
+      "now": "fce56cb818d05d2059aa06c747d8fb54de49cedc5245be5807cf016d00a43d12"
+    },
+    {
+      "path": "packages/doc/src/editor/pasted-cells.ts",
+      "before": "5364395834c20595306d1b6c03649a039709d3d5af7c2db9f0a3effde9f317c3",
+      "now": "824fd9542439a839f6e75c8ef2d7f40e9dba821a5c6a4925e65ab8f2973a8e40"
+    },
+    {
+      "path": "packages/sheet/src/changing/formatting-recipe.ts",
+      "before": "54df4e6be5912e4bfa5c9b884cd22212cbeaf1ba42444a77d1d354d29d0f46d3",
+      "now": "cca8bc0d75ecb3d74cd7754819402518eb7eafc6a52b4011f22be9d9f59c0856"
+    },
+    {
+      "path": "packages/sheet/src/edits/look/record-operations.ts",
+      "before": "8f51b1f905143b3718d7851972a1d934f272fa4937e9c59bf4a7702134999072",
+      "now": "a8a52331255645594619d816afa9fec7b11eb7a4b3974cde52d8a09705dd70a0"
+    },
+    {
+      "path": "packages/sheet/src/editor/recorder-panel.tsx",
+      "before": "dabeffe6e3be04832b7005a21beb59732dccd588bd079546281ac9fc858f8cc0",
+      "now": "77c7c2b203afdc17ca23fa8eae5df35425f1e8f9687af60f369ba7f7a1f38516"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-crop.test.ts",
+      "before": "f8deec27c048955576f1811ba32ec3757982687940644437a13d2b4dd328c599",
+      "now": "7cfff2c25fbee8e733b7b93db0c43c9ee89b4f3d4584fccf1a3e69b1edcb4295"
+    },
+    {
+      "path": "packages/doc/src/edits/text/equation.ts",
+      "before": "fc1a31ab50db532ffc44952950d0785dbb8b06f3f5b986d661e92b45506bb739",
+      "now": "f6f552eb587eebcd4747d14f44e4c5708d793fe4f523d18c4685945826ef6b2d"
+    },
+    {
+      "path": "packages/core/src/define/document-equation.ts",
+      "before": "cac6ad55cd57faf2807a3410bdd722ca9a1d608cd17e46c120b25c7866349520",
+      "now": "0a4f9df361f7c50372be855f0af8bb204d1070a833c2cc674c625179f84101d8"
+    },
+    {
+      "path": "packages/checks/src/server/worksheet-report.test.ts",
+      "before": "dd8b51baf13b00ade0e720695c1a60c70852dc5711e5a3d7aafc28465c297140",
+      "now": "35b319a00cc9ccd3ae92f6b9ee5831bc315e39f508ccc4e68a8a7ca7b49160d5"
+    },
+    {
+      "path": "packages/sheet/src/sdk/workbook-report.ts",
+      "before": "43f74d8ba89aef58172e0543b9cb9fc5a676d088ee37c66bf8ede8033e7eb9c8",
+      "now": "f147f0f4719bb6ef8da44a53d81fa6e31080ce22fdfa924f27f3267ce2ccaf2e"
+    },
+    {
+      "path": "packages/deck/src/edits/pictures/set-media.ts",
+      "before": "1b88e49c63bd6d1183dbdccf68b72330ebc536d0261683abbaf4d74919dfb30b",
+      "now": "f4aee540ae1bb61a0af9b3a9296e2bcd646b1c0473452715d27b2faf4fa64bc6"
+    },
+    {
+      "path": "packages/deck/src/editor/media-panel.tsx",
+      "before": "d4d7dd8db882c3551d1be5a0f4629cb0fdd05516d5af14e34dacdd7a2e818c07",
+      "now": "6615fc233050c6bfc448d4c863c898c3cf2bf53ae67935751b75b3d23daa1c27"
+    },
+    {
+      "path": "packages/server/src/deploy/app-pages.ts",
+      "before": "cc58b5cc49f3f42c2afd28838d317c1894c74a5d099f8c80d77d9e97927664d2",
+      "now": "607d5808b314c67d8e79bb417c092f6f4f89d1f5268da201696cf4a08245aafa"
+    },
+    {
+      "path": "packages/deck/src/editor/narration-panel.tsx",
+      "before": "b7b4a6680239c24018d4ad0ce797275f19e897b426cbd44d0babd625875794d3",
+      "now": "f7486fde08648108fb161b2152065712699d264bd8840e633f9a87909c3060be"
+    },
+    {
+      "path": "packages/draw/src/editor/hooks/narration.ts",
+      "before": "345232a8f2dfd7687fca3c1f6cf4b95867ba1d5620b4b425a8bca36c63237492",
+      "now": "1c7be692ce54da44cf0d87254ff9d5aeff394b5271d30d4192ad995f1c2aaec4"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/xls-exchange-panel.test.ts",
+      "before": "22e844980b8bd6d78c927762a3fc364fa05644d0a2b932636ae9e1d7165af544",
+      "now": "a26b74cbd2dffd07f2dd7ec49f9820c7620432f99ea3c202cbf1dfdd0e4cbd19"
+    },
+    {
+      "path": "packages/sheet/src/file/calculation-settings.ts",
+      "before": "6f01a30cb3587715b58c2dae644a2caa5642f9622b112ecb5e8d30a018054c99",
+      "now": "df6f6ac589287e6b9a0a49913e4c726d71eaf569eeb6081fbf4f32bedaabc1d7"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-tokens.ts",
+      "before": "8ce9e400d6d9eb84621dbfc927939ed1e4df309c01c80c9e3ca19e12f7b245f3",
+      "now": "d30fd3cd380a15f18bcd9d240c27b91701ae710293d684f68978c1dd2431050a"
+    },
+    {
+      "path": "packages/sheet/src/changing/rule-input.ts",
+      "before": "40629463a1925007b880ee744067be4bc413390c3b618f36bc31465ab4004846",
+      "now": "0de5eb4f157839658f959171a7332940c31aba4142fe6dbada796282179ce7e4"
+    },
+    {
+      "path": "packages/doc/src/model/hyphenation.ts",
+      "before": "83a8e6837d2557f1787bdbe4b6ebe5fa79324f5662f345c3c667116138cb641b",
+      "now": "1d2b1b7b800e81b6fe3ea1692d441b050155f05a91dbee24bb790d6a26a73571"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-markup.test.ts",
+      "before": "b0fa05fe6cda107738f7731fade5ca3b0a8571b8f09db419d7b43540c3909ce6",
+      "now": "d118737c6ae6e8bbe8cd99feaf6a03ba782ef4a2c7324bcf9798b9b72b08b4a3"
+    },
+    {
+      "path": "packages/doc/src/edits/notes/endnote.ts",
+      "before": "67c78225992d9ddd3d1e09b3d8cba22d014360e3782170a49c22e2908a2eae15",
+      "now": "a61020a9b96f29cac5209772bfb856045dc60780490652a631eee18c6b9b794b"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/xlsb-exchange-panel.test.ts",
+      "before": "d97e3f7914bbf3b659ddaa4f3f482d13a97f7616b827fd8924775ac64fdc0d31",
+      "now": "69601869daac087a66e076cd5da97a8951fb5fee3d0a1d8e6788d47e520a7853"
+    },
+    {
+      "path": "packages/sheet/src/file/xlsb-styles.ts",
+      "before": "c130c42ea9b6915628437491709f78e69f409e868f917f3e5a85f8b5978e4f98",
+      "now": "0bbae3ac14d410db8f990c20b3f1bd65323a2f6184b74e6516051ca808a79a18"
+    },
+    {
+      "path": "packages/sheet/src/file/xlsb-dimensions.ts",
+      "before": "f949ddb36ac14f453838b9fa2aaa3d4c6fe29945bc2b64184b3515699cd21674",
+      "now": "2a576512d67cb5705471036897837d02c101664d43cca4a584831b656acfaa49"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/bookmark.ts",
+      "before": "032a9406f6aa5e852a97a1b68e03b60df05f416cf139bd590d56e56a1f70f02e",
+      "now": "0908f73dca6a004d519fe34ff18379273fab044c38cddeb0714aabef44f91286"
+    },
+    {
+      "path": "packages/doc/src/edits/text/set-hyperlink.ts",
+      "before": "dbe16966604dceb6d329726e7b6e506cc2e8329e4a44e4236a01ce9674b423db",
+      "now": "d85c78410d09e95b4fec8750db1709c0ea38501060bf2946fd62f8ad4709ff2a"
+    },
+    {
+      "path": "packages/core/src/define/document-bookmark.ts",
+      "before": "1dc4f4c2517df463b95874365af9aee20016f74de903fd7deeef0503fcb29fdd",
+      "now": "94660005ba3cc4f07147ceb130dd4bdc03d91861c17b272eac96bae9fe8f22d0"
+    },
+    {
+      "path": "packages/doc/src/layout/named-bookmark.test.ts",
+      "before": "bd76fef945d27b9084e9cf04219b5fef2b1818c6a3021c6a878f6005e1d6694b",
+      "now": "2e13248a4b11956f6cc6272ec2e1445b39df8f94b573591110321e5f09bdf138"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/word-bookmarks.test.ts",
+      "before": "e373bd4244854871e3539bc437e7316d90afe2714598a93b29e55922ea6f8c95",
+      "now": "c141ba972bcee5e4fd7159a51407997134d503ab2e87c0dce31dd5837b7d41d5"
+    },
+    {
+      "path": "packages/doc/src/model/contents-now.ts",
+      "before": "b978a7a7ccbd1ee626d43895faf8ddae4f8c55fa673613ba202f63f567f6f1d4",
+      "now": "f85988e65436e7ae2c5452c2815928eda576bb8da7c77feaa13176775a772b5c"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/add-caption.ts",
+      "before": "d39ef9af7b23893135eb90a7232e62f68df43ed4bad4e5c54c8b5a6a2ab79499",
+      "now": "8795daecdf088ab20783432285c0dd6fab701cf0af7c96e24fe78d8741e1ca7b"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/insert-contents.ts",
+      "before": "fcca7fceaa920bb1517efd158fc523689082fdee856d39732f744532123741fb",
+      "now": "1ad3f636775f89a289cff70152af2f103da7813cff9288270dfe066cf8d0ae46"
+    },
+    {
+      "path": "packages/checks/src/engines/subject-inspection.test.ts",
+      "before": "1568cad77da239d6c13f76dbb5e744a6fb1f28b67736323533da439f39591d09",
+      "now": "e3e1da769554874f35628eb862c6495bec2f48eeee13a3a02dba07bee2f382d0"
+    },
+    {
+      "path": "packages/doc/src/model/index-marks.ts",
+      "before": "12db66df81f8ef92fc750e4b4c16b3d9ba9974bc712c0754d6406f1a9088d6b2",
+      "now": "1f3e337885df64a2283f808ff3e2cdaa8dec191fb02473e4a65264f5af808e2c"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/set-subject-index.ts",
+      "before": "9dea836ff6095d6e7988ae51d47ef88888d94424bc928674ddc8f2dd8d97d08b",
+      "now": "e2f0ecf6ad8d0553c8d9c5d4b714fffe5ac1f07f12e5dd51bdb0c7da2888feb0"
+    },
+    {
+      "path": "packages/core/src/define/subject-index.ts",
+      "before": "bc99f882b916e641a07a384e3c33a5ed410d40eb6ac64ef3ecd28a66ae6cac31",
+      "now": "2cdee7422227717ad88b79f1793a44647eaa13360bf1252f739ebee641c951fc"
+    },
+    {
+      "path": "packages/doc/src/editor/subject-dialog.tsx",
+      "before": "03d1d5efabf0667c6ff8ebad1cac9e2f12104cbf32dce847522aaa57cd1197b0",
+      "now": "cbd34a432a9b5ed6c39cbd34aa117b5cc7dcdd8a8fe9d4eed14d312c16d472a1"
+    },
+    {
+      "path": "packages/deck/src/model/note-paragraphs.ts",
+      "before": "1ffdb1e82a986f864b30dd43e8816739cc723d061f3e2d6e98bfa1a48a7ef8b3",
+      "now": "2621a266e4e2b27f38d8c4c6391efb160ced2670be69a1cc69a73165abdd3903"
+    },
+    {
+      "path": "packages/react/src/connection/saved-outlines.ts",
+      "before": "95ec3a9ff498a12ab23f4964683e4ef6a9d0612be57c37cd2d516b538a2f1460",
+      "now": "4ea8bb4dc4eeb21d7c72be1e4f4b3374b69e3d20deb7ec89254905bd529f2fbd"
+    },
+    {
+      "path": "packages/core/src/actions/restore.ts",
+      "before": "cc57c27c76b38d0f3c8ecb798a87d76f9a19e17a80e5a33f0a9a518fffd0feb0",
+      "now": "767b777f396626a9aaa8b22b792565451b8ada84e68ba280525748bfaf1fa46a"
+    },
+    {
+      "path": "packages/core/src/actions/slide-selections.test.ts",
+      "before": "c1e1aa4b0c292b628ba6674eee85585397832de63227d8e9b38306191836ca64",
+      "now": "b63a5db6d990de2302a5fb8252b2a758eca442212a82d1e8aa2b8bef96309515"
+    },
+    {
+      "path": "packages/checks/src/server/coedit-clients.test.ts",
+      "before": "a37df92cc12bd7970b76165b47b40915dd1d10021f43cd804acd4e9cd22f5355",
+      "now": "fa1cbab2e1e2126bc56e177798b9d80df223c6d531ebca6135a3bc7cf6f88033"
+    },
+    {
+      "path": "packages/deck/src/read/slide-selections.ts",
+      "before": "934fbcd80a7e4570756fc6f0d6cd44df7c0c455546cbb8d395a445dd322dbd9b",
+      "now": "3ac7850ecf40e54b2ef80f4781a1a82615777371adffb835e1e80386e29bed67"
+    },
+    {
+      "path": "packages/deck/src/read/places.ts",
+      "before": "093bb2f0aaaf58f8029882a5c9cf8ccdfc2e1284448e3b1c3688695f41691f6b",
+      "now": "57786ec9a415d73f0d39b6f22345b63b1bb50d1ddcb828737e00b7277da05bf3"
+    },
+    {
+      "path": "packages/deck/src/model/comment-anchor.ts",
+      "before": "33e914cbdc7ab3b6792974d5a6ff98406406ef0a62fa231f119d26d546eaf6af",
+      "now": "1a73026534b1c7531d221589e21b00a4b5466a3c9b38f283b3bd5c16469c1adc"
+    },
+    {
+      "path": "packages/deck/src/model/table-anchors.ts",
+      "before": "1d91719ea7d76de90e32acf26c68240b80c9ea693349870f814b8efcc32093d0",
+      "now": "ee04b79d3a8e58070c547463d8511af21e2ab57e9faff708a7b88a8943c902a8"
+    },
+    {
+      "path": "packages/draw/src/model/margin.ts",
+      "before": "783a49198e4ccc387964c5a47af6079f2e1c1bb54ddea765ce5dce723338c5ff",
+      "now": "37090afef2f3313b31144be94fd822a5ee2f7982db865a1cbd5aca02b1649614"
+    },
+    {
+      "path": "packages/checks/src/decks/usage-rights.test.ts",
+      "before": "72325ea6c1d0d16072b6f34a5a72c108cb5badca359606479a4894e42b45ced2",
+      "now": "76e6edc9aa5a619a0aa84fbccebf0d04fdb49d94fe4919a3bdad66890ded6c3e"
+    },
+    {
+      "path": "packages/doc/src/model/word-choices.ts",
+      "before": "8517589ad081213857d89df87bb3ce858e46f75f78203a0fa7928cc3e9ea52e9",
+      "now": "f8f0bb031fe9325fd6b97899e55fc066f2bbaceb802ddf841e1aa36a30636122"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/control.ts",
+      "before": "1d9415f9b7204381f6b16dfb77b0b44ac3159339448c4fd4d1a9d9fe981085bd",
+      "now": "debcc4fb1b04c37e8b8cfab82661e363b19881135caa49b58550abec873a4375"
+    },
+    {
+      "path": "packages/core/src/define/document-control.ts",
+      "before": "83bb0ce9d780fbe329624ff81071969187e2fab94b4979dee70b7fb042e29a97",
+      "now": "5812cc5eb67f563191b042b4b92ed585da66dab9c71f4972bdd0d9608f2d78d0"
+    },
+    {
+      "path": "packages/doc/src/layout/word-forms.test.ts",
+      "before": "f1a07d75665e22f8bcd44e58dc423b759794b5995837d55bfd64bc3f96adcae5",
+      "now": "8739fa359ac3f15f7bfd97075cb2e8536af1ed51fbaee48f775593ad04bcfec2"
+    },
+    {
+      "path": "packages/doc/src/layout/returned-forms.test.ts",
+      "before": "6448a74bbe2356ff8172de47f0bb82451359190be9278e9e8b09f2cae0a0195b",
+      "now": "d3d78e6a1291da8292cd5d05336ed8ce2840220e947662b469bb1ed85475390c"
+    },
+    {
+      "path": "packages/doc/src/model/word-forms.ts",
+      "before": "7cec232d735117f19f0efb328d40c3c088f8117ef002face693ad5d31f7645a3",
+      "now": "3b55340a55026219dd958b83ff638560604b1aa7840f83f36c78bfb0ca447a03"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/form.ts",
+      "before": "a7e948e8bcbcd18c52cf0e19886f8265139d4b6557cb9ef83573805d7212c644",
+      "now": "03e0fdec99a9a639d10036304285ca867fb32023b33e8d99e8ced373bb60eb09"
+    },
+    {
+      "path": "packages/doc/src/editor/form-dialog.tsx",
+      "before": "1127949c108b70e9a1e3dad099a7d93d002e3ebd1b4a636f3c98217a41a73b40",
+      "now": "e6d64a420a04053a0f5da76ee106b00e69b985badffa82fe0d6ad05e6475bb07"
+    },
+    {
+      "path": "packages/checks/src/documents/refresh-history.test.ts",
+      "before": "9bef3f5d305c27f440d458cb9a936cf8c309340be268a30bdb168a56b5ae51d7",
+      "now": "052835675e7eb03021e8d0a9181ae0d82fc5eee82af72f0addb5c8e2f7d4321b"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/update-word-fields.ts",
+      "before": "05fb6edd27c2a5a8e7bd128faf83fca83e1433918434ca9a44725ab9767cbab0",
+      "now": "8d7db0f65864a1cdb5ea2efcb1c65175b9bb3dcb47682ddc57a52db247af2e32"
+    },
+    {
+      "path": "packages/doc/src/edits/blocks/building-block.ts",
+      "before": "9559fe78de926e9eeb53e81ff313fe02622bc462a09140c9e8d386352d721aa0",
+      "now": "b96d6c78f6742be18bbb4b71718bbebc4ac07a064459374d65f8e734d5d035c3"
+    },
+    {
+      "path": "packages/doc/src/edits/fields/populate.ts",
+      "before": "76dca5f2c2820cf4736cacb91a0fe9c64d92dba8daa5fedee00cf20d1bccc16b",
+      "now": "c781222455d0c85a4847d9e02700b4074556ab05d8ed9165e7d3b9d2303d068b"
+    },
+    {
+      "path": "packages/doc/src/model/slots.ts",
+      "before": "e64d741de1deee85955f618853cffcde2f2127e4f70369be5c5adb8193e87beb",
+      "now": "16ba3416dcfa53f700f67d2f9d133e7273d49d375554eb8fd93f88cdd9bb3dbc"
+    },
+    {
+      "path": "packages/checks/src/documents/recipient-merge.test.ts",
+      "before": "e8c77d7c0fbe238b9e893d9dae347a30728412aa5a3a56ea203d9cf93e8914af",
+      "now": "1df1cff50a4e997b124e64d4165a67245524c906fc590b9c86db65eb8cb0c5c5"
+    },
+    {
+      "path": "packages/server/src/artifacts/merge-files.ts",
+      "before": "aa0f197c8a5e5e6cc4dec3539a75853f73373c8318ab0304dfd23b33468f6a72",
+      "now": "fe9af03ec5e892c09900ec8c0d29ab2bc69398210b62721175d15f9893d237f3"
+    },
+    {
+      "path": "packages/server/src/actions/merge-exports.ts",
+      "before": "e8763c96f03583721ffe62021603843525e23a6c0b123b46a4579956010a186e",
+      "now": "a9a35dc93e5f47937617c3f625c58bdf23f20b48d08e73e4128c734ad34537b7"
+    },
+    {
+      "path": "packages/core/src/define/merge-job.ts",
+      "before": "9f4324f21afafcebf3b1dd79c2b94b7367d5b741b71fad09b276681dfc05395c",
+      "now": "25bddad5b967353df984b0a1922e6b89f7685e78d4b2bc6bb868ed57e4eff17f"
+    },
+    {
+      "path": "packages/doc/src/editor/merge-dialog.tsx",
+      "before": "2a24e6a226799fd2ea02f2df4bf59cd4113d0da197f594e70dac5201a6225d6a",
+      "now": "fd4e2186a8f3daef61916306933374bb9609eb867c935b79fa0bcebc8b71e4bb"
+    },
+    {
+      "path": "packages/deck/src/file/read-ppt.ts",
+      "before": "9bf35e98646939af31b2f8588fa1fbd0b1494104f154b0823ebbcca648445866",
+      "now": "d1fa5e894dce07655882987604c7f0b4134722f104947bd4896bec39a6cc9f29"
+    },
+    {
+      "path": "packages/deck/src/file/ppt-presentation.ts",
+      "before": "3b75e14380ee2a051bfe5ca6cab6656fa9df5ec8b5e43f43b2a42363f278bf58",
+      "now": "a0f9b20edfe6bcb3036811319506d308c4426c3595bb31e81f3aa539833c132b"
+    },
+    {
+      "path": "packages/deck/src/model/address.ts",
+      "before": "a482a18ac9bc8a0e5ec88b53738db095b4b3bcfaf7cb352f5868ac45db2ce628",
+      "now": "5b09ea7d05a1fae175f56a1cd97071d37a447438c24fdd775b83359cf0ae1b9a"
+    },
+    {
+      "path": "packages/deck/src/file/empty-deck.ts",
+      "before": "509bd95fbd78c33e2d58974af9949a8d4f9b9a8b1e98f5bcaa923ba99fb88282",
+      "now": "073197fbcdb2518ec01fd4446b998eabecfe0e55077822c9d3b341a4f928354e"
+    },
+    {
+      "path": "packages/ooxml/src/xml/read.ts",
+      "before": "a046187dcef6fc11f7713e8e4c0827af21bb4a798bfbca85303ebc6dedfd8a06",
+      "now": "2c0637e2f9c7874087e8dc27ec9dbc1f02201bda582d90560e42ab9f32bc2009"
+    },
+    {
+      "path": "packages/doc/src/file/linked-in-files.ts",
+      "before": "39ea697d12259d89cb4e2158fd47ca2ffd32e5e139c6be5979f46dab32e37219",
+      "now": "af9caccffec279b819262dd104aeddce485fce809506d57d85fc7273f502b4bb"
+    },
+    {
+      "path": "packages/doc/src/file/own-part.ts",
+      "before": "463bc135a71b83bc814758c67ba6d7c47f298c647e15afa864632c5867fff18e",
+      "now": "e4abeb9c641c6f5c3f322e370970811545b2b2f949c661461813fa1138433f3a"
+    },
+    {
+      "path": "packages/doc/src/word97/file-head.ts",
+      "before": "618f0a2345c8ccccb438a3fa0e1ac0e1fcfe3b51c65fa6568cc119a4c37acee9",
+      "now": "712b0eb67f8585b990f722a2781db737d751aaa38ef7dfc28077f1e67bdb7b42"
+    },
+    {
+      "path": "packages/doc/src/word97/formatted.ts",
+      "before": "531f3d4d060ec57c3cf20d5f1460e03e47b64a56862bbfd61ab9f4242254aec9",
+      "now": "3b0aec68242cd69eeac150fad9bbfe69d541e0dc83b48c925b8d93fc650707df"
+    },
+    {
+      "path": "packages/doc/src/word97/old-word.ts",
+      "before": "b1f905449284f38d709290a2b1abf042941ce1e3e84295fbdaf87c22881eafe9",
+      "now": "23e6be39f44458857a6bdebd04e2daace790f826e2b42989eb69a52d8823618e"
+    },
+    {
+      "path": "packages/doc/src/word97/stream.ts",
+      "before": "391a3212045c3bee77413959654a4db63b94596eafa7c8ef0f3d55d06d2749b6",
+      "now": "ecf0233e1a6e560fa7eee9e4675b7c07a7c39ac487f7883148f3c38c1cbed347"
+    },
+    {
+      "path": "packages/ooxml/src/protection/compound-file.ts",
+      "before": "673833032f6651d5048f43b5a319f1991f59859a3db6951af66fd481f00be7ed",
+      "now": "30efea556d48fcb72c357e19ccca5a641ac7d32320bde8fd4ed5fae124502ecd"
+    },
+    {
+      "path": "packages/doc/src/word97/reading-room.ts",
+      "before": "31d21bceeb7a95a3ff961ce8424da9954a850fad14daa44579e9698bb2194803",
+      "now": "1694ac9a952c3d86b16183248f5e33615e3345f62499beb380736c6db807560c"
+    },
+    {
+      "path": "packages/deck/src/model/parts.ts",
+      "before": "7189500a5c3d802471d1078a622dc40072958584301e96394981bde0489a7672",
+      "now": "3d87cf8f35c9c64a7eb3b4ca10b839e19bb129336d26d1c57669aade95b926e1"
+    },
+    {
+      "path": "packages/checks/src/engines/moved-chart-replay.test.ts",
+      "before": "0c66a129367070001bb9025e935f90fd15459170ff6ded92db410f83390b1f3c",
+      "now": "0ad59680921dcc01add064a3a9d5df51a5920abee035d4e31ef1d816ac351c39"
+    },
+    {
+      "path": "packages/checks/src/decks/embedded-objects.test.ts",
+      "before": "e2a9711a6e9fd5ec52788f55e714fdd78b87f6f02e925d1079891ade1a4a6fbb",
+      "now": "2fdb580521874403813ea6a7caf8fe9dcd5a0e6d4aaee70e72fe28fde4c924bb"
     }
   ]
 }

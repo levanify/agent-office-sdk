@@ -36,7 +36,7 @@ it('U05 gives a person the words of the failure, and a program the error itself'
   )
   expect(said).toEqual(['No room', 'The line broke'])
 })
-it('U05 starts work at once, and says nothing any more when its page has closed', async () => {
+it('U05 starts work at once, and says nothing any more when its page has closed [cap:WORK-K1]', async () => {
   vi.useFakeTimers()
   const life = new Lifetime(),
     heard: string[] = []
@@ -68,7 +68,7 @@ it('U05 shares one run with everybody who asks meanwhile, and tries again only a
   expect(await Promise.all([answered(once), answered(once)])).toEqual([2, 2])
   expect(await answered(once)).toBe(2)
 })
-it('U05 finishes a shared run also when the first who asked has left', async () => {
+it('U05 finishes a shared run also when the first who asked has left [cap:WORK-K1]', async () => {
   const end = Deferred.makeUnsafe<string>()
   begin(startedInto(end, Effect.andThen(Effect.sleep(5), Effect.succeed('done'))))()
   await expect(answered(Deferred.await(end))).resolves.toBe('done')

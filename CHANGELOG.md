@@ -26,6 +26,7 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 - The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700, and an empty list gets the status 400 in place of 202. The answers of `/mcp` name their content type with `charset=utf-8`, and their fields stand in another order.
 - A cookie that names an organisation in quotes is not read any more. Our pages never wrote one.
 - Loading takes longer: the first script of our app is 97 KB compressed instead of 74 KB, `@office/core` needs about 0.05 seconds more to load, and an empty server about 25 MB more memory.
+- `office.join` of `useOffice()` gives a plain object with the same fields and functions, and the same one each time. Before, it gave the connection that the function had made.
 - The words of an error about broken stored data are other ones: "Our own data has another form", with the field and never the value.
 
 ### Fixed

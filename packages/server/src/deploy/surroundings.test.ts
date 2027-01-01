@@ -15,7 +15,7 @@ it('V11 never leaves the isolated workers out because their setting is blank [ca
     expect(Effect.runSync(isolatedSockets)?.length).toBe(sockets)
   }
 })
-it('V01 reads the engine of a worker, and takes a blank one as not set', () => {
+it('V01 reads the engine of a worker, and takes a blank one as not set [cap:WORK-H1]', () => {
   for (const [said, engine] of [
     [undefined, undefined],
     [' ', undefined],

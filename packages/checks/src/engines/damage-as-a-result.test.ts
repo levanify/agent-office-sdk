@@ -63,19 +63,28 @@ const wrong = (read: Result.Result<unknown, Damage>): Damage | undefined =>
   Result.match(read, { onSuccess: () => undefined, onFailure: (problem) => problem })
 
 describe('a damaged file', () => {
-  it.each(kinds)('F09 is damage as a result for $name, and the older function throws it', ({ from, read, ...file }) => {
-    const other = bytesOfText('hello')
-    expect(wrong(from(other))).toEqual(new NotAnOfficeFile({ message: 'This is not an Office file' }))
-    expect(() => read(other)).toThrow(NotAnOfficeFile)
-    expect(wrong(from(cutOff(file)))).toEqual(new BrokenXml({ message: 'The file ends too early' }))
-    expect(() => read(cutOff(file))).toThrow(BrokenXml)
-  })
-  it.each(kinds)('F09 is refused as $name with its name and the reason', ({ name, arrives, ...file }) => {
-    const said = (bytes: Uint8Array): unknown => {
-      const given = arrives(bytes, name)
-      return isRefusal(given) ? [given.refused, given.message] : 'read'
-    }
-    expect(said(bytesOfText('hello'))).toEqual(['invalid', 'This is not an Office file'])
-    expect(said(cutOff(file))).toEqual(['invalid', `${name} is damaged, so we cannot read it. The file ends too early`])
-  })
+  it.each(kinds)(
+    'F09 is damage as a result for $name, and the older function throws it [cap:SH-73] [cap:DO-67] [cap:SL-55]',
+    ({ from, read, ...file }) => {
+      const other = bytesOfText('hello')
+      expect(wrong(from(other))).toEqual(new NotAnOfficeFile({ message: 'This is not an Office file' }))
+      expect(() => read(other)).toThrow(NotAnOfficeFile)
+      expect(wrong(from(cutOff(file)))).toEqual(new BrokenXml({ message: 'The file ends too early' }))
+      expect(() => read(cutOff(file))).toThrow(BrokenXml)
+    },
+  )
+  it.each(kinds)(
+    'F09 is refused as $name with its name and the reason [cap:SH-73] [cap:DO-67] [cap:SL-55]',
+    ({ name, arrives, ...file }) => {
+      const said = (bytes: Uint8Array): unknown => {
+        const given = arrives(bytes, name)
+        return isRefusal(given) ? [given.refused, given.message] : 'read'
+      }
+      expect(said(bytesOfText('hello'))).toEqual(['invalid', 'This is not an Office file'])
+      expect(said(cutOff(file))).toEqual([
+        'invalid',
+        `${name} is damaged, so we cannot read it. The file ends too early`,
+      ])
+    },
+  )
 })

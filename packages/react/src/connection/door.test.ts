@@ -46,7 +46,7 @@ async function server(answer: (came: Came, to: ServerResponse) => void) {
 }
 const wireFor = (door: Door): Wire => new Wire(door, new Calls(door, life, () => undefined), Effect.succeed('t'))
 
-it('P01 gives the key and the number of the line to its own server alone', async () => {
+it('P01 gives the key and the number of the line to its own server alone [cap:WORK-K1]', async () => {
   const ours = await server((_came, to) => to.end('{}')),
     theirs = await server((_came, to) => to.end('{}')),
     door = webDoor(`${ours.url}/`, () => 'key-1', true)
@@ -70,13 +70,13 @@ it('P01 gives the key and the number of the line to its own server alone', async
   expect(theirs.came[0]?.headers[connectionHeader]).toBeUndefined()
 })
 
-it('E05 says that the server cannot be reached when the line is cut before the answer', async () => {
+it('E05 says that the server cannot be reached when the line is cut before the answer [cap:WORK-K1]', async () => {
   const { url } = await server((_came, to) => to.destroy())
   const asked = promised(webDoor(url, () => undefined, false).ask({ method: 'GET', path: '/v1/me' }))
   await expect(asked).rejects.toMatchObject({ reason: 'offline' })
 })
 
-it('G07 sends the same whole file again when the line is cut during the upload, and nothing twice after it arrived', async () => {
+it('G07 sends the same whole file again when the line is cut during the upload, and nothing twice after it arrived [cap:WORK-K1]', async () => {
   let cut = 2
   const { came, url } = await server(({ line }, to) => {
     if (line.startsWith('PUT') && cut-- > 0) to.destroy()
@@ -109,7 +109,7 @@ it('G07 sends the same whole file again when the line is cut during the upload, 
   ])
 })
 
-it('T21 sends a file as the browser gives it to an application', async () => {
+it('T21 sends a file as the browser gives it to an application [cap:WORK-K1]', async () => {
   const { came, url } = await server(({ line }, to) => {
     if (line === 'POST /v1/upload')
       to.end(
@@ -129,7 +129,7 @@ it('T21 sends a file as the browser gives it to an application', async () => {
   expect(came.map(({ body }) => body).at(-1)).toBe('ABC')
 })
 
-it('E05 T21 asks again with the same change when the line is cut in the middle of the answer', async () => {
+it('E05 T21 asks again with the same change when the line is cut in the middle of the answer [cap:WORK-K1]', async () => {
   let cut = 1
   const { came, url } = await server((_came, to) => {
     const text = JSON.stringify({
@@ -154,7 +154,7 @@ it('E05 T21 asks again with the same change when the line is cut in the middle o
   expect(came[1]?.body).toEqual(came[0]?.body)
 })
 
-it('T21 waits two minutes for an answer, stops the request then and says that it cannot tell whether it was done', async () => {
+it('T21 waits two minutes for an answer, stops the request then and says that it cannot tell whether it was done [cap:WORK-K1]', async () => {
   vi.useFakeTimers()
   try {
     const stopped: boolean[] = []
@@ -180,7 +180,7 @@ it('T21 waits two minutes for an answer, stops the request then and says that it
   }
 })
 
-it('E05 T21 makes a workspace once when the line is cut in the middle of the answer', async () => {
+it('E05 T21 makes a workspace once when the line is cut in the middle of the answer [cap:WORK-K1]', async () => {
   const { came, url } = await server((_came, to) => {
     to.writeHead(200, { 'content-length': '20' })
     to.write('{"id":', () => life.after(5, () => to.destroy()))

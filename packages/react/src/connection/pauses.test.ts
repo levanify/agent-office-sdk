@@ -60,7 +60,7 @@ function lines(ticket: Work<string>, answers: boolean) {
   return { line, life, at, note, moved, ends, back }
 }
 
-it('E05 dials again after 0.2, 0.8, 2, 4 and then every 8 seconds, and at once when the network is back', async () => {
+it('E05 dials again after 0.2, 0.8, 2, 4 and then every 8 seconds, and at once when the network is back [cap:WORK-L1]', async () => {
   const { line, life, at, back } = lines(Effect.succeed('t'), false)
   line.dial()
   await vi.advanceTimersByTimeAsync(24_000)
@@ -73,7 +73,7 @@ it('E05 dials again after 0.2, 0.8, 2, 4 and then every 8 seconds, and at once w
   expect(at).toHaveLength(8)
   expect(vi.getTimerCount()).toBe(0)
 })
-it('E01 gives up a line that says nothing for 8 seconds, and waits 5 seconds for a server that is looked after', async () => {
+it('E01 gives up a line that says nothing for 8 seconds, and waits 5 seconds for a server that is looked after [cap:WORK-L1]', async () => {
   const { line, life, at, moved } = lines(Effect.succeed('t'), true)
   line.dial()
   await vi.advanceTimersByTimeAsync(8_200)
@@ -87,7 +87,7 @@ it('E01 gives up a line that says nothing for 8 seconds, and waits 5 seconds for
   life.close()
   expect(vi.getTimerCount()).toBe(0)
 })
-it('E05 uses only the newest ticket when a line is dialled twice before the first ticket came', async () => {
+it('E05 uses only the newest ticket when a line is dialled twice before the first ticket came [cap:WORK-L1]', async () => {
   const tickets: ((ticket: string) => void)[] = [],
     { line, life, at } = lines(
       fromPromise(() => new Promise((go) => tickets.push(go))),
@@ -102,7 +102,7 @@ it('E05 uses only the newest ticket when a line is dialled twice before the firs
   expect(at).toEqual([0])
   life.close()
 })
-it('T21 asks four times, after 0.4, 1.2 and 3 seconds, and then says that the server cannot be reached', async () => {
+it('T21 asks four times, after 0.4, 1.2 and 3 seconds, and then says that the server cannot be reached [cap:WORK-K1]', async () => {
   const { at, note } = clock(),
     sent: unknown[] = [],
     life = new Lifetime()
@@ -128,7 +128,7 @@ it('T21 asks four times, after 0.4, 1.2 and 3 seconds, and then says that the se
   expect(new Set(sent).size).toBe(1)
   life.close()
 })
-it('U04 shows a message for 7 seconds and one that can be taken back for 20, and takes back 100 at a time', async () => {
+it('U04 shows a message for 7 seconds and one that can be taken back for 20, and takes back 100 at a time [cap:ACTION-UNDO]', async () => {
   const life = new Lifetime(),
     now = new Store<readonly Saying[]>([]),
     ways = new Store<WaysBack>(new Map()),

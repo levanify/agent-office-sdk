@@ -28,6 +28,7 @@ const list = {
   decided: '2026-12-23',
   reasons: { older: 'Built before first failures were kept.', moved: 'Rewritten in a new place.' },
   firstFailure: [{ id, reason: 'older' }],
+  sameTests: [],
   files: [{ path: loose, digest: hash('c'), reason: 'older' }],
   moved: [{ path: old, digest: hash('a'), now: moved, nowDigest: hash('d'), reason: 'moved' }],
 }
@@ -123,21 +124,29 @@ it('M04 refuses an exemption with an unknown feature or reason, an empty reason 
   expect(check({ files: [list.files[0], list.files[0]] }).errors).toContain(loose + ' is exempt twice')
 })
 
-it('M04 always asks for a changed test, and refuses entries that are no longer needed [cap:WORK-G1]', () => {
+it('M04 asks for a changed test unless the feature is listed for that too, and refuses entries that are no longer needed [cap:WORK-G1]', () => {
   const quiet = 'packages/checks/src/engines/quiet.test.ts',
     older = { tests: [{ file: quiet, title: 'S09 sets', digest: hash('e'), covers: ['behavior'] }] }
   expect(check({}, { claim: older }).errors).toContain(id + ' missing changed test')
   expect(() => check({ firstFailure: [{ id, reason: 'older', changedTest: false }] }, { claim: older })).toThrow()
+  expect(check({ sameTests: [id] }, { claim: older }).errors).not.toContain(id + ' missing changed test')
+  expect(check({ sameTests: [id], firstFailure: [] }, { claim: older }).errors).toContain(
+    id + ' may keep its tests only beside an exemption from a first failure',
+  )
+  expect(check({ sameTests: [id] }).errors).toContain(id + ' has a changed test and needs no exemption')
   const red = { receipts: [{ kind: 'red', report: { path: 'docs/coverage/evidence/a.json', digest: hash('a') } }] }
   expect(check({}, { claim: red }).errors).toContain(id + ' has a first failure and needs no exemption')
   const linked = { sources: [...claim().sources, { path: loose, digest: hash('c') }] }
   expect(check({}, { claim: linked }).errors).toContain(loose + ' is linked and needs no exemption')
 })
 
-it('M04 never takes more than the 27 claims that the owner allowed [cap:WORK-G1]', () => {
+it('M04 never takes more than the 67 claims, and the 14 with unchanged tests, that the owner allowed [cap:WORK-G1]', () => {
   const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older' }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
-  expect(read({ firstFailure: many(27) })).not.toThrow()
-  expect(read({ firstFailure: many(28) })).toThrow()
+  expect(read({ firstFailure: many(67) })).not.toThrow()
+  expect(read({ firstFailure: many(68) })).toThrow()
+  const ids = (length: number) => many(length).map((one) => one.id)
+  expect(read({ firstFailure: many(67), sameTests: ids(14) })).not.toThrow()
+  expect(read({ firstFailure: many(67), sameTests: ids(15) })).toThrow()
   expect(read({ firstFailure: [{ ...list.firstFailure[0], changedTest: false }] })).toThrow()
 })

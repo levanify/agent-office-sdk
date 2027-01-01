@@ -257,7 +257,7 @@ describe('what we write, read again', () => {
   it('T14 keeps a percentage that is too small for a number as it was written', () => {
     expect(read('a,3E-308%,5E-324')).toEqual([['a', '3E-308%', '5E-324']])
   })
-  it('T14 refuses a CSV whose filled cells lie too far apart', () => {
+  it('T14 refuses a CSV whose filled cells lie too far apart [cap:SH-76]', () => {
     const book = emptyWorkbook('Data'),
       sheet = book.sheets[0]?.id ?? Schema.decodeUnknownSync(SheetId)('w_0'),
       message =

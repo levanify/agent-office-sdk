@@ -25,7 +25,7 @@ const healthOf = (address: string): Promise<number | 'shut'> =>
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
   Made = Schema.Struct({ id: Schema.String, request: Schema.String, seen: Schema.String, revision: Schema.Finite })
 
-it('V01 finishes a change that waits for the database when the server is told to stop, and knows it again when it is sent once more', async () => {
+it('V01 finishes a change that waits for the database when the server is told to stop, and knows it again when it is sent once more [cap:WORK-H4]', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-stop-')),
     { owner, password } = await testDatabase(),
     database = await scratchDatabase(owner, password, console.error),

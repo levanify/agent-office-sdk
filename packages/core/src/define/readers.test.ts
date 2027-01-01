@@ -18,14 +18,14 @@ const read = <S extends Schema.ConstraintDecoder<unknown>>(schema: S, given: unk
     taking({ kind: Schema.Literal('box'), size: Schema.Finite }),
   ])
 
-it('T20 fills in what a caller leaves out, and refuses what it writes wrongly', () => {
+it('T20 fills in what a caller leaves out, and refuses what it writes wrongly [cap:WORK-K1]', () => {
   expect(read(Limit, {})).toEqual({ limit: 50 })
   expect(read(Limit, { limit: 3 })).toEqual({ limit: 3 })
   expect(read(Limit, { limit: 'many' })).toBe('refused')
   expect(fieldNames(Limit)).toEqual(['limit'])
   expect(fieldNames(Schema.String)).toEqual([])
 })
-it('T20 says every problem with its place, its message and the names that are not known', () => {
+it('T20 says every problem with its place, its message and the names that are not known [cap:WORK-K1]', () => {
   const problems = (given: unknown): unknown => {
     const result = readAs(Shape, given)
     return Result.isSuccess(result) ? [] : issuesIn(result.failure)
@@ -39,7 +39,7 @@ it('T20 says every problem with its place, its message and the names that are no
     { path: ['kind'], message: "Invalid discriminator value. Expected 'line' | 'box'" },
   ])
 })
-it('T20 reads names of one form only, web addresses, and values that are made from others', () => {
+it('T20 reads names of one form only, web addresses, and values that are made from others [cap:WORK-K1]', () => {
   const Sizes = named(Schema.String.check(Schema.isPattern(/^c_/)), Schema.Finite)
   expect(read(Sizes, { c_a: 1 })).toEqual({ c_a: 1 })
   expect(read(Sizes, { r_a: 1 })).toBe('refused')

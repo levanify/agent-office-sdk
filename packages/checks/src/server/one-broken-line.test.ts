@@ -13,7 +13,7 @@ afterAll(async () => {
   await place.drop()
 })
 
-it('R05 closes the lines of everybody who has left at once, also when the file of another line cannot be checked', async () => {
+it('R05 closes the lines of everybody who has left at once, also when the file of another line cannot be checked [cap:WORK-L1]', async () => {
   const acme = await company(office, 'acme'),
     broken = await acme.boss.note('Broken', ['a'], acme.shared),
     names = Array.from({ length: 24 }, (_, i) => `p${i}`),

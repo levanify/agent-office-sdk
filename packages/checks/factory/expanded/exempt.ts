@@ -10,7 +10,8 @@ const words = Schema.Trim.check(Schema.isMinLength(1)),
 const list = taking({
   decided: calendarDate,
   reasons: Schema.Record(words, words),
-  firstFailure: Schema.Array(taking({ id: words, reason: words })).check(Schema.isMaxLength(27)),
+  firstFailure: Schema.Array(taking({ id: words, reason: words })).check(Schema.isMaxLength(67)),
+  sameTests: Schema.Array(words).check(Schema.isMaxLength(14)),
   files: Schema.Array(taking({ path: words, digest, reason: words })),
   moved: Schema.Array(taking({ path: words, digest, now: words, nowDigest: digest, reason: words })),
 })
@@ -40,6 +41,7 @@ interface Seen {
 }
 export interface Spared {
   readonly firstFailure: ReadonlyMap<string, string>
+  readonly sameTests: ReadonlySet<string>
 }
 const twice = (names: readonly string[]): readonly string[] =>
   names.filter((name, at) => names.indexOf(name) !== at).map((name) => name + ' is exempt twice')
@@ -48,8 +50,12 @@ const linkedIn = ({ sources, tests, retiredDeclarations = [] }: Claim): readonly
   ...tests.flatMap(({ file, fixtures = [] }) => [file, ...fixtures.map(({ path }) => path)]),
 ]
 
-export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen: Seen) {
-  const errors = [...twice(firstFailure.map(({ id }) => id)), ...twice([...files, ...moved].map(({ path }) => path))]
+export function exemptions({ reasons, firstFailure, sameTests, files, moved }: Exempt, seen: Seen) {
+  const errors = [
+    ...twice(firstFailure.map(({ id }) => id)),
+    ...twice(sameTests),
+    ...twice([...files, ...moved].map(({ path }) => path)),
+  ]
   const claims = new Map(seen.claims.map((claim) => [claim.id, claim])),
     linked = new Set(seen.claims.flatMap(linkedIn)),
     changed = new Set(seen.changed)
@@ -67,6 +73,11 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
       errors.push(id + ' has a first failure and needs no exemption')
     else if (why !== undefined) spared.set(id, why)
   }
+  for (const id of sameTests) {
+    if (!spared.has(id)) errors.push(id + ' may keep its tests only beside an exemption from a first failure')
+    if (claims.get(id)?.tests.some(({ file }) => changed.has(file)) === true)
+      errors.push(id + ' has a changed test and needs no exemption')
+  }
   for (const { path, digest: fixed, reason } of files) {
     const why = reasonOf(path, reason)
     if (linked.has(path) || !changed.has(path)) errors.push(path + ' is linked and needs no exemption')
@@ -83,7 +94,7 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
       errors.push(path + ' unproven move to ' + now)
     else if (why !== undefined) paths.add(path)
   }
-  return { errors, firstFailure: spared, paths }
+  return { errors, firstFailure: spared, sameTests: new Set(sameTests), paths }
 }
 
 export function refreshed(decision: Exempt, { claims, files, changed }: Seen): Exempt {
@@ -92,6 +103,10 @@ export function refreshed(decision: Exempt, { claims, files, changed }: Seen): E
   return {
     ...decision,
     firstFailure: decision.firstFailure.filter(({ id }) => !red.has(id)),
+    sameTests: decision.sameTests.filter(
+      (id) =>
+        !red.has(id) && claims.some((one) => one.id === id && !one.tests.some(({ file }) => changed.includes(file))),
+    ),
     files: decision.files
       .filter(({ path }) => !linked.has(path) && changed.includes(path) && files.has(path))
       .map((one) => ({ ...one, digest: files.get(one.path) ?? one.digest })),

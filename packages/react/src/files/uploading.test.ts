@@ -18,7 +18,7 @@ it('F02 keeps what failed on screen until something else is sent, and never forg
   expect(uploading(more, { now: 'arrived', name: 'a.xlsx' }).sending.map(({ name }) => name)).toEqual(['c.pptx'])
   expect(uploading(both, { now: 'cleared' }).sending).toEqual([{ name: 'a.xlsx', failure: undefined }])
 })
-it('F02 asks for the password of each locked file by itself, also when two have the same name', () => {
+it('F02 asks for the password of each locked file by itself, also when two have the same name [cap:DO-65]', () => {
   const first = asks('pay.xlsx'),
     second = asks('pay.xlsx'),
     two = after({ now: 'locked', file: first }, { now: 'locked', file: second })

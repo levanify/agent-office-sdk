@@ -201,7 +201,7 @@ describe('what defines an edit, an action and a type', () => {
     expect(takes).toEqual([true, false, false, false, false])
     expect(Result.isFailure(readAs(Nothing, { wrong: 123 }))).toBe(true)
   })
-  it('K38 names the entries of a list by an ID', () => {
+  it('K38 names the entries of a list by an ID [cap:WORK-K1]', () => {
     const Heights = named(RowId, Amount),
       heights: typeof Heights.Type = readAs(Heights, { r_1: 12 }).pipe(Result.getOrThrow)
     expect(heights).toEqual({ r_1: 12 })

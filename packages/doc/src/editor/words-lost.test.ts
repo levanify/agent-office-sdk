@@ -7,7 +7,7 @@ const main = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/m
   says = (text: string): string => `<w:p><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`,
   typed = (text: string): Element => readXml(says(text).replace('<w:p>', `<w:p ${main}>`))
 
-it('E05 gives back what was typed and added when an edit could not be replayed, and nothing of other edits', () => {
+it('E05 gives back what was typed and added when an edit could not be replayed, and nothing of other edits [cap:DO-63]', () => {
   const instead = {
       kind: 'instead',
       of: 'k_1',

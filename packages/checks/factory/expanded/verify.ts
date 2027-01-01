@@ -239,7 +239,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     v1,
     withoutRow: unregistered.missing,
     movedOut: { products: out.products, measuredBefore: out.shared.map(({ path }) => path) },
-    exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
+    exempt: { firstFailure: [...spared.firstFailure], sameTests: [...spared.sameTests], paths: [...spared.paths] },
     replaced: failures.replaced,
     firstRelease: {
       ...firstRelease,

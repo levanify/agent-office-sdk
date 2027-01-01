@@ -143,8 +143,7 @@ export class PersonPages {
     schema: Schema.Codec<Reply, unknown>,
     makesNewEachTime = false,
   ): Work<Reply> =>
-    Effect.flatMap(
-      this.#calls.send({ method: 'POST', path, body: JSON.stringify(body), makesNewEachTime }),
-      (answer) => this.#calls.read(answer, schema),
+    Effect.flatMap(this.#calls.send({ method: 'POST', path, body: JSON.stringify(body), makesNewEachTime }), (answer) =>
+      this.#calls.read(answer, schema),
     )
 }

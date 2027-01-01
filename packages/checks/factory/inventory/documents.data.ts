@@ -121,7 +121,7 @@ export const documents: readonly Entry[] = [
     id: 'DO-67',
     name: 'DOCX exchange',
     edits: [],
-    without: { saved: 'makes a copy', undone: 'makes a copy', refused: 'open' },
+    without: { saved: 'makes a copy', undone: 'makes a copy' },
   },
   { id: 'DO-68', name: 'DOC reader', edits: [], without: { saved: 'makes a copy', undone: 'makes a copy' } },
   { id: 'DO-69', name: 'DOC writer', edits: [], without: { saved: 'makes a copy', undone: 'makes a copy' } },
