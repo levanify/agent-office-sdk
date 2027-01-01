@@ -1,9 +1,11 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { createReadStream, type Stats } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DateTime, Effect } from 'effect'
 import { get, nothingHere, type Ask, type Page } from '../http/route.ts'
 import { asItCame, onDisk } from '../store/db/trouble.ts'
+import { streamOf } from './web-streams.ts'
 
 const pages: readonly Page['path'][] = [
   '/',
@@ -44,25 +46,64 @@ function interval(range: string, size: number): { readonly first: number; readon
 }
 
 const leavesTheFolder = /(?:^|[/\\])\.{1,2}(?:$|[/\\])|[/\\]{2,}|^[/\\]|\0/
+const kinds: ReadonlyMap<string, string> = new Map([
+  ['.css', 'text/css;charset=utf-8'],
+  ['.gif', 'image/gif'],
+  ['.html', 'text/html;charset=utf-8'],
+  ['.ico', 'image/x-icon'],
+  ['.jpg', 'image/jpeg'],
+  ['.js', 'text/javascript;charset=utf-8'],
+  ['.json', 'application/json;charset=utf-8'],
+  ['.map', 'application/json;charset=utf-8'],
+  ['.mjs', 'text/javascript;charset=utf-8'],
+  ['.otf', 'font/otf'],
+  ['.pdf', 'application/pdf'],
+  ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'],
+  ['.ttf', 'font/ttf'],
+  ['.txt', 'text/plain;charset=utf-8'],
+  ['.wasm', 'application/wasm'],
+  ['.webp', 'image/webp'],
+  ['.woff', 'font/woff'],
+  ['.woff2', 'font/woff2'],
+])
+const fileAt = (path: string): Effect.Effect<Stats | undefined> =>
+  onDisk(() => stat(path)).pipe(
+    Effect.map((found) => (found.isFile() ? found : undefined)),
+    Effect.catchTag('DiskRefused', (refused) =>
+      ['ENOENT', 'ENOTDIR', 'ENAMETOOLONG'].includes(refused.code) ? Effect.succeed(undefined) : Effect.fail(refused),
+    ),
+    asItCame,
+  )
+const partOf = (path: string, first: number, end: number): ReadableStream<Uint8Array<ArrayBuffer>> | null => {
+  if (first >= end) return null
+  const file = createReadStream(path, { start: first, end: end - 1 })
+  return streamOf(file, {
+    left: () => {
+      file.destroy()
+    },
+  })
+}
 const filesIn = (root: string, caching: string) =>
   Effect.fn('filesIn')(function* (ask: Ask) {
     const name = ask.params['*'] ?? ''
     if (name === '' || leavesTheFolder.test(name)) return nothingHere()
-    const file = Bun.file(join(root, name))
-    if (!(yield* asItCame(onDisk(() => file.exists())))) return nothingHere()
-    const modified = DateTime.toDateUtc(DateTime.makeUnsafe(file.lastModified)).toUTCString(),
+    const path = join(root, name),
+      file = yield* fileAt(path)
+    if (file === undefined) return nothingHere()
+    const modified = DateTime.toDateUtc(DateTime.makeUnsafe(file.mtimeMs)).toUTCString(),
       size = file.size
     const headers = new Headers({
       'cache-control': caching,
       'accept-ranges': 'bytes',
       'last-modified': modified,
-      'content-type': file.type === '' ? 'application/octet-stream' : file.type,
+      'content-type': kinds.get(extname(name).toLowerCase()) ?? 'application/octet-stream',
       'content-length': String(size),
     })
     const range = ask.header('range'),
       validator = ask.header('if-range')
     if (range === undefined || (validator !== undefined && validator !== modified))
-      return new Response(file, { headers })
+      return new Response(partOf(path, 0, size), { headers })
     const part = interval(range, size)
     if (part === undefined) {
       headers.set('content-range', 'bytes */' + String(size))
@@ -71,5 +112,5 @@ const filesIn = (root: string, caching: string) =>
     }
     headers.set('content-length', String(part.end - part.first))
     headers.set('content-range', `bytes ${part.first}-${part.end - 1}/${size}`)
-    return new Response(file.slice(part.first, part.end), { headers, status: 206 })
+    return new Response(partOf(path, part.first, part.end), { headers, status: 206 })
   })

@@ -83,7 +83,10 @@ it('V11 opens no more connections than it was told, also with five and with many
     counted = counts()
   try {
     const acme = await company(office, 'five'),
-      ids = await Promise.all(Array.from({ length: 20 }, (_, at) => sheetWith(acme, 7_000 + at)))
+      ben = await joins(office, acme, 'ben', 'editor'),
+      ids = await Promise.all(
+        Array.from({ length: 20 }, (_, at) => sheetWith(at % 2 === 0 ? acme : { ...acme, boss: ben }, 7_000 + at)),
+      )
     for (const [at, id] of ids.entries()) expect(await cellIn(acme.boss, id)).toContain(String(7_000 + at))
     await expect.poll(() => Math.max(...most), { timeout: 20_000 }).toBe(5)
     await expect(

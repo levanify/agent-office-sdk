@@ -1,125 +1,75 @@
-import { toTheEnd } from './to-the-end.ts'
-import { addAbortListener } from 'node:events'
 import { Effect } from 'effect'
-import { asked } from './postgres.ts'
+import { Client, Pool, type ClientConfig, type PoolClient } from 'pg'
+import { asked, databaseError } from './postgres.ts'
 import { DatabaseError } from './trouble.ts'
 
-export function postgres(
-  address: string,
-  task: 'maintenance' | 'verification' | 'app' | 'door' | 'work' | 'news',
-  max: number,
-  report?: (error: Error) => void,
-): Bun.SQL {
-  return new Bun.SQL(address, {
-    adapter: 'postgres',
-    max,
-    prepare: task !== 'app' && task !== 'work' && task !== 'door',
-    idleTimeout: 10,
-    connectionTimeout: task === 'news' ? 5 : 15,
-    connection: { application_name: 'office-' + task },
-    onclose(error) {
-      if (error !== null && !('code' in error && error.code === 'ERR_POSTGRES_IDLE_TIMEOUT')) report?.(error)
-    },
+type Task = 'maintenance' | 'verification' | 'app' | 'door' | 'work' | 'news'
+const settingsOf = (address: string, task: Task): ClientConfig => ({
+  connectionString: address,
+  connectionTimeoutMillis: task === 'news' ? 5_000 : 15_000,
+  application_name: 'office-' + task,
+})
+export const oneClient = (address: string, task: Task): Client => new Client(settingsOf(address, task))
+export function openPool(address: string, task: Task, max: number, report: (error: Error) => void): Pool {
+  const pool = new Pool({ ...settingsOf(address, task), max, idleTimeoutMillis: 10_000 })
+  pool.on('connect', (client) => {
+    client.on('error', report)
   })
+  pool.on('error', () => undefined)
+  return pool
 }
 
-interface Waiting {
-  readonly accept: (pool: Bun.SQL) => void
-  readonly reject: () => void
-}
 interface Held {
-  readonly client: Bun.ReservedSQL
-  readonly release: (broken: boolean) => Effect.Effect<void, DatabaseError>
+  readonly client: PoolClient
+  readonly release: (broken: boolean) => Effect.Effect<void>
 }
-const closed = (): DatabaseError => new DatabaseError({ message: 'Database closed', code: '' }),
-  tooLong = (): DatabaseError => new DatabaseError({ message: 'Database admission timed out', code: '' })
-const reservedIn = (pool: Bun.SQL, signal: AbortSignal): Promise<Bun.ReservedSQL> =>
-  pool.reserve({ signal }).then((client) => (signal.aborted ? client.release().then(() => client) : client))
+const closed = (): DatabaseError => new DatabaseError({ message: 'Database closed', code: '' })
 
 export class Sessions {
-  readonly #open: () => Bun.SQL
-  readonly #max: number
-  readonly #pools = new Set<Bun.SQL>()
-  readonly #idle: Bun.SQL[] = []
-  readonly #waiting = new Set<Waiting>()
+  readonly #pool: Pool
+  readonly #waiting = new Set<() => void>()
   #closed = false
   constructor(address: string, task: 'app' | 'door' | 'work', max: number, report: (error: Error) => void) {
-    this.#open = () => postgres(address, task, 1, report)
-    this.#max = max
+    this.#pool = openPool(address, task, max, report)
   }
-  readonly reserve: Effect.Effect<Held, DatabaseError> = Effect.uninterruptibleMask((restore) =>
-    Effect.gen({ self: this }, function* () {
-      const tooLate = AbortSignal.timeout(15_000),
-        pool = yield* restore(this.#take(tooLate))
-      const client = yield* restore(asked((left) => reservedIn(pool, AbortSignal.any([left, tooLate])))).pipe(
-        Effect.onError(() => this.#give(pool)),
-      )
-      return {
-        client,
-        release: (broken: boolean) =>
-          asked(() => (broken ? client.close() : client.release())).pipe(Effect.ensuring(this.#give(pool))),
-      }
-    }),
+  readonly reserve: Effect.Effect<Held, DatabaseError> = Effect.suspend(() =>
+    this.#closed ? Effect.fail(closed()) : this.#wait,
   )
-
-  #take(tooLate: AbortSignal): Effect.Effect<Bun.SQL, DatabaseError> {
-    return Effect.suspend(() => {
-      if (this.#closed) return Effect.fail(closed())
-      const idle = this.#idle.pop()
-      if (idle !== undefined) return Effect.succeed(idle)
-      if (this.#pools.size < this.#max) {
-        const pool = this.#open()
-        this.#pools.add(pool)
-        return Effect.succeed(pool)
+  readonly #wait: Effect.Effect<Held, DatabaseError> = Effect.callback((resume) => {
+    let given: PoolClient | undefined,
+      isOver = false
+    const refuse = (): void => {
+      isOver = true
+      this.#waiting.delete(refuse)
+      resume(Effect.fail(closed()))
+    }
+    this.#waiting.add(refuse)
+    this.#pool.connect((error, client) => {
+      this.#waiting.delete(refuse)
+      if (client === undefined) resume(Effect.fail(databaseError(error)))
+      else if (isOver) client.release()
+      else {
+        given = client
+        resume(
+          Effect.succeed({
+            client,
+            release: (broken) =>
+              Effect.sync(() => {
+                client.release(broken)
+              }),
+          }),
+        )
       }
-      return this.#wait(tooLate)
     })
-  }
-  #wait(tooLate: AbortSignal): Effect.Effect<Bun.SQL, DatabaseError> {
-    return Effect.callback((resume) => {
-      let given: Bun.SQL | undefined
-      const refuse = (why: DatabaseError): void => {
-        this.#waiting.delete(waiting)
-        timeout[Symbol.dispose]()
-        resume(Effect.fail(why))
-      }
-      const waiting: Waiting = {
-        accept: (pool) => {
-          given = pool
-          timeout[Symbol.dispose]()
-          resume(Effect.succeed(pool))
-        },
-        reject: () => {
-          refuse(closed())
-        },
-      }
-      const timeout = addAbortListener(tooLate, () => {
-        refuse(tooLong())
-      })
-      this.#waiting.add(waiting)
-      return Effect.suspend(() => {
-        this.#waiting.delete(waiting)
-        timeout[Symbol.dispose]()
-        return given === undefined ? Effect.void : this.#give(given)
-      })
-    })
-  }
-  #give(pool: Bun.SQL): Effect.Effect<void> {
     return Effect.sync(() => {
-      if (this.#closed) return
-      for (const next of this.#waiting) {
-        this.#waiting.delete(next)
-        next.accept(pool)
-        return
-      }
-      this.#idle.push(pool)
+      isOver = true
+      this.#waiting.delete(refuse)
+      given?.release()
     })
-  }
+  })
   readonly close: Effect.Effect<void, DatabaseError> = Effect.suspend(() => {
     this.#closed = true
-    for (const waiting of this.#waiting) waiting.reject()
-    this.#waiting.clear()
-    this.#idle.length = 0
-    return toTheEnd([...this.#pools].map((pool) => asked(() => pool.close())))
+    for (const refuse of this.#waiting) refuse()
+    return asked(() => this.#pool.end())
   })
 }

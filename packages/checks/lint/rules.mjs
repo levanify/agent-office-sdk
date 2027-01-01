@@ -781,12 +781,9 @@ export const rules = [
               ? parent.right.text
               : undefined
         if (!capability) return 'Use a named Bun capability at its host boundary. Do not alias the runtime'
-        if (['SQL', 'ReservedSQL'].includes(capability)) {
-          if (!file.startsWith('packages/server/src/store/db/'))
-            return 'Only server/store/db can use the Bun SQL client'
-        } else if (
+        if (
           !file.startsWith('packages/server/src/deploy/') ||
-          !['serve', 'file', 'build', 'gc', 'resolveSync', 'Server', 'ServerWebSocket'].includes(capability)
+          !['file', 'build', 'gc', 'resolveSync'].includes(capability)
         )
           return 'Bun file, worker and server effects belong in server/deploy'
       }
@@ -803,6 +800,7 @@ export const rules = [
             'Only server/access and server/deploy name a hosting company, so we can leave it',
           ],
           [/^stripe(\/|$)/, at.payment, 'Only server/plans talks about payment'],
+          [/^ws(\/|$)/, at.folder === 'deploy', 'Only server/deploy opens live connections'],
           [
             /^react(-dom)?(\/|$)/,
             at.runs === 'browser' || isEditor(file) || owner(file) === 'react',
@@ -919,7 +917,8 @@ export const rules = [
         'packages/server/src/store/db/table.ts',
         'export const sql = (parts: TemplateStringsArray, ...values: readonly Given[]): Query => query(parts, values)',
       ],
-      ['packages/server/src/store/db/pool.ts', 'export const open = (address: string) => new Bun.SQL(address)'],
+      ['packages/server/src/store/db/pool.ts', "import { Pool } from 'pg'\nexport const open = () => new Pool()"],
+      ['packages/server/src/deploy/lines.ts', "import { WebSocketServer } from 'ws'\nexport const a = WebSocketServer"],
       [
         'packages/server/src/store/together/delete-folder.ts',
         "import { defineTogether, sql } from '../db/table.ts'\nexport const deleteFolder = defineTogether({ tables: ['artifact', 'folder'], run: sql`update artifact set folder = null from folder` })",

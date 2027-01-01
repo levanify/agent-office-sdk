@@ -62,11 +62,11 @@ it('M07 prints commands for the workspace scripts when a factory command needs a
   }
 })
 
-it('M07 keeps the retired listener and WebSocket adapters out of the server workspace', async () => {
+it('M07 keeps the retired listener adapter and its own types out of the server workspace', async () => {
   const path = join(ourRepository, 'packages/server')
   const project = Schema.decodeUnknownSync(
     Schema.Struct({ dependencies: Schema.Record(Schema.String, Schema.String) }),
   )(JSON.parse(await readFile(join(path, 'package.json'), 'utf8')))
-  expect(Object.keys(project.dependencies).filter((name) => name === '@hono/node-server' || name === 'ws')).toEqual([])
+  expect(Object.keys(project.dependencies)).not.toContain('@hono/node-server')
   await expect(readFile(join(path, 'src/live/ws.d.ts'))).rejects.toMatchObject({ code: 'ENOENT' })
 })

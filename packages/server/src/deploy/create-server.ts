@@ -303,7 +303,7 @@ export function createServer(options: ServerOptions): Office {
       Effect.gen(function* () {
         if (licence !== undefined) yield* licence.keepTime()
         yield* looking.closeAgain()
-        const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
+        const its = yield* listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
           addressHeader: options.addressHeader,
           ...where,
         })

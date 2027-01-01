@@ -18,7 +18,7 @@ export const limits = {
     transactions: 12,
     transactionsAtTheDoor: 4,
     transactionsOfWork: 3,
-    connectionsOfNews: 2,
+    connectionsOfNews: 1,
     fewestConnections: 5,
     workers: 2,
     waitingForWorkers: 40,

@@ -1,7 +1,8 @@
 import { Effect } from 'effect'
 import { freshId } from './fresh.ts'
-import { postgres } from './open-pool.ts'
-import { asked } from './postgres.ts'
+import type { Client } from 'pg'
+import { oneClient } from './open-pool.ts'
+import { asked, queries } from './postgres.ts'
 import { DatabaseError } from './trouble.ts'
 
 interface Heard {
@@ -15,7 +16,7 @@ interface Probe {
   readonly sent: number
 }
 interface Feed {
-  readonly pool: Bun.SQL
+  readonly client: Client
   readonly channel: string
 }
 const patience = 2_500,
@@ -47,63 +48,54 @@ export class AccessNews {
     }
     if (this.#pending !== undefined) return
     const probe = { id: freshId('pulse'), sent: performance.now() }
-    const feed = this.#feed ?? this.#start()
+    const isNew = this.#feed === undefined,
+      feed = this.#feed ?? this.#start()
     this.#pending = probe
     yield* Effect.gen({ self: this }, function* () {
-      if (this.#knownAt === undefined) yield* this.#subscribe(feed)
-      if (this.#feed === feed) yield* asked(() => feed.pool.notify(feed.channel, probe.id))
+      if (isNew) yield* asked(() => feed.client.connect())
+      if (this.#feed !== feed) return
+      yield* queries(feed.client).query(
+        `listen office_access; listen office_files; listen "${feed.channel}"; notify "${feed.channel}", '${probe.id}'`,
+      )
     }).pipe(
       Effect.catchTag('DatabaseError', (error) => {
-        if (this.#cancelled(feed, error)) return Effect.void
+        if (this.#isClosed && this.#feed !== feed) return Effect.void
         return Effect.andThen(this.#feed === feed ? this.#stop : Effect.void, Effect.fail(error))
       }),
     )
   })
-  #cancelled(feed: Feed, { code }: DatabaseError): boolean {
-    return this.#isClosed && this.#feed !== feed && code === 'ERR_POSTGRES_CONNECTION_CLOSED'
-  }
   #start(): Feed {
-    const pool = postgres(this.#address, 'news', 1, (error) => {
-      if (this.#feed?.pool === pool) {
+    const { report } = this.#heard,
+      client = oneClient(this.#address, 'news'),
+      feed = { client, channel: freshId('office_news') }
+    const lost = (error: Error): void => {
+      if (this.#feed !== feed || this.#lost) return
+      this.#lost = true
+      report(error)
+    }
+    client.on('error', lost)
+    client.on('end', () => {
+      lost(new DatabaseError({ message: 'The database ended the connection that brings news', code: '' }))
+    })
+    client.on('notification', ({ channel, payload = '' }) => {
+      if (this.#feed !== feed || this.#lost) return
+      try {
+        this.#hears(feed, channel, payload)
+      } catch (error) {
         this.#lost = true
-        this.#heard.report(error)
+        report(error)
       }
     })
-    return (this.#feed = { pool, channel: freshId('office_news') })
+    return (this.#feed = feed)
   }
-  #subscribe(feed: Feed): Effect.Effect<void, DatabaseError> {
-    const { report } = this.#heard
-    const listen = (channel: string, receive: (message: string) => void): Effect.Effect<void, DatabaseError> =>
-      Effect.suspend(() => {
-        let listening = false
-        const heard = (message: string): void => {
-          if (this.#feed !== feed || this.#lost) return
-          try {
-            receive(message)
-          } catch (error) {
-            this.#lost = true
-            report(error)
-          }
-        }
-        const connected = (): void => {
-          if (listening && this.#feed === feed) this.#lost = true
-          listening = true
-        }
-        return Effect.asVoid(asked(() => feed.pool.listen(channel, heard, connected)))
-      })
-    return Effect.all(
-      [
-        listen('office_access', this.#heard.changed),
-        listen('office_files', this.#heard.fileSaved),
-        listen(feed.channel, (message) => {
-          if (this.#pending?.id !== message) return
-          if (this.isDeaf()) this.#heard.hearsAgain()
-          this.#knownAt = this.#pending.sent
-          this.#pending = undefined
-        }),
-      ],
-      { concurrency: 'unbounded', discard: true },
-    )
+  #hears(feed: Feed, channel: string, message: string): void {
+    if (channel === 'office_access') this.#heard.changed(message)
+    else if (channel === 'office_files') this.#heard.fileSaved(message)
+    else if (channel === feed.channel && this.#pending?.id === message) {
+      if (this.isDeaf()) this.#heard.hearsAgain()
+      this.#knownAt = this.#pending.sent
+      this.#pending = undefined
+    }
   }
   readonly #stop: Effect.Effect<void, DatabaseError> = Effect.suspend(() => {
     const feed = this.#feed
@@ -111,7 +103,7 @@ export class AccessNews {
     this.#knownAt = undefined
     this.#pending = undefined
     this.#lost = false
-    return feed === undefined ? Effect.void : asked(() => feed.pool.close({ timeout: 0 }))
+    return feed === undefined ? Effect.void : asked(() => feed.client.end())
   })
   readonly close: Effect.Effect<void, DatabaseError> = Effect.suspend(() => {
     this.#isClosed = true
