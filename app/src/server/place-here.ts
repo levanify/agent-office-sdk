@@ -10,8 +10,7 @@ import {
   type PostgresTools,
   type RecordPlace,
 } from '@office/server/effect'
-import { environment } from './environment.ts'
-import { readSettings, textOf } from './settings.ts'
+import { environment, readSettings, textOf } from './settings.ts'
 
 export interface Place extends RecordPlace {
   readonly owner: string

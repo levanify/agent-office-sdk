@@ -1,8 +1,7 @@
 import { CannotStart } from '@office/server'
 import { it, expect } from 'vitest'
 import { Effect } from 'effect'
-import type { Environment } from './environment.ts'
-import { readSettings } from './settings.ts'
+import { type Environment, readSettings } from './settings.ts'
 
 it('V01 installs PDF pages independently and rejects ambiguous choices before any file access [cap:WORK-H4]', async () => {
   const files: string[] = []

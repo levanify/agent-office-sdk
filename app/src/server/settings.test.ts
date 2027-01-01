@@ -2,8 +2,8 @@ import { createServer } from 'node:http'
 import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
 import { Effect, Schema } from 'effect'
-import type { Environment } from './environment.ts'
-import { filledIn, readSettings } from './settings.ts'
+import { type Environment, filledIn, readSettings } from './settings.ts'
+import { OutsideFailed } from './outside.ts'
 import { trialIn } from './trial.ts'
 
 const whole: Environment = {
@@ -21,9 +21,11 @@ const files: Readonly<Record<string, string>> = {
   '/run/licence': 'a.b.c',
   '/run/broken': '{',
 }
-const readFile = (path: string): Effect.Effect<string, Error> => {
+const readFile = (path: string): Effect.Effect<string, OutsideFailed> => {
   const text = files[path]
-  return text === undefined ? Effect.fail(new Error(`ENOENT ${path}`)) : Effect.succeed(text)
+  return text === undefined
+    ? Effect.fail(new OutsideFailed({ cause: new Error(`ENOENT ${path}`) }))
+    : Effect.succeed(text)
 }
 const read = (more: Environment = {}, publicKey?: string) =>
   Effect.runPromise(readSettings({ ...whole, ...more }, readFile, publicKey))

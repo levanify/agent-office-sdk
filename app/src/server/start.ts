@@ -1,9 +1,8 @@
 import { Effect } from 'effect'
 import { CannotStart, localFolder, startLocally } from '@office/server/effect'
-import { environment } from './environment.ts'
 import { peopleHere } from './people.ts'
 import { builtApp, command, notStarted, report, run, tell } from './run.ts'
-import { artifactProviders, filledIn, rustEngineIn, textOf, workerMemoryIn } from './settings.ts'
+import { environment, artifactProviders, filledIn, rustEngineIn, textOf, workerMemoryIn } from './settings.ts'
 import { trialIn } from './trial.ts'
 
 const start = Effect.gen(function* () {
@@ -25,7 +24,8 @@ const start = Effect.gen(function* () {
         : yield* trialIn(
             yield* Effect.mapError(
               textOf(trial),
-              (cause) => new CannotStart({ message: 'The file that OFFICE_TRIAL_FILE names cannot be read', cause }),
+              ({ cause }) =>
+                new CannotStart({ message: 'The file that OFFICE_TRIAL_FILE names cannot be read', cause }),
             ),
             tell,
           )

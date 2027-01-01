@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { fileURLToPath } from 'node:url'
 import { startExampleChat } from './example-chat.ts'
-import { environment } from './environment.ts'
+import { environment } from './settings.ts'
 import { command, report, tell } from './run.ts'
 
 const start = Effect.fn('start')(function* (secret: string | undefined, office: string = 'http://localhost:4100') {

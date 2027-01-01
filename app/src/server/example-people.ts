@@ -1,7 +1,7 @@
 import type { HostPerson } from '@agent-access/client'
 import { signHostPerson } from '@agent-access/client/effect'
 import { Effect, Redacted, Schema } from 'effect'
-import { outside } from './outside.ts'
+import { outside, requested } from './outside.ts'
 
 export interface Person {
   readonly id: string
@@ -35,9 +35,7 @@ export class ExamplePeople {
         scopes: ['read', 'write'],
         organization: this.#its.organisation.id,
       })
-      const answer = yield* outside(() =>
-        fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } }),
-      )
+      const answer = yield* requested(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } })
       if (!answer.ok)
         return yield* Effect.die(new Error(`Office refused the agent: ${yield* outside(() => answer.text())}`))
       const { generation } = yield* readMe(yield* outside(() => answer.json())).pipe(

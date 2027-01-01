@@ -1,6 +1,8 @@
 import { CannotStart, type Letter, type PlanOptions } from '@office/server/effect'
 import { Effect, Result, Schema } from 'effect'
 import { taking, address, issuesIn, readAs } from '@office/core'
+import { requested } from './outside.ts'
+import { promised } from './run.ts'
 
 const most = Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
   secondsForAnAnswer = 10
@@ -20,18 +22,28 @@ const TrialFile = taking({
 const example =
   '{ "days": 14, "files": 20, "agentWork": 200, "requests": 600, "agentWorkOfAllTrials": 20000, "letters": "print" }'
 
+class LetterRefused extends Schema.TaggedError<LetterRefused, { readonly brand: unique symbol }>()('LetterRefused', {
+  message: Schema.String,
+  status: Schema.Finite,
+}) {}
 const sentBy =
   ({ address, from, secret }: typeof Sender.Type) =>
-  async ({ to, subject, text }: Letter): Promise<void> => {
-    const { ok, status } = await fetch(address, {
-      method: 'POST',
-      redirect: 'error',
-      signal: AbortSignal.timeout(secondsForAnAnswer * 1_000),
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ from, to, subject, text }),
-    })
-    if (!ok) throw new Error(`The service that sends letters answered with ${status}`)
-  }
+  ({ to, subject, text }: Letter): Promise<void> =>
+    promised(
+      requested(address, {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(secondsForAnAnswer * 1_000),
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ from, to, subject, text }),
+      }).pipe(
+        Effect.flatMap(({ ok, status }) =>
+          ok
+            ? Effect.void
+            : new LetterRefused({ message: `The service that sends letters answered with ${status}`, status }),
+        ),
+      ),
+    )
 const printedBy =
   (tell: (line: string) => void) =>
   (letter: Letter): Promise<void> => {

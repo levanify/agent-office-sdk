@@ -25,6 +25,13 @@ const kinds: Readonly<Record<string, string>> = {
   '.css': 'text/css',
   '.wasm': 'application/wasm',
 }
+const goneWith = (response: ServerResponse): AbortSignal => {
+  const gone = new AbortController()
+  response.once('close', () => {
+    gone.abort()
+  })
+  return gone.signal
+}
 const readJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
 const rulesFor = (office: string): string =>
   `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ${office} ${office.replace(/^http/, 'ws')}; worker-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`
@@ -67,10 +74,7 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
         response.writeHead(400).end()
         return
       }
-      const stopped = new AbortController()
-      response.once('close', () => {
-        stopped.abort()
-      })
+      const gone = goneWith(response)
       response.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
       const say = (line: object): void => {
         response.write(`${JSON.stringify(line)}\n`)
@@ -89,12 +93,12 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       const plan =
         responses === undefined || local || asked.success.mode !== undefined
           ? undefined
-          : yield* generate(responses, asked.success, stopped.signal).pipe(
+          : yield* generate(responses, asked.success, gone).pipe(
               Effect.catchCause((cause) =>
                 failed(cause, 'The model did not return a usable response. Try again with a shorter request.'),
               ),
             )
-      if (plan === null || stopped.signal.aborted) {
+      if (plan === null || gone.aborted) {
         response.end()
         return
       }
@@ -106,7 +110,7 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       const agent = new ExampleAgent(yield* people.agentOf(person), say, pause)
       const work =
         responses !== undefined && !local && asked.success.mode !== undefined
-          ? agent.selected(responses, asked.success, stopped.signal)
+          ? agent.selected(responses, asked.success, gone)
           : plan === undefined
             ? agent.answer(asked.success)
             : agent.write(plan)

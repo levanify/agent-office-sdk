@@ -1,5 +1,5 @@
 import { Effect, Schema } from 'effect'
-import { outside, type OutsideFailed } from './outside.ts'
+import { outside, requested, type OutsideFailed } from './outside.ts'
 import { taking, jsonSchema } from '@office/core'
 import type { Asked } from './example-agent.ts'
 
@@ -198,15 +198,13 @@ export const generate = Effect.fn('generate')(function* (respond: Responses, ask
 })
 export function openAI(key: string): Responses {
   return (request, signal) =>
-    outside(() =>
-      fetch(endpoint, {
-        method: 'POST',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
-        redirect: 'error',
-        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify(request),
-      }),
-    )
+    requested(endpoint, {
+      method: 'POST',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+      redirect: 'error',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    })
 }
 
 export const planFrom = Effect.fn('planFrom')(function* (response: Response) {

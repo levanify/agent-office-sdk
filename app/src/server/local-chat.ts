@@ -1,4 +1,4 @@
-import { Effect, Redacted } from 'effect'
+import { Context, Effect, Layer, Redacted } from 'effect'
 import { execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -8,8 +8,7 @@ import { layerHostApp, People } from '@agent-access/client/effect'
 import { CannotStart, localFolder, startLocalDatabase, startServer } from '@office/server/effect'
 import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
-import { artifactProviders, filledIn } from './settings.ts'
-import { environment } from './environment.ts'
+import { environment, artifactProviders, filledIn } from './settings.ts'
 import { outside, type OutsideFailed } from './outside.ts'
 import { builtApp, command, ifThere, notStarted, tell, untilStopped } from './run.ts'
 
@@ -65,15 +64,16 @@ const start = Effect.gen(function* () {
     host: '127.0.0.1',
     address: office,
     people: (project) =>
-      People.pipe(
-        Effect.provide(
-          layerHostApp({
-            ...project,
-            project: 'office',
-            secret: Redacted.make(secret),
-            signInUrl: `http://localhost:${port}/`,
-          }),
-        ),
+      Layer.build(
+        layerHostApp({
+          ...project,
+          project: 'office',
+          secret: Redacted.make(secret),
+          signInUrl: `http://localhost:${port}/`,
+        }),
+      ).pipe(
+        Effect.map(Context.get(People)),
+        Effect.scoped,
         Effect.mapError(({ message }) => new CannotStart({ message })),
       ),
     alsoFrom: [`http://localhost:${port}`],
