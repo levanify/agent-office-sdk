@@ -50,7 +50,7 @@ const check = (valid: boolean) => {
     ['node_modules/typescript/bin/tsc', '--noEmit', '--pretty', 'false'],
     { cwd: folder, encoding: 'utf8', maxBuffer: 8e6 },
   )
-  if (status !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(status) + ' ' + stdout + stderr)
+  if (status !== (valid ? 0 : 2)) throw Error('Unexpected compiler exit ' + String(status) + ' ' + stdout + stderr)
   return stdout
 }
 const write = (name: string, data: string) => writeFile(join(folder, name), data)

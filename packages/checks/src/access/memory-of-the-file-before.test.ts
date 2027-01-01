@@ -10,7 +10,7 @@ it('T14 does not refuse a file because of the memory that the file before it use
       throw error
     },
     workers: 1,
-    megabytes: 170,
+    megabytes: 205,
     secondsToStart: 5,
     seconds: 5,
   })

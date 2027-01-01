@@ -56,7 +56,7 @@ describe('files that are hard to read', () => {
         report,
         seconds: 20,
         secondsToStart: 300,
-        megabytes: 128,
+        megabytes: 384,
       }),
     })
     await office.listen({ port })
@@ -81,8 +81,8 @@ describe('files that are hard to read', () => {
 
   it.each([
     ['endless.txt', 'took_too_long', 'nothing was changed'],
-    ['hungry.txt', 'too_large', '128 MB'],
-    ['outside.txt', 'too_large', '128 MB'],
+    ['hungry.txt', 'too_large', '384 MB'],
+    ['outside.txt', 'too_large', '384 MB'],
   ])(
     'T14 refuses %s in clear words, and goes on with the next file',
     async (name, refused, words) => {

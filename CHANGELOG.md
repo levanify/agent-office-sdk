@@ -18,6 +18,7 @@ Office runs on [Node](https://nodejs.org) 26 now, in place of Bun. Files, databa
 ### Fixed
 
 - In Chrome, "Whole words" found a word right behind a letter like 𝒙, though the two are one word. It no longer does.
+- A page that answered without reading a large form left the rest of the form in the connection, and the next request on that connection got no answer. The server reads the rest away now.
 
 ## 0.5.0
 

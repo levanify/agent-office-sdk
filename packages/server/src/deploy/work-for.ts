@@ -1,4 +1,5 @@
 import { Cause, Effect } from 'effect'
+import { flushCompileCache } from 'node:module'
 import { parentPort } from 'node:worker_threads'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Asked, Tasks, TaskName } from '../artifacts/workbench.ts'
@@ -56,6 +57,7 @@ export function workFor(bench: (report: (error: unknown) => void) => Effect.Effe
         void answer(tasks, asked)
       })
       port.postMessage(its)
+      flushCompileCache()
     }),
   )()
 }

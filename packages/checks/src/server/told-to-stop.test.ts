@@ -16,9 +16,10 @@ async function freePort(): Promise<number> {
   await stop()
   return port
 }
-const shut = /^(ECONNREFUSED|ConnectionRefused|ConnectionClosed|ECONNRESET)$/
+const shut = /^(ECONNREFUSED|ECONNRESET|UND_ERR_SOCKET)$/
 const whenShut = (error: unknown): 'shut' => {
-  if (error instanceof Error && 'code' in error && shut.test(String(error.code))) return 'shut'
+  const cause = error instanceof Error ? error.cause : undefined
+  if (cause instanceof Error && 'code' in cause && shut.test(String(cause.code))) return 'shut'
   throw error
 }
 const healthOf = (address: string): Promise<number | 'shut'> =>

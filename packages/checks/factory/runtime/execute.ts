@@ -167,6 +167,7 @@ export async function execute(
           argumentsFor(group, 1, output, { sharesModules: kind === 'engine' }),
           {
             in: root,
+            env: { ...process.env, NODE_COMPILE_CACHE: join(folder, 'compiled') },
             minutes: seconds / 60,
           },
         )
