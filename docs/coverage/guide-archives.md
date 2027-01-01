@@ -112,8 +112,8 @@ These values identify that trial. The first is of the guide with its real versio
 
 ```text
 d547def67966e4da1738cae83e0a65dbf0328d7d438edd3d6a4580338239c981  put-it-in-your-app.md
-e964f32ff662e7e381350d2c1aceea6bfbc109248dd838c4a12a803d4b1dfb9d  agent-access-client-0.5.0.tgz
-7c932bd8b350cdcf2ebdc9036a358536d44541dbc1053522f43a1e4f35be1e4f  agent-kit-product-0.2.0.tgz
+946a0652b6f43450b44767dd309d511dcca91edbc2edc1b805a162994bd01cf4  agent-access-client-0.5.1.tgz
+077067f1be648762b8b080dd4e7c631eeb23d0e7d9ea93f0f96fd122bd62e783  agent-kit-product-0.2.2.tgz
 6cad1a4b0fc1550045c3c320fd500bd0be85dbf1a0289fa2bcf5b58e65f890db  office-core-0.4.0.tgz
 f7665485042e2669bdb282143e3e3cbf67a811989d3887b639c029de56a959e7  office-deck-0.4.0.tgz
 a5af6778cd777aa8a3a90001315fcff7de7d866fa8c5fc039695a1b7ea6183cf  office-doc-0.4.0.tgz
@@ -142,8 +142,8 @@ These values identify that trial. The first is of the guide with its real versio
 
 ```text
 e37da5367d4c28f67d5c69f14339452db95f584c6afd458902bccd63677a2dec  put-it-in-your-app.md
-e964f32ff662e7e381350d2c1aceea6bfbc109248dd838c4a12a803d4b1dfb9d  agent-access-client-0.5.0.tgz
-7c932bd8b350cdcf2ebdc9036a358536d44541dbc1053522f43a1e4f35be1e4f  agent-kit-product-0.2.0.tgz
+946a0652b6f43450b44767dd309d511dcca91edbc2edc1b805a162994bd01cf4  agent-access-client-0.5.1.tgz
+077067f1be648762b8b080dd4e7c631eeb23d0e7d9ea93f0f96fd122bd62e783  agent-kit-product-0.2.2.tgz
 3c7f3db6a211496c39570c2bcf926ebb554279f4877cdf008f577aa783bc87d2  office-core-0.4.0.tgz
 27f8712292257dc64bf0e4b75b224263c22b96dee47dcd453f8c621bbe8b17ce  office-deck-0.4.0.tgz
 974b6f445e3c4e9dd0ebe9dd341759059520e564c3c4d95fda46806daa4bb0ea  office-doc-0.4.0.tgz
