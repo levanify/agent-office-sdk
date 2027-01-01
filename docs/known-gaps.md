@@ -253,6 +253,12 @@ The random run of 30 December 2026 found them among 300 chains. They are as old 
 - Undo of a changed order of series can leave a different saved number in a chart that Excel made, where the saved number did not fit the cell. The cell is right. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630051 --length 30 --only 27`.
 - Undo of a changed axis can leave the name of one of our XML namespaces in a chart that Excel made. Nothing uses it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630137 --length 30 --only 19`.
 
+The random run of 1 January 2027 found three faults, two of them again, and the released 0.4.0 has them too. It does not count these chains as known.
+
+- A label that was set by hand on the point South stood on East after new cells were written with the categories in another order and the chart was pointed at them. This is the first fault above. In this chain one person also removed another series while somebody else coloured a point in it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3650110 --length 8 --only 0,1,7`, or with `chart-office --seed 3650110 --length 30 --only 0,1,7`.
+- Undo of a changed chart style can leave the name of one of our XML namespaces in a chart that Excel made. This is the fourth fault above. Play it with `chart-office --seed 3650073 --length 30 --only 21`.
+- When a chart on a slide becomes a treemap and this is undone, the slide names an XML namespace beside the chart and no longer at its top. Both mean the same, so nobody sees a difference. Play it with `chart-deck --seed 3650001 --length 12 --only 0,2,6`, `--seed 3650009 --length 12 --only 2,6,10` or `--seed 3650069 --length 12 --only 6,9`.
+
 ## A rare fault in a table of contents
 
 The random run of 31 December 2026 found this in one of 2,000 chains of documents, and knows it only in that chain. It is as old as 0.1.0-beta.11 or older. When one person makes the style Normal a heading and another gives a paragraph the style Title at the same moment, one paragraph of the table of contents gets another inner name, depending on who was first. Its words, look and link are the same. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs doc-two-contents --seed 3640096 --length 8 --only 4`.
