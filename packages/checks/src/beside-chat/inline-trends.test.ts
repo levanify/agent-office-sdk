@@ -58,3 +58,37 @@ it('S28 creates, changes and removes a sparkline alongside an agent on a server 
     await site.close()
   }
 }, 90_000)
+
+it('S28 takes back a win and loss trend of the author alone, after an agent changed one of its numbers [cap:SH-59]', async () => {
+  const site = await Site.open({
+    announced: {
+      announced: { 'edit spreadsheet setSparkline': '2026-12-20', 'edit spreadsheet setCells': '2026-12-20' },
+      able: {},
+    },
+  })
+  try {
+    const { boss, shared } = await site.found(),
+      mcp = overMcp(await agentOf(boss), site.address),
+      id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Trends', in: shared }))
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!A2', values: [[-3, 4, null, 6]] }])
+    const { page } = await site.as(boss, `/files/${id}`)
+    await page.getByRole('grid').waitFor()
+    await page.getByRole('status').filter({ hasText: /Saved/ }).waitFor()
+    await toCell(page, 'E2')
+    await page.getByRole('button', { name: 'Insert and delete', exact: true }).click({ timeout: 8000 })
+    await page.getByRole('menuitem', { name: 'Sparklines' }).click({ timeout: 8000 })
+    await page.getByRole('textbox', { name: 'Source data' }).fill('A2:D2')
+    await page.getByRole('combobox', { name: 'Trend' }).selectOption('winLoss')
+    await page.getByRole('button', { name: 'Apply sparklines' }).click()
+    const at = async (place: string) => JSON.stringify(await mcp.do('fetch', { id, place, what: 'object' }))
+    await until(async () => (await at('Sheet1!E2')).includes('"kind":"winLoss"'), true, 10)
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[-8]] }])
+    await toCell(page, 'B2')
+    await page.getByRole('gridcell', { selected: true, name: '-8' }).waitFor()
+    await page.keyboard.press('ControlOrMeta+z')
+    await until(async () => (await at('Sheet1!E2')).includes('sparkline'), false, 10)
+    expect(await at('Sheet1!B2')).toContain('-8')
+  } finally {
+    await site.close()
+  }
+}, 90_000)
