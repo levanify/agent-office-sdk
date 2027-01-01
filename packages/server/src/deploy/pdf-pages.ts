@@ -11,11 +11,11 @@ import { readingHints } from './pdf-hints.ts'
 import { readContent, contentSummary, contentDifferences } from './pdf-content.ts'
 import { readLetters } from './pdf-letters.ts'
 import { readLayers, layerSummary, layerDifferences } from './pdf-layers.ts'
+import { pdfType } from './pdf-type.ts'
 import { readLinks, readNames, changedLinks, linkSummary } from './pdf-links.ts'
-import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
+import { isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
-  restorePages,
   openPdf,
   pdfCopies,
   openPdfSource,
@@ -242,24 +242,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
 export function pdfPages(fonts?: FontBook, pdfium?: Pdfium): Served<'pdf'> {
   const face = (bold: boolean) => fonts?.face({ family: 'Liberation Mono', bold, italic: false })
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true), pdfium)
-  const core = defineType<PdfSource, PdfSource>()({
-    name: 'pdf',
-    edits: pdfCommands,
-    inverses: [restorePages],
-    empty: () => {
-      throw Error('Open an uploaded PDF')
-    },
-    open: (snapshot) => {
-      const opened = openPdfSource(snapshot, face(false), face(true), pdfium)
-      if (isRefusal(opened)) throw Error(opened.message)
-      return opened
-    },
-    save: (source) => source.copy(),
-    checkpoint: (source) => source.checkpoint(),
-    overlaps: (_, a, b) => a === b,
-    settle: () => undefined,
-    putResults: () => undefined,
-  })
+  const core = pdfType((snapshot) => openPdfSource(snapshot, face(false), face(true), pdfium))
   const provider = serve({
     name: 'pdf',
     core,

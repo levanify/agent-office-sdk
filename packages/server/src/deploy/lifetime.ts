@@ -1,9 +1,10 @@
-export function every(milliseconds: number, go: () => void): () => void {
-  const timer = setInterval(go, milliseconds)
-  timer.unref()
-  return () => { clearInterval(timer) }
-}
-export function after(milliseconds: number, go: () => void): () => void {
-  const timer = setTimeout(go, milliseconds)
-  return () => { clearTimeout(timer) }
+import { setTimeout as quietTimer } from 'node:timers/promises'
+
+export const waits = (milliseconds: number, signal?: AbortSignal): Promise<void> =>
+  quietTimer(milliseconds, undefined, { ref: false, ...(signal === undefined ? {} : { signal }) })
+export const untilWeEnd = (milliseconds: number, go: () => void): void => {
+  go()
+  void waits(milliseconds).then(() => {
+    untilWeEnd(milliseconds, go)
+  })
 }

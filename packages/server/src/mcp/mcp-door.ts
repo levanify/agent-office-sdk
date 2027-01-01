@@ -1,4 +1,4 @@
-import { Invalid, mcpRoute, product, traceOf } from '@agent-kit/product/effect'
+import { Invalid, mcpRoute, product, Respond, traceOf, type No } from '@agent-kit/product/effect'
 import { contractVersion, isRefusal, readAs, refuse, type Refusal } from '@office/core'
 import { Cause, Context, Effect, Result, Schema } from 'effect'
 import { jsonFrom } from '../access/json-from.ts'
@@ -61,7 +61,7 @@ const call = (doors: Doors) =>
     const { input, isOurId } = withPaperwork(name, its.arguments ?? {}, who.generation),
       caller = { key, isOurId, trace }
     if (!toolNames(who, doors).includes(name)) {
-      yield* Effect.orDie(
+      yield* reporting(doors.report)(
         perform(doors.desk, caller, name, input, () => Effect.succeed(refuse('not_allowed', unknown.message))),
       )
       return yield* unknown
@@ -127,7 +127,7 @@ export function mcpPage(doors: Doors): Page {
     first = (): Refusal => refuse('no_session', 'Connect this app first')
   const answer = Effect.fn('mcp')(function* (
     ask: Ask,
-  ): Effect.fn.Return<Response, Effect.Error<ReturnType<typeof perform>>> {
+  ): Effect.fn.Return<Response, Effect.Error<ReturnType<typeof perform>> | No> {
     const key = bearerKey(ask, doors),
       who = key === undefined ? first() : yield* whoCalls(doors.desk, { key })
     if (key === undefined || isRefusal(who)) return refused(isRefusal(who) ? who : first())
@@ -148,7 +148,7 @@ export function mcpPage(doors: Doors): Page {
       route = mcpRoute(office, {
         by: () => Effect.succeed({ scopes: [], services: Context.make(Connected, connected) }),
       })
-    return yield* Effect.orDie(route.handler({ ...ask, text: Effect.succeed(Buffer.from(bytes).toString('utf8')) }))
+    return yield* route.handler({ ...ask, text: Effect.succeed(Buffer.from(bytes).toString('utf8')) })
   })
   return {
     method: everyMethod,
@@ -156,7 +156,10 @@ export function mcpPage(doors: Doors): Page {
     answer: (ask) =>
       doors.people.agent(ask.request).pipe(
         Effect.andThen(answer(ask)),
-        Effect.catchTag('Respond', ({ response }) => Effect.succeed(new Response(response.body, response))),
+        Effect.catchIf(
+          (no) => no instanceof Respond,
+          ({ response }) => Effect.succeed(new Response(response.body, response)),
+        ),
       ),
   }
 }

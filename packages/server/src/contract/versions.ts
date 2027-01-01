@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { contractVersion, isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import type { Body, OldVersion } from './old-versions.ts'
 
@@ -24,23 +24,27 @@ export class WrongVersions extends Schema.TaggedError<WrongVersions, { readonly 
     code: Schema.Literals(['order', 'too_early']),
   },
 ) {}
+function inOrder(old: readonly OldVersion[], dates: readonly string[]): Result.Result<void, WrongVersions> {
+  for (const [i, { version, replaced, ends }] of old.entries()) {
+    if (version >= (dates[i + 1] ?? '') || replaced < (dates[i + 1] ?? ''))
+      return Result.fail(
+        new WrongVersions({ code: 'order', message: `The old version ${version} is not in its place in the list` }),
+      )
+    if (ends !== undefined && new Date(ends) < laterBy(replaced, monthsItLives))
+      return Result.fail(
+        new WrongVersions({
+          code: 'too_early',
+          message: `We promised to answer the version ${version} for ${monthsItLives} months after its replacement`,
+        }),
+      )
+  }
+  return Result.void
+}
 export class Versions {
   readonly #old: readonly OldVersion[]
   readonly #now: () => Date
   constructor(old: readonly OldVersion[], now: () => Date) {
-    const dates = [...old.map((o) => o.version), contractVersion]
-    for (const [i, { version, replaced, ends }] of old.entries()) {
-      if (version >= (dates[i + 1] ?? '') || replaced < (dates[i + 1] ?? ''))
-        throw new WrongVersions({
-          code: 'order',
-          message: `The old version ${version} is not in its place in the list`,
-        })
-      if (ends !== undefined && new Date(ends) < laterBy(replaced, monthsItLives))
-        throw new WrongVersions({
-          code: 'too_early',
-          message: `We promised to answer the version ${version} for ${monthsItLives} months after its replacement`,
-        })
-    }
+    Result.getOrThrow(inOrder(old, [...old.map((o) => o.version), contractVersion]))
     this.#old = old
     this.#now = now
   }

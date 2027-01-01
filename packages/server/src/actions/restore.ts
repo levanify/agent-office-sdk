@@ -97,7 +97,7 @@ export const restore = (): Carried =>
           endsSignature: endsSignature(call),
           make: {
             editor,
-            edits: wayBack(past, to - from),
+            edits: yield* wayBack(past, to - from),
             startsFrom: since
               .toReversed()
               .map((c) => c.recorded.resultsBefore)

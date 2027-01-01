@@ -13,6 +13,7 @@ import { passwordRoutes } from './password-routes.ts'
 import { peopleRoutes } from './people-routes.ts'
 import { everyMethod, get, nothingHere, routeOf, type Page } from './route.ts'
 import { sharingRoutes } from './sharing-routes.ts'
+import { atOnce } from '../store/db/running.ts'
 
 const forAnybody = /^\/(mcp|\.well-known\/.*|v1\/description)$/
 const headers =
@@ -92,7 +93,7 @@ export const httpDoor = (doors: Doors, more: readonly Page[]): HttpDoor => {
       ...peopleRoutes(doors),
     ],
     routes: readonly Route[] = pages.map(routeOf(doors))
-  const fetch = Effect.runSync(
+  const fetch = atOnce(
     webHandler(
       httpApp({
         routes,

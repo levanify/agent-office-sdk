@@ -27,11 +27,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
   countPages: true,
   password: true,
 }
-export class WrongMessage extends Error {
-  constructor() {
-    super('Invalid worker message shape')
-  }
-}
+export const wrongMessage = 'Invalid worker message shape'
 type Fields = ReadonlyMap<string, unknown>
 interface Setup {
   readonly entry: string
@@ -54,72 +50,63 @@ type Response =
       readonly message: string
     }
 
-function fieldsOf(value: unknown, names: readonly string[]): Fields {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new WrongMessage()
+function fieldsOf(value: unknown, names: readonly string[]): Fields | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
   const its: Fields = new Map<string, unknown>(Object.entries(value))
-  for (const name of its.keys()) if (!names.includes(name)) throw new WrongMessage()
-  return its
+  return [...its.keys()].every((name) => names.includes(name)) ? its : undefined
 }
-function textIn(its: Fields, name: string): string {
-  const text = its.get(name)
-  if (typeof text !== 'string') throw new WrongMessage()
-  return text
+function textIn(its: Fields | undefined, name: string): string | undefined {
+  const text = its?.get(name)
+  return typeof text === 'string' ? text : undefined
 }
-function reportsIn(its: Fields): readonly string[] {
-  const reports = its.get('reports')
-  if (!Array.isArray(reports)) throw new WrongMessage()
-  return reports.map((one: unknown) => {
-    if (typeof one !== 'string') throw new WrongMessage()
-    return one
-  })
+function reportsIn(its: Fields | undefined): readonly string[] | undefined {
+  const reports: unknown = its?.get('reports')
+  if (!Array.isArray(reports)) return undefined
+  const texts = reports.filter((one: unknown) => typeof one === 'string')
+  return texts.length === reports.length ? texts : undefined
 }
 
-export function setupIn(value: unknown): Setup {
+export function setupIn(value: unknown): Setup | undefined {
   const its = fieldsOf(value, ['entry', 'gives', 'megabytes']),
     entry = textIn(its, 'entry'),
-    megabytes = its.get('megabytes')
-  if (URL.parse(entry)?.protocol !== 'file:' || typeof megabytes !== 'number') throw new WrongMessage()
-  if (!Number.isFinite(megabytes) || megabytes <= 0) throw new WrongMessage()
-  return { entry, gives: its.get('gives'), megabytes }
+    megabytes = its?.get('megabytes')
+  if (entry === undefined || URL.parse(entry)?.protocol !== 'file:') return undefined
+  return typeof megabytes === 'number' && Number.isFinite(megabytes) && megabytes > 0
+    ? { entry, gives: its?.get('gives'), megabytes }
+    : undefined
 }
-export function taskIn(value: unknown): Task {
+export function taskIn(value: unknown): Task | undefined {
   const its = fieldsOf(value, ['name', 'takes', 'pdfPages']),
     name = textIn(its, 'name'),
-    pdfPages = its.get('pdfPages')
-  if (name === '' || (pdfPages !== undefined && pdfPages !== true)) throw new WrongMessage()
-  return { name, takes: its.get('takes'), ...(pdfPages === true ? { pdfPages } : {}) }
+    pdfPages = its?.get('pdfPages')
+  return name === undefined || name === '' || (pdfPages !== undefined && pdfPages !== true)
+    ? undefined
+    : { name, takes: its?.get('takes'), ...(pdfPages === true ? { pdfPages } : {}) }
 }
-export function requestIn(value: unknown): Task {
+export function requestIn(value: unknown): Task | undefined {
   const task = taskIn(value)
-  if (!Object.hasOwn(tasks, task.name) || typeof task.takes !== 'object' || task.takes === null)
-    throw new WrongMessage()
-  return task
+  return task !== undefined && Object.hasOwn(tasks, task.name) && typeof task.takes === 'object' && task.takes !== null
+    ? task
+    : undefined
 }
-export function responseIn(value: unknown, phase: 'opening' | 'working'): Response {
-  if (phase === 'opening') {
-    if (textIn(fieldsOf(value, ['kind']), 'kind') !== 'ready') throw new WrongMessage()
-    return { kind: 'ready' }
-  }
+export function responseIn(value: unknown, phase: 'opening' | 'working'): Response | undefined {
+  if (phase === 'opening') return textIn(fieldsOf(value, ['kind']), 'kind') === 'ready' ? { kind: 'ready' } : undefined
   const its = fieldsOf(value, ['kind', 'reports', 'made', 'refused', 'message']),
-    reports = reportsIn(its),
-    kind = its.get('kind')
-  if (kind === 'made') {
-    fieldsOf(value, ['kind', 'reports', 'made'])
-    return { kind, reports, made: its.get('made') }
-  }
-  if (kind === 'failed') {
-    fieldsOf(value, ['kind', 'reports'])
-    return { kind, reports }
-  }
-  if (kind !== 'refused') throw new WrongMessage()
-  fieldsOf(value, ['kind', 'reports', 'refused', 'message'])
-  return { kind, reports, refused: textIn(its, 'refused'), message: textIn(its, 'message') }
+    kind = its?.get('kind'),
+    reports = reportsIn(its)
+  if (reports === undefined) return undefined
+  if (kind === 'made') return fieldsOf(value, ['kind', 'reports', 'made']) && { kind, reports, made: its?.get('made') }
+  if (kind === 'failed') return fieldsOf(value, ['kind', 'reports']) && { kind, reports }
+  const refused = textIn(fieldsOf(value, ['kind', 'reports', 'refused', 'message']), 'refused'),
+    message = textIn(its, 'message')
+  return kind !== 'refused' || refused === undefined || message === undefined
+    ? undefined
+    : { kind, reports, refused, message }
 }
 export function memoryIsFull(value: unknown): boolean {
   return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'memory'
 }
-export function socketIn(value: unknown): string {
+export function socketIn(value: unknown): string | undefined {
   const socket = textIn(fieldsOf(value, ['socket']), 'socket')
-  if (!socket.startsWith('/')) throw new WrongMessage()
-  return socket
+  return socket?.startsWith('/') === true ? socket : undefined
 }

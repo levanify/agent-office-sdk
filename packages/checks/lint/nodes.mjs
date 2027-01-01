@@ -145,7 +145,7 @@ export const names = (n, list) =>
   !ts.isPropertySignatureDeclaration(n.parent) &&
   !ts.isMethodSignatureDeclaration(n.parent) &&
   !ts.isParameterDeclaration(n.parent)
-/** The functions that may make something at the top of a file, because what they make never changes. They are written in core/src/define, in server/src/store/db, in server/src/promises/promised.ts and in sheet/src/values/define-function.ts, and nowhere else. */
+/** The functions that may make something at the top of a file, because what they make never changes. They are written in core/src/define, in server/src/store/db, in server/src/store/db/running.ts and in sheet/src/values/define-function.ts, and nowhere else. */
 export const makers =
   /^(define(Edit|EditLike|Inverse|Function|FolderEdit|States|Table|Type)|reads|readsParts|part|writes|finds|makes|undoes|personOnly|needsPerson|record|nonEmpty|someOf|lastingId|counting|listOf|told|oneBy|named|byDefault|turnedInto|madeFirst|address|isAddress|lastingText|lastingNumber|trusted|taking|giving|word|forms|lazy|createContext|sql|given|defineTogether|promised)$/
 export const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())

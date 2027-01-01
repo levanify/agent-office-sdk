@@ -12,9 +12,8 @@ import { rustEngineAt as engineAt } from '../deploy/rust-engine.ts'
 import * as locally from '../deploy/start-locally.ts'
 import * as starting from '../deploy/start-server.ts'
 import { officeOf, peopleFrom, type Office } from './office.ts'
-import { promised } from './promised.ts'
+import { atOnce, promised } from '../store/db/running.ts'
 import { bucketFrom, type Bucket } from './storage.ts'
-import { asItCame } from '../store/db/trouble.ts'
 
 type Peopled<T> = Omit<T, 'people'> & { readonly people: (project: ProjectOptions) => People }
 export type StartOptions = Peopled<starting.StartOptions>
@@ -31,10 +30,12 @@ const whoFrom =
   (project) =>
     Effect.suspend(() => peopleFrom(people(project)))
 const startedOf = ({ office, address }: starting.Started): Started => ({ office: officeOf(office), address })
-export const startServer = async ({ people, ...options }: StartOptions): Promise<Started> =>
-  startedOf(await Effect.runPromise(asItCame(starting.startServer({ ...options, people: whoFrom(people) }))))
-export const startLocally = async ({ people, ...options }: LocalOptions): Promise<Started> =>
-  startedOf(await Effect.runPromise(asItCame(locally.startLocally({ ...options, people: whoFrom(people) }))))
+export const startServer = promised(({ people, ...options }: StartOptions) =>
+  Effect.map(starting.startServer({ ...options, people: whoFrom(people) }), startedOf),
+)
+export const startLocally = promised(({ people, ...options }: LocalOptions) =>
+  Effect.map(locally.startLocally({ ...options, people: whoFrom(people) }), startedOf),
+)
 
 export const mustBeOwn = promised(databases.mustBeOwn)
 export const startLocalDatabase = promised(databases.startLocalDatabase)
@@ -44,7 +45,7 @@ export const joinedTypes = <Additional extends Served = never>(
   fontFolder: URL,
   additional?: (fonts: FontBook) => readonly Additional[],
   engine?: RustModule,
-) => Effect.runPromise(asItCame(joining.joinedTypes(fontFolder, additional, engine)))
+) => promised(() => joining.joinedTypes(fontFolder, additional, engine))()
 
 const placeOf = ({ owner, beside, bucket }: PromisePlace): kept.PromisePlace => ({
   owner,
@@ -59,5 +60,5 @@ export const writeDown = promised((place: PromisePlace, promises: kept.Promises)
   kept.writeDown(placeOf(place), promises),
 )
 export const mustKeep = (promises: kept.Promises, able: readonly string[]): void => {
-  Effect.runSync(kept.mustKeep(promises, able))
+  atOnce(kept.mustKeep(promises, able))
 }

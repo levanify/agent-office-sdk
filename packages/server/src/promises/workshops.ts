@@ -10,7 +10,7 @@ import { workFor as workingFor } from '../deploy/work-for.ts'
 import * as pools from '../deploy/worker-pool.ts'
 import { pagesToPdf as writing } from '../pictures/pages-to-pdf.ts'
 import { picturePainter as painting } from '../pictures/painter.ts'
-import { promised } from './promised.ts'
+import { answerOf, atOnce, promised } from '../store/db/running.ts'
 
 type TaskName = tasks.TaskName
 type Tasks = tasks.Tasks
@@ -46,31 +46,30 @@ export interface Painter {
 
 export const painterFrom = ({ fonts, still, cut, picture, pdf, forChat }: Painter): tasks.Painter => ({
   ...(fonts === undefined ? {} : { fonts }),
-  ...(still === undefined ? {} : { still: (...given) => Effect.promise(() => still(...given)) }),
-  ...(cut === undefined ? {} : { cut: (...given) => Effect.promise(() => cut(...given)) }),
-  picture: (pages, index) => Effect.promise(() => picture(pages, index)),
-  pdf: (pages, title, made) => Effect.promise(() => pdf(pages, title, made)),
-  forChat: (pages) => Effect.promise(() => forChat(pages)),
+  ...(still === undefined ? {} : { still: (...given) => answerOf(() => still(...given)) }),
+  ...(cut === undefined ? {} : { cut: (...given) => answerOf(() => cut(...given)) }),
+  picture: (pages, index) => answerOf(() => picture(pages, index)),
+  pdf: (pages, title, made) => answerOf(() => pdf(pages, title, made)),
+  forChat: (pages) => answerOf(() => forChat(pages)),
 })
 export const workshopFrom = (workshop: Workshop): tasks.Workshop => ({
-  run: (name, takes, whose) => Effect.promise(() => workshop.run(name, takes, whose)),
-  close: () => Effect.promise(() => workshop.close()),
+  run: (name, takes, whose) => answerOf(() => workshop.run(name, takes, whose)),
+  close: () => answerOf(() => workshop.close()),
 })
 const workshopOf = (its: tasks.Workshop): Workshop => ({
-  run: (name, takes, whose) => Effect.runPromise(its.run(name, takes, whose)),
-  close: () => Effect.runPromise(its.close()),
+  run: promised(its.run),
+  close: promised(its.close),
 })
-export const picturePainter = async (fontFolder: URL) => {
-  const { fonts, still, cut, picture, pdf, forChat } = await Effect.runPromise(painting(fontFolder))
-  return {
+export const picturePainter = promised((fontFolder: URL) =>
+  Effect.map(painting(fontFolder), ({ fonts, still, cut, picture, pdf, forChat }) => ({
     fonts,
     still: promised(still),
     ...(cut === undefined ? {} : { cut: promised(cut) }),
     picture: promised(picture),
     pdf: promised(pdf),
     forChat: promised(forChat),
-  }
-}
+  })),
+)
 export const pagesToPdf = promised(writing)
 
 export class Workbench implements WorkerTasks {
@@ -79,7 +78,7 @@ export class Workbench implements WorkerTasks {
     this.#its = new benches.Workbench(types, painter === undefined ? undefined : painterFrom(painter), report, rest)
   }
   carryOut<K extends TaskName>(task: Task<K>): Promise<Tasks[K]['gives'] | Refusal> {
-    return Effect.runPromise(this.#its.carryOut(task))
+    return promised(() => this.#its.carryOut(task))()
   }
 }
 export const onTheSpot = (bench: Workbench): Workshop => ({
@@ -95,20 +94,20 @@ export class WorkerPool implements Workshop {
     name: K,
     takes: Tasks[K]['takes'],
     whose: readonly string[],
-  ): Promise<Tasks[K]['gives'] | Refusal> => Effect.runPromise(this.#its.run(name, takes, whose))
-  readonly close = (): Promise<void> => Effect.runPromise(this.#its.close())
+  ): Promise<Tasks[K]['gives'] | Refusal> => promised(() => this.#its.run(name, takes, whose))()
+  readonly close = (): Promise<void> => promised(this.#its.close)()
 }
 export const fileWorkers = (
   fontFolder: URL,
   report: (error: unknown) => void,
   limits?: Parameters<typeof workersFor>[2],
   rustEngine?: EngineChoice,
-): Workshop => workshopOf(Effect.runSync(workersFor(fontFolder, report, limits, rustEngine)))
+): Workshop => workshopOf(atOnce(workersFor(fontFolder, report, limits, rustEngine)))
 export const workFor = (bench: (report: (error: unknown) => void) => Promise<WorkerTasks>): void => {
   workingFor((report) =>
     Effect.map(
-      Effect.promise(() => bench(report)),
-      (its) => ({ carryOut: (task) => Effect.promise(() => its.carryOut(task)) }),
+      answerOf(() => bench(report)),
+      (its) => ({ carryOut: (task) => answerOf(() => its.carryOut(task)) }),
     ),
   )
 }

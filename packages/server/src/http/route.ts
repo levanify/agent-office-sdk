@@ -1,15 +1,18 @@
-import { route, type Ask, type Route } from '@agent-kit/product/effect'
+import type { AccessFailure } from '@agent-access/client/effect'
+import { route, type Ask, type No, type Route } from '@agent-kit/product/effect'
 import { Cause, Effect } from 'effect'
 import { refuse, type Refusal } from '@office/core'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { refused } from './answers.ts'
 import type { Doors } from './doors.ts'
 
 export type { Ask, Route }
+type PageTrouble = Trouble | AccessFailure | No
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS'
 export interface Page {
   readonly method: Method | readonly Method[]
   readonly path: `/${string}`
-  readonly answer: (ask: Ask) => Effect.Effect<Response, unknown>
+  readonly answer: (ask: Ask) => Effect.Effect<Response, PageTrouble>
 }
 export const everyMethod: readonly Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
 export const get = (path: Page['path'], answer: Page['answer']): Page => ({ method: 'GET', path, answer }),

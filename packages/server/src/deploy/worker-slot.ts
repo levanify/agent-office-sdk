@@ -1,5 +1,5 @@
 import { readFileSync, rmSync } from 'node:fs'
-import { Effect } from 'effect'
+import { atOnce } from '../store/db/running.ts'
 import { engineOfSlot } from './surroundings.ts'
 import { usualMegabytes } from './worker-memory.ts'
 import { workerService } from './worker-service.ts'
@@ -19,4 +19,4 @@ kills()
 const path = '/worker/work'
 rmSync(path, { force: true })
 process.umask(0o077)
-workerService(kills, megabytesHere(), Effect.runSync(engineOfSlot)).listen(path)
+workerService(kills, megabytesHere(), atOnce(engineOfSlot)).listen(path)

@@ -129,15 +129,14 @@ export class FileQueues {
     )
   }
   #enter(name: string): Effect.Effect<Effect.Effect<void>> {
-    return Effect.gen({ self: this }, function* () {
-      const before = this.#waiting.get(name),
-        mine = yield* Deferred.make<void>()
-      this.#waiting.set(name, mine)
-      if (before !== undefined) yield* Deferred.await(before)
-      return Effect.suspend(() => {
+    return Effect.flatMap(Deferred.make<void>(), (mine) => {
+      const leave = Effect.suspend(() => {
         if (this.#waiting.get(name) === mine) this.#waiting.delete(name)
         return Effect.asVoid(Deferred.succeed(mine, undefined))
       })
+      const before = this.#waiting.get(name)
+      this.#waiting.set(name, mine)
+      return before === undefined ? Effect.succeed(leave) : Effect.as(Deferred.await(before), leave)
     })
   }
 }

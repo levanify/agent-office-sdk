@@ -3,6 +3,7 @@ import { createHash, webcrypto } from 'node:crypto'
 import { refuse, type Refusal } from '@office/core'
 import { lockedCopy, passwordEncryption, unlocked } from '@office/draw'
 import { needsPassword, type Bytes, type HashName } from '@office/ooxml'
+import { answerOf } from '../store/db/running.ts'
 
 export interface PasswordWork {
   readonly purpose: 'open' | 'save'
@@ -10,8 +11,8 @@ export interface PasswordWork {
   readonly name: string
   readonly password: string
 }
-const digest = async (name: HashName, bytes: Bytes): Promise<ArrayBuffer> =>
-  new Uint8Array(createHash(name.replace('-', '')).update(bytes).digest()).buffer
+const digest = (name: HashName, bytes: Bytes): Promise<ArrayBuffer> =>
+  Promise.resolve(new Uint8Array(createHash(name.replace('-', '')).update(bytes).digest()).buffer)
 export const withPassword = Effect.fn('withPassword')(function* ({
   purpose,
   bytes,
@@ -31,10 +32,10 @@ export const withPassword = Effect.fn('withPassword')(function* ({
           sign: (...how) => subtle.sign(...how),
         },
       },
-      password: async () => password,
+      password: () => Promise.resolve(password),
     }),
     protection = { provider, name, key: '' }
-  return yield* Effect.promise(() => (purpose === 'open' ? unlocked(bytes, protection) : lockedCopy(bytes, protection)))
+  return yield* answerOf(() => (purpose === 'open' ? unlocked(bytes, protection) : lockedCopy(bytes, protection)))
 })
 export const passwordNeeded = (bytes: Uint8Array): Refusal | undefined =>
   needsPassword(bytes) ? refuse('password_needed', 'This file is locked with a password') : undefined

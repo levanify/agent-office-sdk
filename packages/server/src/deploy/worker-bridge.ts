@@ -1,12 +1,14 @@
 import { createConnection } from 'node:net'
-import { receive, send } from './worker-channel.ts'
-import { memoryIsFull, requestIn, responseIn, socketIn } from './worker-messages.ts'
+import { receive, send, turnAway } from './worker-channel.ts'
+import { memoryIsFull, requestIn, responseIn, socketIn, wrongMessage } from './worker-messages.ts'
 
 process.once('disconnect', () => {
   process.exit(0)
 })
 process.once('message', (input: unknown) => {
-  const socket = createConnection(socketIn(input))
+  const path = socketIn(input)
+  if (path === undefined) throw new Error(wrongMessage)
+  const socket = createConnection(path)
   let phase: 'opening' | 'waiting' | 'working' = 'opening'
   socket.on('close', () => {
     process.exit(79)
@@ -19,7 +21,8 @@ process.once('message', (input: unknown) => {
     }
     const event = responseIn(value, phase)
     phase = 'waiting'
-    process.send(event)
+    if (event === undefined) turnAway(socket)
+    else process.send(event)
   })
   process.on('message', (value: unknown) => {
     if (phase !== 'waiting') {
@@ -27,6 +30,8 @@ process.once('message', (input: unknown) => {
       return
     }
     phase = 'working'
-    send(socket, requestIn(value))
+    const asked = requestIn(value)
+    if (asked === undefined) throw new Error(wrongMessage)
+    send(socket, asked)
   })
 })

@@ -1,5 +1,5 @@
 import { Result, Schema } from 'effect'
-import { giving, ownData, readAs } from '@office/core'
+import { giving, readAs } from '@office/core'
 
 export const Announced = Schema.Struct({
   announced: Schema.Record(Schema.String, Schema.String),
@@ -14,6 +14,7 @@ const Described = Schema.Struct({
   actions: Schema.Record(Schema.String, Schema.Struct({ input: Schema.Unknown, reply: Schema.Unknown })),
   edits: Schema.Record(Schema.String, Schema.Array(Schema.Struct({ name: Schema.String, input: Schema.Unknown }))),
 })
+const written = Schema.decodeUnknownResult(Schema.fromJsonString(Described))
 const Shape = giving({
   properties: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
   anyOf: Schema.optional(Schema.Array(Schema.Unknown)),
@@ -32,7 +33,7 @@ export interface AlsoPromised {
   readonly records: ReadonlyMap<string, readonly string[]>
 }
 export function namesIn(description: unknown, { addresses, records }: AlsoPromised): readonly string[] {
-  const { speaks, refusals, actions, edits } = ownData(Described)(JSON.parse(JSON.stringify(description)))
+  const { speaks, refusals, actions, edits } = Result.getOrThrow(written(JSON.stringify(description)))
   return [
     ...new Set([
       ...speaks.map((v) => `version ${v}`),

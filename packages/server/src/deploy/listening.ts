@@ -4,7 +4,7 @@ import { nowEvery, type Connection } from '../live/connection.ts'
 import type { HttpDoor } from '../http/http-door.ts'
 import type { Rooms } from '../live/rooms.ts'
 import { asItCame, onDisk } from '../store/db/trouble.ts'
-import { after, every } from './lifetime.ts'
+import { every } from './timers.ts'
 
 const mostUnanswered = 3
 interface Open {
@@ -38,13 +38,9 @@ function handle(fetch: Fetch, request: Request, server: Bun.Server<string>, peer
     return fetch(request, peer)
   }
   server.timeout(request, 0)
-  const deadline = new AbortController(),
-    stop = after(limits.seconds.forOneRequest * 1_000, () => {
-      deadline.abort()
-    })
-  const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>(), { signal: deadline.signal })
+  const signal = AbortSignal.timeout(limits.seconds.forOneRequest * 1_000),
+    body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>(), { signal })
   return fetch(new Request(request, { method: request.method, body }), peer).finally(() => {
-    stop()
     server.timeout(request, limits.seconds.betweenRequests)
   })
 }
@@ -121,7 +117,7 @@ export function listenOn(
       },
     },
   })
-  const stop = every(nowEvery, () => {
+  const stop = every(rooms.world.report, nowEvery, () => {
     for (const [line, { connection, unanswered, at }] of open) {
       if (unanswered >= mostUnanswered) {
         connection.end(at)

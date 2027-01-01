@@ -3,7 +3,6 @@ import { KeptMarks } from './kept-marks.ts'
 import type { Navigation, Viewport, PdfCopies } from '@office/pdf'
 import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
 import {
-  isRefusal,
   OpenArtifact,
   openingArtifact,
   refuse,
@@ -36,6 +35,8 @@ import {
   type WhatChanged,
 } from '@office/core'
 import { weightOf } from './file-weight.ts'
+import { mustFit, newestOf, withoutNumbersIn } from './provider-fits.ts'
+import { answerOf } from '../store/db/running.ts'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type {
   FormulaListing,
@@ -156,61 +157,11 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
 
-function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: Change): Change {
-  const each = (stored: StoredEdit): StoredEdit => {
-      const now = newest(stored)
-      if (isRefusal(now)) throw new Error(now.message)
-      return now
-    },
-    { edits, undo } = change.recorded,
-    now = { edits: edits.map(each), undo: undo.map(each) }
-  return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i])
-    ? change
-    : { ...change, recorded: { ...change.recorded, ...now } }
-}
 export function serve<Reader, Writer extends Reader, Name extends ArtifactKind = ArtifactKind>(
   type: ServedType<Reader, Writer> & { readonly name: Name },
 ): Served<Name> {
-  const { name } = type
-  if (name !== type.core.name) throw new TypeError(`The ${name} provider uses the ${type.core.name} engine`)
-  const office = [type.endings, type.readOffice, type.writeOffice].some((member) => member !== undefined)
-  const links = [type.links, type.linksShown].some((member) => member !== undefined)
-  if (
-    office &&
-    (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')
-  )
-    throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
-  for (const [format, writer] of [
-    ['xls', 'writeXls'],
-    ['xlsb', 'writeXlsb'],
-  ] as const) {
-    const enabled = type.endings?.includes(format) === true
-    if (
-      (enabled || type[writer] !== undefined) &&
-      (!enabled || name !== 'spreadsheet' || typeof type[writer] !== 'function')
-    )
-      throw new TypeError(
-        `An ${format.toUpperCase()} provider needs the spreadsheet engine, the ${format} ending and ${writer}`,
-      )
-  }
-  if (
-    type.delimited !== undefined &&
-    (name !== 'spreadsheet' ||
-      !office ||
-      typeof type.delimited.read !== 'function' ||
-      typeof type.delimited.write !== 'function')
-  )
-    throw new TypeError('Configured text settings require a workbook reader and writer')
-  const ods = type.endings?.includes('ods') === true
-  if ((ods || type.writeOds !== undefined) && (!ods || name !== 'spreadsheet' || typeof type.writeOds !== 'function'))
-    throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
-  if (type.convert !== undefined && (name !== 'document' || typeof type.convert !== 'function'))
-    throw new TypeError('Only a document provider can make other text files')
-  if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
-    throw new TypeError(`The ${name} link provider needs links and linksShown`)
-  const { exportSelection } = type
-  if (exportSelection !== undefined && (office || typeof exportSelection !== 'function'))
-    throw new TypeError('A selection exporter needs a write-only provider')
+  const { name, exportSelection } = type,
+    { office, links } = mustFit(type)
   const noOffice = (): Refusal => refuse('unsupported', `A ${name} has no Office file provider`)
   const capabilities = Object.freeze({
     office,
@@ -258,8 +209,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       ...(exportSelection === undefined
         ? {}
         : {
-            exportSelection: (selection: OfficeSelection) =>
-              Effect.promise(() => exportSelection(file.reader, selection)),
+            exportSelection: (selection: OfficeSelection) => answerOf(() => exportSelection(file.reader, selection)),
           }),
       writeOffice: ({ format, ...how }) => {
         if (how.delimited !== undefined)
@@ -329,20 +279,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       overWhatIsThere: (edit) => type.overWhatIsThere?.(file.reader, edit),
       without: (lost, now) => {
         const copy = open(file.save())
-        let n = 0
-        const done = copy.accept(
-          type.withoutNumbers(file.reader, lost, {
-            ids: { next: () => `lost${++n}` },
-            author: '',
-            now,
-            linked: () => undefined,
-            upload: () => undefined,
-          }),
-          { now, fresh: 'no' },
-          {},
-          'projection',
-        )
-        if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
+        withoutNumbersIn(copy, (context) => type.withoutNumbers(file.reader, lost, context), now)
         return copy
       },
       close: () => {

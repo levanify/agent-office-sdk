@@ -1,12 +1,12 @@
-import { Deferred, Effect } from 'effect'
+import { Deferred, Effect, Schema } from 'effect'
 import { fork, type ChildProcess } from 'node:child_process'
 import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
 import { asItCame } from '../store/db/trouble.ts'
-import { after } from './lifetime.ts'
 import { secondsFor, usualMegabytes } from './worker-memory.ts'
+import { socketsFor } from './worker-sockets.ts'
 import { workerRuntime } from './worker-runtime.ts'
 import { workerEntry, type WorkerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
@@ -35,6 +35,11 @@ type Ended<T> =
   | { readonly kind: 'died'; readonly error: unknown }
   | { readonly kind: 'starting' | 'unavailable' }
 const triesToStart = 10
+
+class WorkerTrouble extends Schema.TaggedError<WorkerTrouble, { readonly brand: unique symbol }>()('WorkerTrouble', {
+  message: Schema.String,
+}) {}
+const trouble = (message: string): WorkerTrouble => new WorkerTrouble({ message })
 
 class Hand {
   readonly #worker: ChildProcess
@@ -71,7 +76,7 @@ class Hand {
           ? { kind: 'unavailable' }
           : code === 78
             ? { kind: 'stopped', by: 'memory' }
-            : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) },
+            : { kind: 'died', error: trouble('A worker ended by itself with ' + String(code)) },
       )
       Deferred.doneUnsafe(this.#exited, Effect.void)
     })
@@ -132,23 +137,31 @@ class Hand {
     return Effect.callback<Ended<Tasks[K]['gives']>>((resume) => {
       const worker = this.#worker
       if (this.#isGone) {
-        resume(Effect.succeed({ kind: 'died', error: new Error('This worker had ended before') }))
+        resume(Effect.succeed({ kind: 'died', error: trouble('This worker had ended before') }))
         return
       }
-      const told = (its: Ended<Tasks[K]['gives']>): void => {
-          stopClock()
+      const forget = (): void => {
           this.#end = undefined
           worker.off('message', told)
-          resume(Effect.succeed(its))
         },
-        stopClock = after(this.#limits.seconds * 1000, () => {
-          this.#kill('time')
-        })
+        told = (its: Ended<Tasks[K]['gives']>): void => {
+          forget()
+          resume(Effect.succeed(its))
+        }
       this.#end = told
       worker.once('message', told)
       worker.send({ name, takes, ...this.#providers })
-      return Effect.sync(stopClock)
-    })
+      return Effect.sync(forget)
+    }).pipe(
+      Effect.timeoutOrElse({
+        duration: this.#limits.seconds * 1000,
+        orElse: () =>
+          Effect.sync((): Ended<never> => {
+            this.#kill('time')
+            return { kind: 'stopped', by: 'time' }
+          }),
+      }),
+    )
   }
 }
 
@@ -165,16 +178,8 @@ export class WorkerPool implements Workshop {
   #entry: Effect.Effect<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { megabytes = usualMegabytes, seconds = secondsFor(megabytes), secondsToStart = 30, report } = options
-    const sockets = options.sockets
-    if (
-      sockets !== undefined &&
-      (sockets.length === 0 ||
-        sockets.length !== (options.workers ?? limits.atOnce.workers) ||
-        new Set(sockets).size !== sockets.length ||
-        sockets.some((path) => !path.startsWith('/')))
-    )
-      throw new Error('Use one private socket per worker')
-    this.#options = sockets === undefined ? options : { ...options, sockets: [...sockets] }
+    const sockets = socketsFor(options.workers ?? limits.atOnce.workers, options.sockets)
+    this.#options = sockets === undefined ? options : { ...options, sockets }
     this.#line = new FairLine(sharesOf(options.workers ?? limits.atOnce.workers, limits.shareOfWorkers))
     this.#limits = { seconds, secondsToStart, megabytes, report }
   }
@@ -220,7 +225,7 @@ export class WorkerPool implements Workshop {
       if (!hand.isGone) this.#idle.push(hand)
       if (which === 'first' && didWork && ended.kind === 'stopped' && ended.by === 'memory')
         return yield* this.#carryOut(name, takes, paper, 'last')
-      if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
+      if ('reports' in ended) for (const line of ended.reports) report(trouble(line))
       switch (ended.kind) {
         case 'made':
           return ended.made
@@ -233,7 +238,7 @@ export class WorkerPool implements Workshop {
         case 'unavailable':
           return refuse('again', 'An isolated file worker is unavailable. Try again in a minute')
         case 'starting':
-          report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`))
+          report(trouble(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`))
           return refuse('again', 'This server is very busy at the moment. Try again in a minute')
         case 'stopped':
           return ended.by === 'closing'

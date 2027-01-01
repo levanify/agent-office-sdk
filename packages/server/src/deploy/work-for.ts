@@ -2,6 +2,7 @@ import { Cause, Effect } from 'effect'
 import { parentPort } from 'node:worker_threads'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Asked, Tasks, TaskName } from '../artifacts/workbench.ts'
+import { promised } from '../store/db/running.ts'
 
 export interface Ready {
   readonly kind: 'ready'
@@ -26,33 +27,35 @@ export function workFor(bench: (report: (error: unknown) => void) => Effect.Effe
     report = (error: unknown): void => {
       reports.push(toldOf(error))
     }
-  if (port === null) throw new Error('This has to be started as a worker, by WorkerPool')
+  if (port === null) {
+    void promised(() => Effect.die(new Error('This has to be started as a worker, by WorkerPool')))()
+    return
+  }
   const carryOut = (tasks: WorkerTasks, asked: Asked): Effect.Effect<Told<unknown>> =>
-    tasks.carryOut(asked).pipe(
-      Effect.map((made): Told<unknown> => {
+    Effect.matchCause(tasks.carryOut(asked), {
+      onSuccess: (made): Told<unknown> => {
         const its = { reports: reports.splice(0) }
         return isRefusal(made)
           ? { ...its, kind: 'refused', refused: made.refused, message: made.message }
           : { ...its, kind: 'made', made }
-      }),
-      Effect.catchCause((cause) =>
-        Effect.sync((): Told<unknown> => {
-          report(Cause.squash(cause))
-          return { kind: 'failed', reports: reports.splice(0) }
-        }),
-      ),
-    )
-  void Effect.runPromise(
+      },
+      onFailure: (cause): Told<unknown> => {
+        report(Cause.squash(cause))
+        return { kind: 'failed', reports: reports.splice(0) }
+      },
+    })
+  const answer = promised((tasks: WorkerTasks, asked: Asked) =>
+    Effect.map(carryOut(tasks, asked), (told) => {
+      port.postMessage(told)
+    }),
+  )
+  void promised(() =>
     Effect.map(bench(report), (tasks) => {
       const its: Ready = { kind: 'ready' }
       port.on('message', (asked: Asked) => {
-        void Effect.runPromise(
-          Effect.map(carryOut(tasks, asked), (told) => {
-            port.postMessage(told)
-          }),
-        )
+        void answer(tasks, asked)
       })
       port.postMessage(its)
     }),
-  )
+  )()
 }

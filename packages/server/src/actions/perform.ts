@@ -206,6 +206,12 @@ const carriedOut = Effect.fn('carriedOut')(function* (
       return yield* within((work, call) => ready.run(work, { ...call, approved: { id: before.id, based } }))
     return yield* within((work, call) => ask(work, call, name, ready.input, print, needs, undefined))
   })
+  const drafted = (refusal: Refusal): Effect.Effect<Reply | Refusal, WorkTrouble> =>
+    within((work, call) => ready.asDraft(work, call, refusal)).pipe(
+      Effect.catchTag('NeedsPerson', (needs) =>
+        within((work, call) => ask(work, call, name, ready.input, print, needs, refusal)),
+      ),
+    )
   return yield* unlessShut(() =>
     Effect.gen(function* () {
       const { closes } = ready,
@@ -221,12 +227,7 @@ const carriedOut = Effect.fn('carriedOut')(function* (
       return yield* within((work, call) => ready.run(work, call)).pipe(
         Effect.catchTags({
           NeedsPerson: (needs) => shown(needs),
-          NeedsDraft: ({ refusal }) =>
-            within((work, call) => ready.asDraft(work, call, refusal)).pipe(
-              Effect.catchTag('NeedsPerson', (needs) =>
-                within((work, call) => ask(work, call, name, ready.input, print, needs, refusal)),
-              ),
-            ),
+          NeedsDraft: ({ refusal }) => drafted(refusal),
         }),
       )
     }),
