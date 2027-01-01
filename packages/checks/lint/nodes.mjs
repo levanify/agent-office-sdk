@@ -115,19 +115,23 @@ export const specifierOf = (n) =>
       ? n.parent.parent.moduleSpecifier
       : undefined
 export const takes = (n, from) => (specifierOf(n)?.text === from ? (n.propertyName ?? n.name).text : undefined)
+const declaredIn = new WeakMap()
+const declaredBy = (s) =>
+  ts.isVariableStatement(s)
+    ? s.declarationList.declarations.map((d) => d.name.getText())
+    : ts.isImportDeclaration(s) &&
+        s.importClause?.namedBindings !== undefined &&
+        ts.isNamedImports(s.importClause.namedBindings)
+      ? s.importClause.namedBindings.elements.map((e) => e.name.text)
+      : []
 /** A name that this file imports or makes itself is not the one that the page offers. */
 export const declaredHere = (n) => {
   if (!ts.isIdentifier(n)) return false
   let top = n
   while (!ts.isSourceFile(top)) top = top.parent
-  return top.statements.some(
-    (s) =>
-      (ts.isImportDeclaration(s) &&
-        s.importClause?.namedBindings &&
-        ts.isNamedImports(s.importClause.namedBindings) &&
-        s.importClause.namedBindings.elements.some((e) => e.name.text === n.text)) ||
-      (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => d.name.getText() === n.text)),
-  )
+  let here = declaredIn.get(top)
+  if (here === undefined) declaredIn.set(top, (here = new Set(top.statements.flatMap(declaredBy))))
+  return here.has(n.text)
 }
 export const names = (n, list) =>
   ts.isIdentifier(n) &&

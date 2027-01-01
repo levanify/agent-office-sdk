@@ -382,7 +382,16 @@ export const places = [
     loose: true,
   },
 ]
-export const find = (file) => places.find((p) => p.pattern.test(file))
+const foundBefore = new Map()
+/** The rules ask this at every node of a file, and the answer follows from the path alone. */
+export const find = (file) => {
+  if (!foundBefore.has(file))
+    foundBefore.set(
+      file,
+      places.find((p) => p.pattern.test(file)),
+    )
+  return foundBefore.get(file)
+}
 export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
 export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
 const notes =
