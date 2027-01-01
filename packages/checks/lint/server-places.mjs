@@ -9,6 +9,12 @@ export const serverPlaces = [
     [],
   ),
   place(
+    'packages/server/src/store/db/running',
+    'the one place that starts an Effect, and turns one into a promise',
+    'server',
+    ['store/db/trouble'],
+  ),
+  place(
     'packages/server/src/store/db/*',
     'the connection, and running something in one transaction',
     'server',
@@ -28,7 +34,7 @@ export const serverPlaces = [
     'packages/server/src/store/together/*',
     'one change that needs several tables, such as deleting a folder',
     'server',
-    ['store', 'store/db', 'store/db/trouble'],
+    ['store', 'store/db', 'store/db/running', 'store/db/trouble'],
   ),
   place(
     'packages/server/src/access/*',
@@ -63,7 +69,7 @@ export const serverPlaces = [
     'packages/server/src/artifacts/*',
     'the open files, and the one path on which a change is judged and saved',
     'server',
-    ['store', 'store/together', 'store/db', 'store/db/trouble', 'access', 'pictures', 'signatures'],
+    ['store', 'store/together', 'store/db', 'store/db/running', 'store/db/trouble', 'access', 'pictures', 'signatures'],
   ),
   place(
     'packages/server/src/plans/*',
@@ -93,6 +99,7 @@ export const serverPlaces = [
     [],
   ),
   place('packages/server/src/http/*', 'the HTTP door', 'server', [
+    'store/db/running',
     'store/db/trouble',
     'actions',
     'contract',
@@ -122,6 +129,7 @@ export const serverPlaces = [
       'store',
       'store/together',
       'store/db',
+      'store/db/running',
       'store/db/trouble',
       'access',
       'artifacts',

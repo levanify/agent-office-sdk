@@ -1,4 +1,4 @@
-import { asPromise } from '../store/together/going.ts'
+import { promised } from '../store/db/running.ts'
 import { DateTime, Effect } from 'effect'
 import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
@@ -9,7 +9,7 @@ import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { boundPrincipal } from './bound-editor.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile } from './open-file.ts'
-import type { Registry } from './registry.ts'
+import { typeIn, type Registry } from './registry.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
 import { mayChange, noPictures, pictureOf, viewOf } from './drawn-parts.ts'
@@ -227,9 +227,7 @@ export class Workbench {
     })
   }
   #type(name: string) {
-    const type = this.#types.get(name)
-    if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
-    return type
+    return typeIn(this.#types, name)
   }
   #written(of: Paper, how: Tasks['write']['takes']['how']): Effect.Effect<Tasks['write']['gives'] | Refusal> {
     return Effect.gen({ self: this }, function* () {
@@ -246,7 +244,7 @@ export class Workbench {
                   : {
                       renderer: {
                         fonts: painter.fonts,
-                        picture: asPromise(painter.picture),
+                        picture: promised(painter.picture),
                       },
                     }),
               })

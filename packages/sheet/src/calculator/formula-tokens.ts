@@ -1,5 +1,5 @@
 import { attempt } from '@office/ooxml'
-import { Schema, type Result } from 'effect'
+import { Result, Schema } from 'effect'
 import type { Reference } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
@@ -32,7 +32,7 @@ export class Unreadable extends Schema.TaggedError<Unreadable, { readonly brand:
   message: Schema.String,
 }) {}
 export function unreadable(message: string): never {
-  throw new Unreadable({ message })
+  return Result.getOrThrow(Result.fail(new Unreadable({ message })))
 }
 export const reading = <T>(work: () => T): Result.Result<T, Unreadable> => attempt(work, Unreadable)
 

@@ -57,8 +57,8 @@ Whatever waits, fails or holds something open is an [Effect](https://effect.webs
 | A bug of our own | `throw new Error('...')`. Nobody catches it but the door, which reports it |
 | Work beside the answer | `aside(report, work)`. One run for all who ask at the same time: `Going` |
 | Something to close | `Effect.acquireUseRelease` or `Effect.ensuring`. A `try` around a `yield*` catches nothing |
-| A promise for a customer | `packages/server/src/promises`. `@office/server` gives promises, `@office/server/effect` the Effects behind them. Nothing else runs an Effect, apart from the doors, the workers and `aside` |
-| A setting from the environment | `app/src/server/environment.ts`, or `packages/server/src/deploy/surroundings.ts` |
+| A promise for a customer | `packages/server/src/promises`. `@office/server` gives promises, `@office/server/effect` the Effects behind them. Only `packages/server/src/store/db/running.ts` starts one, and the start files of the app |
+| A setting from the environment | `app/src/server/settings.ts`, or `packages/server/src/deploy/surroundings.ts` |
 
 ## Rules
 

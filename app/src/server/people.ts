@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readPeople } from '@agent-access/client'
 import { CannotStart, peopleFrom, type StartOptions } from '@office/server/effect'
-import type { Environment } from './environment.ts'
+import type { Environment } from './settings.ts'
 import { outside, type OutsideFailed } from './outside.ts'
 import { ifThere, tell } from './run.ts'
 

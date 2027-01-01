@@ -19,8 +19,7 @@ const asksOffice = /^packages\/office-addins\/src\//
 const startsOften = ({ file }) => /^packages\/core\/src\//.test(file) && !isTest(file)
 const homeOfDefaults = /^packages\/core\/src\/define\//
 /** Where a program meets somebody who speaks promises, sockets or timers. Everywhere else an Effect is given back. */
-const starts =
-  /^packages\/server\/src\/(promises\/|live\/|http\/http-door\.ts$|deploy\/work-for\.ts$|store\/together\/going\.ts$)/
+const starts = /^packages\/server\/src\/store\/db\/running\.ts$/
 
 /** The function body of Effect.gen and Effect.fn, whatever stands between: Effect.gen({ self: this }, function* () {}). */
 export const isEffectBody = (f) => {
@@ -155,12 +154,12 @@ export const effectRules = [
       !isTest(file) &&
       !starts.test(file) &&
       (ts.isPropertyAccessExpression(n)
-        ? n.expression.getText() === 'Effect' && /^run(Promise|Fork|Callback)/.test(n.name.text)
+        ? n.expression.getText() === 'Effect' && /^run(Promise|Fork|Callback|Sync)/.test(n.name.text)
         : ts.isBindingElement(n) &&
-          /^run(Promise|Fork|Callback)/.test((n.propertyName ?? n.name)?.getText() ?? '') &&
+          /^run(Promise|Fork|Callback|Sync)/.test((n.propertyName ?? n.name)?.getText() ?? '') &&
           n.parent.parent.initializer?.getText() === 'Effect') &&
       isOfEffect(n, 'Effect')
-        ? 'Give the Effect back, and let the caller run it with yield*. Only promises/ turns an Effect into a promise, and only the places that hear a socket or a timer start one'
+        ? 'Give the Effect back, and let the caller run it with yield*. Where somebody waits for a promise, or a socket or a timer calls, use store/db/running.ts'
         : undefined,
     at: 'packages/server/src/actions/edit.ts',
     wrong: [
@@ -172,7 +171,7 @@ export const effectRules = [
     right: [
       "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<number>) => Effect.map(work, (n) => n + 1)",
       [
-        'packages/server/src/promises/promised.ts',
+        'packages/server/src/store/db/running.ts',
         "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<number>) => Effect.runPromise(work)",
       ],
       [

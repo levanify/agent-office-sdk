@@ -1,10 +1,9 @@
 import { Effect } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { startServer } from '@office/server/effect'
-import { environment } from './environment.ts'
 import { peopleHere } from './people.ts'
 import { builtApp, command, ifThere, notStarted, report, run, tell } from './run.ts'
-import { readSettings, textOf } from './settings.ts'
+import { environment, readSettings, textOf } from './settings.ts'
 
 const serve = Effect.gen(function* () {
   const licenceKey = yield* ifThere(() => readFile(new URL('./licence-key.pem', import.meta.url), 'utf8')),

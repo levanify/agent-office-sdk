@@ -88,7 +88,7 @@ function stepsBetween(changes: readonly Past[]): ReadonlyMap<number, readonly St
   }
   return steps
 }
-export function wayBack(changes: readonly Past[], to: number): readonly StoredEdit[] {
+export function wayBack(changes: readonly Past[], to: number): Effect.Effect<readonly StoredEdit[]> {
   const steps = stepsBetween(changes),
     reached = new Map<number, Reached>([[changes.length, { cost: 0, from: undefined, edits: [] }]]),
     open = new Set([changes.length]),
@@ -107,6 +107,7 @@ export function wayBack(changes: readonly Past[], to: number): readonly StoredEd
   const way: (readonly StoredEdit[])[] = []
   for (let at = reached.get(to); at !== undefined; at = at.from === undefined ? undefined : reached.get(at.from))
     way.push(at.edits)
-  if (way.length === 0) throw new Error('There is no way back to an earlier version of this file')
-  return way.reverse().flat()
+  return way.length === 0
+    ? Effect.die(new Error('There is no way back to an earlier version of this file'))
+    : Effect.succeed(way.reverse().flat())
 }

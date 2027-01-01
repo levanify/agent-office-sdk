@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { DateTime, Effect } from 'effect'
-import { after } from './lifetime.ts'
 import { megabytesFor, usualMegabytes, writtenWith } from './worker-memory.ts'
 import { shareOfOneOrganisation, whileOpening, worstPeak, type Memory } from '../artifacts/open-files.ts'
 
@@ -39,26 +38,14 @@ export function shareFor(limit: string | undefined, computer: number, megabytes 
     }),
   }
 }
-const isMissing = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
-function limitOfContainer(): string | undefined {
-  try {
-    return readFileSync('/sys/fs/cgroup/memory.max', 'utf8').trim()
-  } catch (error) {
-    if (isMissing(error)) return undefined
-    throw error
-  }
-}
-const othersFirst = Effect.callback<void>((resume) => {
-  after(0, () => {
-    resume(Effect.void)
-  })
-})
+const memoryOfContainer = '/sys/fs/cgroup/memory.max'
+const limitOfContainer = (): string | undefined =>
+  existsSync(memoryOfContainer) ? readFileSync(memoryOfContainer, 'utf8').trim() : undefined
 export const memoryHere = (wishes: Partial<Memory> = {}, megabytes = usualMegabytes): Memory => ({
   ...shareFor(limitOfContainer(), totalmem(), megabytes),
   now: () => dateNow().getTime(),
   used: () => process.memoryUsage.rss(),
   pause: () => Effect.sleep(50),
-  others: () => othersFirst,
+  others: () => Effect.sleep(1),
   ...wishes,
 })

@@ -19,6 +19,11 @@
       "holds": "what every kind of file shares: edits, changes, merging and the contract"
     },
     {
+      "path": "packages/core/src/define/by-default.ts",
+      "kind": "data",
+      "holds": "a schema with the value that it has when nothing is given"
+    },
+    {
       "path": "packages/ooxml/src/",
       "kind": "rules",
       "holds": "reading and writing the parts of Office files"
@@ -59,6 +64,11 @@
       "holds": "documents: the model, the edits, the layout and the files"
     },
     {
+      "path": "packages/doc/src/layout/section-widths.cases.ts",
+      "kind": "tests",
+      "holds": "documents that the tests of layout open"
+    },
+    {
       "path": "packages/doc/src/editor/",
       "kind": "pages",
       "holds": "the editor of doc in a browser"
@@ -77,6 +87,31 @@
       "path": "packages/office-addins/src/",
       "kind": "rules",
       "holds": "what a task pane does with a selection in Excel or PowerPoint"
+    },
+    {
+      "path": "packages/office-addins/src/excel/",
+      "kind": "services",
+      "holds": "asks Excel, waits for the answer and undoes what it began"
+    },
+    {
+      "path": "packages/office-addins/src/powerpoint/",
+      "kind": "services",
+      "holds": "asks PowerPoint, waits for the answer and undoes what it began"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "kind": "services",
+      "holds": "the right to read, until somebody takes it back"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "kind": "services",
+      "holds": "the right to make one change, until it is made or taken back"
+    },
+    {
+      "path": "packages/office-addins/src/model/host-call.ts",
+      "kind": "runtime",
+      "holds": "calls Office, and turns the answer into a promise for a task pane"
     },
     {
       "path": "packages/office-addins/src/host/",
@@ -109,6 +144,31 @@
       "holds": "open files, saving and following a change"
     },
     {
+      "path": "packages/server/src/artifacts/held.ts",
+      "kind": "rules",
+      "holds": "one open file with the changes that it still knows"
+    },
+    {
+      "path": "packages/server/src/artifacts/pieces.ts",
+      "kind": "rules",
+      "holds": "what of a merge goes in, and what meets something else"
+    },
+    {
+      "path": "packages/server/src/artifacts/provider-fits.ts",
+      "kind": "rules",
+      "holds": "what a file type has to bring before a server opens it"
+    },
+    {
+      "path": "packages/server/src/artifacts/registry.ts",
+      "kind": "rules",
+      "holds": "the file types of one server, by name"
+    },
+    {
+      "path": "packages/server/src/artifacts/two-sides.ts",
+      "kind": "tests",
+      "holds": "two copies of one file that the tests of merging edit"
+    },
+    {
       "path": "packages/server/src/contract/",
       "kind": "data",
       "holds": "the versions of what we promise"
@@ -117,6 +177,51 @@
       "path": "packages/server/src/deploy/",
       "kind": "services",
       "holds": "putting a server together, backup, restore and moving"
+    },
+    {
+      "path": "packages/server/src/deploy/connection-shares.ts",
+      "kind": "rules",
+      "holds": "how many connections to the database each kind of work gets"
+    },
+    {
+      "path": "packages/server/src/deploy/pdf-type.ts",
+      "kind": "rules",
+      "holds": "what a PDF file is as an artifact"
+    },
+    {
+      "path": "packages/server/src/deploy/random-pairs.ts",
+      "kind": "tests",
+      "holds": "random edits on both sides of a merge, for its tests"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-messages.ts",
+      "kind": "rules",
+      "holds": "what the server and its file workers may say to each other"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-sockets.ts",
+      "kind": "rules",
+      "holds": "one private socket for each worker"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-bridge.ts",
+      "kind": "start",
+      "holds": "starts the process that speaks to a worker in another container"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-process.ts",
+      "kind": "start",
+      "holds": "starts the process that watches the memory of one worker"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-slot.ts",
+      "kind": "start",
+      "holds": "starts the service of one worker in a container of its own"
+    },
+    {
+      "path": "packages/server/src/deploy/file-worker.ts",
+      "kind": "start",
+      "holds": "starts the worker that opens and writes files"
     },
     {
       "path": "packages/server/src/deploy/surroundings.ts",
@@ -169,14 +274,19 @@
       "holds": "the database and the stored files"
     },
     {
+      "path": "packages/server/src/store/db/running.ts",
+      "kind": "runtime",
+      "holds": "the one place where an Effect starts, and where one becomes a promise"
+    },
+    {
       "path": "packages/server/src/promises/",
       "kind": "edge",
       "holds": "the same functions with promises, for programs without Effect"
     },
     {
-      "path": "packages/server/src/promises/promised.ts",
-      "kind": "runtime",
-      "holds": "the one bridge between promises and Effect"
+      "path": "packages/server/src/promises/complete-store.ts",
+      "kind": "rules",
+      "holds": "what a store of files from outside has to have"
     },
     {
       "path": "packages/server/src/public.ts",
@@ -192,6 +302,16 @@
       "path": "app/src/server/",
       "kind": "edge",
       "holds": "our own application around the server"
+    },
+    {
+      "path": "app/src/server/run.ts",
+      "kind": "runtime",
+      "holds": "runs a program of the app, and says how it ended"
+    },
+    {
+      "path": "app/src/server/outside.ts",
+      "kind": "services",
+      "holds": "asks other systems, and says what failed when they do not answer"
     },
     {
       "path": "app/src/server/settings.ts",

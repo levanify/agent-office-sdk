@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
 import { Effect, Result } from 'effect'
-import type { Environment } from './environment.ts'
+import type { Environment } from './settings.ts'
 import { peopleHere as choosing } from './people.ts'
 
 const peopleHere = async (environment: Environment, place: Parameters<typeof choosing>[1]) => {

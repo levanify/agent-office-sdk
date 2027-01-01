@@ -2,6 +2,7 @@ import { taking, readAs, frozen, isRefusal, refuse, type Refusal } from '@office
 import { rankedCategories } from '@office/draw'
 import { Result, Schema } from 'effect'
 import type { ChartView } from './preview-window.ts'
+import { savedJson } from './saved-json.ts'
 
 const heading = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))
 const recipe = taking({
@@ -25,12 +26,9 @@ export interface ParetoPlan {
 
 export function pareto(snapshot: ChartView, input: unknown): ParetoPlan | Refusal {
   if (typeof input === 'string' && input.length > 4096) return refuse('invalid', 'Choose a smaller saved recipe.')
-  let parsed
-  try {
-    parsed = typeof input === 'string' ? readAs(recipe, JSON.parse(input)) : readAs(recipe, input)
-  } catch {
-    return refuse('invalid', 'The saved recipe is unreadable.')
-  }
+  const json = typeof input === 'string' ? savedJson(input) : Result.succeed(input)
+  if (Result.isFailure(json)) return refuse('invalid', 'The saved recipe is unreadable.')
+  const parsed = readAs(recipe, json.success)
   if (Result.isFailure(parsed)) return refuse('invalid', 'Choose two fields and a threshold from 0 to 100%.')
   const definition = parsed.success
   const field = (name: string) =>

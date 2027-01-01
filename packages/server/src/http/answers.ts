@@ -3,6 +3,7 @@ import type { Ask } from '@agent-kit/product/effect'
 import { Effect, Result, type Schema } from 'effect'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
+import { answerOf } from '../store/db/running.ts'
 
 type Status = 200 | 201 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 422 | 429 | 500 | 503
 const statuses: ReadonlyMap<string, Status> = new Map([
@@ -55,12 +56,12 @@ export const bytesOf = Effect.fn('bytesOf')(function* (
   const parts: Uint8Array[] = [],
     reader = request.body?.getReader()
   if (reader === undefined) return Buffer.alloc(0)
-  const next = Effect.promise(() => reader.read())
+  const next = answerOf(() => reader.read())
   let size = 0
   for (let part = yield* next; part.value !== undefined; part = yield* next) {
     size += part.value.length
     if (size > most) {
-      yield* Effect.promise(() => reader.cancel())
+      yield* answerOf(() => reader.cancel())
       return tooLarge()
     }
     parts.push(part.value)

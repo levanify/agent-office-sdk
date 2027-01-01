@@ -2,13 +2,15 @@ import { CannotStart, limits, type BucketAt, type StartOptions } from '@office/s
 import { readFile } from 'node:fs/promises'
 import { Effect, Result, Schema } from 'effect'
 import { readAs } from '@office/core'
-import type { Environment } from './environment.ts'
+import { outside, type OutsideFailed } from './outside.ts'
 import { tell } from './run.ts'
 import { trialIn } from './trial.ts'
 
-export type ReadFile = (path: string) => Effect.Effect<string, unknown>
-export const textOf: ReadFile = (path) =>
-  Effect.tryPromise({ try: () => readFile(path, 'utf8'), catch: (error) => error })
+export type Environment = Readonly<Record<string, string | undefined>>
+export const environment: Effect.Effect<Environment> = Effect.sync(() => ({ ...process.env }))
+
+export type ReadFile = (path: string) => Effect.Effect<string, OutsideFailed>
+export const textOf: ReadFile = (path) => outside(() => readFile(path, 'utf8'))
 
 export const filledIn = (environment: Environment, name: string): string | undefined => {
   const given = environment[name]
@@ -120,7 +122,7 @@ export const readSettings = Effect.fn('readSettings')(function* (
       ? Effect.undefined
       : Effect.mapError(
           readFile(path),
-          (cause) =>
+          ({ cause }) =>
             new CannotStart({
               message: `${name} says ${path}, and this file cannot be read. Check the path, and that the user who runs the server may read it`,
               cause,

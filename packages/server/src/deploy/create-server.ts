@@ -47,7 +47,8 @@ import { addressesOf } from '../store/db/migrate.ts'
 import type { Use } from '../store/together/transaction.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
-import { after, every } from './lifetime.ts'
+import { sizesOf } from './connection-shares.ts'
+import { after, every } from './timers.ts'
 import { dateNow, memoryHere } from './memory.ts'
 import type { Memory } from '../artifacts/open-files.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
@@ -115,24 +116,6 @@ const addressesFrom =
         ),
     )
 
-function sizesOf({ connections, mostConnections: most }: ServerOptions['database']) {
-  const {
-    transactions,
-    transactionsAtTheDoor: door,
-    transactionsOfWork: work,
-    connectionsOfNews,
-    fewestConnections,
-  } = limits.atOnce
-  if (most === undefined) return { app: connections ?? transactions, door, work }
-  if (!Number.isInteger(most) || most < fewestConnections)
-    throw new RangeError(`The server needs at least ${fewestConnections} connections to the database`)
-  const besideNews = most - connectionsOfNews,
-    shareOf = (usual: number): number =>
-      Math.min(usual, Math.max(1, Math.floor((besideNews * usual) / (transactions + door + work)))),
-    its = { door: shareOf(door), work: shareOf(work) }
-  return { ...its, app: besideNews - its.door - its.work }
-}
-
 export function createServer(options: ServerOptions): Office {
   const files = typeof options.files === 'string' ? filesOnDisk(options.files) : options.files
   const types = registryOf(
@@ -190,9 +173,11 @@ export function createServer(options: ServerOptions): Office {
     }),
     listening = new Set<Listening>()
   keeper.staysWhile((name) => rooms.isOpen(name))
-  const quietly = (go: () => Effect.Effect<unknown, unknown>) => (): void => {
-      aside(report, Effect.suspend(go))
-    },
+  const quietly =
+      <E>(go: () => Effect.Effect<unknown, E>) =>
+      (): void => {
+        aside(report, Effect.suspend(go))
+      },
     accessChanged = (organisation: string): void => {
       rooms.accessChanged(organisation)
     }
@@ -257,27 +242,29 @@ export function createServer(options: ServerOptions): Office {
       rooms.saved(saved)
       wake()
     }),
-    every(2_000, wake),
-    every(2_000, wakeLane),
-    after(60_000, clean),
-    every(3_600_000, clean),
-    every(10 * 60_000, keepTime),
-    every(1_000, () => {
+    every(report, 2_000, wake),
+    every(report, 2_000, wakeLane),
+    after(report, 60_000, clean),
+    every(report, 3_600_000, clean),
+    every(report, 10 * 60_000, keepTime),
+    every(report, 1_000, () => {
       rooms.tick()
     }),
-    every(nowEvery, () => {
+    every(report, nowEvery, () => {
       rooms.sayNow()
     }),
     every(
+      report,
       1_000,
       quietly(() => rooms.tellTyping()),
     ),
-    every(1_000, listenToOthers),
+    every(report, 1_000, listenToOthers),
     every(
+      report,
       (leaseSeconds * 1_000) / 3,
       quietly(() => rooms.checkAll()),
     ),
-    every(60_000, () => {
+    every(report, 60_000, () => {
       keeper.tidy(dateNow().getTime() - idle)
     }),
   ]
@@ -291,10 +278,10 @@ export function createServer(options: ServerOptions): Office {
     yield* reporting(report)(toTheEnd([care.run(), lane.run()]))
     yield* keeper.close
     yield* reporting(report)(database.letGo(keeper.world.server))
-    yield* Effect.catchCause(
-      oneAfterAnother([workshop.close(), news.close, database.close(), people.recorded]),
-      (cause) => Effect.die(Cause.squash(cause)),
-    )
+    yield* Effect.matchCauseEffect(oneAfterAnother([workshop.close(), news.close, database.close(), people.recorded]), {
+      onSuccess: () => Effect.void,
+      onFailure: (cause) => Effect.die(Cause.squash(cause)),
+    })
   })
   return {
     settings,

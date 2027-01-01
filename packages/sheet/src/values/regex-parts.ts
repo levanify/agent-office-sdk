@@ -1,10 +1,10 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 
 export class BadPattern extends Schema.TaggedError<BadPattern, { readonly brand: unique symbol }>()('BadPattern', {
   message: Schema.String,
 }) {}
 export function badPattern(message: string): never {
-  throw new BadPattern({ message })
+  return Result.getOrThrow(Result.fail(new BadPattern({ message })))
 }
 export type CharacterTest = (code: number) => boolean
 export type Assertion = 'line start' | 'line end' | 'text start' | 'text end' | 'last line end' | 'edge' | 'no edge'

@@ -1,4 +1,5 @@
 import { answered, inHost, orRefused, synced, type Asked } from '../model/host-call.ts'
+import { savedJson } from '../model/saved-json.ts'
 import { Effect, Result } from 'effect'
 import { intactPng } from '../model/png.ts'
 import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
@@ -37,12 +38,10 @@ const interrupted = () => refuse('locked', 'Inspect the last saved chart and any
 
 function decode(text: unknown): Journal | Refusal {
   if (typeof text !== 'string' || text.length > 32768) return unsupported()
-  try {
-    const data = readAs(journal, JSON.parse(text))
-    return Result.isSuccess(data) ? data.success : unsupported()
-  } catch {
-    return refuse('invalid', 'The chart definition is damaged.')
-  }
+  const json = savedJson(text)
+  if (Result.isFailure(json)) return refuse('invalid', 'The chart definition is damaged.')
+  const data = readAs(journal, json.success)
+  return Result.isSuccess(data) ? data.success : unsupported()
 }
 
 function resolve(context: Request, chart: string, writable: () => boolean, approved?: () => boolean) {

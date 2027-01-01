@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Context, Effect, Layer } from 'effect'
 import type { People } from '@agent-access/client'
 import { layerFrom, People as Peoples, type PeopleShape } from '@agent-access/client/effect'
 import type { ActionName, Refusal } from '@office/core'
@@ -7,12 +7,12 @@ import type { Settings as Inside } from '../access/settings.ts'
 import type { Reply } from '../actions/perform.ts'
 import type { Memory } from '../artifacts/open-files.ts'
 import * as creating from '../deploy/create-server.ts'
-import type { Where } from '../deploy/listening.ts'
+import type { Listening as ListeningInside, Where } from '../deploy/listening.ts'
 import type { Listed } from '../http/http-door.ts'
 import type { Page as Inner } from '../http/route.ts'
 import type { Connection, Line } from '../live/connection.ts'
 import type { Use } from '../store/together/transaction.ts'
-import { promised } from './promised.ts'
+import { answerOf, atOnce, promised } from '../store/db/running.ts'
 import { placeFrom, storageFrom, type FileStore, type OutsidePlace } from './storage.ts'
 import { painterFrom, workshopFrom, type Painter, type Workshop } from './workshops.ts'
 
@@ -98,16 +98,16 @@ export interface Office {
 }
 
 export const peopleFrom = (people: People): Effect.Effect<PeopleShape> =>
-  Peoples.pipe(Effect.provide(layerFrom(people)))
+  Effect.scoped(Effect.map(Layer.build(layerFrom(people)), Context.get(Peoples)))
 const pageFrom = ({ method, path, answer }: Page): Inner => ({
   method,
   path,
-  answer: ({ request, peer }) => Effect.promise(async () => answer(request, peer)),
+  answer: ({ request, peer }) => answerOf(() => Promise.try(answer, request, peer)),
 })
 const memoryFrom = ({ pause, others, ...its }: Partial<MemoryOptions>): Partial<Memory> => ({
   ...its,
-  ...(pause === undefined ? {} : { pause: () => Effect.promise(pause) }),
-  ...(others === undefined ? {} : { others: () => Effect.promise(others) }),
+  ...(pause === undefined ? {} : { pause: () => answerOf(pause) }),
+  ...(others === undefined ? {} : { others: () => answerOf(others) }),
 })
 const settingsOf = (its: Inside): Settings => ({
   me: promised((key) => its.me(key)),
@@ -132,6 +132,16 @@ const licenceOf = (its: LicenceWatch): NonNullable<Office['licence']> => ({
   refusal: () => its.refusal(),
   notice: (isAdministrator) => its.notice(isAdministrator),
   keepTime: promised(its.keepTime),
+})
+const listeningOf = (listening: ListeningInside): Listening => ({
+  port: listening.port,
+  get pendingRequests() {
+    return listening.pendingRequests
+  },
+  get pendingWebSockets() {
+    return listening.pendingWebSockets
+  },
+  close: promised(() => listening.close),
 })
 export const officeOf = (its: creating.Office): Office => {
   const { rooms, keeper, care, plans, http, licence } = its
@@ -179,19 +189,7 @@ export const officeOf = (its: creating.Office): Office => {
     able: its.able,
     licence: licence === undefined ? undefined : licenceOf(licence),
     act: promised(its.act),
-    listen: async (where) => {
-      const listening = await Effect.runPromise(its.listen(where))
-      return {
-        port: listening.port,
-        get pendingRequests() {
-          return listening.pendingRequests
-        },
-        get pendingWebSockets() {
-          return listening.pendingWebSockets
-        },
-        close: promised(() => listening.close),
-      }
-    },
+    listen: promised((where: Where) => Effect.map(its.listen(where), listeningOf)),
     stillInUse: promised(its.stillInUse),
     close: promised(() => its.close),
     effect: its,
@@ -211,7 +209,7 @@ export function createServer({
     creating.createServer({
       ...options,
       files: storageFrom(files),
-      people: Effect.runSync(peopleFrom(people)),
+      people: atOnce(peopleFrom(people)),
       ...(painter === undefined ? {} : { painter: painterFrom(painter) }),
       ...(workshop === undefined ? {} : { workshop: workshopFrom(workshop) }),
       ...(morePages === undefined ? {} : { morePages: morePages.map(pageFrom) }),

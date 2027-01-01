@@ -2,7 +2,7 @@ import * as backups from '../deploy/backup.ts'
 import * as arriving from '../deploy/move-in.ts'
 import * as leaving from '../deploy/move-out.ts'
 import * as restoring from '../deploy/restore.ts'
-import { promised } from './promised.ts'
+import { promised } from '../store/db/running.ts'
 import { placeFrom, type OutsidePlace } from './storage.ts'
 
 export interface RestoreOptions extends Omit<restoring.RestoreOptions, 'outside'> {

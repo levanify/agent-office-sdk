@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
 import type { Socket } from 'node:net'
 import { deserialize, serialize } from 'node:v8'
-import { WrongMessage } from './worker-messages.ts'
+import { wrongMessage } from './worker-messages.ts'
 
 const limit = 512 * 1024 * 1024
 
@@ -17,10 +17,12 @@ export function send(socket: Socket, value: object): void {
   socket.write(bytes)
 }
 
-export function report(error: unknown): void {
-  process.stderr.write(
-    error instanceof WrongMessage ? `${error.message}\n` : 'Worker channel could not decode a message\n',
-  )
+const report = (why: string): void => {
+  process.stderr.write(`${why}\n`)
+}
+export function turnAway(socket: Socket): void {
+  report(wrongMessage)
+  socket.destroy()
 }
 
 export function receive(socket: Socket, accept: (value: unknown) => void): void {
@@ -52,8 +54,8 @@ export function receive(socket: Socket, accept: (value: unknown) => void): void 
         header = !header
         at = 0
       }
-    } catch (error) {
-      report(error)
+    } catch {
+      report('Worker channel could not decode a message')
       socket.destroy()
     }
   })

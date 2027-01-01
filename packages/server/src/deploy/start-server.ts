@@ -19,7 +19,7 @@ import { pdfPages } from './pdf-pages.ts'
 import { pdfiumFile, pdfReading } from './pdf-reading.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
-import { every } from './lifetime.ts'
+import { every } from './timers.ts'
 import { rustEngineAt, type EngineChoice } from './rust-engine.ts'
 import { recordIn, recordOf, type RecordPlace } from './record.ts'
 import { ifThere } from '../store/db/if-there.ts'
@@ -109,15 +109,18 @@ const codeOf = (error: unknown): string =>
       ? codeOf(error.cause)
       : ''
 const orSay = <T, E>(what: Effect.Effect<T, E>): Effect.Effect<T, E | CannotStart> =>
-  Effect.catchCause(asItCame(what), (cause): Effect.Effect<never, E | CannotStart> => {
-    const error = Cause.squash(cause)
-    if (error instanceof OtherDatabase)
-      return new CannotStart({
-        message: `${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`,
-        cause: error,
-      })
-    const why = reasons.get(codeOf(error))
-    return why === undefined ? Effect.failCause(cause) : new CannotStart({ message: why, cause: error })
+  Effect.matchCauseEffect(asItCame(what), {
+    onSuccess: (done): Effect.Effect<T, E | CannotStart> => Effect.succeed(done),
+    onFailure: (cause): Effect.Effect<T, E | CannotStart> => {
+      const error = Cause.squash(cause)
+      if (error instanceof OtherDatabase)
+        return new CannotStart({
+          message: `${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`,
+          cause: error,
+        })
+      const why = reasons.get(codeOf(error))
+      return why === undefined ? Effect.failCause(cause) : new CannotStart({ message: why, cause: error })
+    },
   })
 const isStarting = (owner: string): Effect.Effect<boolean, DatabaseTrouble> =>
   withClient(owner, () => Effect.succeed(false)).pipe(
@@ -276,6 +279,6 @@ export const startServer = Effect.fn('startServer')(function* ({
     if (notice !== undefined) tell(notice)
   }
   remind()
-  every(86_400_000, remind)
+  every(report, 86_400_000, remind)
   return { office, address: origin }
 })

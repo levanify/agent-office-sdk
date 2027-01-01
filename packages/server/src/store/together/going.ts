@@ -1,6 +1,6 @@
 import { Deferred, Effect } from 'effect'
-import { reporting, type Report } from '../db/trouble.ts'
 
+export { aside } from '../db/running.ts'
 export { toTheEnd } from '../db/to-the-end.ts'
 export class Going<A, E> {
   readonly #all = new Map<string, Deferred.Deferred<A, E>>()
@@ -22,10 +22,3 @@ export class Going<A, E> {
       )
     })
 }
-export const aside = <E>(report: Report, work: Effect.Effect<unknown, E>): void => {
-  Effect.runFork(reporting(report)(work))
-}
-export const asPromise =
-  <Asked extends readonly unknown[], A, E>(work: (...asked: Asked) => Effect.Effect<A, E>) =>
-  (...asked: Asked): Promise<A> =>
-    Effect.runPromise(work(...asked))

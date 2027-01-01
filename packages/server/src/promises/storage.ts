@@ -1,4 +1,4 @@
-import { Effect, Stream } from 'effect'
+import { Effect, Schema, Stream } from 'effect'
 import { type Bucket as BucketInside, type BucketAt, type Listed, openBucket as bucketAt } from '../store/db/bucket.ts'
 import {
   type Entry,
@@ -16,10 +16,11 @@ import {
 } from '../store/db/stored-file.ts'
 import { catchUp as catchingUp } from '../store/db/taken-away.ts'
 import { migrate as migrating } from '../store/db/migrate.ts'
-import { asItCame, BucketRefused } from '../store/db/trouble.ts'
+import { BucketRefused } from '../store/db/trouble.ts'
 import { readLicence as reading } from '../access/licence.ts'
 import { recordOf as recordAt, type RecordPlace as Place } from '../deploy/record.ts'
-import { promised } from './promised.ts'
+import { promised } from '../store/db/running.ts'
+import { completeStore } from './complete-store.ts'
 
 export interface Bucket {
   readonly name: string
@@ -52,14 +53,20 @@ export interface ScratchDatabase extends Pick<ScratchInside, 'owner' | 'password
   readonly drop: () => Promise<void>
 }
 
-const orBroken = (error: unknown): Effect.Effect<never, BucketRefused> =>
-  error instanceof BucketRefused ? Effect.fail(error) : Effect.die(error)
+class BucketBroke extends Schema.TaggedError<BucketBroke, { readonly brand: unique symbol }>()('BucketBroke', {
+  cause: Schema.Defect(),
+}) {}
+const refusedOrBroke = (cause: unknown): BucketRefused | BucketBroke =>
+  cause instanceof BucketRefused ? cause : new BucketBroke({ cause })
 const answered = <T>(ask: () => Promise<T>): Effect.Effect<T, BucketRefused> =>
-  Effect.catch(Effect.tryPromise({ try: ask, catch: (error) => error }), orBroken)
+  Effect.catchTag(Effect.tryPromise({ try: ask, catch: refusedOrBroke }), 'BucketBroke', ({ cause }) =>
+    Effect.die(cause),
+  )
 const listed = <T>(ask: () => AsyncIterable<T>): Stream.Stream<T, BucketRefused> =>
-  Stream.catch(
-    Stream.suspend(() => Stream.fromAsyncIterable(ask(), (error) => error)),
-    (error) => Stream.fromEffect(orBroken(error)),
+  Stream.catchTag(
+    Stream.suspend(() => Stream.fromAsyncIterable(ask(), refusedOrBroke)),
+    'BucketBroke',
+    ({ cause }) => Stream.fromEffect(Effect.die(cause)),
   )
 
 export const bucketFrom = (bucket: Bucket): BucketInside => ({
@@ -92,19 +99,9 @@ const storeOf = (files: StoreInside): FileStore => ({
 })
 export const filesOnDisk = (root: string): FileStore => storeOf(storeOnDisk(root))
 export const filesInBucket = (bucket: Bucket): FileStore => storeOf(storeInBucket(bucketFrom(bucket)))
-export function storageFrom(files: string | FileStore | null | undefined): string | StoreInside {
+export function storageFrom(given: string | FileStore | null | undefined): string | StoreInside {
+  const files = completeStore(given)
   if (typeof files === 'string') return files
-  if (
-    typeof files !== 'object' ||
-    files === null ||
-    typeof files.put !== 'function' ||
-    typeof files.putAt !== 'function' ||
-    typeof files.get !== 'function' ||
-    typeof files.writtenBefore !== 'function' ||
-    typeof files.remove !== 'function' ||
-    typeof files.removeAll !== 'function'
-  )
-    throw new TypeError('Provide a folder path or a complete FileStore')
   return {
     put: (organisation, name, bytes) => answered(() => files.put(organisation, name, bytes)),
     putAt: (organisation, path, bytes) => answered(() => files.putAt(organisation, path, bytes)),
@@ -130,11 +127,11 @@ export const outsideListIn = (place: OutsidePlace): OutsideList => {
 export const catchUp = promised((owner: string, place: OutsidePlace) => catchingUp(owner, placeFrom(place)))
 export const migrate = promised(migrating)
 export const readLicence = promised(reading)
-export const scratchDatabase = async (
-  owner: string,
-  password: string,
-  report: (error: unknown) => void,
-): Promise<ScratchDatabase> => {
-  const its = await Effect.runPromise(asItCame(scratchAt(owner, password, report)))
-  return { owner: its.owner, password: its.password, ask: promised(its.ask), drop: promised(() => its.drop) }
-}
+export const scratchDatabase = promised((owner: string, password: string, report: (error: unknown) => void) =>
+  Effect.map(scratchAt(owner, password, report), (its): ScratchDatabase => ({
+    owner: its.owner,
+    password: its.password,
+    ask: promised(its.ask),
+    drop: promised(() => its.drop),
+  })),
+)

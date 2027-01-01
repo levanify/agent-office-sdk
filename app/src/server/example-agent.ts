@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Effect, Result, Schema } from 'effect'
 import { giving, readAs } from '@office/core'
 import { answerAbout, selectedItems } from './selection-chat.ts'
-import { outside } from './outside.ts'
+import { outside, requested } from './outside.ts'
 import { ChatFailure, editsFor, type Plan, type Responses } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
@@ -325,17 +325,15 @@ export class ExampleAgent {
   #do(action: string, input: Input, exact?: ExactRevision) {
     return Effect.gen({ self: this }, function* () {
       const { office, key } = this.#door,
-        answer = yield* outside(() =>
-          fetch(`${office}/v1/${action}`, {
-            method: 'POST',
-            headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-            body: JSON.stringify({
-              ...(this.#request === undefined ? {} : { request: this.#request }),
-              ...input,
-              ...(exact === undefined ? {} : { exactRevision: true }),
-            }),
+        answer = yield* requested(`${office}/v1/${action}`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            ...(this.#request === undefined ? {} : { request: this.#request }),
+            ...input,
+            ...(exact === undefined ? {} : { exactRevision: true }),
           }),
-        )
+        })
       if (answer.status === 409 && exact !== undefined) {
         if (Result.isSuccess(readAs(changedSince, yield* outside(() => answer.json()))))
           return yield* new ChatFailure({ message: exact === 'creation' ? changedDuringCreation : staleSelection })

@@ -22,7 +22,7 @@ export const builtApp = Effect.gen(function* () {
   return there?.includes('index.html') === true ? folder : undefined
 })
 
-export const command = (work: Effect.Effect<void, unknown>, report: (error: unknown) => void): void => {
+export const command = <E>(work: Effect.Effect<void, E>, report: (error: unknown) => void): void => {
   Effect.runFork(
     Effect.catchCause(work, (cause) =>
       Effect.sync(() => {
@@ -32,6 +32,8 @@ export const command = (work: Effect.Effect<void, unknown>, report: (error: unkn
     ),
   )
 }
+export const promised = <T, E>(work: Effect.Effect<T, E>): Promise<T> =>
+  Effect.runPromise(Effect.catchCause(work, (cause) => Effect.die(itself(Cause.squash(cause)))))
 export const begin = (work: Effect.Effect<void>): void => {
   Effect.runFork(work)
 }

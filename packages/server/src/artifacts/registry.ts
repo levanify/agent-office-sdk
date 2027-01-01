@@ -9,3 +9,8 @@ export function registryOf(types: readonly Served[]): Registry {
   }
   return registry
 }
+export function typeIn(types: Registry, name: string): Served {
+  const type = types.get(name)
+  if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
+  return type
+}

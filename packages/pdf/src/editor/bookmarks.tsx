@@ -42,9 +42,10 @@ function entriesFor({ host, revision }: Props) {
       if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
         return yield* notDone('Cannot read all bookmarks.')
     } while (after !== undefined)
-    return Schema.decodeUnknownSync(Entries)(entries)
+    return yield* readBookmarks(entries).pipe(Effect.catch((error) => notDone(error.message, error)))
   })
 }
+const readBookmarks = Schema.decodeUnknownEffect(Entries)
 function endOf(items: readonly Bookmark[], index: number) {
   const level = items[index]?.depth ?? 0
   let end = index + 1
